@@ -1,0 +1,18 @@
+# VirtuosoBuild build plans
+
+Read the spec first: `../specs/2026-12-13-virtuosobuild-design.md`. It holds every shared name, table and route. Section 24 lists decisions made while writing these plans.
+
+Build in this order. Each phase ends with working, tested software.
+
+| Phase | Plan | Tasks | Delivers |
+|---|---|---|---|
+| P0 | `2026-12-13-p0-foundation.md` | 12 | Monorepo, CI, database, sign up and sign in, empty dashboard, Render blueprint |
+| P1 | `2026-12-13-p1-builder-core.md` | 18 | Projects, file versions, template, in-browser preview, AI agent, chat editor, undo, tier quality check |
+| P2 | `2026-12-13-p2-credits-billing.md` | 15 | Plans, credits, limits, Stripe, top-ups, code editing for paid plans, usage and economics pages, AI spend alarm |
+| P3 | `2026-12-13-p3-publish-hosting.md` | 19 | Publishing, site hosting on Cloudflare, badge, scam checks, reports, moderation, custom domains, sleeping free sites |
+| P4 | `2026-12-13-p4-app-backend.md` | 18 | Built-in backend for apps: login, data, files, AI and email calls, `@vb/sdk` |
+| P5 | `2026-12-13-p5-editor-growth.md` | 16 | Click-to-edit, GitHub export, templates gallery, SEO prerender, site analytics |
+
+Private beta after P3. Public launch after P4.
+
+Shared test seed helpers for every phase live in `@vb/db/testing` (spec 21.1).
