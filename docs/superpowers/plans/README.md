@@ -8,6 +8,7 @@ Build in this order. Each phase ends with working, tested software.
 |---|---|---|---|
 | P0 | `2026-12-13-p0-foundation.md` | 12 | Monorepo, CI, database, sign up and sign in, empty dashboard, Render blueprint |
 | P1 | `2026-12-13-p1-builder-core.md` | 18 | Projects, file versions, template, in-browser preview, AI agent, chat editor, undo, tier quality check |
+| P1.5 | `2026-12-13-p1-5-design-system-brand.md` | 19 | Brand step at project start, 12 style presets, brand tokens, section library, Brand tab, workspace brands, design checks |
 | P2 | `2026-12-13-p2-credits-billing.md` | 15 | Plans, credits, limits, Stripe, top-ups, code editing for paid plans, usage and economics pages, AI spend alarm |
 | P3 | `2026-12-13-p3-publish-hosting.md` | 19 | Publishing, site hosting on Cloudflare, badge, scam checks, reports, moderation, custom domains, sleeping free sites |
 | P4 | `2026-12-13-p4-app-backend.md` | 18 | Built-in backend for apps: login, data, files, AI and email calls, `@vb/sdk` |

@@ -4,13 +4,13 @@
 
 **Goal:** Ship free bug fixes, credit-priced AI actions, the AI brand builder, AI images and video in the editor (and as an agent tool), and a blog builder with scheduled posts and autopilot. Also land every new plan field and the `agency` plan so Phases 7–9 only read them.
 
-**Architecture:** `@vb/billing` gains action credits (`ACTION_CREDITS`, `chargeAction`, `refundAction`) on top of the Phase 2 buckets, and the free-fix counter (`useFreeFix`). The agent service runs fix runs with `mode: 'fix'`, 0 credits, 12 turns and a fix block in the system prompt. New packages `@vb/secrets`, `@vb/media` (fal.ai queue API), `@vb/brand` (palette, fonts, theme files) and `@vb/content` (markdown with frontmatter) hold the logic; `apps/worker` runs the jobs `media.generate`, `brand.generate`, `blog.write`, `content.publish` and `blog.autopilot`. Blog posts and pages are plain project files under `content/`; `@vb/bundler` turns them into the virtual module `virtual:vb/content` for preview and production, and the Phase 5 prerender turns them into static routes. Every write that is not an agent run goes through the new `commitFiles` in `@vb/project-fs`, which rebases on the latest version under a row lock so jobs and agent runs never drop each other's files.
+**Architecture:** `@vb/billing` gains action credits (`ACTION_CREDITS`, `chargeAction`, `refundAction`) on top of the Phase 2 buckets, and the free-fix counter (`useFreeFix`). The agent service runs fix runs with `mode: 'fix'`, 0 credits, 12 turns and a fix block in the system prompt. New packages `@vb/secrets`, `@vb/media` (fal.ai queue API) and `@vb/content` (markdown with frontmatter) hold the logic. The AI brand builder fills normal Phase 1.5 brand kits and applies them with `@vb/design`; `apps/worker` runs the jobs `media.generate`, `brand.generate`, `blog.write`, `content.publish` and `blog.autopilot`. Blog posts and pages are plain project files under `content/`; `@vb/bundler` turns them into the virtual module `virtual:vb/content` for preview and production, and the Phase 5 prerender turns them into static routes. Every write that is not an agent run goes through the new `commitFiles` in `@vb/project-fs`, which rebases on the latest version under a row lock so jobs and agent runs never drop each other's files.
 
 **Tech Stack:** TypeScript strict, Next.js 16 App Router, Hono, pg-boss, Drizzle + PGlite, Vitest, fal.ai queue REST API, `sharp` (WebP), `marked` (markdown to HTML), Node `crypto` (AES-256-GCM), Anthropic SDK through the Phase 1 `ModelClient`, esbuild / esbuild-wasm, Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-12-13-virtuosobuild-design.md` (sections 3, 7, 8, 9, 10, 11, 14, 16, 18, 21, 24, 25.1–25.7, 25.11)
+**Spec:** `docs/superpowers/specs/2026-12-13-virtuosobuild-design.md` (sections 3, 7, 8, 9, 10, 11, 14, 16, 18, 21, 24, 25.1–25.7, 25.11, 26)
 
-**Assumes done:** Phases 0–5. In particular: `PLANS`, `assertCan`, `spendCredits`, `refundCredits`, `getEconomics`, `checkSpend`, `LIMIT_COPY` (P2); `createRunManager`, `CreditGate`, agent routes, `FakeModelClient`, `buildSystemPrompt`, `TOOLS`, `executeTool`, the preview frame protocol (P1); `deploy.build`, `publishProject`, `getBoss()`, `uploadDeploy`, `createCf` (P3); `@vb/sdk` and `define_entity` (P4); `bundleForPrerender`, `readRoutes`, `routeToFile`, `buildSitemap`, GitHub export (P5). Where this plan names a Phase 0–5 file, use the path that phase actually created if it differs; function names are fixed by the spec.
+**Assumes done:** Phases 0–5 and Phase 1.5. From Phase 1.5 (spec 26): `@vb/design` (`STYLE_PRESETS`, `FONT_PAIRS`, `contrastRatio`, `fixPalette`, `derivePalette`, `fontLinks`, `applyBrand`, `readBrand`); `BrandPalette`, `BrandFonts`, `StylePresetId`, `DesignTokens`, `BrandInput` in `@vb/shared`; the `brand_kits` table, `seedBrandKit`, the `/api/brand-kits` routes, the `/brand` page and the editor Brand tab; `set_theme`; binary `public/` files (`BINARY_PREFIX`, `isBinaryContent`, `encodeBinary`, `decodeBinary`, `checkFileSizes`, `read_file` showing "(binary file, N bytes)", `collectPublicAssets`, preview blob URLs, binary files in the editor file tree). Binary files also deploy (P3 upload) and export (P5 GitHub export). From the other phases: `PLANS`, `assertCan`, `spendCredits`, `refundCredits`, `getEconomics`, `checkSpend`, `LIMIT_COPY` (P2); `createRunManager`, `CreditGate`, agent routes, `FakeModelClient`, `buildSystemPrompt`, `TOOLS`, `executeTool`, the preview frame protocol (P1); `deploy.build`, `publishProject`, `getBoss()`, `uploadDeploy`, `createCf` (P3); `@vb/sdk` and `define_entity` (P4); `bundleForPrerender`, `readRoutes`, `routeToFile`, `buildSitemap`, GitHub export (P5). Where this plan names a Phase 0–5 file, use the path that phase actually created if it differs; function names are fixed by the spec.
 
 ## Global Constraints
 
@@ -21,7 +21,7 @@
 - Fix runs cost 0 credits and are capped per UTC day by `PLANS[plan].freeFixesPerDay`. A fix run has `maxTurns: 12` and may not call `add_dependency`, `define_entity` or `generate_image`.
 - Every AI action outside chat charges through `chargeAction` before any model or fal call, writes one `credit_actions` row, and is refunded in full through `refundAction` if it fails before producing output. Actions count toward the Free plan daily cap.
 - Tests never call fal.ai, Anthropic, Stripe, Cloudflare or Resend for real. Use `FakeFalClient`, `FakeModelClient`, the memory mailer and fake `cf`.
-- Binary project files (images) are stored in `file_blobs.content` as `base64:<data>`. Only paths under `public/` may be binary. One binary file is at most 1,000,000 characters after encoding; all binary files in a project together at most 15,000,000.
+- Binary project files follow the Phase 1.5 rules (spec 26.4). Phase 6 adds no new binary rules.
 - Generated images are WebP, longest side at most 1,600 px, quality 80 (`toWebp`).
 - Content files: `content/blog/<slug>.md` (`kind: 'post'`) and `content/pages/<slug>.md` (`kind: 'page'`). Slugs match `^[a-z0-9]+(?:-[a-z0-9]+)*$`, max 80 characters. Files with `draft: true` show in preview and never ship in production builds.
 - Rendered markdown never contains raw HTML from the source: HTML tokens are escaped.
@@ -34,7 +34,7 @@
 2. **A job writes files while an agent run is running:** `blog.write` commits a post while a run started from the older version is still working. Expected: the run's version keeps the post, because `commitFiles` applies only the run's changed paths on top of the latest version. Test in Task 7.
 3. **Charging and refunding actions:** brand generation fails at fal.ai after credits are taken. Expected: one `charged` row becomes `refunded`, the ledger has a matching `refund` row, and the balance is back to where it started. A second refund call is a no-op. Tests in Tasks 5 and 15.
 4. **Drafts leaking to the live site:** a draft post exists in the project when the owner publishes. Expected: the production bundle, prerendered routes, `routes.json` and sitemap leave it out; preview shows it with a "Draft" label. Tests in Tasks 17 and 18.
-5. **Brand colors that fail contrast:** the model returns a light gray foreground on white. Expected: `fixPalette` darkens it until text contrast is at least 4.5:1 and button contrast at least 3:1 before the kit is saved. Tests in Task 14.
+5. **AI brand colors that fail contrast:** the model returns a pale primary color. Expected: the job runs `derivePalette` and `fixPalette` (Phase 1.5) on light and dark palettes before the kit is saved, so text is at least 4.5:1 and buttons at least 3:1. Test in Task 15.
 
 ---
 
@@ -42,7 +42,7 @@
 
 | Path | Responsibility |
 |---|---|
-| `packages/shared/src/phase6.ts` | `RunMode`, `FeatureFlag`, `CreditAction`, brand and content types, zod schemas |
+| `packages/shared/src/phase6.ts` | `RunMode`, `FeatureFlag`, `CreditAction`, content and growth types, zod schemas |
 | `packages/shared/src/{plans,errors,agent,jobs}.ts` | (modify) `agency` plan id, new limit codes, `generate_image`, new job names |
 | `packages/billing/src/plans.ts` | (modify) `agency` plan and the 16 new `PlanLimits` fields |
 | `packages/billing/src/gating.ts` | (modify) new `PlanCheck` kinds |
@@ -50,26 +50,25 @@
 | `packages/billing/src/fixes.ts` | `useFreeFix`, `releaseFreeFix` |
 | `packages/billing/src/economics.ts` | (modify) `mode` on rows, `getActionEconomics` |
 | `packages/billing/src/spend-alarm.ts` | (modify) add action cost to the hourly sum |
-| `packages/db/src/schema/{agent,credits,brand,content}.ts` | new columns and tables |
-| `packages/db/src/testing.ts` | (modify) `seedMediaAsset`, `seedBrandKit`, `seedBlogPost` |
+| `packages/db/src/schema/{agent,credits,brand,content}.ts` | new columns and tables (`brand.ts`: two `brand_kits` columns and `media_assets`) |
+| `packages/db/src/testing.ts` | (modify) `seedMediaAsset`, `seedBlogPost`; `seedBrandKit` gains a `status` option |
 | `packages/secrets/src/index.ts` | `encryptSecret`, `decryptSecret` |
-| `packages/project-fs/src/{rules,binary,commit}.ts` | `content/` root, binary helpers, `commitFiles` |
+| `packages/project-fs/src/{rules,commit}.ts` | `content/` root, `commitFiles` |
 | `packages/agent-core/src/prompt/fix.ts` | fix block and `buildFixPrompt` |
 | `packages/agent-core/src/tools/generate-image.ts` | `generate_image` definition and host call |
 | `apps/agent/src/runs/run-manager.ts`, `apps/agent/src/routes/runs.ts` | (modify) run modes, free fixes, image hook, `commitFiles` |
 | `apps/agent/src/media/image-hook.ts` | `createImageHook` (charge, fal, WebP, CDN copy) |
 | `packages/media/src/*` | fal client, fake, `generateImage`, `generateVideo`, `generateLogoSet`, `toWebp`, `storeMediaBytes` |
-| `packages/brand/src/*` | `FONT_PAIRS`, contrast math, `fixPalette`, `brandToFiles` |
-| `packages/brand/scripts/mirror-fonts.ts` | copies font files to `vb-cdn` |
+| `packages/design/src/fonts-cdn.ts` | (modify `@vb/design`) `buildFontCss`, CDN font links |
+| `packages/design/scripts/mirror-fonts.ts` | copies font files and one CSS file per family to `vb-cdn` |
 | `packages/content/src/*` | frontmatter, slugs, `listContent`, `postFile`, `renderMarkdown` |
-| `packages/bundler/src/content-plugin.ts`, `packages/bundler/src/public-assets.ts` | `virtual:vb/content`, binary `public/` files |
+| `packages/bundler/src/content-plugin.ts` | `virtual:vb/content` |
 | `packages/template/files/src/vb/content.tsx`, `.../src/pages/Blog*.tsx`, `.../vite.vb-content.ts` | blog components, routes, export plugin |
-| `apps/web/preview-frame/frame.ts` | (modify) map `public/` binary paths to blob URLs |
 | `apps/worker/src/deploy/routes.ts` | (modify) add content routes |
 | `apps/worker/src/jobs/{media-generate,brand-generate,blog-write,content-publish,blog-autopilot}.ts` | job handlers |
 | `apps/web/src/server/{media,brand,blog}.ts` | server logic for the new API routes |
 | `apps/web/src/app/api/...` | media, brand, blog routes (listed per task) |
-| `apps/web/src/components/editor/media/*`, `apps/web/src/app/(app)/brand/**`, `apps/web/src/app/(app)/p/[projectId]/{brand,blog}/**` | UI |
+| `apps/web/src/components/editor/media/*`, `apps/web/src/app/(app)/brand/**` (modify), `apps/web/src/components/editor/brand-tab/*` (modify), `apps/web/src/app/(app)/p/[projectId]/blog/**` | UI |
 | `apps/web/src/components/editor/error-bar.tsx` | (modify) "Fix it (free)" |
 | `packages/email/src/templates.ts` | (modify) `autopilotPaused`, `postPublished` |
 | `e2e/tests/phase6.spec.ts` | end-to-end checks |
@@ -84,9 +83,8 @@
 - Test: `packages/shared/src/phase6.test.ts`
 
 **Interfaces:**
-- Produces (spec 25.4, exact): `PlanId` adds `'agency'`; `PLAN_IDS = ['free','starter','pro','business','agency']`; `RunMode`, `RUN_MODES`; `FeatureFlag`, `FEATURE_FLAGS`; `CreditAction`, `CREDIT_ACTIONS`; `LimitCode` adds `'feature_locked' | 'fix_limit' | 'brand_kit_limit' | 'seo_page_limit' | 'blog_autopilot_limit' | 'ab_test_limit' | 'client_workspace_limit'`; `LimitError` constructor `(code, requiredPlan, message, feature?: FeatureFlag)` with a public readonly `feature`; `ApiErrorBody.error.feature?: FeatureFlag`; `AgentToolName` adds `'generate_image'`; `BrandPalette`, `BrandFonts`, `ContentFrontmatter` (with `draft?: boolean`, spec 24 Phase 6), `GrowthProposal`; zod schemas `brandPaletteSchema`, `contentFrontmatterSchema`, `growthProposalSchema`; `JOBS` adds the 17 names from spec 25.4.
+- Produces (spec 25.4, exact): `PlanId` adds `'agency'`; `PLAN_IDS = ['free','starter','pro','business','agency']`; `RunMode`, `RUN_MODES`; `FeatureFlag`, `FEATURE_FLAGS`; `CreditAction`, `CREDIT_ACTIONS`; `LimitCode` adds `'feature_locked' | 'fix_limit' | 'brand_kit_limit' | 'seo_page_limit' | 'blog_autopilot_limit' | 'ab_test_limit' | 'client_workspace_limit'`; `LimitError` constructor `(code, requiredPlan, message, feature?: FeatureFlag)` with a public readonly `feature`; `ApiErrorBody.error.feature?: FeatureFlag`; `AgentToolName` adds `'generate_image'`; `ContentFrontmatter` (with `draft?: boolean`, spec 24 Phase 6), `GrowthProposal`; zod schemas `contentFrontmatterSchema`, `growthProposalSchema` (`BrandPalette`, `BrandFonts` and `DesignTokens` already exist from Phase 1.5); `JOBS` adds the 17 names from spec 25.4.
 - `contentFrontmatterSchema`: `title` 1..120, `description` 1..300, `slug` matches the slug rule (max 80), `date` ISO date or date-time, `cover?` string, `tags?` max 8 strings of 1..40, `kind` `'post' | 'page'`, `schema?` one of the five types, `draft?` boolean.
-- `brandPaletteSchema`: six keys, each `^#[0-9a-f]{6}$` (lowercase).
 
 - [ ] **Step 1: Write the failing test**
 
@@ -94,7 +92,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   PLAN_IDS, RUN_MODES, FEATURE_FLAGS, CREDIT_ACTIONS, JOBS, LimitError,
-  contentFrontmatterSchema, brandPaletteSchema, growthProposalSchema,
+  contentFrontmatterSchema, growthProposalSchema,
 } from './index';
 
 describe('phase 6 shared names', () => {
@@ -124,10 +122,7 @@ describe('phase 6 shared names', () => {
     expect(() => contentFrontmatterSchema.parse({ ...ok, kind: 'note' })).toThrow();
     expect(contentFrontmatterSchema.parse({ ...ok, draft: true }).draft).toBe(true);
   });
-  it('checks palettes and proposals', () => {
-    const p = { primary: '#1d4ed8', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', foreground: '#0b0b0f', muted: '#f1f5f9' };
-    expect(brandPaletteSchema.parse(p)).toEqual(p);
-    expect(() => brandPaletteSchema.parse({ ...p, primary: 'blue' })).toThrow();
+  it('checks proposals', () => {
     expect(() => growthProposalSchema.parse({ id: 'x', kind: 'copy', title: 't', why: 'w', prompt: 'p', impact: 'huge' })).toThrow();
   });
 });
@@ -152,10 +147,6 @@ export const CREDIT_ACTIONS = ['brand.generate', 'image.draft', 'image.final', '
 export type CreditAction = (typeof CREDIT_ACTIONS)[number];
 
 export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const hex = z.string().regex(/^#[0-9a-f]{6}$/);
-export const brandPaletteSchema = z.object({ primary: hex, secondary: hex, accent: hex, background: hex, foreground: hex, muted: hex }).strict();
-export type BrandPalette = z.infer<typeof brandPaletteSchema>;
-export type BrandFonts = { heading: string; body: string };
 
 export const contentFrontmatterSchema = z.object({
   title: z.string().min(1).max(120),
@@ -346,20 +337,21 @@ git commit -m "billing: add feature, brand kit, seo page, autopilot, ab test and
 
 **Files:**
 - Modify: `packages/db/src/schema/agent.ts` (`agent_runs.mode`), `packages/db/src/schema/credits.ts` (`credit_actions`, ledger reason `'action'`)
-- Create: `packages/db/src/schema/brand.ts`, `packages/db/src/schema/content.ts`
+- Modify: `packages/db/src/schema/brand.ts` (Phase 1.5 file: add two `brand_kits` columns and the `media_assets` table)
+- Create: `packages/db/src/schema/content.ts`
 - Modify: `packages/db/src/schema/index.ts`, `packages/db/src/testing.ts`
 - Create: `packages/db/drizzle/<generated>_phase6.sql`
 - Test: `packages/db/src/schema/phase6.test.ts`
 
 **Interfaces:**
-- Columns exactly as spec 25.6 for `agent_runs.mode`, `brand_kits`, `media_assets`, `credit_actions`, `blog_posts`, `blog_settings`. Plus `credit_actions.cost_usd_micros bigint not null default 0` and `credit_actions.created_at` (spec 24 Phase 6). `credit_actions.status` default `'charged'`. Index `credit_actions (workspace_id, created_at)`. Index `blog_posts (status, publish_at)`. `media_assets` index (`workspace_id`, `created_at desc`).
+- Columns exactly as spec 25.6 for `agent_runs.mode`, `media_assets`, `credit_actions`, `blog_posts`, `blog_settings`. `brand_kits` already exists from Phase 1.5 (spec 26.6); this task only adds `logo_asset_id text null` and `logo_options jsonb not null default '[]'` (`string[]` of media asset IDs). Plus `credit_actions.cost_usd_micros bigint not null default 0` and `credit_actions.created_at` (spec 24 Phase 6). `credit_actions.status` default `'charged'`. Index `credit_actions (workspace_id, created_at)`. Index `blog_posts (status, publish_at)`. `media_assets` index (`workspace_id`, `created_at desc`).
 - Ledger `reason` is `text`; the TypeScript union in `schema/credits.ts` adds `'action'`.
 - Seed helpers in `@vb/db/testing` (spec 21.1 style):
 
 ```ts
 // Phase 6
 export function seedMediaAsset(db: Db, opts: { workspaceId: string; projectId?: string; kind?: 'image' | 'video' | 'logo'; status?: 'queued' | 'ready' | 'failed'; r2Key?: string }): Promise<string>;
-export function seedBrandKit(db: Db, opts: { workspaceId: string; projectId?: string; status?: 'generating' | 'ready' | 'failed' }): Promise<string>; // ready kits get a fixed valid palette and Inter/Inter fonts
+// seedBrandKit comes from Phase 1.5; Phase 6 makes sure it takes status?: 'generating' | 'ready' | 'failed' (default 'ready'; tokens = STYLE_PRESETS.clean.tokens, logo_kind 'text')
 export function seedBlogPost(db: Db, opts: { projectId: string; slug?: string; status?: 'draft' | 'scheduled' | 'published' | 'failed'; publishAt?: Date; source?: 'user' | 'ai' | 'autopilot' }): Promise<string>;
 ```
 
@@ -390,9 +382,11 @@ describe('phase 6 schema', () => {
   it('seeds kits, assets and posts', async () => {
     const db = await createTestDb();
     const { workspaceId, projectId } = await seedProjectWithVersion(db);
-    const kitId = await seedBrandKit(db, { workspaceId, projectId, status: 'ready' });
+    const kitId = await seedBrandKit(db, { workspaceId, status: 'ready' });
     const assetId = await seedMediaAsset(db, { workspaceId, kind: 'logo', status: 'ready' });
-    await db.update(schema.brandKits).set({ logoAssetId: assetId }).where(eq(schema.brandKits.id, kitId));
+    await db.update(schema.brandKits).set({ logoAssetId: assetId, logoOptions: [assetId] }).where(eq(schema.brandKits.id, kitId));
+    const [k] = await db.select().from(schema.brandKits).where(eq(schema.brandKits.id, kitId));
+    expect(k.logoOptions).toEqual([assetId]);
     const postId = await seedBlogPost(db, { projectId, slug: 'hello' });
     const [p] = await db.select().from(schema.blogPosts).where(eq(schema.blogPosts.id, postId));
     expect(p).toMatchObject({ slug: 'hello', status: 'draft', source: 'user' });
@@ -424,7 +418,7 @@ Expected: PASS (4 new tests, all older tests green).
 
 ```bash
 git add packages/db
-git commit -m "db: add run mode, credit actions, brand kits, media assets and blog tables"
+git commit -m "db: add run mode, credit actions, AI logo columns, media assets and blog tables"
 ```
 
 ---
@@ -620,60 +614,38 @@ git commit -m "secrets: add AES-256-GCM helpers for stored third-party tokens"
 ```
 
 ---
-### Task 7: `content/` files, binary files and `commitFiles`
+### Task 7: `content/` files and `commitFiles`
 
 **Files:**
 - Modify: `packages/project-fs/src/rules.ts` (`PATH_RULES`, `validatePath`), `packages/project-fs/src/index.ts`, `packages/project-fs/src/versions.ts` (`VersionSource`)
-- Create: `packages/project-fs/src/binary.ts`, `packages/project-fs/src/commit.ts`
+- Create: `packages/project-fs/src/commit.ts`
 - Modify: `apps/agent/src/runs/run-manager.ts` (save versions through `commitFiles`)
-- Test: `packages/project-fs/src/binary.test.ts`, `packages/project-fs/src/commit.test.ts`, `apps/agent/src/runs/run-manager.rebase.test.ts`
+- Test: `packages/project-fs/src/rules.content.test.ts`, `packages/project-fs/src/commit.test.ts`, `apps/agent/src/runs/run-manager.rebase.test.ts`
 
 **Interfaces (spec 24 Phase 6):**
-- `PATH_RULES.writableRoots` adds `'content/'`. `PATH_RULES` adds `maxBinaryFileChars: 1_000_000` and `maxBinaryProjectChars: 15_000_000`. Binary content is allowed only under `public/`.
+- `PATH_RULES.writableRoots` adds `'content/'`. Binary rules and helpers are unchanged from Phase 1.5.
 - `VersionSource` adds `'content'` and `'designer'`.
 
 ```ts
-export const BINARY_PREFIX = 'base64:';
-export function isBinaryContent(content: string): boolean;
-export function encodeBinary(bytes: Uint8Array): string;       // 'base64:' + base64
-export function decodeBinary(content: string): Uint8Array;      // throws if not binary
-export function checkFileSizes(files: FileMap): { ok: true } | { ok: false; reason: string }; // text vs binary limits, binary only under public/
-
 export function commitFiles(db: Db, args: {
   projectId: string; changes: FileMap; deletes: string[]; summary: string;
   source: VersionSource; createdBy: string | null;
 }): Promise<{ versionId: string; files: FileMap }>;
 ```
 
-- `commitFiles` runs in one transaction: `SELECT current_version_id FROM projects WHERE id = $1 FOR UPDATE`; read the current manifest; apply `deletes` then `changes`; run `checkFileSizes` on the result (throw `TreeError` on failure); `putBlobs` for changed files only; `createVersion` with `parentVersionId` = the locked current version; set `projects.current_version_id` and `updated_at`. Returns the new ID and the full file map.
+- `commitFiles` runs in one transaction: `SELECT current_version_id FROM projects WHERE id = $1 FOR UPDATE`; read the current manifest; apply `deletes` then `changes`; run `checkFileSizes` (Phase 1.5) on the result (throw `TreeError` on failure); `putBlobs` for changed files only; `createVersion` with `parentVersionId` = the locked current version; set `projects.current_version_id` and `updated_at`. Returns the new ID and the full file map.
 - Run manager: at the end of a run, it builds `changes` = changed paths that still exist in the final tree, and `deletes` = changed paths that do not, then calls `commitFiles(source: 'agent')`. A run that started from version A and finishes after a job made version B produces a version on top of B that holds both edits. The `version.created` event and the assistant chat row are unchanged.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-// packages/project-fs/src/binary.test.ts
-import { describe, it, expect } from 'vitest';
-import { encodeBinary, decodeBinary, isBinaryContent, checkFileSizes, validatePath } from './index';
+// packages/project-fs/src/rules.content.test.ts
+import { it, expect } from 'vitest';
+import { validatePath } from './index';
 
-describe('binary files', () => {
-  it('round trips bytes', () => {
-    const s = encodeBinary(new Uint8Array([0, 1, 255]));
-    expect(s.startsWith('base64:')).toBe(true);
-    expect(isBinaryContent(s)).toBe(true);
-    expect([...decodeBinary(s)]).toEqual([0, 1, 255]);
-    expect(isBinaryContent('hello')).toBe(false);
-  });
-  it('allows binary only under public/', () => {
-    expect(checkFileSizes({ 'public/a.webp': encodeBinary(new Uint8Array(10)) })).toEqual({ ok: true });
-    expect(checkFileSizes({ 'src/a.ts': encodeBinary(new Uint8Array(10)) }).ok).toBe(false);
-  });
-  it('enforces the binary size limits', () => {
-    const big = `base64:${'A'.repeat(1_000_001)}`;
-    expect(checkFileSizes({ 'public/big.webp': big }).ok).toBe(false);
-  });
-  it('makes content/ writable', () => {
-    expect(validatePath('content/blog/hello.md', 'write')).toEqual({ ok: true });
-  });
+it('makes content/ writable', () => {
+  expect(validatePath('content/blog/hello.md', 'write')).toEqual({ ok: true });
+  expect(validatePath('content/../src/a.ts', 'write').ok).toBe(false);
 });
 ```
 
@@ -748,7 +720,7 @@ If the P1 `FakeModelClient` has no per-turn hook, add an optional `beforeTurn?: 
 Run: `pnpm --filter @vb/project-fs exec vitest run && pnpm --filter @vb/agent exec vitest run src/runs/run-manager.rebase.test.ts`
 Expected: FAIL — `commitFiles` not exported; the rebase test loses `content/blog/hi.md`.
 
-- [ ] **Step 3: Implement** `binary.ts`, `commit.ts`, the rule changes and the run manager change. `WorkingTree` keeps working on strings, so binary files pass through untouched. `read_file` on a binary file returns `"(binary file, N bytes)"` in place of the content (change in `executeTool`, one line, plus a test case in P1's `execute.test.ts`).
+- [ ] **Step 3: Implement** `commit.ts`, the rule change and the run manager change.
 
 - [ ] **Step 4: Run to verify they pass**
 
@@ -759,7 +731,7 @@ Expected: PASS, including every Phase 1 run manager test.
 
 ```bash
 git add packages/project-fs apps/agent packages/agent-core
-git commit -m "project-fs: add content root, binary files and commitFiles; runs rebase on the latest version"
+git commit -m "project-fs: add content root and commitFiles; runs rebase on the latest version"
 ```
 
 ---
@@ -1316,12 +1288,12 @@ git commit -m "media: AI images and video in the editor with credit charges and 
 
 ---
 
-### Task 13: `generate_image` agent tool and binary files in preview, build and export
+### Task 13: `generate_image` agent tool
 
 **Files:**
-- Create: `packages/agent-core/src/tools/generate-image.ts`, `apps/agent/src/media/image-hook.ts`, `packages/bundler/src/public-assets.ts`
-- Modify: `packages/agent-core/src/tools/definitions.ts` (`TOOLS` adds `generate_image` last), `packages/agent-core/src/loop.ts` (async host tool), `packages/agent-core/src/prompt/system.ts` (one line about images), `apps/agent/src/runs/run-manager.ts`, `apps/agent/src/deps.ts`, `apps/agent/src/main.ts`, `packages/bundler/src/index.ts`, `apps/web/src/features/preview/protocol.ts`, `apps/web/src/features/preview/bundle.worker.ts`, `apps/web/preview-frame/frame.ts`, `apps/worker/src/build/upload.ts` (P3), `apps/worker/src/github/export.ts` (P5)
-- Test: `packages/agent-core/src/tools/generate-image.test.ts`, `apps/agent/src/media/image-hook.test.ts`, `packages/bundler/src/public-assets.test.ts`, `apps/web/preview-frame/frame.assets.test.ts`, `apps/worker/src/github/export.binary.test.ts`
+- Create: `packages/agent-core/src/tools/generate-image.ts`, `apps/agent/src/media/image-hook.ts`
+- Modify: `packages/agent-core/src/tools/definitions.ts` (`TOOLS` adds `generate_image` last), `packages/agent-core/src/loop.ts` (async host tool), `packages/agent-core/src/prompt/system.ts` (one line about images), `apps/agent/src/runs/run-manager.ts`, `apps/agent/src/deps.ts`, `apps/agent/src/main.ts`
+- Test: `packages/agent-core/src/tools/generate-image.test.ts`, `apps/agent/src/media/image-hook.test.ts`
 
 **Interfaces (spec 24 Phase 6):**
 - Tool `generate_image`, input `{ prompt: string (3..1000), aspect: '1:1' | '16:9' | '4:5' | '9:16', path: string }`, `strict: true`. `path` must pass `validatePath(path, 'write')`, start with `public/images/` and end with `.webp`.
@@ -1337,9 +1309,7 @@ export interface HostTools {
 - Loop: for `generate_image` it validates the input, then awaits `hostTools.generateImage` (error result "Image generation is not available here." when missing), and on success `tree.write(path, content)`. The `tool_result` content is `Saved <path> (<n> KB). Use it as src="/<path without public/>".` Tool calls in one turn still run in order; the loop already awaits each one.
 - `createImageHook(deps: { db: Db; fal: FalClient; cdn: Cf; cdnBaseUrl: string; fetchImpl: typeof fetch }, ctx: { workspaceId: string; projectId: string; plan: PlanId }): HostTools` — `chargeAction('image.draft', refTable 'media_assets')` with a new `media_assets` row (`quality: 'draft'`) → `generateImage(draft, timeoutMs 30_000)` → `toWebp` → `storeMediaBytes` (so the image also shows in the media panel) → mark ready, `finishAction` → return `encodeBinary(webp)`. On `LimitError` return `{ ok: false, error: <message> }` without charging. On other failures `refundAction` and return `{ ok: false, error: 'Image generation failed. Try a simpler prompt.' }`.
 - Run manager passes `hostTools: createImageHook(...)` for `build` runs only.
-- `@vb/bundler`: `collectPublicAssets(files: FileMap): Record<string, { contentType: string; bytes: Uint8Array }>` for every binary file under `public/` (key is the URL path, `public/images/a.webp` → `/images/a.webp`). Production `bundle` adds them to `BundleOutput.assets` with the `public/` prefix removed; preview `bundle` also returns them in `assets`.
-- Preview protocol: `vb:render` gains `publicAssets: Record<string, { type: string; b64: string }>`. The frame turns each into a blob URL once per render, replaces `url(<path>)` in the CSS text, and runs a `MutationObserver` on the document that rewrites `src`, `href` (only on `link` elements), `poster` and `srcset` values that equal or start with a known path.
-- `uploadDeploy` (P3) already uploads `assets`; `contentTypeFor` adds `webp`, `png`, `jpg`, `svg`, `ico`, `mp4`. GitHub export sends binary files as blobs with `encoding: 'base64'` and the `base64:` prefix removed.
+- The written `.webp` file is a normal Phase 1.5 binary `public/` file, so preview, deploys (P3) and GitHub export (P5) already handle it. `contentTypeFor` in the P3 upload adds `mp4` if it is missing.
 - System prompt (site and app), one new line in Working rules: "Use generate_image for photos and illustrations the page needs (it costs the user 1 credit each, so make at most 3 per request). Save under public/images/ as .webp and reference them as /images/<name>.webp."
 
 - [ ] **Step 1: Write the failing tests**
@@ -1405,183 +1375,111 @@ it('refunds on fal failure', async () => {
 });
 ```
 
-```ts
-// packages/bundler/src/public-assets.test.ts
-import { it, expect } from 'vitest';
-import { encodeBinary } from '@vb/project-fs';
-import { collectPublicAssets } from './public-assets';
-it('maps binary public files to url paths', () => {
-  const a = collectPublicAssets({ 'public/images/a.webp': encodeBinary(new Uint8Array([1, 2])), 'public/robots.txt': 'x', 'src/a.ts': 'y' });
-  expect(Object.keys(a)).toEqual(['/images/a.webp']);
-  expect(a['/images/a.webp'].contentType).toBe('image/webp');
-});
-```
-
-```ts
-// apps/web/preview-frame/frame.assets.test.ts (jsdom)
-import { it, expect } from 'vitest';
-import { installAssetMap } from './frame';
-it('rewrites img src for known public paths', async () => {
-  globalThis.URL.createObjectURL = () => 'blob:abc';
-  const css = installAssetMap(document, { '/images/a.webp': { type: 'image/webp', b64: 'AQI=' } }, 'body{background:url(/images/a.webp)}');
-  expect(css).toBe('body{background:url(blob:abc)}');
-  const img = document.createElement('img');
-  img.setAttribute('src', '/images/a.webp');
-  document.body.append(img);
-  await new Promise((r) => setTimeout(r, 0));
-  expect(img.getAttribute('src')).toBe('blob:abc');
-});
-```
-
-```ts
-// apps/worker/src/github/export.binary.test.ts
-import { it, expect } from 'vitest';
-import { encodeBinary } from '@vb/project-fs';
-import { toGitBlobs } from './export';
-it('sends binary files as base64 blobs', () => {
-  const blobs = toGitBlobs({ 'public/images/a.webp': encodeBinary(new Uint8Array([1, 2])), 'src/a.ts': 'x' });
-  expect(blobs).toEqual([
-    { path: 'public/images/a.webp', content: 'AQI=', encoding: 'base64' },
-    { path: 'src/a.ts', content: 'x', encoding: 'utf-8' },
-  ]);
-});
-```
-
-(If the P5 export has no `toGitBlobs` helper, pull the blob-building step out of `exportToGitHub` into one with this name.)
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `pnpm turbo test --filter @vb/agent-core --filter @vb/agent --filter @vb/bundler --filter @vb/web --filter @vb/worker`
-Expected: FAIL in the five new test files.
+Run: `pnpm turbo test --filter @vb/agent-core --filter @vb/agent`
+Expected: FAIL in the two new test files.
 
-- [ ] **Step 3: Implement** every piece listed above. The editor shows binary files in the file tree with an image preview and never opens them in Monaco.
+- [ ] **Step 3: Implement** every piece listed above.
 
 - [ ] **Step 4: Run to verify they pass**
 
 Run: same as Step 2.
-Expected: PASS, including all P1–P5 tests in those packages.
+Expected: PASS, including all earlier tests in those packages.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/agent-core packages/bundler apps/agent apps/web apps/worker
-git commit -m "agent: generate_image tool with binary public files in preview, deploys and GitHub export"
+git add packages/agent-core apps/agent
+git commit -m "agent: generate_image tool"
 ```
 
 ---
-### Task 14: `@vb/brand` (font pairs, contrast, theme files)
+### Task 14: Font copies on our CDN
 
 **Files:**
-- Create: `packages/brand/package.json` (name `@vb/brand`, deps `@vb/shared`, `@vb/project-fs`), `packages/brand/tsconfig.json`, `packages/brand/src/{fonts,contrast,files,index}.ts`
-- Create: `packages/brand/scripts/mirror-fonts.ts`
-- Modify: `packages/template/files/src/index.css` (add empty `/* vb:brand:start */` / `/* vb:brand:end */` markers after the theme block; the template `@theme inline` already maps `--color-primary: var(--primary)` and the other shadcn variables, and maps `--font-sans: var(--font-sans)`, `--font-heading: var(--font-heading)`)
-- Test: `packages/brand/src/contrast.test.ts`, `packages/brand/src/files.test.ts`
+- Create: `packages/design/src/fonts-cdn.ts`, `packages/design/scripts/mirror-fonts.ts`
+- Modify: `packages/design/src/index.ts`, `packages/design/src/fonts.ts` (`fontLinks`), `packages/design/src/apply.ts` (`applyBrand` option), `packages/agent-core/src/types.ts` (`RunInput.fontBaseUrl`), `packages/agent-core/src/tools/execute.ts` (`set_theme` passes it), `apps/agent/src/runs/run-manager.ts`, `apps/web/src/server/brand.ts` (Phase 1.5 file), `render.yaml` (`PUBLIC_CDN_URL` on `agent`)
+- Test: `packages/design/src/fonts-cdn.test.ts`
 
-**Interfaces (spec 25.5, 24 Phase 6):**
+**Interfaces (spec 24 Phase 6):**
 
 ```ts
-export type FontPair = { id: string; label: string; heading: string; body: string; headingWeights: number[]; bodyWeights: number[]; fallback: 'serif' | 'sans-serif' };
-export const FONT_PAIRS: readonly FontPair[]; // 10 pairs, ids below
 export function fontSlug(family: string): string; // 'Playfair Display' -> 'playfair-display'
-export function contrastRatio(a: string, b: string): number;        // WCAG 2.x, 2 decimals
-export function fixPalette(p: BrandPalette): { palette: BrandPalette; primaryForeground: '#ffffff' | '#0b0b0f'; changed: (keyof BrandPalette)[] };
-export function brandToFiles(kit: { name: string; palette: BrandPalette; fonts: BrandFonts; logoWebp: Uint8Array | null }, files: FileMap, opts: { cdnBaseUrl: string }): FileMap; // changed files only
+export function buildFontCss(family: string, faces: { weight: number; url: string }[]): string; // one @font-face per weight, font-display: swap
+export function fontLinks(fonts: BrandFonts, opts?: { fontBaseUrl?: string }): string;
+export function applyBrand(files: FileMap, brand: BrandInput, opts?: { fontBaseUrl?: string }): FileMap;
+// RunInput gains fontBaseUrl?: string, passed to set_theme
 ```
 
-- `FONT_PAIRS` ids and families: `modern` Inter / Inter; `editorial` Playfair Display / Source Sans 3; `friendly` Poppins / Nunito; `classic` Lora / Lato; `tech` Space Grotesk / IBM Plex Sans; `bold` Archivo Black / Archivo; `elegant` Cormorant Garamond / Montserrat; `clean` DM Sans / DM Sans; `warm` Fraunces / Work Sans; `minimal` Manrope / Manrope. Heading weights `[600, 700]` (Archivo Black `[400]`), body weights `[400, 600]`.
-- `fixPalette` rules: `foreground` on `background` ≥ 4.5; `primary` on `background` ≥ 3.0; `primaryForeground` is white or near-black, whichever has the higher ratio on `primary`, and that ratio must be ≥ 4.5; `muted` on `background` is left alone. A failing color moves toward black (on light backgrounds) or white (on dark backgrounds) in steps of 5% lightness, at most 20 steps. Output hex is lowercase.
-- `brandToFiles` writes:
-  - `src/index.css`: replaces everything between the markers (adds the markers at the end if missing) with one `@font-face` rule per family and weight (`src: url(<cdnBaseUrl>/fonts/<slug>/<weight>.woff2) format("woff2"); font-display: swap`), then `:root { --primary; --primary-foreground; --secondary; --accent; --background; --foreground; --muted; --font-heading: "<heading>", <fallback>; --font-sans: "<body>", sans-serif; }` and `h1, h2, h3, h4 { font-family: var(--font-heading); }`. Free sites allow this because the free CSP has `font-src *` (spec 12.2).
-  - `public/logo.webp` (`encodeBinary`) when `logoWebp` is set, and `vb.config.json` `meta.favicon = "/logo.webp"` (other keys kept).
-- `mirror-fonts.ts` (run by hand after changing `FONT_PAIRS`): downloads each family and weight as Latin `woff2` from the Google Fonts CSS2 API with a modern browser user agent, uploads to `vb-cdn` at `fonts/<slug>/<weight>.woff2` with `cache-control: public, max-age=31536000, immutable`, and prints one line per file.
+- Without `fontBaseUrl`, `fontLinks` keeps the Phase 1.5 Google Fonts links. With it, it returns one `<link rel="stylesheet" href="<fontBaseUrl>/<slug>.css">` per family (one link when heading and body are the same family).
+- `apps/web` (Brand tab, brand-kit apply, project create), `apps/agent` (`set_theme`) and `apps/worker` (brand jobs) pass `fontBaseUrl = PUBLIC_CDN_URL + '/fonts'`. Older projects switch to the CDN the next time their brand is saved. The Phase 3 CSP allowance for Google Fonts stays, so older sites keep working.
+- `mirror-fonts.ts` (run by hand after changing `FONT_PAIRS`): for each family in `FONT_PAIRS`, fetches the Google Fonts CSS2 file with a modern browser user agent, downloads every Latin `woff2` it lists, uploads them to `vb-cdn` at `fonts/<slug>/<weight>.woff2`, then uploads `fonts/<slug>.css` built by `buildFontCss` with the CDN URLs. Every object gets `cache-control: public, max-age=31536000, immutable`. It prints one line per file.
 
-- [ ] **Step 1: Write the failing tests**
+- [ ] **Step 1: Write the failing test**
 
 ```ts
-// packages/brand/src/contrast.test.ts
+// packages/design/src/fonts-cdn.test.ts
 import { describe, it, expect } from 'vitest';
-import { contrastRatio, fixPalette } from './index';
+import { fontSlug, buildFontCss, fontLinks } from './index';
 
-describe('contrast', () => {
-  it('matches known WCAG values', () => {
-    expect(contrastRatio('#000000', '#ffffff')).toBe(21);
-    expect(contrastRatio('#777777', '#ffffff')).toBe(4.48);
+describe('CDN fonts', () => {
+  it('slugs family names', () => {
+    expect(fontSlug('Playfair Display')).toBe('playfair-display');
+    expect(fontSlug('Source Sans 3')).toBe('source-sans-3');
   });
-  it('fixes light gray text on white', () => {
-    const r = fixPalette({ primary: '#1d4ed8', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', foreground: '#bbbbbb', muted: '#f1f5f9' });
-    expect(contrastRatio(r.palette.foreground, '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(r.changed).toEqual(['foreground']);
-    expect(r.primaryForeground).toBe('#ffffff');
+  it('builds one @font-face per weight', () => {
+    const css = buildFontCss('Playfair Display', [
+      { weight: 600, url: 'https://cdn.virtuosobuild.com/fonts/playfair-display/600.woff2' },
+      { weight: 700, url: 'https://cdn.virtuosobuild.com/fonts/playfair-display/700.woff2' },
+    ]);
+    expect(css.match(/@font-face/g)).toHaveLength(2);
+    expect(css).toContain('font-family: "Playfair Display";');
+    expect(css).toContain('url(https://cdn.virtuosobuild.com/fonts/playfair-display/700.woff2) format("woff2")');
+    expect(css).toContain('font-display: swap;');
   });
-  it('fixes a pale primary and moves light colors on dark backgrounds toward white', () => {
-    const light = fixPalette({ primary: '#fde68a', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', foreground: '#0b0b0f', muted: '#f1f5f9' });
-    expect(contrastRatio(light.palette.primary, '#ffffff')).toBeGreaterThanOrEqual(3);
-    expect(contrastRatio(light.palette.primary, light.primaryForeground)).toBeGreaterThanOrEqual(4.5);
-    const dark = fixPalette({ primary: '#1e3a8a', secondary: '#1f2937', accent: '#f59e0b', background: '#0b0b0f', foreground: '#333333', muted: '#111827' });
-    expect(contrastRatio(dark.palette.foreground, '#0b0b0f')).toBeGreaterThanOrEqual(4.5);
-    expect(dark.changed).toContain('primary');
+  it('links the CDN when a base URL is given', () => {
+    const links = fontLinks({ heading: 'Playfair Display', body: 'Source Sans 3' }, { fontBaseUrl: 'https://cdn.virtuosobuild.com/fonts' });
+    expect(links).toContain('href="https://cdn.virtuosobuild.com/fonts/playfair-display.css"');
+    expect(links).toContain('href="https://cdn.virtuosobuild.com/fonts/source-sans-3.css"');
+    expect(links).not.toContain('fonts.googleapis.com');
+    expect(fontLinks({ heading: 'Inter', body: 'Inter' }, { fontBaseUrl: 'https://c/fonts' }).match(/<link/g)).toHaveLength(1);
+    expect(fontLinks({ heading: 'Inter', body: 'Inter' })).toContain('fonts.googleapis.com');
   });
 });
 ```
 
-```ts
-// packages/brand/src/files.test.ts
-import { it, expect } from 'vitest';
-import { TEMPLATE_FILES } from '@vb/template';
-import { decodeBinary } from '@vb/project-fs';
-import { brandToFiles } from './index';
+- [ ] **Step 2: Run to verify it fails**
 
-const kit = { name: 'Rise', palette: { primary: '#1d4ed8', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', foreground: '#0b0b0f', muted: '#f1f5f9' },
-  fonts: { heading: 'Playfair Display', body: 'Source Sans 3' }, logoWebp: new Uint8Array([1, 2, 3]) };
+Run: `pnpm --filter @vb/design exec vitest run src/fonts-cdn.test.ts`
+Expected: FAIL — `buildFontCss` is not exported.
 
-it('writes the brand block, logo and favicon', () => {
-  const out = brandToFiles(kit, TEMPLATE_FILES, { cdnBaseUrl: 'https://cdn.virtuosobuild.com' });
-  expect(Object.keys(out).sort()).toEqual(['public/logo.webp', 'src/index.css', 'vb.config.json']);
-  expect(out['src/index.css']).toContain('url(https://cdn.virtuosobuild.com/fonts/playfair-display/700.woff2) format("woff2")');
-  expect(out['src/index.css']).toContain('--primary: #1d4ed8;');
-  expect(out['src/index.css']).toContain('--font-heading: "Playfair Display", serif;');
-  expect([...decodeBinary(out['public/logo.webp'])]).toEqual([1, 2, 3]);
-  expect(JSON.parse(out['vb.config.json']).meta.favicon).toBe('/logo.webp');
-});
-it('replaces the block on a second apply', () => {
-  const once = brandToFiles(kit, TEMPLATE_FILES, { cdnBaseUrl: 'https://c' });
-  const twice = brandToFiles({ ...kit, palette: { ...kit.palette, primary: '#047857' } }, { ...TEMPLATE_FILES, ...once }, { cdnBaseUrl: 'https://c' });
-  expect(twice['src/index.css'].match(/vb:brand:start/g)).toHaveLength(1);
-  expect(twice['src/index.css']).toContain('--primary: #047857;');
-  expect(twice['src/index.css']).not.toContain('#1d4ed8');
-});
-```
+- [ ] **Step 3: Implement** `fonts-cdn.ts`, the `fontLinks` and `applyBrand` option, `RunInput.fontBaseUrl`, the callers and the script.
 
-- [ ] **Step 2: Run to verify they fail**
+- [ ] **Step 4: Run to verify it passes**
 
-Run: `pnpm --filter @vb/brand exec vitest run`
-Expected: FAIL — module not found.
-
-- [ ] **Step 3: Implement** the package and the template markers. Contrast math: sRGB channel `c/255`, linearize `c <= 0.03928 ? c/12.92 : ((c+0.055)/1.055)^2.4`, luminance `0.2126R + 0.7152G + 0.0722B`, ratio `(L1+0.05)/(L2+0.05)` rounded to 2 decimals. Lightness steps go through HSL.
-
-- [ ] **Step 4: Run to verify they pass**
-
-Run: `pnpm --filter @vb/brand exec vitest run && pnpm --filter @vb/template exec vitest run`
-Expected: PASS.
+Run: `pnpm --filter @vb/design exec vitest run && pnpm --filter @vb/agent-core exec vitest run`
+Expected: PASS, including every Phase 1.5 design and `set_theme` test.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/brand packages/template pnpm-lock.yaml
-git commit -m "brand: add font pairs, WCAG palette fixes and brand theme files"
+git add packages/design packages/agent-core apps/agent apps/web render.yaml
+git commit -m "design: serve brand fonts from our CDN"
 ```
 
 ---
 
-### Task 15: Brand builder (`brand.generate`, API, pages)
+### Task 15: AI brand builder (`brand.generate`, API, pages)
 
 **Files:**
 - Create: `packages/agent-core/src/structured.ts` (export `runStructured`)
-- Create: `apps/worker/src/jobs/brand-generate.ts`, `apps/web/src/server/brand.ts`
-- Create: `apps/web/src/app/api/brand-kits/route.ts` (GET, POST), `apps/web/src/app/api/brand-kits/[kitId]/route.ts` (GET, PATCH, DELETE), `apps/web/src/app/api/brand-kits/[kitId]/apply/route.ts` (POST)
-- Create: `apps/web/src/app/(app)/brand/page.tsx`, `apps/web/src/app/(app)/brand/[kitId]/page.tsx`, `apps/web/src/app/(app)/p/[projectId]/brand/page.tsx`, `apps/web/src/components/brand/{kit-form,kit-editor,logo-picker}.tsx`
-- Modify: `packages/db/src/schema/brand.ts` (`logo_options jsonb not null default '[]'`, spec 24 Phase 6), migration
-- Test: `packages/agent-core/src/structured.test.ts`, `apps/worker/src/jobs/brand-generate.test.ts`, `apps/web/src/server/brand.test.ts`
+- Create: `apps/worker/src/jobs/brand-generate.ts`
+- Modify: `apps/web/src/server/brand.ts` (Phase 1.5 file: add `generateBrandKit`, `pickLogo`, `applyBrandKit`; add the `brandKitCount` check to the Phase 1.5 create route)
+- Create: `apps/web/src/app/api/brand-kits/generate/route.ts` (POST), `apps/web/src/app/api/brand-kits/[kitId]/logo/route.ts` (PUT), `apps/web/src/app/api/brand-kits/[kitId]/apply/route.ts` (POST)
+- Modify: `apps/web/src/app/(app)/brand/page.tsx` (Phase 1.5 list: "Generate with AI" button and form), create `apps/web/src/app/(app)/brand/[kitId]/page.tsx`, `apps/web/src/components/brand/{generate-form,logo-picker}.tsx`, modify the editor Brand tab (Phase 1.5) to add "Generate with AI"
+- Test: `packages/agent-core/src/structured.test.ts`, `apps/worker/src/jobs/brand-generate.test.ts`, `apps/web/src/server/brand.ai.test.ts`
 
 **Interfaces:**
 
@@ -1593,18 +1491,25 @@ export function runStructured<T>(client: ModelClient, args: {
 }): Promise<{ value: T; usage: { input: number; output: number; cacheRead: number; cacheWrite: number }; costUsdMicros: number }>;
 // one request, tool_choice { type: 'tool', name }, strict tool, zod check on the tool input; throws StructuredError on refusal, missing tool call or bad input
 
-// apps/web/src/server/brand.ts
-export const createKitBody: z.ZodType<{ projectId?: string; businessName: string /* 1..60 */; description: string /* 1..200 */; style: 'modern' | 'playful' | 'elegant' | 'bold' | 'minimal' | 'warm' }>;
-export function createBrandKit(deps, args: { user; workspace; body: unknown }): Promise<{ kitId: string }>;
-export function updateBrandKit(deps, args: { user; workspace; kitId: string; body: { palette?: BrandPalette; fonts?: { pairId: string }; logoAssetId?: string; voice?: string } }): Promise<{ changed: (keyof BrandPalette)[] }>;
+// apps/web/src/server/brand.ts (added to the Phase 1.5 module)
+export const generateKitBody: z.ZodType<{ projectId?: string; businessName: string /* 1..60 */; description: string /* 1..200 */; presetId?: StylePresetId }>;
+export function generateBrandKit(deps, args: { user; workspace; body: unknown }): Promise<{ kitId: string }>;
+export function pickLogo(deps, args: { user; workspace; kitId: string; assetId: string }): Promise<void>;
 export function applyBrandKit(deps, args: { user; workspace; kitId: string; projectId: string }): Promise<{ versionId: string }>;
 ```
 
-- `createBrandKit`: `assertCan(plan, { kind: 'brandKitCount', current })` where `current` counts the workspace's kits not `failed`; insert kit `generating` (name = business name, palette placeholder `#000000`/`#ffffff` values, fonts Inter/Inter); `chargeAction('brand.generate', refTable 'brand_kits')` in the same transaction; send `JOBS.brandGenerate` `{ kitId, actionId, businessName, description, style }`.
-- Job `brand.generate` (skip unless `generating`): `runStructured` with model `claude-haiku-5-5`, `maxTokens: 2000`, tool `brand_plan` input `{ logo_prompts: string[4] (each 20..400 chars), palette: BrandPalette, font_pair_id: <FONT_PAIRS ids enum>, voice: string (1..600) }`. System text: "You are a brand designer. Return a simple, legible brand for a small business. Logo prompts describe a flat vector logo mark with the business name as text, on a plain white background, no mockups." Then `fixPalette`, `generateLogoSet` with the 4 prompts, `toWebp(maxSide 512)`, store each as `media_assets` (`kind: 'logo'`, `quality: 'final'`, `credits_charged: 0`, `ready`). Kit → `ready`, `palette`, `fonts` from the pair, `voice`, `logo_options` (4 IDs), `logo_asset_id` = first. `finishAction(actionId, model cost + 4 × MEDIA_COST_USD_MICROS.final)`. On error: kit `failed`, `refundAction`.
-- `applyBrandKit`: kit must be `ready`; downloads the chosen logo from the CDN; `brandToFiles` → `commitFiles(source: 'user', summary: 'Applied brand ' + name)`; sets `brand_kits.project_id` when it was null.
-- `updateBrandKit` runs `fixPalette` on a new palette, stores the fixed palette and returns `changed` so the editor can say "We darkened your text color so it is easy to read."
-- Pages: `/brand` lists kits with color chips and logo; "New brand" form (name, description, style chips) showing "Uses 4 credits". `/brand/[kitId]` polls until ready, then shows the 4 logos (pick one), six color inputs with live contrast badges (AA pass / fail), a font pair dropdown with a live sample, voice notes, and "Apply to a project" (project picker). `/p/[projectId]/brand` shows the project's kit or a "Create a brand" button that pre-fills the project name.
+- **What counts toward `brandKits`:** saved workspace brands, which are `brand_kits` rows with `project_id is null` and `status != 'failed'`. AI kits are always saved as workspace brands. The per-project brands the Phase 1.5 brand step creates never count, so a Free user can still make new projects. From this phase, the Phase 1.5 `POST /api/brand-kits` route runs the same `assertCan(plan, { kind: 'brandKitCount', current })` check.
+- `generateBrandKit`: count check; insert a kit with `status: 'generating'`, `project_id: null`, name = business name, `preset_id` = `body.presetId ?? 'clean'`, `tokens` = that preset's tokens (a placeholder until the job finishes), `logo_kind: 'text'`; `chargeAction('brand.generate', refTable 'brand_kits')` in the same transaction; send `JOBS.brandGenerate` `{ kitId, actionId, businessName, description, presetId }`. `body.projectId` is only used to pre-select the project in the "Apply" picker.
+- Job `brand.generate` (skip unless `generating`): `runStructured` with model `claude-haiku-5-5`, `maxTokens: 2000`, tool `brand_plan` input `{ logo_prompts: string[4] (each 20..400 chars), preset_id: StylePresetId (enum), primary: '^#[0-9a-f]{6}$', font_pair_id: <FONT_PAIRS ids enum>, voice: string (1..600) }`. When the user picked a preset, the system text tells the model to keep it and the job forces it. System text: "You are a brand designer. Return a simple, legible brand for a small business. Pick the style preset that fits the business. Logo prompts describe a flat vector logo mark with the business name as text, on a plain white background, no mockups." Then:
+  1. `derivePalette(primary, presetId)` → `{ palette, darkPalette }`, then `fixPalette` on each.
+  2. `tokens = { ...STYLE_PRESETS[presetId].tokens, palette, darkPalette, fonts: { heading, body } from the pair }`.
+  3. `generateLogoSet` with the 4 prompts, `toWebp(maxSide 512)`, store each as `media_assets` (`kind: 'logo'`, `quality: 'final'`, `credits_charged: 0`, `ready`).
+  4. Put the first logo's bytes in `file_blobs` (`putBlobs({ logo: encodeBinary(webp) })`) and update the kit: `status: 'ready'`, `preset_id`, `tokens`, `voice`, `logo_options` (4 IDs), `logo_asset_id` = first, `logo_kind: 'webp'`, `logo_blob_hash`.
+  5. `finishAction(actionId, model cost + 4 × MEDIA_COST_USD_MICROS.final)`. On any error: kit `failed`, `refundAction`.
+- `pickLogo`: the asset must be in `logo_options`; fetch it from the CDN, `putBlobs`, update `logo_asset_id` and `logo_blob_hash`.
+- `applyBrandKit`: kit must be `ready`; builds `BrandInput` from the kit (logo content read from `file_blobs` by `logo_blob_hash`); `applyBrand(files, brand, { fontBaseUrl })` → `commitFiles(source: 'user', summary: 'Applied brand ' + name)`. The kit stays a workspace brand.
+- Color edits after generation use the Phase 1.5 `PATCH /api/brand-kits/:id` route, which already runs `fixPalette`.
+- Pages: `/brand` gets a "Generate with AI" button that opens a form (business name, what you do, optional preset chips) showing "Uses 4 credits". `/brand/[kitId]` polls until ready, then shows the 4 logos (pick one), the Phase 1.5 brand editor for colors and fonts, the voice notes, and "Apply to a project" (project picker). The editor Brand tab gets the same "Generate with AI" button, pre-filled with the project name.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -1628,70 +1533,83 @@ it('forces the tool and checks its input', async () => {
 import { describe, it, expect } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { schema } from '@vb/db';
+import { contrastRatio } from '@vb/design';
 import { FakeFalClient, MEDIA_MODELS } from '@vb/media';
 import { FakeModelClient } from '@vb/agent-core';
 import { getBalance } from '@vb/billing';
 import { makeWorkerTestDeps, seedGeneratingKit } from '../../test/helpers';
 import { runBrandGenerate } from './brand-generate';
 
-const plan = { logo_prompts: ['a', 'b', 'c', 'd'].map((x) => `flat vector logo ${x} for Rise Bakery`), font_pair_id: 'editorial', voice: 'Warm and short.',
-  palette: { primary: '#fde68a', secondary: '#0f172a', accent: '#f59e0b', background: '#ffffff', foreground: '#0b0b0f', muted: '#f1f5f9' } };
+const plan = { logo_prompts: ['a', 'b', 'c', 'd'].map((x) => `flat vector logo ${x} for Rise Bakery`), preset_id: 'warm', primary: '#fde68a', font_pair_id: 'editorial', voice: 'Warm and short.' };
 
 describe('brand.generate', () => {
-  it('makes 4 logos, fixes the palette and marks the kit ready', async () => {
+  it('makes 4 logos, builds AA-safe tokens and marks the kit ready', async () => {
     const deps = await makeWorkerTestDeps({ fal: new FakeFalClient(), model: new FakeModelClient([{ toolUses: [{ id: 't', name: 'brand_plan', input: plan }], stopReason: 'tool_use' }]) });
     const { kitId, actionId } = await seedGeneratingKit(deps.db);
-    await runBrandGenerate(deps, { kitId, actionId, businessName: 'Rise Bakery', description: 'Sourdough in Austin', style: 'warm' });
+    await runBrandGenerate(deps, { kitId, actionId, businessName: 'Rise Bakery', description: 'Sourdough in Austin' });
     const [k] = await deps.db.select().from(schema.brandKits).where(eq(schema.brandKits.id, kitId));
     expect(k.status).toBe('ready');
+    expect(k.presetId).toBe('warm');
     expect(k.logoOptions).toHaveLength(4);
     expect(k.logoAssetId).toBe(k.logoOptions[0]);
-    expect(k.fonts).toEqual({ heading: 'Playfair Display', body: 'Source Sans 3' });
-    expect(k.palette.primary).not.toBe('#fde68a');
+    expect(k.logoKind).toBe('webp');
+    expect(k.logoBlobHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(k.tokens.fonts).toEqual({ heading: 'Playfair Display', body: 'Source Sans 3' });
+    expect(contrastRatio(k.tokens.palette.foreground, k.tokens.palette.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(k.tokens.palette.primary, k.tokens.palette.background)).toBeGreaterThanOrEqual(3);
   });
   it('refunds 4 credits when logos fail', async () => {
     const deps = await makeWorkerTestDeps({ fal: new FakeFalClient({ failModels: [MEDIA_MODELS.final] }), model: new FakeModelClient([{ toolUses: [{ id: 't', name: 'brand_plan', input: plan }], stopReason: 'tool_use' }]) });
     const { kitId, actionId, workspaceId, startBalance } = await seedGeneratingKit(deps.db);
-    await runBrandGenerate(deps, { kitId, actionId, businessName: 'Rise', description: 'x', style: 'warm' });
+    await runBrandGenerate(deps, { kitId, actionId, businessName: 'Rise', description: 'x' });
     expect((await getBalance(deps.db, workspaceId)).total).toBe(startBalance);
+    const [k] = await deps.db.select().from(schema.brandKits).where(eq(schema.brandKits.id, kitId));
+    expect(k.status).toBe('failed');
   });
 });
 ```
 
+(`FONT_PAIRS` from Phase 1.5 must hold a pair with id `editorial` = Playfair Display / Source Sans 3. If its ids differ, use any pair id from that list and its two families.)
+
 ```ts
-// apps/web/src/server/brand.test.ts
+// apps/web/src/server/brand.ai.test.ts
 import { it, expect } from 'vitest';
 import { createTestDb } from '@vb/db';
-import { seedWorkspace, seedBrandKit } from '@vb/db/testing';
+import { seedWorkspace, seedBrandKit, seedProjectWithVersion } from '@vb/db/testing';
 import { fakeBoss, userAndWorkspace } from '../../test/helpers';
-import { createBrandKit } from './brand';
-it('allows one kit on free', async () => {
+import { generateBrandKit } from './brand';
+
+it('allows one saved brand on free, and project brands do not count', async () => {
   const db = await createTestDb();
   const { workspaceId } = await seedWorkspace(db, { plan: 'free' });
-  await seedBrandKit(db, { workspaceId, status: 'ready' });
+  const { projectId } = await seedProjectWithVersion(db, { workspaceId });
+  await seedBrandKit(db, { workspaceId, projectId, status: 'ready' }); // per-project brand from the brand step
   const { user, workspace } = await userAndWorkspace(db, workspaceId);
-  const e = await createBrandKit({ db, boss: fakeBoss() }, { user, workspace, body: { businessName: 'A', description: 'B', style: 'modern' } }).catch((x) => x);
-  expect(e).toMatchObject({ code: 'brand_kit_limit', requiredPlan: 'starter' });
+  const first = await generateBrandKit({ db, boss: fakeBoss() }, { user, workspace, body: { businessName: 'A', description: 'B' } }).catch((x) => x);
+  expect(first).toMatchObject({ code: 'credits_exhausted' }); // passes the kit check, then needs 4 credits
+  await seedBrandKit(db, { workspaceId, status: 'ready' }); // saved workspace brand
+  const second = await generateBrandKit({ db, boss: fakeBoss() }, { user, workspace, body: { businessName: 'A', description: 'B' } }).catch((x) => x);
+  expect(second).toMatchObject({ code: 'brand_kit_limit', requiredPlan: 'starter' });
 });
 ```
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `pnpm --filter @vb/agent-core exec vitest run src/structured.test.ts && pnpm --filter @vb/worker exec vitest run src/jobs/brand-generate.test.ts && pnpm --filter @vb/web exec vitest run src/server/brand.test.ts`
+Run: `pnpm --filter @vb/agent-core exec vitest run src/structured.test.ts && pnpm --filter @vb/worker exec vitest run src/jobs/brand-generate.test.ts && pnpm --filter @vb/web exec vitest run src/server/brand.ai.test.ts`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement** `runStructured`, the column and migration, the job, the server module, routes and pages.
+- [ ] **Step 3: Implement** `runStructured`, the job, the server functions, routes and pages.
 
 - [ ] **Step 4: Run to verify they pass**
 
-Run: same as Step 2.
+Run: same as Step 2, then `pnpm --filter @vb/web exec vitest run src/server/brand.test.ts` (Phase 1.5 tests still pass).
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/agent-core packages/db apps/worker apps/web
-git commit -m "brand: AI brand kits with logos, fixed palettes, font pairs and apply to site"
+git add packages/agent-core apps/worker apps/web
+git commit -m "brand: AI brand kits with logos, AA-safe tokens and apply to site"
 ```
 
 ---
@@ -1963,7 +1881,7 @@ export function runContentPublish(deps: WorkerDeps, data: { postId: string }): P
 
 - `blog.write` (skip unless the post is `draft` or `scheduled` and its file does not exist yet):
   1. Load the project's current files; `ensureBlogScaffold` (its changes go into the same commit).
-  2. Collect existing post titles; read the project's brand kit `voice` if one exists.
+  2. Collect existing post titles; read `voice` from the workspace brand kit whose name matches `vb.config.json` `brand.name`, if one exists and its voice is not empty.
   3. `runStructured` with `claude-sonnet-5-5`, `maxTokens: 8000`, tool `write_post` `{ title (1..120), description (50..300), tags (0..8), body_markdown (1,500..12,000 chars) }`. System text: "You write helpful, specific blog posts for a small business website. Use the business's own facts from the site files. Use H2 and H3 headings, short paragraphs and one clear call to action at the end that links to a page on the site. No made-up statistics, quotes or customer names." The user message holds the site summary (from `vb.config.json` meta and the text of `src/pages/Home.tsx` cut to 4,000 characters), the title or keyword or `topicHint`, the notes, the voice, and the existing titles to avoid.
   4. For autopilot posts whose slug starts with `draft-`, set the slug to `uniqueSlug(slugify(title), existing slugs)`.
   5. Cover: `generateImage(final, '16:9', prompt "Editorial photo for a blog post titled …, no text")` → `toWebp(1600)` → `public/blog/<slug>.webp`. A failed cover does not fail the post (no cover is set).
@@ -2160,7 +2078,7 @@ git commit -m "blog: autopilot that writes and publishes posts on a schedule wit
 - Create: `apps/web/src/server/blog.ts`
 - Create: `apps/web/src/app/api/projects/[projectId]/blog/posts/route.ts` (GET list, POST AI post), `apps/web/src/app/api/projects/[projectId]/blog/posts/manual/route.ts` (POST), `apps/web/src/app/api/blog-posts/[postId]/route.ts` (GET, PATCH, DELETE), `apps/web/src/app/api/blog-posts/[postId]/publish/route.ts` (POST `{ at?: string }`)
 - Create: `apps/web/src/app/(app)/p/[projectId]/blog/page.tsx`, `apps/web/src/app/(app)/p/[projectId]/blog/[postId]/page.tsx`, `apps/web/src/components/blog/{post-list,write-with-ai-dialog,post-editor,autopilot-card}.tsx`
-- Modify: the project navigation (P1) to add "Brand" and "Blog" tabs
+- Modify: the project navigation (P1) to add a "Blog" tab (the Brand tab comes from Phase 1.5)
 - Test: `apps/web/src/server/blog.test.ts`, `e2e/tests/phase6.spec.ts`
 
 **Interfaces:**
@@ -2214,7 +2132,7 @@ describe('blog server', () => {
 import { test, expect } from '@playwright/test';
 import { signUpAndVerify, createProjectFromPrompt, seedPreviewError } from './helpers';
 
-test('free fix, manual post in preview, brand kit', async ({ page }) => {
+test('free fix, manual post in preview, AI brand kit', async ({ page }) => {
   await signUpAndVerify(page);
   await createProjectFromPrompt(page, 'A bakery site');
   await seedPreviewError(page, 'ReferenceError: x is not defined');
@@ -2230,10 +2148,10 @@ test('free fix, manual post in preview, brand kit', async ({ page }) => {
   await page.goto(page.url() + '?previewPath=/blog/our-story');
   await expect(page.frameLocator('iframe[title="Preview"]').getByText('Draft')).toBeVisible();
   await page.goto('/brand');
-  await page.getByRole('button', { name: 'New brand' }).click();
+  await page.getByRole('button', { name: 'Generate with AI' }).click();
   await page.getByLabel('Business name').fill('Rise Bakery');
   await page.getByLabel('What do you do?').fill('Sourdough in Austin');
-  await page.getByRole('button', { name: 'Create brand (4 credits)' }).click();
+  await page.getByRole('button', { name: 'Generate brand (4 credits)' }).click();
   await expect(page.getByRole('img', { name: /Logo option/ })).toHaveCount(4, { timeout: 20_000 });
 });
 ```
@@ -2267,8 +2185,8 @@ git commit -m "web: blog pages, post editor, autopilot settings and phase 6 end-
   Expected: all green.
 - [ ] Run: `pnpm --filter @vb/e2e exec playwright test --trace off`
   Expected: every spec passes, including `phase6.spec.ts` and the Phase 1–5 specs.
-- [ ] Run: `pnpm --filter @vb/brand exec tsx scripts/mirror-fonts.ts` against the staging `vb-cdn` bucket, then `curl -sI https://cdn.virtuosobuild.com/fonts/playfair-display/700.woff2`
-  Expected: `200` with `content-type: font/woff2`.
-- [ ] Manual (staging, real fal.ai and Anthropic keys): make a brand kit, apply it, ask the agent for "a hero photo of fresh bread", write one AI post, schedule it 10 minutes out, publish the site. Expected: four logos, the theme colors and fonts on the live site, a WebP hero under `/images/`, the post live at `/blog/<slug>` with its cover after the scheduled time, and a "Your post … is live" email.
+- [ ] Run: `pnpm --filter @vb/design exec tsx scripts/mirror-fonts.ts` against the staging `vb-cdn` bucket, then `curl -sI https://cdn.virtuosobuild.com/fonts/playfair-display/700.woff2` and `curl -sI https://cdn.virtuosobuild.com/fonts/playfair-display.css`
+  Expected: `200` with `content-type: font/woff2`, then `200` with `content-type: text/css`.
+- [ ] Manual (staging, real fal.ai and Anthropic keys): generate an AI brand kit, apply it, ask the agent for "a hero photo of fresh bread", write one AI post, schedule it 10 minutes out, publish the site. Expected: four logos, the theme colors and fonts (loaded from `cdn.virtuosobuild.com`) on the live site, a WebP hero under `/images/`, the post live at `/blog/<slug>` with its cover after the scheduled time, and a "Your post … is live" email.
 - [ ] Manual: on a Free workspace, trigger three fixes, then a fourth. Expected: the fourth opens the "Free fixes used up for today" dialog with "Send as a normal message (1 credit)".
 - [ ] Check `/admin/economics` shows "Free fixes" and "AI actions" sections, and that action margins at 30 days are at or above 55% (spec goal 4) before turning on autopilot for all paid plans (spec 25.12).

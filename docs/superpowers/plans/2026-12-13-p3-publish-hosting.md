@@ -481,6 +481,7 @@ git commit -m "feat(bundler): add production mode and worker build image with al
   - `contentTypeFor(path: string): string` — html, js (`text/javascript; charset=utf-8`), css, json, svg, png, jpg/jpeg, gif, webp, avif, ico, woff, woff2, txt, xml, map; anything else `application/octet-stream`.
   - `cacheControlFor(path: string): string` — rules from Global Constraints.
   - `uploadDeploy(cf: Cf, prefix: string, out: { html: string; assets: Record<string, Uint8Array> }): Promise<number>` — uploads `index.html` plus every asset, 8 at a time. Returns the file count.
+  - Binary `public/` files (Phase 1.5, spec 26.4): `BundleOutput.assets` already holds them as bytes, decoded from their `base64:` project content by `collectPublicAssets`, with the `public/` prefix removed (`public/logo.png` → `logo.png`). Upload them as they are, never as text. `contentTypeFor` must give `image/png`, `image/jpeg`, `image/webp`, `image/svg+xml` and `image/x-icon` for them.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -500,6 +501,12 @@ it.each([
   ['index.html', 'no-cache'], ['about/index.html', 'no-cache'],
   ['assets/main-AB12.js', 'public, max-age=31536000, immutable'], ['robots.txt', 'public, max-age=3600'],
 ])('cacheControlFor(%s)', (p, v) => expect(cacheControlFor(p)).toBe(v));
+it.each([['logo.png', 'image/png'], ['images/a.jpg', 'image/jpeg'], ['images/a.webp', 'image/webp'], ['logo.svg', 'image/svg+xml'], ['favicon.ico', 'image/x-icon']])('contentTypeFor(%s)', (p, v) => expect(contentTypeFor(p)).toBe(v));
+it('uploads binary public files as bytes', async () => {
+  const bodies: Record<string, unknown> = {}; const cf = { r2: { putObject: async (k: string, b: unknown) => { bodies[k] = b; } } } as unknown as Cf;
+  await uploadDeploy(cf, 'sites/s/d', { html: '<html></html>', assets: { 'logo.png': new Uint8Array([137, 80, 78, 71]) } });
+  expect(bodies['sites/s/d/logo.png']).toEqual(new Uint8Array([137, 80, 78, 71]));
+});
 it('uploads index and assets under prefix', async () => {
   const puts: string[] = []; const cf = { r2: { putObject: async (k: string) => { puts.push(k); } } } as unknown as Cf;
   const n = await uploadDeploy(cf, 'sites/s/d', { html: '<html></html>', assets: { 'assets/a.js': new Uint8Array([1]) } });
@@ -991,7 +998,7 @@ git commit -m "feat(site-router): serve published sites from R2 by host with sta
 **Interfaces:**
 - Produces:
   - `BADGE_HTML: string` (verbatim from spec 12.2, with `{{host}}` still in place)
-  - `FREE_CSP: string` (verbatim from spec 12.2)
+  - `FREE_CSP: string` (verbatim from spec 12.2). Its `style-src` includes `https://fonts.googleapis.com` and its `font-src *` covers `fonts.gstatic.com`, so Phase 1.5 brand fonts load on free sites.
   - `finalizeHtml(res: Response, entry: HostEntry, host: string, req: Request, env: Env, ctx: ExecutionContext): Response` — for `plan === 'free'`: runs `HTMLRewriter` with `on('body', { element(el) { el.append(badge, { html: true }) } })`, where `badge = BADGE_HTML.replace('{{host}}', encodeURIComponent(host))`, and sets `content-security-policy: FREE_CSP`. For every plan, on a 200 HTML response it calls `ctx.waitUntil(Promise.resolve(env.VISITS.writeDataPoint({ blobs: [entry.siteId, String(req.cf?.country ?? 'XX')], indexes: [entry.siteId] })))`. It never throws when `writeDataPoint` fails.
 
 - [ ] **Step 1: Write the failing tests**
@@ -1005,6 +1012,7 @@ it('injects the badge once and sets CSP on free plan', async () => {
   expect(html).toContain('report?host=free1.vbsite.test');
   expect(html.indexOf('vb-badge')).toBeLessThan(html.indexOf('</body>'));
   expect(r.headers.get('content-security-policy')).toBe(FREE_CSP);
+  expect(FREE_CSP).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
 });
 it('does not inject badge or CSP on paid plans', async () => {
   await putHost('pro1.vbsite.test', { plan: 'pro' });

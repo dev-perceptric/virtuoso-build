@@ -865,7 +865,7 @@ git commit -m "web: github app install and repo linking (pro and up)"
   - `export type GitHubFactory = { forInstallation(installationId: number): Promise<GitHubRepoApi> }` (`client.ts`, built on `@octokit/app` installation Octokit)
   - `export function exportToGitHub(gh: GitHubRepoApi, args: { repoFullName: string; files: FileMap; message: string }): Promise<{ commitSha: string }>`
     1. `getRef(owner, repo, 'heads/main')`. If `null` (empty repo, GitHub answers 409/404) → `putFileContents(…, 'README.md', '# <repo>\n', 'Initialize repository')` and use its `commitSha` as parent.
-    2. Create one blob per file (concurrency 8, base64 content).
+    2. Create one blob per file (concurrency 8, base64 content). Text files are base64-encoded from UTF-8. Binary `public/` files (Phase 1.5) already hold base64 after the `base64:` prefix: strip the prefix and send the rest as is, so GitHub gets the real image bytes (`encoding: 'base64'`).
     3. `createTree` with **no** `base_tree` — the tree mirrors the project exactly.
     4. `createCommit(message, tree, [parentSha])`, then `updateRef('heads/main', sha)` (non-force).
   - Job `github.export` data `{ projectId: string; requestedBy: string }`: loads `github_links` (missing → fail job), checks the workspace plan with `assertCan(plan, { kind: 'githubExport' })` again, loads current files, calls `exportToGitHub` with message `"VirtuosoBuild export <versionId>"`, sets `last_export_sha`, `last_export_at`. Uses `singletonKey: projectId` so two exports never overlap.
@@ -903,6 +903,13 @@ describe('exportToGitHub', () => {
     expect(log).toContain('tree index.html,src/App.tsx');
     expect(log).toContain('commit tree1 <- init');
     expect(log.at(-1)).toBe('ref heads/main=c1');
+  });
+  it('sends binary files as their own base64 bytes', async () => {
+    const sent: string[] = [];
+    const { api } = fakeRepo('old');
+    api.createBlob = async (_o, _r, b64) => { sent.push(b64); return 'b'; };
+    await exportToGitHub(api, { repoFullName: 'me/site', files: { 'public/logo.png': 'base64:iVBORw0K' }, message: 'm' });
+    expect(sent).toEqual(['iVBORw0K']);
   });
   it('commits on top of existing history', async () => {
     const { api, log } = fakeRepo('old');

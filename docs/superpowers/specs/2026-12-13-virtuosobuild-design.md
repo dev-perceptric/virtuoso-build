@@ -23,7 +23,7 @@ We take the best moves from two leaders:
 | Code export held for higher plans | Template gallery that brings in traffic |
 | Cheap model for cheap tiers to protect margin | Click-to-edit visual editor |
 
-From Phase 6 on, VirtuosoBuild also runs the business around the site: brand, blog, SEO and AI search, launch posts, a growth agent, A/B tests, store, bookings, payments, a business account, company formation and an agency mode. Section 25 covers these.
+Every site starts from the user's brand: style preset, colors, fonts and logo (Phase 1.5, section 26). From Phase 6 on, VirtuosoBuild also runs the business around the site: brand, blog, SEO and AI search, launch posts, a growth agent, A/B tests, store, bookings, payments, a business account, company formation and an agency mode. Section 25 covers these.
 
 ### 1.1 Goals
 
@@ -139,7 +139,7 @@ Free workspaces get a `monthly` bucket of 30 at signup and every 30 days after. 
 ## 4. Main user flows
 
 1. **Sign up:** email + password or Google. Turnstile check. Disposable email domains blocked. Email verification required before the first AI message. A personal workspace on the Free plan is created.
-2. **Create project:** the user types a prompt on the dashboard. We create a project from the template, then start the first agent run with that prompt.
+2. **Create project:** the user types a prompt on the dashboard, then sets the brand in the "Your brand" sheet (style preset, colors, fonts, logo) or lets us pick (Phase 1.5, section 26). We create a project from the template with the brand applied, then start the first agent run with that prompt.
 3. **Build loop:** the user chats. Each message starts an agent run that streams text and file changes. Every finished run creates a project version. The preview rebuilds in the browser after each file change.
 4. **Fix errors:** if the preview throws an error, a "Fix it" button sends the error text as a new message (normal credit cost until Phase 6; from Phase 6 fixes are free up to a daily cap, section 25.7).
 5. **Undo:** the version list lets the user restore any earlier version (free).
@@ -313,7 +313,7 @@ export type AgentEvent =
 
 export type AgentToolName =
   | 'list_files' | 'read_file' | 'write_file' | 'edit_file' | 'delete_file'
-  | 'add_dependency' | 'set_site_meta' | 'define_entity';
+  | 'add_dependency' | 'set_site_meta' | 'define_entity' | 'set_theme';
 
 export const agentEventSchema: z.ZodType<AgentEvent>;
 
@@ -508,6 +508,8 @@ src/App.tsx              routes
 src/index.css            @import "tailwindcss"; theme tokens
 src/lib/utils.ts         cn()
 src/lib/vb.ts            export const vb = createClient({ appId: __VB_APP_ID__, baseUrl: __VB_DATA_URL__ }) (Phase 4)
+src/theme.css            brand tokens, generated (Phase 1.5, section 26.4)
+src/components/brand/Logo.tsx, src/components/sections/*.tsx   (Phase 1.5)
 src/components/ui/*.tsx  shadcn/ui: button, card, input, label, textarea, dialog, dropdown-menu, tabs, badge, avatar, separator, sheet, sonner, select, checkbox, switch, table, skeleton
 src/pages/Home.tsx
 ```
@@ -554,6 +556,7 @@ Pinned exact versions, chosen at Phase 1 start: `react`, `react-dom`, `react-rou
 | `add_dependency` | `{ name }` | Adds a name from `OPTIONAL_DEPENDENCIES` to `package.json` |
 | `set_site_meta` | `{ title, description, favicon_emoji }` | Updates `vb.config.json` meta |
 | `define_entity` | `{ name, fields, rules }` (Phase 4) | Writes `entities/<Name>.json` and marks the project as `app` |
+| `set_theme` | `{ presetId, primary, fonts, radius }` (Phase 1.5) | Rewrites `src/theme.css` and font links from the brand tokens (section 26.5) |
 
 ### 10.4 System prompt contents (outline, final text in `packages/agent-core/src/prompt/`)
 
@@ -592,7 +595,7 @@ Pinned exact versions, chosen at Phase 1 start: `react`, `react-dom`, `react-rou
 - Bindings: `SITES` (R2 `vb-sites`), `HOSTS` (KV), `VISITS` (Analytics Engine dataset `vb_visits`).
 - Request flow: look up `HOSTS.get(hostname)`. Missing → 404 page. Status `blocked` → "This site was taken down" page (451). `held` → "Under review" page. `sleeping` → "This site is asleep" page with a link for the owner.
 - Path to key: `/assets/*` direct; anything else without an extension → `index.html` (SPA fallback, or the prerendered `route/index.html` when present in Phase 5).
-- For `plan === 'free'` HTML: inject the badge with `HTMLRewriter` before `</body>`, and set `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; font-src * data:; connect-src 'self' https://data.virtuosobuild.com; form-action 'self'; frame-ancestors 'none'`.
+- For `plan === 'free'` HTML: inject the badge with `HTMLRewriter` before `</body>`, and set `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src * data: blob:; font-src * data:; connect-src 'self' https://data.virtuosobuild.com; form-action 'self'; frame-ancestors 'none'`.
 - Every HTML response writes one Analytics Engine point: `blobs: [siteId, country]`, `indexes: [siteId]`.
 
 Badge HTML (exact):
@@ -845,6 +848,7 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 |---|---|---|---|
 | P0 Foundation | `2026-12-13-p0-foundation.md` | Monorepo, CI, DB, auth, workspaces, app shell, Render blueprint | 1 week |
 | P1 Builder core | `2026-12-13-p1-builder-core.md` | Projects, file versions, template, bundler, preview, agent loop, chat UI, version restore | 3 weeks |
+| P1.5 Design system and brand | `2026-12-13-p1-5-design-system-brand.md` | Style presets, brand tokens, section library, brand step at project start, Brand tab, workspace brands, `set_theme`, design checks, binary `public/` files | 1.5 weeks |
 | P2 Credits and billing | `2026-12-13-p2-credits-billing.md` | Plans, credit buckets, gating, Stripe, top-ups, code editor gating, usage + economics pages, spend alarm | 1.5 weeks |
 | P3 Publish, hosting, safety | `2026-12-13-p3-publish-hosting.md` | Build job, R2, site router, subdomains, badge, CSP, scans, reports, moderation, custom domains, sleeping sites, signup checks | 2.5 weeks |
 | P4 App backend | `2026-12-13-p4-app-backend.md` | Entities, data API, app-user auth, SDK, files, AI and email integrations, agent app mode | 3 weeks |
@@ -921,17 +925,28 @@ The phase plans had to settle these points. They are part of the spec now.
 - The site router adds a third Analytics Engine blob, `visitorHash` (`sha256(ip + userAgent + day + VISITOR_SALT)`), for unique visitor counts.
 - The preview overlay protocol adds `vb:hover`, `vb:inspect`, `vb:inspect-exit` and `vb:flash`. The frame reads its allowed parent origin from a `data-parent-origin` attribute set at upload time.
 
+**Phase 1.5**
+- `@vb/shared` adds `STYLE_PRESET_IDS`, `hexColorSchema`, `brandPaletteSchema`, `brandFontsSchema`, `designTokensSchema`, `brandInputSchema`, `designWarningSchema` and the `DesignWarning` type (moved here from `@vb/design` so `AgentEvent` can use it; `@vb/design` re-exports it). `AgentEvent` adds `{ type: 'design.warnings'; runId: string; warnings: DesignWarning[] }`. `agent_runs` adds `design_warnings jsonb null`; the next run of the project gets them in a `<design_warnings>` block (at most 20). `RunInput` adds `designWarnings?`.
+- Binary project files move here from Phase 6: `BINARY_PREFIX`, `encodeBinary`, `decodeBinary`, `isBinaryContent`, `binaryByteLength`, `checkFileSizes` in `@vb/project-fs`, and `PATH_RULES.maxBinaryFileChars` (1,000,000) and `maxBinaryProjectChars` (15,000,000). `WorkingTree` text limits skip binary files. `read_file` on a binary file returns `(binary file, N bytes)`; `write_file` and `edit_file` refuse binary content.
+- `BRAND_MANAGED_PATHS` (`src/theme.css`, `public/logo.svg|png|webp`) are refused by `validatePath(…, 'write')` with a reason that names `set_theme`.
+- Logo uploads are at most 700 KB so the `base64:` form fits the binary file limit (this replaces "1 MB" in 26.1). SVG logos pass `sanitizeSvg` (in `@vb/design`) and are stored as plain text in `public/logo.svg`; PNG and WebP are checked by magic bytes.
+- `src/theme.css` starts with `/* vb-tokens <JSON> */`; `readBrand` reads the tokens from that line. `index.html` holds font links between `<!-- vb-fonts -->` and `<!-- /vb-fonts -->`.
+- `@vb/design` also exports `FONT_FAMILIES`, `fontStack`, `normalizeHex`, `readableOn`, `mixHex`, `sanitizeSvg`, `LOGO_COMPONENT_SOURCE` and `INDEX_CSS_BRAND_BLOCK` (the template uses the same two strings). `applyBrand` upgrades Phase 1 projects by adding the theme import, the `@theme inline` block and `Logo.tsx` when they are missing.
+- `@vb/bundler` adds `collectPublicAssets` (every file under `public/`, text or binary). Preview: `.json` imports load as JSON, the `vb-fonts` block is placed at the start of the preview HTML, and `previewCompileCss` inlines local `@import "./x.css"` from `src/index.css`. `vb:render` adds `publicAssets: Record<string, { type: string; b64: string }>`; the frame maps those paths to blob URLs with a `MutationObserver`.
+- Template tokens map to Tailwind names `bg-primary` and the other shadcn color names, `rounded-brand`, `rounded-button`, `shadow-brand`, `font-heading`, `font-body` and `py-section`. The template `button.tsx` sets `data-slot="button"` and `data-variant`.
+- `TOOLS` appends `set_theme` last in Phase 1.5. `SYSTEM_PROMPT_VERSION` becomes `p1.5-2026-12-13`.
+- `apps/web`: `guessBusinessName` (`features/brand/guess-name.ts`), `defaultBrand`, `validateBrandInput`, `resolveBrand`, `setProjectBrand` and the brand kit functions live in `apps/web/src/server/brand.ts`. `BadRequestError` (400) joins `http.ts` if Phase 0 did not add it. `seedBrandKit(db, { workspaceId, tokens, projectId?, presetId?, name? })` joins `@vb/db/testing`.
+
 **Phase 6**
 - `ContentFrontmatter` adds `draft?: boolean`. Draft files show in preview and never ship in production builds, routes or sitemaps.
-- `credit_actions` adds `cost_usd_micros bigint default 0` and `created_at`. `brand_kits` adds `logo_options jsonb default '[]'` (the 4 logo asset IDs).
+- `credit_actions` adds `cost_usd_micros bigint default 0` and `created_at`. `brand_kits` (from Phase 1.5) adds `logo_asset_id` and `logo_options jsonb default '[]'` (the 4 logo asset IDs). AI kits fill the Phase 1.5 `tokens` column (`DesignTokens`, preset picked by the model) and are applied with `applyBrand`. The `brandKits` limit counts only saved workspace brands (`project_id is null`); per-project brands from the brand step never count.
 - `@vb/billing` adds `chargeAction`, `refundAction` (no-op when already refunded), `finishAction` (stores real cost), `useFreeFix` and `releaseFreeFix`. Action credits count toward the Free daily cap. The spend alarm and economics page include action cost; economics rows gain `mode`.
 - `PlanCheck` adds `{ kind: 'feature'; feature }`, `{ kind: 'brandKitCount'; current }`, `{ kind: 'seoPageCount'; current; adding }`, `{ kind: 'blogAutopilot'; postsThisMonth }`, `{ kind: 'abTestCount'; current }`, `{ kind: 'clientWorkspaceCount'; current }`. `PLAN_ORDER` ends with `agency`; checkout does not sell `agency` until Phase 9.
-- `@vb/project-fs` adds `commitFiles` (applies changes on top of the latest version under a row lock). Agent runs save through it, so a run never drops files a job committed while it was running. Binary files (`base64:` prefix) are allowed only under `public/`, 1,000,000 characters each and 15,000,000 per project (`PATH_RULES.maxBinaryFileChars`, `maxBinaryProjectChars`).
+- `@vb/project-fs` adds `commitFiles` (applies changes on top of the latest version under a row lock). Agent runs save through it, so a run never drops files a job committed while it was running. Binary `public/` files come from Phase 1.5; Phase 6 adds no binary rules.
 - Fix runs: build errors are read from `deploys.error` on the server (the client sends only `deployId`); preview error text is cut to 2,000 characters, stack to 4,000, note to 200. Fix runs cannot call `add_dependency`, `define_entity` or `generate_image`. A fix run that fails with no changes gives the free fix back.
 - `RunInput` adds `mode?`, `maxTurns?` and `hostTools?` (`generateImage`). `generate_image` is the last entry in `TOOLS`, writes only `public/images/*.webp`, charges `image.draft`, and is offered only in `build` runs. `SYSTEM_PROMPT_VERSION` becomes `p6-2026-12-13`.
 - `@vb/agent-core` exports `runStructured` (one forced strict tool call, zod-checked) for worker jobs.
-- The preview `vb:render` message adds `publicAssets`; the frame maps those paths to blob URLs.
-- Fonts are mirrored to `vb-cdn` at `fonts/<slug>/<weight>.woff2` and loaded with inline `@font-face` rules (the free CSP already allows `font-src *`).
+- Fonts are mirrored to `vb-cdn` at `fonts/<slug>/<weight>.woff2` plus `fonts/<slug>.css`. `@vb/design` `fontLinks(fonts, opts?)` and `applyBrand(files, brand, opts?)` take an optional `fontBaseUrl`; with it, sites link the CDN CSS in place of Google Fonts. `RunInput.fontBaseUrl` passes it to `set_theme`. Web, agent and worker set it to `PUBLIC_CDN_URL + '/fonts'` (the agent gets `PUBLIC_CDN_URL` in this phase). The Phase 3 CSP allowance for Google Fonts stays for older sites.
 - `readRoutes` adds content routes (`/blog`, `/blog/<slug>`, `/<page slug>`), capped at 2,050 on top of the 50 config routes. Each content route gets its own title and description.
 - `queueDeployForSite` lives in `@vb/cloudflare` and is shared by publishing and `content.publish`.
 - Autopilot posts start with slug `draft-<id>` and get their real slug from the written title.
@@ -1096,8 +1111,7 @@ export type CreditAction =
 
 // AgentToolName adds 'generate_image' (Phase 6). It is in TOOLS from Phase 6 on.
 
-export type BrandPalette = { primary: string; secondary: string; accent: string; background: string; foreground: string; muted: string }; // hex
-export type BrandFonts = { heading: string; body: string }; // Google Fonts family names from FONT_PAIRS
+// BrandPalette, BrandFonts and DesignTokens come from Phase 1.5 (section 26.3).
 export type ContentFrontmatter = {
   title: string; description: string; slug: string; date: string /* ISO */; cover?: string;
   tags?: string[]; kind: 'post' | 'page'; schema?: 'Article' | 'Service' | 'LocalBusiness' | 'Product' | 'FAQPage';
@@ -1118,7 +1132,7 @@ export type GrowthProposal = {
 |---|---|---|
 | `@vb/secrets` | P6 | `encryptSecret(plain, key)`, `decryptSecret(blob, key)` (AES-256-GCM, base64 `iv.tag.data`) |
 | `@vb/media` | P6 | fal.ai client, `generateImage`, `generateVideo`, `generateLogoSet`, R2 upload of results |
-| `@vb/brand` | P6 | `FONT_PAIRS`, palette rules (WCAG AA checks), `brandToFiles(kit)` writes theme tokens into `src/index.css` and fonts into `index.html` |
+| `@vb/design` | P1.5 | Presets, `FONT_PAIRS`, contrast rules, `applyBrand`, design checks (section 26.3). Phase 6 adds `copyFontsToCdn` and uses `applyBrand` for AI brands |
 | `@vb/content` | P6 | frontmatter parse and write, `listContent(files)`, `postFile(...)`, slug rules |
 | `@vb/seo` | P7 | DataForSEO client, page set generator, audit rules, JSON-LD builders, `buildLlmsTxt` |
 | `@vb/growth` | P7 | Capybaroar client, growth report builder, experiment stats (two-proportion z-test) |
@@ -1133,8 +1147,8 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 
 `schema/workspaces.ts`: `workspaces` adds `agency_id text null → agencies.id`, `wholesale_plan text null`. `user.role` adds `'designer'`.
 
-`schema/brand.ts` (P6):
-- `brand_kits`: `id`, `workspace_id`, `project_id null`, `name`, `palette jsonb` (`BrandPalette`), `fonts jsonb` (`BrandFonts`), `logo_asset_id null`, `voice text` (tone notes, max 600 chars), `status` (`'generating' | 'ready' | 'failed'`), `updated_at`.
+`schema/brand.ts` (created in P1.5, section 26.6; P6 adds to it):
+- `brand_kits`: P6 adds `logo_asset_id null` and `logo_options jsonb default '[]'`, and fills `voice` (tone notes, max 600 chars).
 - `media_assets`: `id`, `workspace_id`, `project_id null`, `kind` (`'image' | 'video' | 'logo'`), `quality` (`'draft' | 'final'`), `prompt text`, `model text`, `status` (`'queued' | 'ready' | 'failed'`), `r2_key null`, `content_type null`, `width int null`, `height int null`, `duration_ms int null`, `fal_request_id null`, `cost_usd_micros bigint default 0`, `credits_charged int`, `error null`.
 - `credit_actions`: `id`, `workspace_id`, `action` (`CreditAction`), `credits int`, `status` (`'charged' | 'refunded'`), `ref_table text`, `ref_id text`. One row per charged action. Ledger `ref_id` points here.
 
@@ -1182,7 +1196,7 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 ### 25.7 Phase 6: brand, media, content, free fixes
 
 - **Free bug fixes.** The preview error bar and a failed deploy build show "Fix it (free)". `POST /v1/projects/:projectId/runs` takes `{ mode: 'fix', error: { message, stack, source: 'preview' | 'build' }, note? }`. The agent service checks `useFreeFix(redis, workspaceId, plan)` (Redis key `fix:{workspaceId}:{yyyy-mm-dd}`, limit `freeFixesPerDay`, throws `LimitError('fix_limit')`) and charges 0 credits. The prompt is built from the error text, plus an optional user note up to 200 characters. A fix run uses the project's tier with `maxTurns: 12`, and the system prompt gets a fix block: change only what is needed to fix the error, add no features. Over the cap, "Fix it" falls back to a normal paid message. Economics page and spend alarm show fix runs as their own row.
-- **Brand builder.** `/p/[projectId]/brand` and `/brand` (workspace). The user gives a business name, a one-line description and a style word. Job `brand.generate` (4 credits): Haiku writes 4 logo prompts, the palette and voice notes as strict JSON; `generateLogoSet` makes 4 `flux-pro` logos; `FONT_PAIRS` picks a pair. The user picks one logo and can edit colors. "Apply to site" calls `brandToFiles(kit)`, which writes theme tokens, fonts and `public/logo.png`, and saves a version with `source: 'user'`.
+- **Brand builder.** `/p/[projectId]/brand` and `/brand` (workspace). The user gives a business name, a one-line description and a style word. Job `brand.generate` (4 credits): Haiku writes 4 logo prompts, the palette and voice notes as strict JSON; `generateLogoSet` makes 4 `flux-pro` logos; `FONT_PAIRS` picks a pair. The user picks one logo and can edit colors. The result is a normal Phase 1.5 brand kit. "Apply to site" calls `applyBrand` (section 26.3) and saves a version with `source: 'user'`. The no-AI brand step from Phase 1.5 stays free on every plan.
 - **Images and video.** Media panel in the editor: prompt, size, quality. Job `media.generate` calls fal.ai through the queue API and stores results in R2 bucket `vb-cdn` under `media/<workspaceId>/<assetId>.<ext>`, served at `cdn.virtuosobuild.com`. Video is Pro and up. The agent gets tool `generate_image` `{ prompt, aspect: '1:1' | '16:9' | '4:5', path }`: it charges `image.draft`, waits up to 30 s, and writes the image into `public/` as a binary file (`file_blobs` stores base64 content with a `base64:` prefix; the bundler copies it as an asset).
 - **Blog builder.** Template adds `src/vb/content.tsx` (`usePosts()`, `usePost(slug)`, `<Markdown>`) and routes `/blog` and `/blog/:slug`, fed by the virtual module `virtual:vb/content` that `@vb/bundler` builds from `content/**/*.md` in both preview and production. Production prerender adds every post and page route, and `routes.json` lists them. "Write a post" (6 credits) runs job `blog.write`: Sonnet writes markdown from a title or keyword, `image.final` makes the cover, and the post is saved as a draft file in a new version (`source: 'content'`). Scheduled posts publish through job `content.publish`, which deploys the site if it is live. Autopilot (cron `blog.autopilot`, hourly) writes `posts_per_month` posts spread across the month, each charged 6 credits, and stops at `blogAutopilotPostsPerMonth` or when credits run out (email to owner).
 
@@ -1238,3 +1252,110 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 - P7 and P8 can run in parallel with two teams. P8 needs Stripe Connect approval for the platform before it starts.
 - P9 money features need Stripe Treasury and Issuing approval. Apply when P8 starts. If approval is late, ship P9 without Money.
 - Re-run the margin check (goal 4) with action credits included before turning on autopilot and growth reports for all paid plans.
+
+---
+
+## 26. Design system and brand kit (Phase 1.5)
+
+Every generated site is built on the user's brand from the first message. Phase 1.5 ships right after Phase 1, before credits and publishing. It uses no AI and costs no credits on any plan.
+
+### 26.1 What the user sees
+
+1. **Brand step at project start.** After the user types a prompt on the dashboard, a "Your brand" sheet opens before the first run:
+   - business name (filled from the prompt's first proper noun when there is one)
+   - style: a grid of 12 style presets, each a live thumbnail of the same sample page
+   - main color (the rest of the palette is worked out from it and the preset)
+   - font pair (from `FONT_PAIRS`)
+   - logo upload (SVG, PNG or WebP, at most 700 KB), or a text logo made from the name. An uploaded logo suggests a main color from its pixels.
+   - "Use a saved brand" (workspace brand kits)
+   - "Pick for me": `suggestPreset(prompt)` matches keywords to a preset, no AI call
+2. The project is created from the template with the brand applied, then the first run starts. The agent sees the brand in a `<brand>` block.
+3. **Brand tab in the editor.** The user can change preset, colors, fonts, radius and logo at any time. The preview updates live. Saving creates a version with `source: 'user'`. Free, like visual edits.
+4. **Workspace brands** at `/brand`: save a brand kit once, use it on every new project. "Save as brand" on the Brand tab saves the current project's brand.
+
+### 26.2 Style presets
+
+12 presets in `packages/design/src/presets.ts`: `clean`, `bold`, `luxury`, `playful`, `tech`, `organic`, `editorial`, `brutal`, `warm`, `corporate`, `midnight`, `retro`. Each sets every field of `DesignTokens`. Every preset passes WCAG AA contrast for body text and buttons in light and dark mode (tested).
+
+### 26.3 Shared names
+
+```ts
+// @vb/shared (moved here from section 25.4, Phase 1.5 adds them)
+export type BrandPalette = { primary: string; secondary: string; accent: string; background: string; foreground: string; muted: string }; // hex
+export type BrandFonts = { heading: string; body: string }; // family names from FONT_PAIRS
+export type StylePresetId =
+  | 'clean' | 'bold' | 'luxury' | 'playful' | 'tech' | 'organic'
+  | 'editorial' | 'brutal' | 'warm' | 'corporate' | 'midnight' | 'retro';
+export type DesignTokens = {
+  palette: BrandPalette; darkPalette: BrandPalette;
+  fonts: BrandFonts;
+  radius: 'none' | 'sm' | 'md' | 'lg' | 'full';
+  shadow: 'none' | 'soft' | 'hard';
+  density: 'compact' | 'normal' | 'airy';
+  buttonStyle: 'solid' | 'outline' | 'pill';
+  headingCase: 'normal' | 'upper';
+};
+export type BrandInput = {
+  name: string; presetId: StylePresetId; tokens: DesignTokens;
+  logo: { kind: 'text' } | { kind: 'svg' | 'png' | 'webp'; content: string /* 'base64:' file content */ };
+};
+// AgentToolName adds 'set_theme' (Phase 1.5).
+
+// @vb/design (new package, Phase 1.5; depends on @vb/shared only, runs in browser and Node)
+export const STYLE_PRESETS: Record<StylePresetId, { id: StylePresetId; name: string; description: string; tokens: DesignTokens }>;
+export const FONT_PAIRS: { id: string; heading: string; body: string; weights: number[]; mood: string }[]; // 16 pairs
+export function contrastRatio(fg: string, bg: string): number;
+export function fixPalette(p: BrandPalette): BrandPalette;            // nudges lightness until AA passes
+export function derivePalette(primary: string, presetId: StylePresetId): { palette: BrandPalette; darkPalette: BrandPalette };
+export function suggestPreset(prompt: string): StylePresetId;          // keyword table, default 'clean'
+export function extractPalette(pixels: Uint8ClampedArray): string[];   // RGBA in, up to 5 hex colors out (k-means, 8 iterations)
+export function tokensToCss(tokens: DesignTokens): string;             // contents of src/theme.css
+export function fontLinks(fonts: BrandFonts): string;                  // <link> tags for index.html
+export function applyBrand(files: FileMap, brand: BrandInput): FileMap; // writes theme.css, index.html fonts, public/logo.*, vb.config.json brand
+export function readBrand(files: FileMap): BrandInput | null;
+export function checkDesignRules(files: FileMap): DesignWarning[];
+export type DesignWarning = { path: string; line: number; rule: 'raw_color' | 'arbitrary_color' | 'inline_font' | 'missing_alt'; text: string };
+```
+
+### 26.4 Template changes (section 9.1)
+
+```
+src/theme.css                   generated by tokensToCss: CSS variables for light and dark, radius, shadow, spacing scale, fonts
+src/index.css                   @import "tailwindcss"; @import "./theme.css"; @theme inline maps tokens to Tailwind names
+                                (bg-primary, text-foreground, bg-muted, rounded-brand, shadow-brand, font-heading, font-body)
+src/components/brand/Logo.tsx   reads vb.config.json brand; shows /logo.* or the text logo
+src/components/sections/        Navbar, Hero (variant: centered | split | image), LogoCloud, Features (variant: grid | alternating),
+                                Stats, Testimonials, Pricing, FAQ, CTA, Contact, Footer. All styled only with tokens.
+public/logo.svg|png|webp        when the brand has an image logo
+vb.config.json                  adds "brand": { "name", "presetId", "logo": "/logo.png" | null }
+```
+
+- `src/theme.css` and `public/logo.*` are read-only to `write_file`, `edit_file` and `delete_file`. Only `set_theme` and the Brand tab change them.
+- shadcn/ui components in `src/components/ui` use the token names, so they follow the brand.
+- Binary files: project files under `public/` may hold binary content stored as `base64:<data>` in `file_blobs` (one file at most 1,000,000 characters, all binary files together at most 15,000,000). The bundler copies them to `BundleOutput.assets`. The preview frame serves them as blob URLs. This moves from Phase 6 to Phase 1.5. Phase 3 upload and Phase 5 GitHub export handle binary assets.
+- Fonts load from Google Fonts until Phase 6 copies them to our CDN. Until then the free-site CSP (Phase 3) allows `fonts.googleapis.com` for styles and `fonts.gstatic.com` for fonts.
+
+### 26.5 Agent changes
+
+- New tool `set_theme` `{ presetId: StylePresetId | null, primary: string | null, fonts: { heading: string; body: string } | null, radius: DesignTokens['radius'] | null }`. It rebuilds tokens with `derivePalette` and `fixPalette` and rewrites `src/theme.css` and the font links. Null fields keep their current value.
+- The first user message gets a `<brand>` block after `<project>`: name, preset, palette hex values, fonts, radius, button style, and the list of section components.
+- System prompt design rules (section 10.4 item 3) add: use token classes only (`bg-primary`, `text-foreground` and the rest); never hex colors, `rgb()` or arbitrary color classes like `bg-[#123456]`; start pages from `src/components/sections`; use the `Logo` component in headers and footers; only change the theme with `set_theme` when the user asks for a new look.
+- After each run, `checkDesignRules` runs on changed files. Warnings show under the run in the chat, and the next run gets them in a `<design_warnings>` block. They never block a version.
+
+### 26.6 Data model (`schema/brand.ts`, created in Phase 1.5)
+
+- `brand_kits`: `id`, `workspace_id`, `project_id null` (null = a saved workspace brand), `name`, `preset_id`, `tokens jsonb` (`DesignTokens`), `logo_kind` (`'text' | 'svg' | 'png' | 'webp'`), `logo_blob_hash text null → file_blobs.hash`, `voice text not null default ''`, `status text not null default 'ready'` (`'generating' | 'ready' | 'failed'`), `updated_at`.
+- Phase 6 adds `logo_asset_id null` and `logo_options jsonb default '[]'` for AI logos, and fills `voice`.
+
+### 26.7 Routes
+
+- `GET /api/brand/presets` → presets with thumbnail sample data (static, cached).
+- `POST /api/projects` gains optional `brand: BrandInput | { brandKitId: string }`. Without it, the project gets `suggestPreset(prompt)` and a text logo.
+- `PUT /api/projects/:projectId/brand` `{ brand: BrandInput }` → applies the brand and saves a version.
+- `GET /api/brand-kits`, `POST /api/brand-kits`, `PATCH /api/brand-kits/:id`, `DELETE /api/brand-kits/:id` for workspace brands. The per-plan count limit (`brandKits`) starts in Phase 6.
+
+### 26.8 Phase 1.5 exit check
+
+- A new project from every preset renders in the preview with the right fonts, colors and logo, in light and dark mode.
+- The 20-prompt quality check from Phase 1 runs again with brands on. At least 18 of 20 results have zero `raw_color` warnings.
+- Changing the preset on the Brand tab restyles an existing generated site with no agent run.
