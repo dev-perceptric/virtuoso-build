@@ -12,7 +12,13 @@ Build in this order. Each phase ends with working, tested software.
 | P3 | `2026-12-13-p3-publish-hosting.md` | 19 | Publishing, site hosting on Cloudflare, badge, scam checks, reports, moderation, custom domains, sleeping free sites |
 | P4 | `2026-12-13-p4-app-backend.md` | 18 | Built-in backend for apps: login, data, files, AI and email calls, `@vb/sdk` |
 | P5 | `2026-12-13-p5-editor-growth.md` | 16 | Click-to-edit, GitHub export, templates gallery, SEO prerender, site analytics |
+| P6 | `2026-12-13-p6-brand-media-content.md` | 21 | Free bug fixes, action credits, brand builder, AI images and video, blog builder and autopilot |
+| P7 | `2026-12-13-p7-seo-launch-growth.md` | 25 | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing |
+| P8 | `2026-12-13-p8-commerce.md` | 20 | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings |
+| P9 | `2026-12-13-p9-agency-services.md` | 19 | Agency plan, client workspaces, white label, client billing, handover, human finish, company formation, Money |
 
-Private beta after P3. Public launch after P4.
+Private beta after P3. Public launch after P4. P6 starts right after launch. P7 and P8 can run in parallel. P9 needs P8.
+
+Phases 6–9 turn VirtuosoBuild into a business in a box (spec section 25).
 
 Shared test seed helpers for every phase live in `@vb/db/testing` (spec 21.1).

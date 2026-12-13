@@ -23,6 +23,8 @@ We take the best moves from two leaders:
 | Code export held for higher plans | Template gallery that brings in traffic |
 | Cheap model for cheap tiers to protect margin | Click-to-edit visual editor |
 
+From Phase 6 on, VirtuosoBuild also runs the business around the site: brand, blog, SEO and AI search, launch posts, a growth agent, A/B tests, store, bookings, payments, a business account, company formation and an agency mode. Section 25 covers these.
+
 ### 1.1 Goals
 
 1. A new user gets from signup to a working, published site in under 10 minutes.
@@ -104,6 +106,8 @@ All numbers live in `packages/billing/src/plans.ts` and nowhere else.
 
 Visual (click-to-edit) changes are free on every plan and cost no credits.
 
+Phase 6 adds the `agency` plan values and the new limits to `plans.ts` (section 25.2). Checkout starts selling `agency` in Phase 9.
+
 Top-up: 100 credits for $10, one-time Stripe Checkout, never expire. Starter and up only.
 
 ### 3.2 Model tiers and credit cost
@@ -137,7 +141,7 @@ Free workspaces get a `monthly` bucket of 30 at signup and every 30 days after. 
 1. **Sign up:** email + password or Google. Turnstile check. Disposable email domains blocked. Email verification required before the first AI message. A personal workspace on the Free plan is created.
 2. **Create project:** the user types a prompt on the dashboard. We create a project from the template, then start the first agent run with that prompt.
 3. **Build loop:** the user chats. Each message starts an agent run that streams text and file changes. Every finished run creates a project version. The preview rebuilds in the browser after each file change.
-4. **Fix errors:** if the preview throws an error, a "Fix it" button sends the error text as a new message (normal credit cost).
+4. **Fix errors:** if the preview throws an error, a "Fix it" button sends the error text as a new message (normal credit cost until Phase 6; from Phase 6 fixes are free up to a daily cap, section 25.7).
 5. **Undo:** the version list lets the user restore any earlier version (free).
 6. **Publish:** the user picks a subdomain, then clicks Publish. A build job bundles, scans and uploads the site. The site goes live at `name.vbsite.app`.
 7. **Upgrade:** hitting a limit opens an upgrade dialog that names the limit and the plan that removes it. Checkout is Stripe hosted.
@@ -773,7 +777,7 @@ Previews load the SDK from `https://cdn.virtuosobuild.com/sdk/v1/index.js` throu
 
 ## 19. Later (not planned yet)
 
-MCP server for outside agents, two-way GitHub sync, separate dev/live data per app, Stripe payments inside user apps, team roles beyond owner/editor, localization add-on, A/B testing, password-protected sites, a creator marketplace for paid templates.
+MCP server for outside agents, two-way GitHub sync, separate dev/live data per app, team roles beyond owner/editor, localization add-on, password-protected sites, a creator marketplace for paid templates, physical Money cards and Money outside the US, subscriptions sold inside user stores. (Payments inside user apps and A/B testing moved to Phases 8 and 7.)
 
 ---
 
@@ -845,10 +849,15 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 | P3 Publish, hosting, safety | `2026-12-13-p3-publish-hosting.md` | Build job, R2, site router, subdomains, badge, CSP, scans, reports, moderation, custom domains, sleeping sites, signup checks | 2.5 weeks |
 | P4 App backend | `2026-12-13-p4-app-backend.md` | Entities, data API, app-user auth, SDK, files, AI and email integrations, agent app mode | 3 weeks |
 | P5 Editor and growth | `2026-12-13-p5-editor-growth.md` | Visual editor, GitHub export, templates gallery, prerender + sitemap, site analytics | 3 weeks |
+| P6 Brand, media, content | `2026-12-13-p6-brand-media-content.md` | Free bug fixes, action credits, brand builder, AI images and video, blog builder and autopilot | 3 weeks |
+| P7 SEO, launch, growth | `2026-12-13-p7-seo-launch-growth.md` | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing | 3.5 weeks |
+| P8 Commerce | `2026-12-13-p8-commerce.md` | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings, SDK commerce calls | 4 weeks |
+| P9 Agency and business services | `2026-12-13-p9-agency-services.md` | Agency plan, client workspaces, white label, client billing, handover, human finish, formation referral, Money | 4 weeks |
 
 - **Private beta** (invite list, real payments on): after P3.
 - **Public launch:** after P4, once the economics page shows margin at or above goal 4 for two weeks of beta use.
 - P5 ships in pieces after launch.
+- P6 starts right after launch. P7 and P8 can run in parallel. P9 needs P8's Stripe Connect work.
 
 ---
 
@@ -912,3 +921,320 @@ The phase plans had to settle these points. They are part of the spec now.
 - The site router adds a third Analytics Engine blob, `visitorHash` (`sha256(ip + userAgent + day + VISITOR_SALT)`), for unique visitor counts.
 - The preview overlay protocol adds `vb:hover`, `vb:inspect`, `vb:inspect-exit` and `vb:flash`. The frame reads its allowed parent origin from a `data-parent-origin` attribute set at upload time.
 
+**Phase 6**
+- `ContentFrontmatter` adds `draft?: boolean`. Draft files show in preview and never ship in production builds, routes or sitemaps.
+- `credit_actions` adds `cost_usd_micros bigint default 0` and `created_at`. `brand_kits` adds `logo_options jsonb default '[]'` (the 4 logo asset IDs).
+- `@vb/billing` adds `chargeAction`, `refundAction` (no-op when already refunded), `finishAction` (stores real cost), `useFreeFix` and `releaseFreeFix`. Action credits count toward the Free daily cap. The spend alarm and economics page include action cost; economics rows gain `mode`.
+- `PlanCheck` adds `{ kind: 'feature'; feature }`, `{ kind: 'brandKitCount'; current }`, `{ kind: 'seoPageCount'; current; adding }`, `{ kind: 'blogAutopilot'; postsThisMonth }`, `{ kind: 'abTestCount'; current }`, `{ kind: 'clientWorkspaceCount'; current }`. `PLAN_ORDER` ends with `agency`; checkout does not sell `agency` until Phase 9.
+- `@vb/project-fs` adds `commitFiles` (applies changes on top of the latest version under a row lock). Agent runs save through it, so a run never drops files a job committed while it was running. Binary files (`base64:` prefix) are allowed only under `public/`, 1,000,000 characters each and 15,000,000 per project (`PATH_RULES.maxBinaryFileChars`, `maxBinaryProjectChars`).
+- Fix runs: build errors are read from `deploys.error` on the server (the client sends only `deployId`); preview error text is cut to 2,000 characters, stack to 4,000, note to 200. Fix runs cannot call `add_dependency`, `define_entity` or `generate_image`. A fix run that fails with no changes gives the free fix back.
+- `RunInput` adds `mode?`, `maxTurns?` and `hostTools?` (`generateImage`). `generate_image` is the last entry in `TOOLS`, writes only `public/images/*.webp`, charges `image.draft`, and is offered only in `build` runs. `SYSTEM_PROMPT_VERSION` becomes `p6-2026-12-13`.
+- `@vb/agent-core` exports `runStructured` (one forced strict tool call, zod-checked) for worker jobs.
+- The preview `vb:render` message adds `publicAssets`; the frame maps those paths to blob URLs.
+- Fonts are mirrored to `vb-cdn` at `fonts/<slug>/<weight>.woff2` and loaded with inline `@font-face` rules (the free CSP already allows `font-src *`).
+- `readRoutes` adds content routes (`/blog`, `/blog/<slug>`, `/<page slug>`), capped at 2,050 on top of the 50 config routes. Each content route gets its own title and description.
+- `queueDeployForSite` lives in `@vb/cloudflare` and is shared by publishing and `content.publish`.
+- Autopilot posts start with slug `draft-<id>` and get their real slug from the written title.
+- `FAL_MODE` (`live` or `fake`, never `fake` in production) for agent and worker.
+
+**Phase 7**
+- Phase 7 adds no `PlanCheck` kinds. It uses Phase 6's `seoPageCount`, `abTestCount` and `feature` checks and Phase 6's action helpers `chargeAction(db, { workspaceId, plan, action, refTable, refId }) → { actionId, credits }` and `refundAction(db, actionId)`.
+- `vb.config.json.business` is checked by `vbBusinessSchema` / `readBusiness` in `@vb/shared`. `SeoIssue`, `SeoIssueCode` and `SeoPattern` also live in `@vb/shared`.
+- `seo_page_sets` adds `error text null`. `experiments` adds `b_version_id`, and `b_deploy_id` is null until the variant build is queued.
+- `deploys` adds `purpose text not null default 'publish'` (`'publish' | 'variant'`) and the status `'ready'` (built and uploaded, not live). A variant deploy never calls `activateDeploy`. `hostEntryFor` takes an optional 4th argument, the running experiment.
+- `routes.json` adds `assetBytes`. Each deploy also writes `llms.json`; the site router builds `/llms.txt` per host from it with `buildLlmsTxt`. JSON-LD written at build time uses the literal `{{origin}}`, which the router replaces per host. The router adds a canonical link when a page has none.
+- `@vb/cloudflare` adds `r2.getText(key)`, `analytics.experimentStats`, `analytics.weekSummary` and `analytics.goalCounts`.
+- Site router Analytics Engine points: `vb_visits` blobs are `[siteId, country, visitorHash, variant, experimentId, path]`; `vb_events` blobs are `[siteId, experimentId, variant, goal, visitorHash]`. Binding `EVENTS`. The router injects `/_vb/t.js` into every live HTML page. During an experiment, HTML is served with `cache-control: no-store`.
+- Republishing a site stops its running experiment.
+- Agent runs started from a growth proposal use `mode: 'growth'` and are charged like `build` runs.
+- The spend alarm and economics page include `growth_reports.cost_usd_micros`.
+- Capybaroar API paths in the Phase 7 plan are assumed and must be checked against Capybaroar's docs before Task 15.
+
+**Phase 8 (commerce)**
+- New table `store_settings` (`project_id` PK, `currency` default `'usd'`, `shipping_cents`, `free_shipping_over_cents null`, `ship_countries text[]` default `{US}`, `next_order_number`, `support_email null`). Shipping is one flat rate per store in v1.
+- Stripe sends commerce events through two endpoints at the same URL `/api/stripe/connect-webhook`: the Connect endpoint (`STRIPE_CONNECT_WEBHOOK_SECRET`, `account.updated`) and a platform endpoint (`STRIPE_COMMERCE_WEBHOOK_SECRET`, checkout, refund and invoice events). Every commerce Checkout Session has `metadata.vb_kind` (`'order' | 'booking'`), `vb_ref`, `vb_project`. The Phase 2 webhook ignores sessions that have `vb_kind`.
+- `Mailer.send` accepts `attachments` (`{ filename, content /* base64 */, contentType }[]`) and `replyTo`. `@vb/cloudflare` `r2.presignGet(bucket, key, expiresSec, downloadName)` gives 24-hour digital download links.
+- Hosted pages on `virtuosobuild.com`: `/o/[orderId]?token=` (order status) and `/b/[bookingId]?t=` (manage or cancel a booking), so emails work even when the user's site has no such page.
+- Store and booking data API routes are public and never send the app-user token. Success and cancel URLs must use the request `Origin`, which must be one of the project's own hosts or `preview.vbsite.app`.
+- The agent's first message gets a `<commerce>` block right after `<project>` (products, services, payment links, ready state). `staticScan` adds rule `fake_checkout` (high).
+- Phase 8 uses Phase 6's `{ kind: 'feature'; feature: FeatureFlag }` check. Seed helpers `seedConnectAccount`, `seedStore`, `seedBookingService` (and `migrateFresh` if missing) join `@vb/db/testing`.
+
+**Phase 9 (agency and business services)**
+- Phase 9 uses Phase 6's `{ kind: 'clientWorkspaceCount'; current: number }` check (→ `client_workspace_limit`). `parseLookupKey` also returns `{ kind: 'wholesale'; plan }` and `{ kind: 'finish'; package }`. `WHOLESALE_PRICE_CENTS` (`starter` 750, `pro` 1950, `business` 4450) lives in `@vb/billing`.
+- Wholesale seats go on a separate monthly subscription (`metadata.vb_kind = 'wholesale'`), so yearly agency plans work. `agencies` adds `wholesale_subscription_id text null` and `app_domain_updated_at timestamptz null`. The Stripe webhook ignores wholesale subscriptions when it sets a workspace plan and reads the plan from the item whose lookup key is a plan key. `WebhookDeps` gains optional `onPlanChanged` and `onFinishPaid` hooks.
+- `finish_orders.status` adds `'pending_payment'`. The row is made when checkout starts and becomes `paid` on `checkout.session.completed` (`metadata.kind = 'finish'`).
+- Agency access to client workspaces (role `editor`) and designer access to a project (while a `finish_orders` row is `assigned`, `in_progress` or `review`) are computed by `@vb/agency` (`resolveWorkspaceRole`, `canAccessProject`). Neither writes `workspace_members` rows. `getProjectForUser` and the agent service use `canAccessProject`.
+- `requireWorkspace(user)` reads cookie `vb_ws` (set by `POST /api/workspaces/switch`) and falls back to the personal workspace when the user cannot open it.
+- White label: `resolveWhiteLabel` checks the request host (active agency domain only), then cookie `vb_wl` (set by `/a/<agency workspace slug>`), then the current workspace's `agency_id`. Branding applies only while the agency workspace is on the `agency` plan. `Mailer.send` takes optional `fromName`; `createMailer` takes an optional `fetchImpl`. `createAuth` takes optional `trustedOrigins`, fed with active agency domains (Redis cache `wl:origins`, 60 s).
+- New env var `RENDER_WEB_HOSTNAME` (the CNAME target shown for agency editor domains). Test-only flags `VB_FAKE_STRIPE` and `VB_FAKE_RENDER` are refused in production.
+- When an agency's subscription is deleted, its client workspaces run `downgradeToFree` and lose `wholesale_plan`, but keep `agency_id` so the agency can still hand them over.
+- Seed helpers added to `@vb/db/testing`: `seedAgency`, `seedClientWorkspace`, `seedDesigner`, `seedFinishOrder`.
+
+---
+
+## 25. Business suite and growth (Phases 6–9)
+
+From Phase 6 on, VirtuosoBuild becomes a business in a box. A user gets a brand, a site or app, content, search traffic, a launch, a store, bookings, payments, a business bank account and help forming the company, all in one place. Pitch: **"Other AI builders make you a site. VirtuosoBuild gets it customers."**
+
+| Feature | Phase | Built on |
+|---|---|---|
+| Free bug fixes | P6 | Agent run `mode: 'fix'` |
+| AI brand builder (logo, colors, fonts, voice) | P6 | fal.ai + Claude Haiku 5.5 |
+| AI images and video in the editor | P6 | fal.ai |
+| AI blog builder and blog autopilot | P6 | Claude Sonnet 5.5 + `content/` files |
+| SEO with real keyword data | P7 | DataForSEO |
+| Programmatic pages (service, city, comparison) | P7 | `content/pages/` files |
+| GEO (AI search visibility) | P7 | `llms.txt`, JSON-LD, Claude + Gemini answer checks |
+| SEO audit on every deploy | P7 | Worker job `seo.audit` |
+| Launch kit (social launch posts) | P7 | Capybaroar API |
+| Growth agent (weekly report and fixes) | P7 | Worker cron + Claude Sonnet 5.5 |
+| A/B testing | P7 | Site router traffic split |
+| Payments (payment links, invoices, checkout) | P8 | Stripe Connect Express |
+| Store (own, print on demand, dropshipping) | P8 | Stripe Connect + Printful + CJdropshipping |
+| Bookings | P8 | Data API + Resend reminders |
+| Agency mode (client workspaces, white label, client billing, handover) | P9 | New `agency` plan + Stripe Connect |
+| Human finish (designer polish add-on) | P9 | Stripe Checkout + designer queue |
+| Business formation | P9 | Partner referral (doola) |
+| Money (business account and cards, US only) | P9 | Stripe Financial Accounts + Stripe Issuing |
+
+### 25.1 New decisions
+
+| ID | Decision | Default | Other options |
+|---|---|---|---|
+| D21 | Image and video models | fal.ai: `fal-ai/flux/schnell` (draft images), `fal-ai/flux-pro/v1.1` (final images, logos), `fal-ai/kling-video/v2.1/standard/image-to-video` (5 s video) | Replicate |
+| D22 | Keyword and SERP data | DataForSEO (Keywords Data + SERP + Labs APIs) | Semrush API, Ahrefs API |
+| D23 | Social posting for the launch kit | Capybaroar API (sister product), one Capybaroar brand per workspace | Metricool, Ayrshare |
+| D24 | Payments inside user sites and apps | Stripe Connect Express accounts, destination charges with `application_fee_amount` | Stripe Standard accounts, Lemon Squeezy |
+| D25 | Print on demand | Printful API (OAuth per workspace) | Printify |
+| D26 | Dropshipping | CJdropshipping API (API key per workspace) | AliExpress DS |
+| D27 | Business formation partner | doola referral link with our partner code | Stripe Atlas, Northwest |
+| D28 | Money (business account, cards) | Stripe Financial Accounts + Stripe Issuing on the connected account, US only, behind `MONEY_ENABLED` | Unit, Column |
+| D29 | Agency custom editor domain | Render custom domains API on the `apps/web` service | Cloudflare for SaaS in front of Render |
+| D30 | Second engine for GEO checks | Gemini (`gemini-2.5-flash`) next to Claude Haiku 5.5 | OpenAI |
+| D31 | Stored third-party tokens | AES-256-GCM with `SECRETS_ENCRYPTION_KEY` in `@vb/secrets` | KMS |
+
+### 25.2 Plans: the `agency` plan and new limits
+
+`PlanId` becomes `'free' | 'starter' | 'pro' | 'business' | 'agency'`. Agency limits for the rows already in table 3.1:
+
+| Limit (table 3.1 row) | Agency |
+|---|---|
+| Price, billed monthly / yearly (USD/mo) | 199 / 166 |
+| Monthly credits | 6,000 |
+| Model tiers | `fast`, `smart`, `max` |
+| Projects | unlimited |
+| Published sites | 150 |
+| Custom domains | 1 per site |
+| Badge | no |
+| Bandwidth per month | 1,000 GB |
+| Editors per workspace | 25 |
+| App records | 2,000,000 |
+| App file storage | 300 GB |
+| Integration calls per month | 150,000 |
+| Code edit, GitHub export, top-ups | yes |
+| Sites sleep, restricted CSP | no |
+
+New `PlanLimits` fields (added to `packages/billing/src/plans.ts`):
+
+| Field | Free | Starter | Pro | Business | Agency |
+|---|---|---|---|---|---|
+| `freeFixesPerDay` | 3 | 20 | 50 | 100 | 300 |
+| `brandKits` (`null` = unlimited) | 1 | 3 | null | null | null |
+| `mediaVideo` | no | no | yes | yes | yes |
+| `seoTools` (keywords, audits, GEO) | no | yes | yes | yes | yes |
+| `seoPagesPerSite` | 0 | 25 | 200 | 1,000 | 1,000 |
+| `blogAutopilotPostsPerMonth` | 0 | 4 | 12 | 30 | 100 |
+| `launchKit` | no | yes | yes | yes | yes |
+| `growthAgent` | no | no | yes | yes | yes |
+| `abTests` (running at once) | 0 | 0 | 3 | 10 | 25 |
+| `commerce` (payments, store) | no | yes | yes | yes | yes |
+| `bookings` | no | yes | yes | yes | yes |
+| `platformFeeBps` (our cut of each sale) | — (locked) | 200 | 100 | 50 | 50 |
+| `money` | no | yes | yes | yes | yes |
+| `humanFinish` | no | yes | yes | yes | yes |
+| `whiteLabel` | no | no | no | no | yes |
+| `clientWorkspaces` | 0 | 0 | 0 | 0 | 50 |
+
+`platformFeeBps` is `null` on Free. Stripe lookup keys added in section 14: `agency_month`, `agency_year`, `wholesale_starter_month`, `wholesale_pro_month`, `wholesale_business_month`, `finish_polish`, `finish_full`.
+
+### 25.3 Credit costs for actions
+
+AI actions outside chat cost credits from the same buckets. Numbers live in `ACTION_CREDITS` in `packages/billing/src/actions.ts`.
+
+| `CreditAction` | Credits | What it covers | Expected raw cost |
+|---|---|---|---|
+| `brand.generate` | 4 | 4 logo options, palette, font pair, voice notes | about $0.20 |
+| `image.draft` | 1 | one `flux/schnell` image | about $0.003 |
+| `image.final` | 2 | one `flux-pro` image | about $0.05 |
+| `video.generate` | 25 | one 5 s image-to-video clip | about $0.50 |
+| `blog.post` | 6 | one SEO post (Sonnet) + one cover image | about $0.15 |
+| `seo.keywords` | 2 | one keyword research job (up to 100 ideas) | about $0.08 |
+| `seo.pages` | 5 | one batch of up to 25 programmatic pages (Haiku) | about $0.05 |
+| `geo.check` | 3 | one check of up to 10 questions on 2 engines | about $0.06 |
+| `launch.kit` | 5 | posts for up to 5 networks + 2 images | about $0.12 |
+
+Free (0 credits): fix runs (capped by `freeFixesPerDay`), the weekly growth report, SEO audits, A/B test results, booking reminders, order emails.
+
+`spendCredits` gains `reason: 'action'` with `refId` = the action row ID. `credit_ledger.reason` adds `'action'`. Refund rule: an action that fails before producing its output is refunded in full.
+
+### 25.4 New shared names (`@vb/shared`)
+
+```ts
+export type PlanId = 'free' | 'starter' | 'pro' | 'business' | 'agency';
+export type RunMode = 'build' | 'fix' | 'growth';
+export type FeatureFlag =
+  | 'mediaVideo' | 'seoTools' | 'launchKit' | 'growthAgent' | 'commerce'
+  | 'bookings' | 'money' | 'humanFinish' | 'whiteLabel';
+export type CreditAction =
+  | 'brand.generate' | 'image.draft' | 'image.final' | 'video.generate' | 'blog.post'
+  | 'seo.keywords' | 'seo.pages' | 'geo.check' | 'launch.kit';
+
+// LimitCode adds:
+//   'feature_locked' | 'fix_limit' | 'brand_kit_limit' | 'seo_page_limit'
+//   | 'blog_autopilot_limit' | 'ab_test_limit' | 'client_workspace_limit'
+// LimitError gains an optional 4th argument `feature?: FeatureFlag`, and ApiErrorBody.error gains `feature?: FeatureFlag`.
+
+// AgentToolName adds 'generate_image' (Phase 6). It is in TOOLS from Phase 6 on.
+
+export type BrandPalette = { primary: string; secondary: string; accent: string; background: string; foreground: string; muted: string }; // hex
+export type BrandFonts = { heading: string; body: string }; // Google Fonts family names from FONT_PAIRS
+export type ContentFrontmatter = {
+  title: string; description: string; slug: string; date: string /* ISO */; cover?: string;
+  tags?: string[]; kind: 'post' | 'page'; schema?: 'Article' | 'Service' | 'LocalBusiness' | 'Product' | 'FAQPage';
+};
+export type GrowthProposal = {
+  id: string; kind: 'copy' | 'seo' | 'content' | 'speed' | 'experiment' | 'launch';
+  title: string; why: string; prompt: string /* text for an agent run */; impact: 'low' | 'medium' | 'high';
+};
+```
+
+`JOBS` adds: `mediaGenerate: 'media.generate'`, `brandGenerate: 'brand.generate'`, `blogWrite: 'blog.write'`, `blogAutopilot: 'blog.autopilot'`, `contentPublish: 'content.publish'`, `seoKeywords: 'seo.keywords'`, `seoPages: 'seo.pages'`, `seoAudit: 'seo.audit'`, `geoCheck: 'geo.check'`, `launchSchedule: 'launch.schedule'`, `growthWeekly: 'growth.weekly'`, `experimentsDecide: 'experiments.decide'`, `commerceFulfill: 'commerce.fulfill'`, `commerceTracking: 'commerce.tracking'`, `bookingsRemind: 'bookings.remind'`, `agencyBillingSync: 'agency.billingSync'`, `finishSla: 'finish.sla'`.
+
+`PATH_RULES.writableRoots` adds `'content/'`. `VersionSource` adds `'content'` (blog and page publishing) and `'designer'` (human finish).
+
+### 25.5 New packages
+
+| Package | Phase | Holds |
+|---|---|---|
+| `@vb/secrets` | P6 | `encryptSecret(plain, key)`, `decryptSecret(blob, key)` (AES-256-GCM, base64 `iv.tag.data`) |
+| `@vb/media` | P6 | fal.ai client, `generateImage`, `generateVideo`, `generateLogoSet`, R2 upload of results |
+| `@vb/brand` | P6 | `FONT_PAIRS`, palette rules (WCAG AA checks), `brandToFiles(kit)` writes theme tokens into `src/index.css` and fonts into `index.html` |
+| `@vb/content` | P6 | frontmatter parse and write, `listContent(files)`, `postFile(...)`, slug rules |
+| `@vb/seo` | P7 | DataForSEO client, page set generator, audit rules, JSON-LD builders, `buildLlmsTxt` |
+| `@vb/growth` | P7 | Capybaroar client, growth report builder, experiment stats (two-proportion z-test) |
+| `@vb/commerce` | P8 | Stripe Connect helpers, Printful client, CJ client, order state machine, booking slot calculator |
+| `@vb/agency` | P9 | white label resolution, wholesale math, handover rules |
+
+Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb/db`, `@vb/billing` and `@vb/secrets` only. `@vb/bundler` depends on `@vb/content` for the content plugin.
+
+### 25.6 Data model additions
+
+`schema/agent.ts`: `agent_runs` adds `mode text not null default 'build'` (`RunMode`).
+
+`schema/workspaces.ts`: `workspaces` adds `agency_id text null → agencies.id`, `wholesale_plan text null`. `user.role` adds `'designer'`.
+
+`schema/brand.ts` (P6):
+- `brand_kits`: `id`, `workspace_id`, `project_id null`, `name`, `palette jsonb` (`BrandPalette`), `fonts jsonb` (`BrandFonts`), `logo_asset_id null`, `voice text` (tone notes, max 600 chars), `status` (`'generating' | 'ready' | 'failed'`), `updated_at`.
+- `media_assets`: `id`, `workspace_id`, `project_id null`, `kind` (`'image' | 'video' | 'logo'`), `quality` (`'draft' | 'final'`), `prompt text`, `model text`, `status` (`'queued' | 'ready' | 'failed'`), `r2_key null`, `content_type null`, `width int null`, `height int null`, `duration_ms int null`, `fal_request_id null`, `cost_usd_micros bigint default 0`, `credits_charged int`, `error null`.
+- `credit_actions`: `id`, `workspace_id`, `action` (`CreditAction`), `credits int`, `status` (`'charged' | 'refunded'`), `ref_table text`, `ref_id text`. One row per charged action. Ledger `ref_id` points here.
+
+`schema/content.ts` (P6):
+- `blog_posts`: `id`, `project_id`, `slug`, `title`, `description`, `keyword_id null`, `cover_asset_id null`, `status` (`'draft' | 'scheduled' | 'published' | 'failed'`), `publish_at null`, `published_at null`, `published_version_id null`, `source` (`'user' | 'ai' | 'autopilot'`), unique (`project_id`, `slug`). The post body lives in the project file `content/blog/<slug>.md`; this table holds the schedule and status.
+- `blog_settings`: `project_id primary key`, `autopilot bool default false`, `posts_per_month int`, `topics text[]`, `tone text`, `next_run_at timestamptz null`.
+
+`schema/seo.ts` (P7):
+- `seo_keywords`: `id`, `project_id`, `keyword`, `location_code int`, `language_code`, `search_volume int`, `difficulty int null`, `cpc_cents int null`, `intent text null`, `status` (`'idea' | 'targeted' | 'used'`), `fetched_at`, unique (`project_id`, `keyword`, `location_code`).
+- `seo_page_sets`: `id`, `project_id`, `pattern` (`'service_city' | 'service' | 'comparison' | 'custom'`), `variables jsonb` (`{ services: string[]; cities: string[]; competitors: string[] }`), `page_count int`, `status` (`'generating' | 'ready' | 'failed'`), `version_id null`.
+- `seo_audits`: `id`, `project_id`, `deploy_id`, `score int` (0–100), `issues jsonb` (`SeoIssue[]`).
+- `geo_checks`: `id`, `project_id`, `question text`, `engine` (`'claude' | 'gemini'`), `mentioned bool`, `cited bool`, `answer_excerpt text`, `checked_at`.
+- `search_console_links`: `project_id primary key`, `site_url`, `refresh_token_enc text`, `connected_at`.
+
+`schema/growth.ts` additions (P7):
+- `social_links`: `workspace_id primary key`, `capybaroar_brand_id`, `connected_channels jsonb`, `updated_at`.
+- `launch_campaigns`: `id`, `project_id`, `status` (`'draft' | 'scheduled' | 'posted' | 'failed'`), `posts jsonb` (`{ channelId, network, text, mediaAssetIds, scheduledAt }[]`), `capybaroar_post_ids jsonb null`, `credits_charged int`.
+- `growth_reports`: `id`, `project_id`, `week_start date`, `metrics jsonb`, `proposals jsonb` (`GrowthProposal[]`), `emailed_at null`, `cost_usd_micros bigint`, unique (`project_id`, `week_start`).
+- `experiments`: `id`, `site_id`, `name`, `status` (`'draft' | 'running' | 'stopped' | 'decided'`), `goal` (`'click' | 'form_submit' | 'purchase' | 'booking'`), `goal_selector text null`, `split_pct int` (share of visitors who see B, 10–90), `a_deploy_id`, `b_deploy_id`, `winner null` (`'a' | 'b'`), `started_at null`, `ended_at null`. At most one running experiment per site.
+
+`schema/commerce.ts` (P8):
+- `connect_accounts`: `workspace_id primary key`, `stripe_account_id unique`, `charges_enabled bool`, `payouts_enabled bool`, `details_submitted bool`, `country`, `default_currency`, `updated_at`.
+- `supplier_links`: `workspace_id`, `provider` (`'printful' | 'cj'`), `credentials_enc text`, `external_store_id null`, `connected_at`, PK (`workspace_id`, `provider`).
+- `products`: `id`, `project_id`, `slug`, `name`, `description`, `images jsonb` (`string[]` asset IDs or URLs), `price_cents`, `currency`, `compare_at_cents null`, `kind` (`'physical' | 'digital' | 'pod' | 'dropship'`), `source` (`'manual' | 'printful' | 'cj'`), `external_id null`, `inventory int null`, `digital_r2_key null`, `status` (`'draft' | 'active' | 'archived'`), unique (`project_id`, `slug`).
+- `product_variants`: `id`, `product_id`, `name`, `options jsonb`, `price_cents`, `sku null`, `external_variant_id null`, `inventory int null`.
+- `orders`: `id`, `project_id`, `number int` (per project, unique with `project_id`), `customer_email`, `customer_name`, `shipping_address jsonb null`, `status` (`'pending' | 'paid' | 'fulfilling' | 'shipped' | 'delivered' | 'canceled' | 'refunded'`), `subtotal_cents`, `shipping_cents`, `tax_cents`, `total_cents`, `platform_fee_cents`, `currency`, `stripe_checkout_session_id unique`, `stripe_payment_intent_id null`, `access_token_hash`, `paid_at null`.
+- `order_items`: `id`, `order_id`, `product_id`, `variant_id null`, `name`, `quantity`, `unit_price_cents`.
+- `fulfillments`: `id`, `order_id`, `provider` (`'printful' | 'cj' | 'manual' | 'digital'`), `external_order_id null`, `status` (`'pending' | 'submitted' | 'in_production' | 'shipped' | 'delivered' | 'failed'`), `carrier null`, `tracking_number null`, `tracking_url null`, `cost_cents null`, `error null`.
+- `payment_links`: `id`, `project_id null`, `workspace_id`, `title`, `amount_cents`, `currency`, `stripe_payment_link_id`, `url`, `active bool`.
+- `invoices`: `id`, `workspace_id`, `customer_email`, `customer_name`, `items jsonb`, `total_cents`, `currency`, `status` (`'draft' | 'open' | 'paid' | 'void'`), `stripe_invoice_id unique null`, `hosted_url null`, `due_date date`.
+- `booking_services`: `id`, `project_id`, `slug`, `name`, `description`, `duration_min`, `buffer_min default 0`, `price_cents default 0`, `deposit_cents default 0`, `location` (`'in_person' | 'video' | 'phone'`), `location_detail`, `active bool`, unique (`project_id`, `slug`).
+- `booking_hours`: `id`, `project_id`, `weekday int` (0 = Sunday), `start_min int`, `end_min int`, `timezone text`.
+- `booking_blackouts`: `id`, `project_id`, `starts_at`, `ends_at`, `reason null`.
+- `bookings`: `id`, `project_id`, `service_id`, `starts_at`, `ends_at`, `customer_email`, `customer_name`, `customer_phone null`, `notes null`, `status` (`'pending_payment' | 'confirmed' | 'canceled' | 'completed' | 'no_show'`), `stripe_checkout_session_id null`, `manage_token_hash`, `reminder_sent_at null`. Partial unique index on (`service_id`, `starts_at`) where `status in ('pending_payment', 'confirmed')`. Overlap is checked inside a transaction that locks the service row.
+
+`schema/agency.ts` (P9):
+- `agencies`: `id`, `workspace_id unique` (the agency's own workspace, plan `agency`), `brand_name`, `logo_r2_key null`, `primary_color`, `support_email`, `app_domain text unique null`, `app_domain_status` (`'none' | 'pending' | 'active' | 'failed'`), `render_domain_id null`, `stripe_account_id null` (for client billing).
+- `client_billing`: `workspace_id primary key` (client workspace), `agency_id`, `retail_price_cents`, `interval` (`'month' | 'year'`), `stripe_subscription_id null` (on the agency's connected account), `status`.
+- `handovers`: `id`, `agency_id`, `workspace_id`, `client_email`, `mode` (`'transfer' | 'shared'`), `token_hash`, `status` (`'pending' | 'accepted' | 'canceled' | 'expired'`), `expires_at`.
+- `finish_orders`: `id`, `workspace_id`, `project_id`, `package` (`'polish' | 'full'`), `price_cents`, `brief text`, `stripe_checkout_session_id unique`, `status` (`'paid' | 'assigned' | 'in_progress' | 'review' | 'done' | 'refunded'`), `designer_user_id null`, `due_at`, `delivered_version_id null`.
+- `formation_referrals`: `id`, `workspace_id`, `partner` (`'doola'`), `business_name`, `entity_type` (`'llc' | 'c_corp'`), `state`, `ref_code unique`, `status` (`'started' | 'clicked' | 'completed'`).
+- `money_accounts`: `workspace_id primary key`, `stripe_financial_account_id`, `status` (`'pending' | 'active' | 'restricted' | 'closed'`), `created_at`.
+- `money_cards`: `id`, `workspace_id`, `stripe_card_id unique`, `cardholder_name`, `last4`, `spending_limit_cents`, `status` (`'active' | 'inactive' | 'canceled'`).
+
+### 25.7 Phase 6: brand, media, content, free fixes
+
+- **Free bug fixes.** The preview error bar and a failed deploy build show "Fix it (free)". `POST /v1/projects/:projectId/runs` takes `{ mode: 'fix', error: { message, stack, source: 'preview' | 'build' }, note? }`. The agent service checks `useFreeFix(redis, workspaceId, plan)` (Redis key `fix:{workspaceId}:{yyyy-mm-dd}`, limit `freeFixesPerDay`, throws `LimitError('fix_limit')`) and charges 0 credits. The prompt is built from the error text, plus an optional user note up to 200 characters. A fix run uses the project's tier with `maxTurns: 12`, and the system prompt gets a fix block: change only what is needed to fix the error, add no features. Over the cap, "Fix it" falls back to a normal paid message. Economics page and spend alarm show fix runs as their own row.
+- **Brand builder.** `/p/[projectId]/brand` and `/brand` (workspace). The user gives a business name, a one-line description and a style word. Job `brand.generate` (4 credits): Haiku writes 4 logo prompts, the palette and voice notes as strict JSON; `generateLogoSet` makes 4 `flux-pro` logos; `FONT_PAIRS` picks a pair. The user picks one logo and can edit colors. "Apply to site" calls `brandToFiles(kit)`, which writes theme tokens, fonts and `public/logo.png`, and saves a version with `source: 'user'`.
+- **Images and video.** Media panel in the editor: prompt, size, quality. Job `media.generate` calls fal.ai through the queue API and stores results in R2 bucket `vb-cdn` under `media/<workspaceId>/<assetId>.<ext>`, served at `cdn.virtuosobuild.com`. Video is Pro and up. The agent gets tool `generate_image` `{ prompt, aspect: '1:1' | '16:9' | '4:5', path }`: it charges `image.draft`, waits up to 30 s, and writes the image into `public/` as a binary file (`file_blobs` stores base64 content with a `base64:` prefix; the bundler copies it as an asset).
+- **Blog builder.** Template adds `src/vb/content.tsx` (`usePosts()`, `usePost(slug)`, `<Markdown>`) and routes `/blog` and `/blog/:slug`, fed by the virtual module `virtual:vb/content` that `@vb/bundler` builds from `content/**/*.md` in both preview and production. Production prerender adds every post and page route, and `routes.json` lists them. "Write a post" (6 credits) runs job `blog.write`: Sonnet writes markdown from a title or keyword, `image.final` makes the cover, and the post is saved as a draft file in a new version (`source: 'content'`). Scheduled posts publish through job `content.publish`, which deploys the site if it is live. Autopilot (cron `blog.autopilot`, hourly) writes `posts_per_month` posts spread across the month, each charged 6 credits, and stops at `blogAutopilotPostsPerMonth` or when credits run out (email to owner).
+
+### 25.8 Phase 7: SEO, GEO, launch and growth
+
+- **Keywords.** `/p/[projectId]/seo`. "Find keywords" (2 credits) runs job `seo.keywords`: DataForSEO Labs `keyword_ideas` + `search_volume` for the site topic and location, stored in `seo_keywords`. The user marks keywords as targets. "Write a post for this keyword" hands off to `blog.write`.
+- **Programmatic pages.** The user picks a pattern and fills services, cities or competitors. `seo.pages` (5 credits per 25 pages) uses Haiku to write one unique page each into `content/pages/<slug>.md` with `kind: 'page'` and a `schema` type, in one new version. Count is limited by `seoPagesPerSite`. Each page must pass a uniqueness check (word-shingle overlap below 60% with every other page in the set) or it is rewritten once, then dropped.
+- **GEO.** Every production build writes `llms.txt` (site summary, key pages, posts) and JSON-LD from `vb.config.json.business` (new optional block: `name`, `type`, `address`, `phone`, `hours`, `priceRange`, `sameAs`) and from page frontmatter. The site router serves `/llms.txt` per host like `sitemap.xml`. "Check AI visibility" (3 credits) runs `geo.check`: up to 10 buyer questions are asked to Claude Haiku 5.5 (with web search tool) and Gemini; we record whether the business is named or the site is cited.
+- **SEO audit.** After each live deploy, free job `seo.audit` scores the built HTML (titles, descriptions, one `h1`, alt text, broken internal links, canonical, JSON-LD present, page weight, sitemap coverage). Score and issues show on the SEO page with a "Fix with AI" button (normal agent message).
+- **Launch kit.** `/p/[projectId]/launch`. The workspace connects social channels through a Capybaroar connect link (one Capybaroar brand per workspace, stored in `social_links`). "Make launch posts" (5 credits): Sonnet writes posts for each connected network within its character limit, plus 2 images. The user edits, then schedules; job `launch.schedule` creates the Capybaroar posts. Default schedule: day 0, day 2, day 7.
+- **Growth agent (Pro and up).** Cron `growth.weekly` (Mondays 14:00 UTC) builds `growth_reports` for every live site with at least one visit: 7-day views, uniques, top pages, top countries, conversion events, Search Console clicks and queries (if linked), latest audit, experiment status, GEO results. Sonnet turns that into up to 5 `GrowthProposal`s. Email to the owner with "Apply" links. Apply opens the editor with the proposal prompt filled in (normal credit cost) or starts the matching job. Report cost is capped at $0.40 per site per week.
+- **A/B testing (Pro and up).** The user duplicates the current version, edits variant B, picks a goal and split, and starts the test. `HostEntry` gains `experiment?: { id: string; bPrefix: string; splitPct: number }`. The site router assigns a variant with cookie `vb_xp_<id>` (30 days), serves files from the matching prefix, and logs the variant as Analytics Engine blob 4. Published sites load `/_vb/t.js` (served by the router) which posts goal events to `/_vb/event`; the router writes them to dataset `vb_events` (`blobs: [siteId, experimentId, variant, goal]`). Cron `experiments.decide` (hourly) runs a two-proportion z-test; at p < 0.05 with at least 200 visitors per arm it marks the winner and emails the owner; "Ship winner" activates that deploy.
+
+### 25.9 Phase 8: payments, store, bookings
+
+- **Stripe Connect.** `/settings/payments` starts Express onboarding (`accounts.create` type `express`, then `accountLinks.create`). `POST /api/stripe/connect-webhook` (secret `STRIPE_CONNECT_WEBHOOK_SECRET`, idempotent through `stripe_events`) handles `account.updated`, `checkout.session.completed`, `checkout.session.expired`, `charge.refunded`, `invoice.paid`, `invoice.voided`. Charges are destination charges on our platform account with `transfer_data.destination` and `application_fee_amount = round(total × platformFeeBps / 10,000)`.
+- **Payment links and invoices.** Dashboard pages create Stripe Payment Links and Stripe Invoices on behalf of the connected account. The agent can place a payment link button in a site.
+- **Store.** `/p/[projectId]/store`: products, variants, orders. Sources: manual (physical or digital), Printful (OAuth; import sync products and variants), CJ (API key; search catalog, import with a markup the user sets). Data API routes, all under `/v1/apps/:appId/store`: `GET /products`, `GET /products/:slug`, `POST /checkout` `{ items: { productId, variantId?, quantity }[], successPath, cancelPath }` → `{ url }` (Stripe Checkout with shipping address collection for physical items), `GET /orders/:id?token=`. On `checkout.session.completed` the order becomes `paid`, the customer and owner get emails, and job `commerce.fulfill` sends POD and dropship items to Printful (`POST /orders`, confirmed) or CJ (`createOrderV2`). Digital items get a signed R2 download link (24 h). Printful webhooks (`POST /api/webhooks/printful`) and cron `commerce.tracking` (hourly, CJ) update `fulfillments` and send shipping emails.
+- **Bookings.** `/p/[projectId]/bookings`: services, weekly hours, blackouts, calendar list. Data API routes under `/v1/apps/:appId/bookings`: `GET /services`, `GET /slots?serviceId&from&to` (computed by `computeSlots` from hours, blackouts, existing bookings, buffer, 2-hour minimum notice, 60-day window), `POST /` `{ serviceId, startsAt, name, email, phone?, notes? }` → confirmed, or `pending_payment` with a Checkout URL when the service has a price or deposit, `POST /:id/cancel` with the manage token. Confirmation email has an `.ics` file. Cron `bookings.remind` (every 15 minutes) sends a reminder 24 hours before. Pending payments expire after 30 minutes.
+- **SDK.** `@vb/sdk` adds `vb.store.products()`, `vb.store.product(slug)`, `vb.store.checkout(...)`, `vb.store.order(id, token)`, `vb.bookings.services()`, `vb.bookings.slots(...)`, `vb.bookings.book(...)`, `vb.bookings.cancel(id, token)`. The system prompt gets a commerce section; the agent builds store and booking UIs with these calls.
+- **Safety.** `staticScan` gains rule `fake_checkout` (card fields next to a store). Free sites cannot use commerce (plan lock), so the free CSP is unchanged.
+
+### 25.10 Phase 9: agency, human finish, formation, money
+
+- **Agency plan and client workspaces.** An `agency` workspace gets an `agencies` row. Agencies create client workspaces (up to `clientWorkspaces`) from `/agency/clients`, each with `agency_id` set and a `wholesale_plan` (`starter`, `pro` or `business`). The client workspace gets that plan's limits. The agency pays wholesale at 50% of list monthly price: job `agency.billingSync` keeps one subscription item per wholesale plan on the agency's Stripe subscription with quantity = number of client workspaces on that plan. Agency members can open every client workspace.
+- **White label.** Agency settings: brand name, logo, color, support email, optional editor domain (`build.agency.com`, added through the Render custom domains API, polled until verified). On that domain, or on `virtuosobuild.com/a/<slug>`, `apps/web` resolves the agency (`resolveWhiteLabel(host)`) and swaps logo, name, colors and email sender name. Client sites never show our badge. Emails go from `EMAIL_FROM` with the agency name as display name.
+- **Client billing.** The agency connects Stripe (the same Express onboarding) and sets a retail price per client. We create the subscription on the agency's connected account with no platform fee. If the client stops paying, the agency is emailed; we never cut the client off on our side.
+- **Handover.** "Hand over to client" sends an invite link (7 days). `transfer` moves the workspace out of the agency (client picks their own plan at checkout; the agency loses access). `shared` keeps the agency as an editor and the client as owner.
+- **Human finish.** "Get a designer to polish this" on any paid plan: `polish` $149 (2 business days) or `full` $499 (5 business days), Stripe Checkout one-time. Paid orders appear in `/studio` for users with role `designer`. Claiming an order adds the designer as a temporary editor of the project until the order is done. The designer edits in the normal editor; "Deliver" creates a version with `source: 'designer'` and emails the owner. Cron `finish.sla` (hourly) alerts admins when an order is past `due_at`. Refunds are manual from admin.
+- **Business formation.** `/business/formation`: a short wizard (business name, LLC or C-corp, state). We save a `formation_referrals` row and send the user to the doola referral URL with our `ref_code`. A partner postback (`POST /api/partners/formation` with a shared secret) marks it `completed`. After that, the dashboard suggests the next steps: EIN, connect Stripe, open Money.
+- **Money (US only, `MONEY_ENABLED`).** Needs an active connected account. "Open business account" requests Stripe capabilities `treasury` and `card_issuing`, creates a Financial Account, and shows balance, transactions (live from Stripe), payouts from sales into it, and virtual cards (`issuing.cards.create`) with a monthly spending limit. Physical cards and anything outside the US are Later.
+
+### 25.11 Environment variables added
+
+| Name | Used by |
+|---|---|
+| `FAL_KEY` | worker, agent |
+| `SECRETS_ENCRYPTION_KEY` (32 bytes, base64) | web, worker, data-api |
+| `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | worker |
+| `GEMINI_API_KEY` | worker |
+| `GOOGLE_SC_CLIENT_ID`, `GOOGLE_SC_CLIENT_SECRET` | web, worker |
+| `CAPYBAROAR_API_URL`, `CAPYBAROAR_API_KEY` | web, worker |
+| `STRIPE_CONNECT_WEBHOOK_SECRET`, `STRIPE_COMMERCE_WEBHOOK_SECRET` | web |
+| `PRINTFUL_CLIENT_ID`, `PRINTFUL_CLIENT_SECRET`, `PRINTFUL_WEBHOOK_SECRET` | web, worker |
+| `RENDER_API_KEY`, `RENDER_WEB_SERVICE_ID`, `RENDER_WEB_HOSTNAME` | web, worker |
+| `FAL_MODE` (`live` or `fake`, never `fake` in production) | worker, agent |
+| `FORMATION_PARTNER_URL`, `FORMATION_PARTNER_SECRET` | web |
+| `MONEY_ENABLED` (`true` / `false`) | web |
+
+### 25.12 Phases 6–9 launch notes
+
+- P6 ships first because free bug fixes are the strongest selling point against Lovable and others. Put "Bug fixes are free" on the pricing page the day P6 lands.
+- P7 and P8 can run in parallel with two teams. P8 needs Stripe Connect approval for the platform before it starts.
+- P9 money features need Stripe Treasury and Issuing approval. Apply when P8 starts. If approval is late, ship P9 without Money.
+- Re-run the margin check (goal 4) with action credits included before turning on autopilot and growth reports for all paid plans.
