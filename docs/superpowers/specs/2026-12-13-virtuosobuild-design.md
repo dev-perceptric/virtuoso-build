@@ -857,11 +857,13 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 | P7 SEO, launch, growth | `2026-12-13-p7-seo-launch-growth.md` | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing | 3.5 weeks |
 | P8 Commerce | `2026-12-13-p8-commerce.md` | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings, SDK commerce calls | 4 weeks |
 | P9 Agency and business services | `2026-12-13-p9-agency-services.md` | Agency plan, client workspaces, white label, client billing, handover, human finish, formation referral, Money | 4 weeks |
+| P10 Automations and agents | `2026-12-18-p10-automations-agents.md` | Flows, agents, runs, connections, templates, webhooks, Build with AI (section 27) | 4 weeks |
 
 - **Private beta** (invite list, real payments on): after P3.
 - **Public launch:** after P4, once the economics page shows margin at or above goal 4 for two weeks of beta use.
 - P5 ships in pieces after launch.
 - P6 starts right after launch. P7 and P8 can run in parallel. P9 needs P8's Stripe Connect work.
+- P10 needs P4, P6 and P7. Its commerce triggers need P8. It can start once P8 is done, in parallel with P9.
 
 ---
 
@@ -1359,3 +1361,66 @@ vb.config.json                  adds "brand": { "name", "presetId", "logo": "/lo
 - A new project from every preset renders in the preview with the right fonts, colors and logo, in light and dark mode.
 - The 20-prompt quality check from Phase 1 runs again with brands on. At least 18 of 20 results have zero `raw_color` warnings.
 - Changing the preset on the Brand tab restyles an existing generated site with no agent run.
+
+---
+
+## 27. Automations and agents (Phase 10)
+
+Users build **flows** (a trigger, then steps) and **agents** (instructions plus tools) that run their business around the site: new records, paid orders, bookings, forms, schedules and webhooks lead to emails, Slack messages, HTTP calls, app record writes, social drafts and Claude answers. Plan: `plans/2026-12-18-p10-automations-agents.md`.
+
+The design borrows ideas from Activepieces (MIT parts only; nothing under its `packages/ee/` or `server/api/src/app/ee/` was read or used). No Activepieces code is copied.
+
+### 27.1 Decisions
+
+| ID | Decision | Default | Other options |
+|---|---|---|---|
+| D32 | Flow storage | One JSON graph per flow version (`automation_flow_versions.graph`), changed only through typed operations (`applyOperation`) shared by the browser and the server | One row per step |
+| D33 | Engine host | In-process in `apps/worker` as the pg-boss job `automation.run`; pauses are rows in `automation_waitpoints`; resume replays the graph and skips finished steps | A separate sandbox service |
+| D34 | Integrations | Written in TypeScript inside `@vb/automations` (`defineIntegration`). No installable integrations, no code steps, no OAuth2 connections in v1 | npm-installed pieces |
+| D35 | Webhook host | `apps/data-api` (`/v1/hooks/...`, `/v1/resume/...`) | A new service |
+| D36 | Agent runtime | Claude through `ModelClient`, `fast` or `smart` tier, integration actions as strict tools, optional `finish` tool for structured output | A third-party agent runtime |
+
+### 27.2 Plan limits
+
+New `PlanLimits` fields in `packages/billing/src/plans.ts`:
+
+| Field | Free | Starter | Pro | Business | Agency |
+|---|---|---|---|---|---|
+| `automationActiveFlows` | 2 | 10 | 50 | 200 | 500 |
+| `automationRunsPerMonth` | 100 | 2,000 | 20,000 | 100,000 | 300,000 |
+| `automationAgents` | 1 | 5 | 20 | 50 | 200 |
+| `automationMinScheduleMinutes` | 60 | 15 | 5 | 1 | 1 |
+| `automationRetentionDays` | 7 | 14 | 30 | 90 | 90 |
+
+`ACTION_CREDITS` adds `automation.ai` (1), `agent.run.fast` (2), `agent.run.smart` (10). Only AI steps and agent runs cost credits. Test runs do not count toward `automationRunsPerMonth`.
+
+### 27.3 Shared names (`@vb/shared`, `packages/shared/src/automations.ts`)
+
+`GRAPH_SCHEMA_VERSION`, `FlowGraph`, `TriggerStep`, `ActionStep` (`action | router | loop`), `RouterBranch`, `ConditionGroup`, `Condition`, `ConditionOp`, `FlowOperation`, `NewStep`, `FlowStatus`, `VersionState`, `RunEnv`, `FlowRunStatus`, `StepRunStatus`, `StepResult`, `WaitpointKind`, `ConnectionKind`, `AgentToolRef`, `AgentOutputField`, `AgentTranscriptItem`, `AutomationEvent`, with zod schemas. Exact definitions are in Task 1 of the Phase 10 plan.
+
+- `LimitCode` adds `'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit'`.
+- `CreditAction` adds `'automation.ai' | 'agent.run.fast' | 'agent.run.smart'`.
+- `JOBS` adds `automationRun: 'automation.run'`, `automationTick: 'automation.tick'`, `automationEvent: 'automation.event'`, `automationAgentRun: 'automation.agentRun'`, `automationSweep: 'automation.sweep'`, `automationCleanup: 'automation.cleanup'`.
+
+### 27.4 Data model (`schema/automations.ts`)
+
+`automation_flows`, `automation_flow_versions`, `automation_runs`, `automation_waitpoints`, `automation_connections`, `automation_trigger_state`, `automation_agents`, `automation_agent_runs`, `automation_usage`. Columns are listed in Task 3 of the Phase 10 plan.
+
+### 27.5 New package
+
+| Package | Phase | Holds |
+|---|---|---|
+| `@vb/automations` | P10 | graph helpers and `applyOperation`, `validateGraph`, template resolver, integration SDK and v1 integrations (`core`, `http`, `email`, `ai`, `records`, `commerce`, `slack`, `capybaroar`), `safeFetch`, `executeFlow`, `runAutomationAgent`, official templates, Build with AI |
+
+### 27.6 Rules
+
+- Step references use `{{step_n.path}}`, `{{trigger.path}}`, `{{connections.key.field}}`, `{{now}}` and loop fields. Paths only; no expressions are run.
+- Logs, API responses and agent transcripts show connection values as `**REDACTED**`.
+- Flow HTTP calls go through `safeFetch` (no private or metadata addresses, redirects checked, 15 s, 5 MB).
+- Engine limits per run: 100 steps, 100 loop items, 64 KB per step output, 1 MB per run, 5 minutes per leg, 30 days per wait.
+- A flow never starts from records it wrote itself (`causedByFlowId`).
+- At most 5 production runs at once per workspace.
+
+### 27.7 Later
+
+MCP server that exposes flows as tools and builder operations to outside agents, OAuth2 connections (Google Sheets, HubSpot, Gmail), code steps in an isolate, parallel branches, sub-flows, folders, shared connections across workspaces.

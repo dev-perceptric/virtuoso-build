@@ -17,8 +17,9 @@ Build in this order. Each phase ends with working, tested software.
 | P7 | `2026-12-13-p7-seo-launch-growth.md` | 25 | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing |
 | P8 | `2026-12-13-p8-commerce.md` | 20 | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings |
 | P9 | `2026-12-13-p9-agency-services.md` | 19 | Agency plan, client workspaces, white label, client billing, handover, human finish, company formation, Money |
+| P10 | `2026-12-18-p10-automations-agents.md` | 18 | Flows, agents, runs, connections, templates, webhooks, Build with AI |
 
-Private beta after P3. Public launch after P4. P6 starts right after launch. P7 and P8 can run in parallel. P9 needs P8.
+Private beta after P3. Public launch after P4. P6 starts right after launch. P7 and P8 can run in parallel. P9 needs P8. P10 can start after P8, in parallel with P9.
 
 Phases 6–9 turn VirtuosoBuild into a business in a box (spec section 25).
 
