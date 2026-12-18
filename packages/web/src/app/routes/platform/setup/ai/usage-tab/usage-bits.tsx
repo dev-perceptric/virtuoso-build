@@ -80,7 +80,7 @@ export function ItemIcon({ item }: { item: AiUsageItem }) {
     return (
       <LogoPlate
         src={DEFAULT_BRAND_LOGOS.logoIconUrl}
-        alt={t('Activepieces')}
+        alt={t('VirtuosoBuild')}
         className="size-4"
       />
     );

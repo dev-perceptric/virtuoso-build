@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { cn } from '@/lib/utils';
 
-import { ActivepiecesWordmark } from './activepieces-wordmark';
+import { VbWordmark } from './vb-wordmark';
 
 const FullLogo = ({ className }: { className?: string }) => {
   const branding = flagsHooks.useWebsiteBranding();
@@ -13,7 +13,7 @@ const FullLogo = ({ className }: { className?: string }) => {
 
   return (
     <div className={cn('h-[60px]', className)}>
-      {isDefaultLogo && <ActivepiecesWordmark />}
+      {isDefaultLogo && <VbWordmark />}
       {!isDefaultLogo && logoUrl && (
         <img className="h-full" src={logoUrl} alt={t('logo')} />
       )}

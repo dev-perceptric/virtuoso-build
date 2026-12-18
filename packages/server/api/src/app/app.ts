@@ -144,7 +144,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
                 },
             },
             info: {
-                title: 'Activepieces Documentation',
+                title: 'VirtuosoBuild API',
                 version: '0.0.0',
             },
             externalDocs: {
@@ -324,7 +324,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     const edition = system.getEdition()
     app.log.info({
         edition,
-    }, 'Activepieces Edition')
+    }, 'VirtuosoBuild edition')
     await app.register(platformProjectModule)
     await app.register(communityPiecesModule)
     await app.register(otpModule)

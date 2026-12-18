@@ -400,7 +400,7 @@ export function ConversationList({
         <div className="shrink-0 border-t px-4 py-3">
           <p className="flex items-start gap-1.5 text-xs leading-snug text-gray-11">
             <ArrowUpRight size={14} className="mt-px shrink-0" />
-            {t('Open on desktop for the full Activepieces experience.')}
+            {t('Open on desktop for the full VirtuosoBuild experience.')}
           </p>
         </div>
       )}

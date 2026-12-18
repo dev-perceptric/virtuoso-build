@@ -1,0 +1,68 @@
+# VirtuosoBuild Automations: overnight status
+
+Date: 2026-12-18
+Branch: `vb-automations-fork` in `dev-perceptric/virtuoso-build`
+
+## What works
+
+- The fork is Activepieces (MIT) at upstream commit `c90c4de2`.
+- All paid-license code is gone: `packages/ee/` and `packages/server/api/src/app/ee/`. It was deleted without being read.
+- `scripts/vb/check-no-ee.sh` fails if paid code or imports of it come back. It passes now.
+- `LICENSES/activepieces-MIT.txt` and `NOTICE` keep the MIT credit.
+- The API compiles with zero TypeScript errors.
+- The API boots on Postgres and Redis (`AP_EDITION=ce`).
+- The worker connects and runs flows.
+- Test: a webhook flow (Catch Webhook → Return Response) was created, published and called. It returned JSON, and the run shows `SUCCEEDED`.
+- The web app builds with Vite and loads against the local API.
+- Sign-in, the flow list and the flow builder all work.
+
+## New code
+
+All new server code lives in `packages/server/api/src/app/vb/`.
+
+- `vb/ce/` replaces each paid module that the MIT code imported.
+- These are real:
+  - project members and roles, using the `project_member` and `project_role` tables
+  - the platform plan, with open-source limits
+  - RBAC checks
+  - project routes (`/v1/projects` list, get, create, update, delete)
+  - `/v1/project-members/role`
+  - `/v1/personal-projects`
+  - `/v1/users/me`, `/v1/users/me/name` and `/v1/users/:id`
+- These are stubbed or turned off:
+  - agents and chat (they return FEATURE_DISABLED)
+  - alerts, audit log, git sync, secret managers (values pass through), SSO, embed subdomains, concurrency pools, piece sets, platform templates, managed AI keys and API keys
+  - email (it only logs)
+- Database: the old migration chain used paid migrations, so it was replaced with one baseline migration: `database/migration/postgres/vb/1900000000000-VbBaseline.ts`.
+  - The baseline was made by running TypeORM synchronize on the current entities.
+  - `packages/server/api/scripts/vb-generate-baseline.ts` makes it again.
+
+## Look
+
+- Brand color is `#006399` (`#2893CC` in dark mode). Text ink is `#111315`.
+- Primary buttons are black.
+- Headings use Inter Tight (OFL font, self-hosted). Body text uses Inter.
+- The VB logo and wordmark replace the Activepieces ones.
+- "Activepieces" was replaced with "VirtuosoBuild" in UI text, every locale file, the page title, the API docs title and the default theme.
+- Screenshots are in `docs/vb/screens/`.
+
+## Not done yet
+
+- Create the repo `dev-perceptric/vb-automations`. It did not exist, so the work is on the `vb-automations-fork` branch for now. To move it there, push that branch as `main` in the new repo.
+- Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
+- Paid pages in the web app still show in menus and will error: alerts, API keys, git sync, releases, custom roles, SSO and audit log. Hide them next.
+- The sign-in page background still shows a sample chat screen with "Acme Inc".
+- The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
+- P10 Tasks 4–14 are still open: VB token auth, plan limits and billing, piece allowlist, VB pieces and agents.
+- Upstream tests for removed features were deleted. The remaining test suites were not run.
+
+## Run it locally
+
+```bash
+export AP_DB_TYPE=POSTGRES AP_POSTGRES_URL=postgres://postgres:postgres@localhost:5432/vb_dev \
+  AP_REDIS_URL=redis://localhost:6379 AP_QUEUE_MODE=REDIS AP_EDITION=ce \
+  AP_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef AP_LISTEN_HOST=0.0.0.0 \
+  AP_DEV_PIECES="webhook,http,delay,data-mapper"
+```
+
+Then start the API (`packages/server/api/src/bootstrap.ts`), the worker (`packages/server/worker/src/bootstrap.ts`, with `AP_EXECUTION_MODE=UNSANDBOXED`) and the web app (`npx vite` in `packages/web`). The dev seed user is `dev@ap.com` with password `12345678`.

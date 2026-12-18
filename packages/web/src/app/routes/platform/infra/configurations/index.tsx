@@ -172,7 +172,7 @@ const ConfigurationsSkeleton = () => {
         <SettingsPanel
           title={t('Telemetry')}
           description={t(
-            'Help us improve Activepieces. We never receive what your flows do, the data they process, or anything inside your connections and API keys.',
+            'Help us improve VirtuosoBuild. We never receive what your flows do, the data they process, or anything inside your connections and API keys.',
           )}
           flush
         >

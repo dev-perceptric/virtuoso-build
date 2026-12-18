@@ -98,7 +98,7 @@ const PLAN_FEATURE_SAMPLES: Record<PlanFeature, PlanFeatureSampleSpec> = {
     teaser: {
       featureKey: 'API',
       title: 'Enable API Keys',
-      description: 'Create and manage API keys to access Activepieces APIs.',
+      description: 'Create and manage API keys to access VirtuosoBuild APIs.',
     },
   },
   secretManagers: {

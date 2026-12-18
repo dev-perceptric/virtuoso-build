@@ -45,7 +45,7 @@ const ApiKeysPage = () => {
     <AdminPage width="content">
       <AdminPageHeader
         title={t('API Keys')}
-        description={t('Manage API keys to access Activepieces APIs.')}
+        description={t('Manage API keys to access VirtuosoBuild APIs.')}
         resources={adminPageResources.apiKeys}
       >
         <NewApiKeyDialog onCreate={() => refetch()}>

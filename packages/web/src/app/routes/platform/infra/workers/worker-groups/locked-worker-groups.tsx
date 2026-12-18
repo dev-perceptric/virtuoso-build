@@ -103,7 +103,7 @@ function lockCopy(reason: WorkerGroupsLockReason): LockCopy {
       return {
         title: t('Worker groups run on your own servers'),
         description: t(
-          'Available on self-hosted Activepieces. Talk to sales to set it up.',
+          'Available on self-hosted VirtuosoBuild. Talk to sales to set it up.',
         ),
         guide: setupGuide,
       };
@@ -111,7 +111,7 @@ function lockCopy(reason: WorkerGroupsLockReason): LockCopy {
       return {
         title: t('Worker groups need the Enterprise edition'),
         description: t(
-          'Switch your Activepieces to the Enterprise edition to use them.',
+          'Switch your VirtuosoBuild to the Enterprise edition to use them.',
         ),
         guide: {
           label: t('How to switch'),

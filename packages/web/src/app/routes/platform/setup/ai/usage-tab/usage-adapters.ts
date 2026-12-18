@@ -62,7 +62,7 @@ function creditsNote({
   managedCredits: number;
 }): string | undefined {
   return managedCredits > 0
-    ? t('Includes {credits} Activepieces credits', {
+    ? t('Includes {credits} VirtuosoBuild credits', {
         credits: usageFormat.whole(managedCredits),
       })
     : undefined;
@@ -202,7 +202,7 @@ function itemDisplayName({ item }: { item: AiUsageItem }): string {
     return t('No project (platform chat)');
   }
   if (item.dimension === 'key' && item.id === AI_USAGE_CREDITS_KEY_ID) {
-    return t('Activepieces credits');
+    return t('VirtuosoBuild credits');
   }
   if (
     item.dimension === 'key' &&

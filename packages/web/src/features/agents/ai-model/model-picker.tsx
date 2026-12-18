@@ -331,7 +331,7 @@ function modelPillView({
       : [
           {
             id: 'credits',
-            heading: t('Activepieces'),
+            heading: t('VirtuosoBuild'),
             rows: credits.tiers.map((tier) => ({
               id: `credits:${tier.id}`,
               value: {
@@ -344,7 +344,7 @@ function modelPillView({
               icon: creditIconOf({ tierId: tier.id }),
               isDefault: fallback.kind === 'credits' && fallback.id === tier.id,
               selected: current.kind === 'credits' && current.id === tier.id,
-              searchText: `${t('Activepieces')} ${tier.label} ${
+              searchText: `${t('VirtuosoBuild')} ${tier.label} ${
                 tier.model.modelId
               } ${tier.model.name}`,
               footer: {

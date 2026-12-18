@@ -193,7 +193,7 @@ function McpAuthorizePage() {
             >
               {clientName}
             </span>{' '}
-            {t('wants to connect to your Activepieces account')}
+            {t('wants to connect to your VirtuosoBuild account')}
           </CardDescription>
           {currentUser && (
             <p className="text-sm text-gray-11">
