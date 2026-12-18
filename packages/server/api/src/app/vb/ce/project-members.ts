@@ -1,0 +1,96 @@
+import { ActivepiecesError, apId, Cursor, ErrorCode, isNil, ProjectRole, SeekPage } from '@activepieces/core-utils'
+import { DefaultProjectRole, Permission, ProjectMember, ProjectMemberWithUser } from '@activepieces/shared'
+import { FastifyBaseLogger } from 'fastify'
+import { In } from 'typeorm'
+import { repoFactory } from '../../core/db/repo-factory'
+import { projectService } from '../../project/project-service'
+import { userService } from '../../user/user-service'
+import { ProjectMemberEntity, ProjectRoleEntity } from './project-members.entity'
+
+export const projectMemberRepo = repoFactory(ProjectMemberEntity)
+export const projectRoleRepo = repoFactory(ProjectRoleEntity)
+
+export const projectRoleService = {
+    async getOneOrThrow({ name, platformId }: { name: string, platformId: string }): Promise<ProjectRole> {
+        const role = await projectRoleRepo().findOne({
+            where: [
+                { name, platformId },
+                { name, platformId: undefined },
+            ],
+        })
+        if (isNil(role)) {
+            throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { message: `project_role_not_found name=${name}` } })
+        }
+        return role
+    },
+    async getOneOrThrowById({ id }: { id: string }): Promise<ProjectRole> {
+        const role = await projectRoleRepo().findOneBy({ id })
+        if (isNil(role)) {
+            throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { message: `project_role_not_found id=${id}` } })
+        }
+        return role
+    },
+}
+
+export const projectMemberService = (log: FastifyBaseLogger) => ({
+    async upsert({ projectId, userId, projectRoleName }: { projectId: string, userId: string, projectRoleName: string }): Promise<ProjectMember> {
+        const platformId = await projectService(log).getPlatformId(projectId)
+        const role = await projectRoleService.getOneOrThrow({ name: projectRoleName, platformId })
+        const existing = await projectMemberRepo().findOneBy({ projectId, userId })
+        const member = {
+            id: existing?.id ?? apId(),
+            platformId,
+            projectId,
+            userId,
+            projectRoleId: role.id,
+        }
+        await projectMemberRepo().upsert(member, ['projectId', 'userId'])
+        return projectMemberRepo().findOneByOrFail({ projectId, userId })
+    },
+    async getRole({ projectId, userId }: { projectId: string, userId: string }): Promise<ProjectRole | null> {
+        const project = await projectService(log).getOne(projectId)
+        if (isNil(project)) {
+            return null
+        }
+        const user = await userService(log).getOneOrFail({ id: userId })
+        if (user.platformId !== project.platformId) {
+            return null
+        }
+        if (project.ownerId === userId || userService(log).isUserPrivileged(user)) {
+            return projectRoleService.getOneOrThrow({ name: DefaultProjectRole.ADMIN, platformId: project.platformId })
+        }
+        const member = await projectMemberRepo().findOneBy({ projectId, userId })
+        if (isNil(member)) {
+            return null
+        }
+        return projectRoleService.getOneOrThrowById({ id: member.projectRoleId })
+    },
+    async hasPermissionOnAnyProject({ userId, platformId, permission }: { userId: string, platformId: string, permission: Permission }): Promise<boolean> {
+        const projectIds = await this.listProjectIdsWithPermission({ userId, platformId, permission })
+        return projectIds.length > 0
+    },
+    async listProjectIdsWithPermission({ userId, platformId, permission }: { userId: string, platformId: string, permission: Permission }): Promise<string[]> {
+        const members = await projectMemberRepo().find({ where: { userId, platformId } })
+        if (members.length === 0) {
+            return []
+        }
+        const roles = await projectRoleRepo().findBy({ id: In(members.map((member) => member.projectRoleId)) })
+        const allowedRoleIds = new Set(roles.filter((role) => role.permissions.includes(permission)).map((role) => role.id))
+        return members.filter((member) => allowedRoleIds.has(member.projectRoleId)).map((member) => member.projectId)
+    },
+    async list({ platformId, projectId, projectRoleId, limit }: { platformId: string, projectId: string, cursorRequest: Cursor | null, limit: number, projectRoleId: string | undefined }): Promise<SeekPage<ProjectMemberWithUser>> {
+        const members = await projectMemberRepo().find({
+            where: { platformId, projectId, ...(isNil(projectRoleId) ? {} : { projectRoleId }) },
+            take: limit,
+            order: { created: 'ASC' },
+        })
+        const project = await projectService(log).getOneOrThrow(projectId)
+        const data = await Promise.all(members.map(async (member) => ({
+            ...member,
+            user: await userService(log).getMetaInformation({ id: member.userId }),
+            projectRole: await projectRoleService.getOneOrThrowById({ id: member.projectRoleId }),
+            project: { id: project.id, displayName: project.displayName },
+        })))
+        return { data, next: null, previous: null }
+    },
+})

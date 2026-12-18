@@ -1,0 +1,11 @@
+VirtuosoBuild Automations
+
+This project is a fork of Activepieces (https://github.com/activepieces/activepieces),
+Copyright (c) 2020-2024 Activepieces Inc., used under the MIT License.
+The original license text is kept in LICENSES/activepieces-MIT.txt.
+
+All Activepieces code under a paid license (packages/ee/ and
+packages/server/api/src/app/ee/) was removed without being read and is not part
+of this project. Replacements live in packages/server/api/src/app/vb/ and were
+written from MIT-licensed code and public documentation only.
+scripts/vb/check-no-ee.sh fails the build if paid-license code comes back.
