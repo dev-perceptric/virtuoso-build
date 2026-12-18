@@ -58,7 +58,7 @@ Each decision has a default the plans assume. Change a default here and the plan
 | D6 | Database | Postgres 17 on Render, Drizzle ORM | Supabase, Neon |
 | D7 | Cache, rate limits, run event streams | Render Key Value (Redis-compatible) via `ioredis` | Upstash |
 | D8 | Job queue | `pg-boss` on the main Postgres | BullMQ |
-| D9 | Platform auth | Clerk (Organizations for workspaces), changed on 2026-12-18, see section 27.8 and D37 | Better Auth, Auth.js |
+| D9 | Platform auth | Better Auth (email + password, Google) | Clerk, Auth.js |
 | D10 | AI models | Claude Haiku 5.5 / Sonnet 5.5 / Opus 5.5 | — |
 | D11 | Preview engine | In-browser bundling (esbuild-wasm + esm.sh) | Cloud sandboxes (E2B), WebContainers |
 | D12 | Site hosting | One Cloudflare Worker + R2 + KV, Cloudflare for SaaS for custom domains | Workers for Platforms |
@@ -857,7 +857,7 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 | P7 SEO, launch, growth | `2026-12-13-p7-seo-launch-growth.md` | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing | 3.5 weeks |
 | P8 Commerce | `2026-12-13-p8-commerce.md` | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings, SDK commerce calls | 4 weeks |
 | P9 Agency and business services | `2026-12-13-p9-agency-services.md` | Agency plan, client workspaces, white label, client billing, handover, human finish, formation referral, Money | 4 weeks |
-| P10 Automations and agents | `2026-12-18-p10-automations-agents.md` | Activepieces fork with Clerk tenancy, limits and credits, VirtuosoBuild pieces, agents, brand (section 27) | 11–13 weeks (1-week spike first) |
+| P10 Automations and agents | `2026-12-18-p10-automations-agents.md` | Activepieces fork with workspace tenancy, limits and credits, VirtuosoBuild pieces, agents, brand (section 27) | 11–13 weeks (1-week spike first) |
 
 - **Private beta** (invite list, real payments on): after P3.
 - **Public launch:** after P4, once the economics page shows margin at or above goal 4 for two weeks of beta use.
@@ -1366,7 +1366,7 @@ vb.config.json                  adds "brand": { "name", "presetId", "logo": "/lo
 
 ## 27. Automations and agents (Phase 10)
 
-VirtuosoBuild Automations is a fork of the MIT-licensed parts of Activepieces, run as its own service on `automations.virtuosobuild.com`. It gives every workspace flows, agents, runs, connections, tables, templates and a pinned set of about 150 integrations to start. VirtuosoBuild adds multi-tenancy and login through Clerk, plan limits and credits, VirtuosoBuild triggers and actions, agents and our brand. Plan: `plans/2026-12-18-p10-automations-agents.md`. Research: `docs/research/2026-12-18-activepieces-features-and-clone-plan.md`.
+VirtuosoBuild Automations is a fork of the MIT-licensed parts of Activepieces, run as its own service on `automations.virtuosobuild.com`. It gives every workspace flows, agents, runs, connections, tables, templates and a pinned set of about 150 integrations to start. VirtuosoBuild adds multi-tenancy and sign-in through its own Better Auth, plan limits and credits, VirtuosoBuild triggers and actions, agents and our brand. Plan: `plans/2026-12-18-p10-automations-agents.md`. Research: `docs/research/2026-12-18-activepieces-features-and-clone-plan.md`.
 
 ### 27.1 Decisions
 
@@ -1375,9 +1375,9 @@ VirtuosoBuild Automations is a fork of the MIT-licensed parts of Activepieces, r
 | D32 | Automation product | Fork of Activepieces (MIT parts only) in repo `dev-perceptric/vb-automations`, kept on its own toolchain (bun, Fastify, TypeORM, BullMQ) | Our own engine plus Activepieces pieces through an adapter (fallback if the Task 1 spike fails) |
 | D33 | Paid-license code | Never read, copied or kept. Removed from the fork and blocked by a CI guard; upstream merges come from a filtered `upstream-mit` branch | — |
 | D34 | Fork changes | "Thin seams": upstream files change only at listed seam files; VirtuosoBuild code lives in `vb/` folders and `packages/pieces/custom/vb-*` | Spread edits |
-| D35 | Tenancy | One Clerk org = one workspace = one Activepieces project, under one platform | Platform per workspace |
+| D35 | Tenancy | One VirtuosoBuild workspace = one Activepieces project, under one platform | Platform per workspace |
 | D36 | AI and agents | AI steps and agents run on VirtuosoBuild's Claude setup (`apps/agent`), charged in credits. Activepieces' own AI providers are off; its agent runtime is paid code, so agents are our own | Activepieces AI providers |
-| D37 | Login | Clerk for all of VirtuosoBuild (replaces Better Auth, D9). App end users stay on the data API's OTP login | Better Auth with its organization plugin |
+| D37 | Login for the fork | People sign in only on VirtuosoBuild (Better Auth, D9). VirtuosoBuild issues 10-minute EdDSA tokens for the active workspace (`GET /api/automations/token`) and publishes its keys (`/api/automations/jwks.json`); the fork checks them with no network call. Members and invites stay in VirtuosoBuild | Clerk for all of VirtuosoBuild (compared 2026-12-18 and turned down on cost and lock-in) |
 
 ### 27.2 Plan limits
 
@@ -1404,11 +1404,11 @@ New `PlanLimits` fields in `packages/billing/src/plans.ts`:
 
 ### 27.4 Data
 
-VirtuosoBuild tables (`schema/automations.ts`): `automation_usage`, `automation_run_counts`, `automation_trigger_subscriptions`, `automation_deliveries`, `automation_agent_runs`. `workspaces` adds `clerk_org_id`. Flows, runs, connections, tables and agents live in the fork's own Postgres database.
+VirtuosoBuild tables (`schema/automations.ts`): `automation_usage`, `automation_run_counts`, `automation_trigger_subscriptions`, `automation_deliveries`, `automation_agent_runs`. Flows, runs, connections, tables and agents live in the fork's own Postgres database.
 
 ### 27.5 Contracts between VirtuosoBuild and the fork
 
-- The fork checks Clerk session tokens itself (no network call) and provisions users and projects on first use.
+- The fork's browser code gets a token from `GET virtuosobuild.com/api/automations/token` (session cookie, CORS for the automations origin only). The fork checks it against the JWKS and provisions users and projects on first use. Claims: `sub`, `wid`, `wname`, `email`, `name`, `role` (`owner | editor`), `per`.
 - The fork calls VirtuosoBuild's internal API (`/api/internal/automations/*`, bearer `VB_INTERNAL_TOKEN`) for entitlements, run counting, user and workspace names, email, social drafts, AI and agent runs, and trigger registration.
 - VirtuosoBuild sends events to flows as signed webhooks (`X-VB-Timestamp`, `X-VB-Signature`, `X-Idempotency-Key`) through the job `automation.deliver`. A flow never receives events caused by its own writes (`causedByFlowId`).
 
@@ -1416,7 +1416,7 @@ VirtuosoBuild tables (`schema/automations.ts`): `automation_usage`, `automation_
 
 Render: app (1 CPU / 2 GB), two workers (1 CPU / 2 GB, concurrency 2), Key Value 1 GB, Postgres. About $95–150 a month to start. Fork settings in every environment: `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`.
 
-New VirtuosoBuild env vars: `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `CLERK_JWT_KEY` (web, agent, data-api), `VB_INTERNAL_TOKEN` (web, agent), `AUTOMATIONS_URL` (web).
+New VirtuosoBuild env vars: `AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID` (web), `VB_INTERNAL_TOKEN` (web, agent), `AUTOMATIONS_URL` (web).
 
 ### 27.7 Legal and brand
 
@@ -1424,9 +1424,9 @@ Keep the MIT notice "Copyright (c) 2020-2024 Activepieces Inc." in the fork and 
 
 ### 27.8 Effect on other phases
 
-- **Phase 0:** auth tasks use Clerk (`@clerk/nextjs` with `proxy.ts`, `@hono/clerk-auth`, webhook sync, personal org per user). The P0 plan still describes Better Auth and must be updated before P0 starts.
-- **Phase 9:** agency white-label editor domains become Clerk satellite domains ($10 a month each). The P9 plan must be updated.
-- Sections 4 (sign up), 7.1–7.2 and 8.10 (auth helpers) follow D37 once those plans are updated.
+- **Phase 0:** no change. Better Auth stays.
+- **Phase 9:** no change. The fork reuses the `vb_ws` cookie, `resolveWorkspaceRole`, `listAccessibleWorkspaces` and `POST /api/workspaces/switch`. Agency members get the `editor` role in automations; designers get no access.
+- **Phase 10 Task 4** adds the token, JWKS and workspace-list routes, CORS for the automations origin, and `next` links back to `AUTOMATIONS_URL` on the login page.
 
 ### 27.9 Later
 

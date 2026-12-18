@@ -2,30 +2,30 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Give every VirtuosoBuild workspace a full automation product (flows, agents, runs, connections, tables, templates and about 750 integrations) by forking the MIT-licensed parts of Activepieces. VirtuosoBuild adds what the free code leaves out: multi-tenancy, login and roles through Clerk, plan limits and credits, VirtuosoBuild triggers and actions, agents, and our own brand.
+**Goal:** Give every VirtuosoBuild workspace a full automation product (flows, agents, runs, connections, tables, templates and about 750 integrations) by forking the MIT-licensed parts of Activepieces. VirtuosoBuild adds what the free code leaves out: multi-tenancy, sign-in through VirtuosoBuild's Better Auth, plan limits and credits, VirtuosoBuild triggers and actions, agents, and our own brand.
 
-**Architecture:** A new repo, `dev-perceptric/vb-automations`, holds a fork of Activepieces with the paid-license folders removed. It runs as its own Render service group on `automations.virtuosobuild.com` (app, workers, Key Value, Postgres database). We keep upstream files untouched except at a short list of "seam" files, and put all VirtuosoBuild code in new folders (`packages/server/api/src/app/vb/`, `packages/web/src/vb/`, `packages/pieces/custom/vb-*`). Clerk is the identity for the whole product: one Clerk organization = one VirtuosoBuild workspace = one Activepieces project, under one Activepieces platform. The fork checks Clerk session tokens in `authenticateOrThrow` and uses our own permission checks. Plan limits and credits stay in `@vb/billing`; the fork asks VirtuosoBuild through a small internal API and reports runs through Activepieces' MIT `billingProvider` hooks. VirtuosoBuild events (records, orders, bookings, forms, deploys) reach flows through custom pieces with webhook triggers. AI steps and agents run on VirtuosoBuild's Claude setup so credits and margins stay in one place.
+**Architecture:** A new repo, `dev-perceptric/vb-automations`, holds a fork of Activepieces with the paid-license folders removed. It runs as its own Render service group on `automations.virtuosobuild.com` (app, workers, Key Value, Postgres database). We keep upstream files untouched except at a short list of "seam" files, and put all VirtuosoBuild code in new folders (`packages/server/api/src/app/vb/`, `packages/web/src/vb/`, `packages/pieces/custom/vb-*`). People sign in only on VirtuosoBuild (Better Auth). One VirtuosoBuild workspace = one Activepieces project, under one Activepieces platform. VirtuosoBuild gives the fork a short-lived signed token for the active workspace; the fork checks it in `authenticateOrThrow` against VirtuosoBuild's public key and uses our own permission checks. Plan limits and credits stay in `@vb/billing`; the fork asks VirtuosoBuild through a small internal API and reports runs through Activepieces' MIT `billingProvider` hooks. VirtuosoBuild events (records, orders, bookings, forms, deploys) reach flows through custom pieces with webhook triggers. AI steps and agents run on VirtuosoBuild's Claude setup so credits and margins stay in one place.
 
 **Tech Stack:**
-- Fork: bun + Turborepo, Fastify 5, TypeORM on Postgres, BullMQ + Redis, React 19 + Vite, `@clerk/backend`, `@clerk/clerk-react`, Activepieces `pieces-framework`.
-- VirtuosoBuild: Next.js 16 + `@clerk/nextjs`, Hono + `@hono/clerk-auth`, Drizzle, pg-boss, Vitest, Playwright.
+- Fork: bun + Turborepo, Fastify 5, TypeORM on Postgres, BullMQ + Redis, React 19 + Vite, `jose`, Activepieces `pieces-framework`.
+- VirtuosoBuild: Next.js 16 + Better Auth, `jose`, Hono, Drizzle, pg-boss, Vitest, Playwright.
 
 **Spec:** `docs/superpowers/specs/2026-12-13-virtuosobuild-design.md` (sections 3, 7, 14, 17, 18, 20, 22, 25.2–25.4, 27)
 
 **Research:** `docs/research/2026-12-18-activepieces-features-and-clone-plan.md`. Activepieces facts in this plan refer to upstream commit `c90c4de` (2026-12-18).
 
-**Assumes done:** Phases 0–8 and Phase 1.5. Clerk is VirtuosoBuild's login (spec D9, changed on 2026-12-18). If Phase 0 was built on Better Auth, do Task 4 in full before Task 5; if it was built on Clerk, Task 4 only checks that the listed pieces exist.
+**Assumes done:** Phases 0–8 and Phase 1.5. Login stays on Better Auth (spec D9). Phase 9's `vb_ws` workspace cookie, `resolveWorkspaceRole` and `listAccessibleWorkspaces` exist; if Phase 9 is not done, Task 4 uses the personal workspace only.
 
 ## Global Constraints
 
 - **No paid-license code, ever.** Nothing from `packages/ee/` or `packages/server/api/src/app/ee/` may be read, copied, adapted or kept in the fork. Engineers who write replacements (roles, members, concurrency, piece filtering) work from Activepieces' public MIT docs and this plan only. Activepieces' `brain/knowledge/platform-editions-ee/*.md` files describe paid internals; do not build from them. The CI guard in Task 2 must pass on every commit.
 - **Thin seams.** Upstream files change only when listed in a task's "Seam files" line. Everything else goes in the `vb/` folders. Each seam change carries a `// VB-SEAM: <reason>` comment so upstream merges are easy to review.
 - **Fork repo setup.** Keep bun and the upstream toolchain. Do not move the fork into the pnpm monorepo. Shared contracts between the repos go over HTTP and are written down in spec section 27.
-- **Tenancy.** Every API call, socket event, webhook and job is scoped to one project. A project's `externalId` is the Clerk org ID. A request's project comes from the verified token (`o.id`), never from a body or query value alone.
+- **Tenancy.** Every API call, socket event, webhook and job is scoped to one project. A project's `externalId` is the VirtuosoBuild workspace ID. A request's project comes from the verified token (`wid`), never from a body or query value alone.
 - **Plan numbers live only in `packages/billing/src/plans.ts`.** The fork stores no plan data. It reads entitlements from VirtuosoBuild and caches them for 60 seconds.
 - **Secrets.** Connection values stay encrypted with the fork's `AP_ENCRYPTION_KEY`. Logs and API answers never show them. `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false` in every environment.
 - **Brand.** No "Activepieces" name, logo or link in anything a customer sees (UI, emails, error pages, boot banner, Docker images we publish). Keep the MIT notice "Copyright (c) 2020-2024 Activepieces Inc." in `LICENSES/activepieces-MIT.txt` and on an in-app open-source licenses page.
-- **Tests.** Fork tests use Activepieces' existing test setup plus our own suites under `packages/server/api/test/vb/`. They never call Clerk, Anthropic, Slack, Resend or Capybaroar for real; use a local key pair for Clerk tokens and fakes for the rest.
+- **Tests.** Fork tests use Activepieces' existing test setup plus our own suites under `packages/server/api/test/vb/`. They never call VirtuosoBuild, Anthropic, Slack, Resend or Capybaroar for real; use a local key pair for VirtuosoBuild tokens and fakes for the rest.
 - **Credits.** AI steps charge `automation.ai` and agent runs charge `agent.run.fast` or `agent.run.smart`, through `@vb/billing` `chargeAction`, before the model call. Refund on failure. Nothing else costs credits.
 
 ## Review Focus
@@ -34,7 +34,7 @@
 2. **Paid code creeping back in:** an upstream merge adds a new import from `app/ee/`. Expected: CI fails with the file and line, and the merge branch cannot be merged. Test in Task 2.
 3. **Limits and credits:** a Free workspace with 2 active flows publishes a third; a workspace past its monthly runs gets a webhook; an AI step fails after charging. Expected: publish refused with the upgrade message; webhook answers 402 and makes no run; credits come back. Tests in Tasks 9 and 13.
 4. **Loops between VirtuosoBuild and flows:** a flow triggered by "record created" creates a record in the same entity. Expected: the second event is not delivered to that flow. Test in Task 11.
-5. **Login across subdomains:** a user signed in on `virtuosobuild.com` opens `automations.virtuosobuild.com`. Expected: no second sign-in, and the active workspace matches. Test in Task 17.
+5. **Login across subdomains:** a user signed in on `virtuosobuild.com` opens `automations.virtuosobuild.com`. Expected: no second sign-in, and the active workspace matches the `vb_ws` cookie. A token for workspace A never opens workspace B. Test in Task 17.
 
 ---
 
@@ -49,13 +49,13 @@
 | `LICENSES/activepieces-MIT.txt`, `NOTICE`, `CONTRIBUTING.vb.md` | license notices, clean-room and merge rules |
 | `packages/server/api/src/app/vb/stubs/*` | MIT replacements for each removed paid-code import |
 | `packages/server/api/src/app/vb/database/*` | baseline migration, `vb_project_member`, `vb_agent` |
-| `packages/server/api/src/app/vb/auth/*` | Clerk token check, user and project provisioning, permission checks |
+| `packages/server/api/src/app/vb/auth/*` | VirtuosoBuild token check, user and project provisioning, permission checks |
 | `packages/server/api/src/app/vb/billing/*` | VB billing provider, entitlements client, limit checks |
 | `packages/server/api/src/app/vb/pieces/*` | per-plan piece allowlist |
 | `packages/server/api/src/app/vb/internal/*` | internal routes VirtuosoBuild calls |
 | `packages/server/api/src/app/vb/agents/*` | agent records and the run bridge to VirtuosoBuild |
 | `packages/server/api/test/vb/*` | guard, baseline, auth, isolation, billing tests |
-| `packages/web/src/vb/*` | Clerk provider, sign-in, workspace switcher, members, agents pages, brand |
+| `packages/web/src/vb/*` | token store, workspace switcher, agents pages, brand |
 | `packages/pieces/custom/vb-{app-data,commerce,forms,site,email,social,ai}` | VirtuosoBuild pieces |
 | `vb/pieces-allowlist.json` | pinned community pieces we ship, with the lowest plan for each |
 | `render.yaml` | Render blueprint for the fork |
@@ -66,12 +66,12 @@
 |---|---|
 | `packages/server/api/src/app/app.ts` | drop paid modules; register `vb` modules; rebrand boot banner |
 | `packages/server/api/src/app/database/{postgres-connection,database-connection}.ts` | VB baseline migration and entity list |
-| `packages/server/api/src/app/core/security/v2/authn/authenticate.ts` | Clerk branch; API-key branch removed |
+| `packages/server/api/src/app/core/security/v2/authn/authenticate.ts` | VirtuosoBuild token branch; API-key branch removed |
 | `packages/server/api/src/app/core/security/v2/authz/authorize.ts` | calls `vb/auth/authorize` |
-| `packages/server/api/src/app/core/websockets.service.ts` | Clerk handshake, project-scoped rooms |
+| `packages/server/api/src/app/core/websockets.service.ts` | token check on handshake, project-scoped rooms |
 | `packages/server/api/src/app/platform/billing-provider.ts` | `.set(vbBillingProvider)` at boot (no logic change) |
 | the other files from the Task 1 stub list | import from `vb/stubs/*` |
-| web app root, axios client, auth routes, platform-admin routes | Clerk provider, token per request, removed screens |
+| web app root, axios client, auth routes, platform-admin routes | token per request, removed screens |
 
 **VirtuosoBuild repo**
 
@@ -80,14 +80,14 @@
 | `packages/shared/src/automations.ts` | entitlements, event, trigger-registration and agent types; job names |
 | `packages/billing/src/{plans,actions,automations}.ts` | limits, action credits, run counting |
 | `packages/db/src/schema/automations.ts` | `automation_usage`, `automation_trigger_subscriptions`, `automation_deliveries`, `automation_agent_runs` |
-| `packages/auth/src/*` | Clerk helpers, webhook sync, personal orgs |
-| `apps/web/src/app/api/webhooks/clerk/route.ts` | Clerk webhooks |
+| `packages/auth/src/automations-token.ts` | signed automations tokens and JWKS |
+| `apps/web/src/app/api/automations/{token,jwks.json,workspaces}` | token, public keys and workspace list for the fork |
 | `apps/web/src/app/api/internal/automations/**` | entitlements, usage, users, workspaces, AI, agents, trigger registry |
 | `apps/data-api/src/automations/emit.ts` | `emitAutomationEvent` |
 | `apps/worker/src/jobs/automation-deliver.ts` | signed event delivery with retries |
 | `apps/agent/src/automations/*` | agent runtime used by the fork |
 | `apps/web/src/app/(app)/automations/page.tsx` | dashboard entry that opens the fork |
-| `render.yaml` | (modify) Clerk and internal-token env vars |
+| `render.yaml` | (modify) automations token key and internal-token env vars |
 
 ---
 
@@ -195,7 +195,7 @@ git commit -m "chore(vb): paid-code guard, MIT upstream mirror, license notices"
 
 What to do:
 - Make one baseline migration from the MIT entities only: boot a fresh Postgres with only MIT entities registered, print the schema with TypeORM, and save it as migration `VbBaseline1797000000000`. Later upstream migrations that touch tables we do not have are skipped by `skip-if-missing.ts`, and each skip is written in the merge notes.
-- Add our own table `vb_project_member` (`id`, `projectId`, `userId`, `role` `'admin' | 'editor'`, `created`, unique (`projectId`, `userId`)). It mirrors Clerk memberships for screens that list members.
+- Add our own table `vb_project_member` (`id`, `projectId`, `userId`, `role` `'admin' | 'editor'`, `created`, unique (`projectId`, `userId`)). It records who has used each project, from the tokens.
 - In `app.ts`: register `vbAuthModule`, `vbBillingModule`, `vbInternalModule`, `vbAgentsModule`; remove the paid modules; replace the boot banner.
 - Defaults in `.env.example` and `render.yaml`: `AP_EDITION=ce`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `AP_WORKER_CONCURRENCY=2`, `AP_EXECUTION_DATA_RETENTION_DAYS=90` (plan retention is enforced per project in Task 9).
 
@@ -212,71 +212,82 @@ git commit -m "feat(vb): baseline migration from MIT entities and safe defaults"
 
 ---
 
-### Task 4: Clerk in VirtuosoBuild (orgs are workspaces)
+### Task 4: Automations tokens from VirtuosoBuild (Better Auth stays)
 
 **Repo:** VirtuosoBuild.
 
+VirtuosoBuild keeps Better Auth (spec D9). People sign in only on `virtuosobuild.com`. The fork never sees a Better Auth session. VirtuosoBuild hands it a short-lived signed token instead, and publishes the public key so the fork can check tokens with no network call.
+
 **Files:**
-- Modify: `packages/db/src/schema/workspaces.ts` (`clerk_org_id text unique not null`), `packages/db/src/schema/auth.ts` (slim `users` mirror: `id`, `clerk_user_id unique`, `email`, `name`, `role`, `signup_ip_hash`, `banned_at`), `packages/auth/src/*`, `apps/web/src/server/{session,workspace}.ts`, `apps/web/proxy.ts`
-- Create: `apps/web/src/app/api/webhooks/clerk/route.ts`, `packages/auth/src/clerk-sync.ts`, tests
+- Create: `packages/auth/src/automations-token.ts`, `apps/web/src/app/api/automations/token/route.ts`, `apps/web/src/app/api/automations/jwks.json/route.ts`, `apps/web/src/app/api/automations/workspaces/route.ts`, tests
+- Modify: `apps/web/src/server/http.ts` (CORS helper for the automations origin), the login page (`next` may be an `AUTOMATIONS_URL` address), `.env.example`, `render.yaml`
 
 **Interfaces:**
 
 ```ts
 // @vb/auth
-export function syncClerkEvent(db: Db, event: ClerkWebhookEvent): Promise<'applied' | 'ignored'>; // idempotent upserts keyed by Clerk IDs
-export function ensurePersonalOrg(clerk: ClerkClient, db: Db, user: { clerkUserId: string; email: string; name: string | null }): Promise<{ workspaceId: string; clerkOrgId: string }>;
-// apps/web/src/server
-export function requireUser(): Promise<SessionUser>;                         // await auth() from @clerk/nextjs/server
-export function requireWorkspace(user: SessionUser): Promise<WorkspaceRow>;  // by auth().orgId
+export type AutomationsRole = 'owner' | 'editor';
+export type AutomationsPermission = 'automations:read' | 'automations:write' | 'automations:publish' | 'workspace:admin';
+export type AutomationsClaims = { iss: 'vb-web'; aud: 'vb-automations'; sub: string /* user id */; wid: string /* workspace id */; wname: string; email: string; name: string | null; role: AutomationsRole; per: AutomationsPermission[]; iat: number; exp: number };
+export function signAutomationsToken(claims: Omit<AutomationsClaims, 'iss' | 'aud' | 'iat' | 'exp'>, privateKeyPem: string, kid: string): Promise<string>; // EdDSA (Ed25519), 10 minutes
+export function automationsJwks(publicKeyPem: string, kid: string): { keys: JsonWebKey[] };
+export function permissionsFor(role: AutomationsRole): AutomationsPermission[];
 ```
 
-Rules:
-- Personal Accounts are off in Clerk. On `user.created`, create a personal org ("<first name>'s workspace") and a Free workspace row. One-member orgs are not billed by Clerk.
-- Roles: `org:admin` = owner, `org:member` = editor. Custom permissions: `org:automations:read`, `org:automations:write`, `org:automations:publish`, `org:billing:manage`. No custom roles (they need Clerk's paid B2B add-on).
-- Editor limits (spec 3.1) are checked before sending a Clerk invite (`assertCan('editorCount')`).
-- Webhooks are checked with `verifyWebhook` and `CLERK_WEBHOOK_SIGNING_SECRET`. They can come late, twice or out of order, so each handler is an upsert keyed by Clerk IDs. Server code reads the active org from the session token, never from the mirror.
-- People who use generated apps stay on the data API's own OTP login (spec 15). They never become Clerk users.
-- Clerk's production domain is `virtuosobuild.com`, so `automations.virtuosobuild.com` shares the session. Add it to Clerk's allowed subdomains.
+Routes on `virtuosobuild.com`:
 
-- [ ] **Step 1: Write the failing tests:** `organization.created` applied twice gives one workspace; `organizationMembership.deleted` before `.created` ends with no member; `requireWorkspace` follows the token's `orgId`; a second editor invite on Free throws `LimitError('editor_limit')`.
+| Method and path | Auth | Does |
+|---|---|---|
+| `GET /api/automations/token` | Better Auth session cookie | Picks the workspace with `requireWorkspace` (the `vb_ws` cookie from Phase 9), checks the user's role in it with `resolveWorkspaceRole`, and returns `{ token, expiresAt }`. 401 when signed out, 403 for roles with no automations access (designers) |
+| `GET /api/automations/jwks.json` | none | the public key set; cached 1 hour |
+| `GET /api/automations/workspaces` | session cookie | `listAccessibleWorkspaces` for the fork's switcher |
+
+Rules:
+- The three routes answer CORS only for `AUTOMATIONS_URL`, with `Access-Control-Allow-Credentials: true`. The fork's browser code calls them with `credentials: 'include'`. Better Auth's cookie stays `SameSite=Lax` on `virtuosobuild.com`; the automations subdomain is the same site, so the cookie is sent.
+- Roles: workspace owner → `owner`; editor and agency member (Phase 9) → `editor`. `permissionsFor('owner')` = all four; `permissionsFor('editor')` = read, write, publish.
+- Keys: `AUTOMATIONS_JWT_PRIVATE_KEY` (Ed25519 PEM, web only), `AUTOMATIONS_JWT_KID`. Rotate by publishing two keys in the JWKS for one day.
+- Workspace switching reuses Phase 9's `POST /api/workspaces/switch` (also CORS-allowed for the automations origin); the fork then fetches a new token.
+- The login page accepts `next` values that start with `AUTOMATIONS_URL + '/'`, besides plain paths, so a signed-out user comes back to the fork after signing in.
+- Removing a member takes effect within 10 minutes (token life).
+- People who use generated apps stay on the data API's own OTP login (spec 15).
+
+- [ ] **Step 1: Write the failing tests:** a signed-in owner gets a token whose `per` has all four permissions and whose `wid` follows the `vb_ws` cookie; a designer gets 403; signed out gets 401; a request from another origin gets no CORS headers; a token checks out against the JWKS and fails after 10 minutes; `next=https://automations.virtuosobuild.com/flows` is honored and `next=https://evil.example` is not.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** If Phase 0 already uses Clerk, only add what is missing.
+- [ ] **Step 3: Implement** with `jose` (`SignJWT`, `importPKCS8`, `exportJWK`).
 - [ ] **Step 4: Run** `pnpm turbo test --filter @vb/auth --filter @vb/web`. Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages apps
-git commit -m "feat(auth): Clerk organizations as workspaces, webhook sync"
+git add packages apps .env.example render.yaml
+git commit -m "feat(auth): signed automations tokens and JWKS for the fork"
 ```
 
 ---
 
-### Task 5: Fork login with Clerk tokens
+### Task 5: Fork login with VirtuosoBuild tokens
 
 **Repo:** fork.
 
 **Files:**
-- Create: `packages/server/api/src/app/vb/auth/clerk-token.ts`, `vb/auth/provision.ts`, `packages/server/api/test/vb/auth.test.ts`
+- Create: `packages/server/api/src/app/vb/auth/vb-token.ts`, `vb/auth/provision.ts`, `packages/server/api/test/vb/auth.test.ts`
 - Seam files: `core/security/v2/authn/authenticate.ts`
 
 **Interfaces:**
 
 ```ts
-export type ClerkClaims = { sub: string; sid: string; azp?: string; o?: { id: string; slg?: string; rol: string; per?: string } };
-export function verifyClerkToken(token: string, cfg: { jwtKey: string; authorizedParties: string[] }): Promise<ClerkClaims>; // @clerk/backend verifyToken, no network call
-export function principalFromClerk(claims: ClerkClaims): Promise<UserPrincipal>;              // provisions user and project on first use
+export type VbClaims = { sub: string; wid: string; wname: string; email: string; name: string | null; role: 'owner' | 'editor'; per: string[] };
+export function verifyVbToken(token: string, cfg: { jwksUrl: string }): Promise<VbClaims>; // jose createRemoteJWKSet (keys cached), iss 'vb-web', aud 'vb-automations', EdDSA only
+export function principalFromVb(claims: VbClaims): Promise<UserPrincipal>;                 // provisions user and project on first use
 ```
 
 The seam change:
 
 ```ts
-// authenticate.ts — VB-SEAM: Clerk tokens for people; Activepieces tokens only for ENGINE and WORKER.
+// authenticate.ts — VB-SEAM: VirtuosoBuild tokens for people; Activepieces tokens only for ENGINE and WORKER.
 export async function authenticateOrThrow(rawToken: string): Promise<Principal> {
-  if (isClerkToken(rawToken)) {                 // iss === CLERK_ISSUER
-    const claims = await verifyClerkToken(rawToken, clerkConfig());
-    if (!claims.o?.id) throw new ActivepiecesError({ code: ErrorCode.AUTHENTICATION, params: { message: 'No active workspace' } });
-    return principalFromClerk(claims);
+  if (isVbToken(rawToken)) {                    // header kid matches VB_JWT_KID prefix, iss === 'vb-web'
+    const claims = await verifyVbToken(rawToken, vbAuthConfig());
+    return principalFromVb(claims);
   }
   const principal = await accessTokenManager.verifyPrincipal(rawToken);
   if (principal.type !== PrincipalType.ENGINE && principal.type !== PrincipalType.WORKER) {
@@ -288,13 +299,13 @@ export async function authenticateOrThrow(rawToken: string): Promise<Principal> 
 
 Provisioning:
 - One platform row for all of VirtuosoBuild, created at boot if missing (`VB_PLATFORM_ID`).
-- User: find by `externalId = claims.sub`, else create with the email from `GET /api/internal/automations/users/:clerkUserId`.
-- Project: find by `externalId = claims.o.id`, else create with the name from `GET /api/internal/automations/workspaces/:clerkOrgId`.
-- `vb_project_member`: upsert with the role from `o.rol`.
-- Cache lookups in Redis for 5 minutes. A Redis lock per org ID stops two first requests from creating two projects.
-- Internal calls to VirtuosoBuild use `Authorization: Bearer <VB_INTERNAL_TOKEN>` (a shared secret, rotated by changing both services' env).
+- User: find by `externalId = claims.sub`, else create from `email` and `name` in the token. Update email and name when they change.
+- Project: find by `externalId = claims.wid`, else create named `claims.wname`. Rename when the name changes.
+- `vb_project_member`: upsert (`projectId`, `userId`, `role`) from the token.
+- Cache lookups in Redis for 5 minutes. A Redis lock per workspace ID stops two first requests from creating two projects.
+- The API-key branch is gone.
 
-- [ ] **Step 1: Write the failing tests** with a local RSA key pair in place of Clerk's: a valid token makes one user and one project; two parallel first requests make one project; no `o` claim is refused; an expired token is refused; an `azp` that is not ours is refused; an old Activepieces user token is refused; an ENGINE token still works.
+- [ ] **Step 1: Write the failing tests** with a local Ed25519 key pair and a local JWKS server: a valid token makes one user and one project; two parallel first requests make one project; a renamed workspace renames the project; an expired token, a wrong `aud`, and an `HS256` token are refused; an old Activepieces user token is refused; an ENGINE token still works.
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `bun test packages/server/api/test/vb/auth.test.ts`. Expected: PASS.
@@ -302,7 +313,7 @@ Provisioning:
 
 ```bash
 git add -A
-git commit -m "feat(vb): Clerk token login and user/project provisioning"
+git commit -m "feat(vb): VirtuosoBuild token login and user/project provisioning"
 ```
 
 ---
@@ -317,18 +328,18 @@ git commit -m "feat(vb): Clerk token login and user/project provisioning"
 
 Rules:
 - A USER principal may act only on its own project. Any other project ID in a path, query, body or socket event gives 404.
-- Permissions come from the token's `o.per`:
+- Permissions come from the token's `per`:
 
 | Action | Needs |
 |---|---|
-| read flows, runs, tables, connection names, templates, agents | `org:automations:read` |
-| write flows, tables, connections, agents; test steps | `org:automations:write` |
-| publish, enable or disable flows; delete anything | `org:automations:publish` |
-| members and project settings | role `admin` |
+| read flows, runs, tables, connection names, templates, agents | `automations:read` |
+| write flows, tables, connections, agents; test steps | `automations:write` |
+| publish, enable or disable flows; delete anything | `automations:publish` |
+| project settings | `workspace:admin` |
 
-- Socket.io: the handshake sends the Clerk token, the server checks it with `verifyClerkToken`, and the socket joins only its project's room. Every socket event handler checks that the flow or run it names belongs to that project.
+- Socket.io: the handshake sends the VirtuosoBuild token, the server checks it with `verifyVbToken`, and the socket joins only its project's room. Every socket event handler checks that the flow or run it names belongs to that project. Sockets close when the token expires; the client reconnects with a fresh one.
 
-- [ ] **Step 1: Write the isolation suite.** Two orgs, each with a flow, a run, a table, a connection and a webhook. Read every route from Fastify's route list at test start and call each as org A with org B's IDs. Expected: no 2xx answer holds org B data. Sockets: org A subscribing to org B's run gets no events. A member without `org:automations:publish` gets 403 on publish.
+- [ ] **Step 1: Write the isolation suite.** Two workspaces, each with a flow, a run, a table, a connection and a webhook. Read every route from Fastify's route list at test start and call each as workspace A with workspace B's IDs. Expected: no 2xx answer holds workspace B data. Sockets: A subscribing to B's run gets no events. A token without `automations:publish` gets 403 on publish.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `bun test packages/server/api/test/vb/isolation.test.ts`. Expected: PASS. Make it a required CI check.
@@ -341,30 +352,34 @@ git commit -m "feat(vb): project-scoped permissions, socket checks, isolation su
 
 ---
 
-### Task 7: Fork web app on Clerk
+### Task 7: Fork web app on VirtuosoBuild sign-in
 
 **Repo:** fork.
 
 **Files:**
-- Create: `packages/web/src/vb/clerk-provider.tsx`, `vb/sign-in-page.tsx`, `vb/workspace-switcher.tsx`, `vb/members-page.tsx`, tests
-- Seam files: web app root (providers and routes), the axios client, the sign-in/sign-up/invite routes (removed), the platform-admin routes (removed)
+- Create: `packages/web/src/vb/auth/{token-store,use-vb-session}.ts`, `packages/web/src/vb/workspace-switcher.tsx`, tests
+- Seam files: web app root (providers and routes), the axios client, the sign-in/sign-up/invite/members routes (removed), the platform-admin routes (removed)
 
 What the user sees:
-- Opening `automations.virtuosobuild.com` while signed in on `virtuosobuild.com` goes straight in. Signed-out users see Clerk's `<SignIn />` with our brand.
-- The top bar has `<OrganizationSwitcher />` (personal accounts hidden) and `<UserButton />`. Switching workspace reloads the app for that project.
-- Members and invites use `<OrganizationProfile />` inside our members page. Before an invite, the page calls VirtuosoBuild's editor-limit check.
+- Opening `automations.virtuosobuild.com` while signed in on `virtuosobuild.com` goes straight in. Signed-out users are sent to `virtuosobuild.com/login?next=<this address>` and come back after signing in.
+- The top bar has our workspace switcher (from `GET /api/automations/workspaces`; agency client workspaces grouped under the agency name) and a user menu with "Back to VirtuosoBuild" and "Sign out" (which goes to VirtuosoBuild's sign-out).
+- Members and invites are managed in VirtuosoBuild's workspace settings. The fork's members menu item links there.
 - The 16 platform-admin routes and every page that calls removed paid APIs (releases, approvals, embedding, SSO, audit log, API keys, secret managers, piece sets, global connections) are gone from routes and menus.
-- The axios client gets a fresh token from `getToken()` on every request. A 401 calls `redirectToSignIn()`.
 
-- [ ] **Step 1: Write the failing tests** (Vitest + Testing Library): the client sends `Authorization: Bearer <token>`; the menu has no link to a removed route; the switcher hides personal accounts.
+How the token is used:
+- `token-store.ts` fetches `GET {VB_WEB_URL}/api/automations/token` with `credentials: 'include'`, keeps it in memory only (never `localStorage`), and refreshes it 1 minute before `expiresAt`. One fetch at a time.
+- The axios client adds `Authorization: Bearer <token>`. A 401 refetches the token once, then redirects to sign-in.
+- Switching workspace posts to `{VB_WEB_URL}/api/workspaces/switch`, drops the cached token, and reloads.
+
+- [ ] **Step 1: Write the failing tests** (Vitest + Testing Library): the client sends the bearer token; two requests at once cause one token fetch; a 401 from the token route redirects to the login address with `next` set; the menu has no link to a removed route.
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run** the web tests, then by hand: sign in, switch org, invite a member.
+- [ ] **Step 4: Run** the web tests, then by hand: sign in on VirtuosoBuild, open the fork, switch workspace, sign out.
 - [ ] **Step 5: Commit**
 
 ```bash
 git add -A
-git commit -m "feat(vb): Clerk sign-in, workspace switcher and members in the web app"
+git commit -m "feat(vb): web app signs in through VirtuosoBuild tokens"
 ```
 
 ---
@@ -381,7 +396,7 @@ git commit -m "feat(vb): Clerk sign-in, workspace switcher and members in the we
 
 ```ts
 export type AutomationEntitlements = {
-  workspaceId: string; clerkOrgId: string; plan: PlanId;
+  workspaceId: string; plan: PlanId;
   activeFlows: number; runsPerMonth: number; runsUsed: number; agents: number;
   minScheduleMinutes: number; retentionDays: number; maxConcurrentRuns: 5;
   pieceTier: 'free' | 'paid';   // which allowlist rows this plan may use
@@ -393,8 +408,8 @@ export type AutomationEvent =
   | { kind: 'booking.created' | 'booking.canceled'; projectId: string; booking: Record<string, unknown> }
   | { kind: 'form.submitted'; projectId: string; form: string; fields: Record<string, unknown> }
   | { kind: 'site.published' | 'deploy.failed'; projectId: string; deploy: Record<string, unknown> };
-export type TriggerSubscription = { id: string; clerkOrgId: string; flowId: string; kind: AutomationEvent['kind']; projectId: string; entity?: string; form?: string; webhookUrl: string };
-export type AgentRunRequest = { clerkOrgId: string; agentId: string; tier: 'fast' | 'smart'; instructions: string; prompt: string; tools: AgentToolSpec[]; outputFields: AgentOutputField[]; maxSteps: number; callbackUrl: string };
+export type TriggerSubscription = { id: string; workspaceId: string; flowId: string; kind: AutomationEvent['kind']; projectId: string; entity?: string; form?: string; webhookUrl: string };
+export type AgentRunRequest = { workspaceId: string; agentId: string; tier: 'fast' | 'smart'; instructions: string; prompt: string; tools: AgentToolSpec[]; outputFields: AgentOutputField[]; maxSteps: number; callbackUrl: string };
 export type AgentToolSpec = { name: string; description: string; inputSchema: object };   // the fork runs tool calls; see Task 14
 export type AgentOutputField = { name: string; description: string; type: 'text' | 'number' | 'boolean' | 'list' };
 ```
@@ -427,10 +442,9 @@ export type AgentOutputField = { name: string; description: string; type: 'text'
 
 | Method and path | Does |
 |---|---|
-| `GET /api/internal/automations/entitlements/:clerkOrgId` | `AutomationEntitlements` |
-| `POST /api/internal/automations/usage/run` `{ clerkOrgId, runId }` | counts one production run; idempotent on `runId`; answers `{ ok, used, limit }` or 402 |
-| `GET /api/internal/automations/users/:clerkUserId` | `{ email, name }` |
-| `GET /api/internal/automations/workspaces/:clerkOrgId` | `{ name, plan }` |
+| `GET /api/internal/automations/entitlements/:workspaceId` | `AutomationEntitlements` |
+| `POST /api/internal/automations/usage/run` `{ workspaceId, runId }` | counts one production run; idempotent on `runId`; answers `{ ok, used, limit }` or 402 |
+| `GET /api/internal/automations/workspaces/:workspaceId` | `{ name, plan }` |
 
 - [ ] **Step 1: Write the failing tests:** Free has 2 active flows and `free` piece tier; counting the same `runId` twice counts once; the 101st Free run answers 402 and marks `over_notified_at` once; a call without the internal token is 401.
 - [ ] **Step 2: Run them.** Expected: FAIL.
@@ -585,7 +599,7 @@ export const recordCreated = createTrigger({
 });
 ```
 
-- `vbClient(ctx)` calls VirtuosoBuild's internal API with `VB_INTERNAL_TOKEN` (read from the server environment by the fork, never from props) and the project's Clerk org ID, which the fork's server resolves from the running project. The dropdowns list only projects of that org.
+- `vbClient(ctx)` calls VirtuosoBuild's internal API with `VB_INTERNAL_TOKEN` (read from the server environment by the fork, never from props) and the project's VirtuosoBuild workspace ID, which the fork's server resolves from the running project. The dropdowns list only projects of that org.
 - Actions that write records send `causedByFlowId: ctx.flows.current.id`.
 - Exact context field names (`ctx.webhookUrl`, `ctx.flows.current.id`) are checked against `packages/pieces/framework/src/lib/context/index.ts` at the start of this task and fixed here if they differ.
 - These pieces are compiled into the fork build (private piece upload is a paid feature). If production builds do not load `packages/pieces/custom/*`, add them to the build's piece list in a seam change.
@@ -697,7 +711,7 @@ What to do:
   8. Form submitted → AI reply draft → approval → send
   9. Deploy failed → Slack alert
   10. Webhook → save record → respond
-- VirtuosoBuild dashboard: an "Automations" item opens `automations.virtuosobuild.com` in the same tab with the current workspace active. Each project page gets an "Automations" tab listing flows that use that project (read from the fork's public API with the user's Clerk token) and a "New automation" button that opens the builder with the project preselected.
+- VirtuosoBuild dashboard: an "Automations" item opens `automations.virtuosobuild.com` in the same tab with the current workspace active. Each project page gets an "Automations" tab listing flows that use that project (read from the fork's public API with the user's VirtuosoBuild token) and a "New automation" button that opens the builder with the project preselected.
 
 - [ ] **Step 1: Write the failing tests:** the brand grep check; each template imports with no validation errors when its connections exist; the dashboard link carries the current workspace.
 - [ ] **Step 2: Run them.** Expected: FAIL.
@@ -729,9 +743,9 @@ git commit -m "feat(vb): brand, licenses page, templates and dashboard entry"
 | Key Value | 1 GB | BullMQ and caches |
 | Postgres | 1 CPU / 4 GB, or a separate database on VirtuosoBuild's instance | daily backups, 7-day point-in-time restore |
 
-Environment (fork): `AP_ENCRYPTION_KEY`, `AP_JWT_SECRET`, `AP_FRONTEND_URL`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `CLERK_JWT_KEY`, `CLERK_ISSUER`, `CLERK_PUBLISHABLE_KEY`, `VB_PLATFORM_ID`, `VB_INTERNAL_URL`, `VB_INTERNAL_TOKEN`, `VB_AGENT_URL`, OAuth client IDs and secrets per allowlisted piece, `SENTRY_DSN`.
+Environment (fork): `AP_ENCRYPTION_KEY`, `AP_JWT_SECRET`, `AP_FRONTEND_URL`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `VB_WEB_URL`, `VB_JWKS_URL`, `VB_PLATFORM_ID`, `VB_INTERNAL_URL`, `VB_INTERNAL_TOKEN`, `VB_AGENT_URL`, OAuth client IDs and secrets per allowlisted piece, `SENTRY_DSN`.
 
-Environment (VirtuosoBuild, added): `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `CLERK_JWT_KEY`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`.
+Environment (VirtuosoBuild, added): `AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`.
 
 Security work:
 - Outbound network: confirm what the fork's network setting blocks (private, loopback, link-local and metadata addresses). If it does not cover all of them, add an MIT guard around the HTTP piece and the engine's fetch in `vb/` (DNS check before connect, recheck on redirect).
@@ -756,17 +770,17 @@ git commit -m "chore(vb): Render blueprint, security checks, runbook"
 **Repo:** VirtuosoBuild (`e2e/`) and fork.
 
 **Files:**
-- Create: `e2e/tests/automations.spec.ts`, `e2e/helpers/clerk.ts` (Clerk testing tokens)
+- Create: `e2e/tests/automations.spec.ts`, `e2e/helpers/automations.ts`
 
 - [ ] **Step 1: Write the test**
 
 ```ts
 import { test, expect } from '@playwright/test';
-import { signInWithClerk, setPlan, readInbox, createAppRecord } from '../helpers';
+import { signUpAndVerify, setPlan, readInbox, createAppRecord } from '../helpers';
 
 test('a new app record runs a published flow once', async ({ page }) => {
   const email = `auto-${Date.now()}@example.test`;
-  await signInWithClerk(page, email);
+  await signUpAndVerify(page, email);
   await setPlan(page, 'starter');
 
   // Same session on the automations subdomain (Review Focus 5).
@@ -814,7 +828,7 @@ git commit -m "e2e: app record starts a published automation"
 - [ ] `pnpm --filter @vb/e2e exec playwright test --trace off automations.spec.ts` passes against staging.
 - [ ] Manual: with a real Slack workspace and Google account, build "Order paid → Slack + Google Sheets row" and see both within 10 seconds of a test order.
 - [ ] Manual: create an agent with `vb-app-data` `find_records` and `vb-email` `send_email`, ask "Email me the 3 newest leads", and check the transcript shows two tool calls and no secrets.
-- [ ] Manual: as a member without `org:automations:publish`, try to publish; see the permission message.
+- [ ] Manual: as a designer (Phase 9), open the automations site and see the "no access" message; as an editor, publish works.
 - [ ] Manual: `/admin/economics` in VirtuosoBuild shows `automation.ai` and `agent.run.*` with real cost, and margin stays at or above goal 4 (spec 1.1).
 - [ ] Legal: counsel signs off on the product name and brand. The licenses page shows the Activepieces MIT notice.
 - [ ] Private beta after Task 16 (about week 7–8). General availability after this check (about week 11–13).
