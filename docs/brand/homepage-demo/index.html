@@ -61,10 +61,10 @@ header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid 
 .hero h1{max-width:980px;margin:16px auto 0}
 .hero .lede{margin:22px auto 0}
 .hero .btns{justify-content:center;margin-top:32px}
-.w{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(4px);animation:up .6s cubic-bezier(.2,.7,.2,1) forwards}
-.fade{opacity:0;animation:fd .8s ease .7s forwards}
-@keyframes up{to{opacity:1;transform:none;filter:none}}
-@keyframes fd{to{opacity:1}}
+.w{display:inline-block;animation:up .6s cubic-bezier(.2,.7,.2,1) backwards}
+.fade{animation:fd .8s ease .7s backwards}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes fd{from{opacity:0}}
 
 /* stage */
 .stage{position:relative;background:var(--stage);border-radius:min(20px,1.5vw);box-shadow:inset 0 0 0 1px rgba(17,19,21,.06);padding:5.5% 3.25% 0;overflow:hidden}
