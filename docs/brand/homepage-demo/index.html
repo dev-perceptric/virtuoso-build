@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VirtuosoBuild homepage demo</title>
+<meta name="claude:search" content="A full marketing homepage demo for VirtuosoBuild, an AI website and app builder that also finds customers. It runs from the top nav through a product stage, AI agents, capabilities, agency and developer sections, to a dark footer. It looks like a clean modern SaaS landing page with black buttons, a beige product stage and dark bands.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;430;500;600&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111315;--ink2:#4A4F54;--mute:#6B6F74;--line:#E4E5E6;--strong:#D2D5D8;--tile:#f7f7f8;--tile2:#F0F1F2;--band:#FAFAFA;--blue:#006399;--dk:#0F0F10;--dkc:#181A1B;--dkl:#2C2E30;--dkh:#E4E6E7;--dkb:#CACDCE;--dkm:#959A9D;--bluedk:#2893CC;--stage:#E7E1D4;--head:"Satoshi","Inter Tight","Inter",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img,svg{max-width:100%}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1344px;margin:0 auto;padding:0 16px}
+@media(min-width:640px){.wrap{padding:0 32px}}
+@media(min-width:1280px){.wrap{padding:0 44px}}
+@media(min-width:1536px){.wrap{max-width:1536px}}
+section{padding:80px 0}
+.dark{background:var(--dk);color:var(--dkb)}
+.eye{font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.dark .eye{color:var(--bluedk)}
+h1,h2{font-family:var(--head);font-weight:400;letter-spacing:-.025em;color:var(--ink)}
+h1{font-size:clamp(40px,6.2vw,76px);line-height:1.04}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.08}
+.dark h1,.dark h2,.dark h3{color:var(--dkh)}
+h3{font-size:18px;font-weight:500;line-height:1.35;color:var(--ink)}
+.lede{font-size:18px;line-height:1.55;color:var(--ink2);max-width:640px}
+.dark .lede{color:var(--dkb)}
+.sm{font-size:14px;color:var(--ink2)}
+.dark .sm{color:var(--dkm)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:500;line-height:1.3;border:1px solid transparent;transition:background .15s,border-color .15s;min-height:40px}
+.pri{background:var(--ink);color:#fff}.pri:hover{background:#2b2e31}
+.sec{background:#fff;color:var(--ink);border-color:var(--strong)}.sec:hover{background:var(--tile)}
+.dark .pri{background:#fff;color:var(--ink)}.dark .pri:hover{background:#E4E6E7}
+.dark .sec{background:var(--dkc);color:var(--dkh);border-color:#36393A}.dark .sec:hover{background:#1D1F20}
+.lnk{font-size:15px;font-weight:500;color:var(--ink);display:inline-flex;gap:6px;align-items:center}
+.lnk:hover{text-decoration:underline;text-underline-offset:3px}
+.dark .lnk{color:var(--dkh)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:24px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--head);font-weight:500;font-size:18px;letter-spacing:-.02em;flex:none}
+.nav{display:flex;gap:2px;font-size:14px;font-weight:430}
+.nav a,.right a.t{padding:6px 12px;border-radius:8px;color:var(--ink2)}
+.nav a:hover,.right a.t:hover{background:var(--tile2);color:var(--ink)}
+.nav a span{font-size:10px;margin-left:4px;opacity:.6}
+.right{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:430}
+.right .btn{padding:6px 12px;font-size:14px;min-height:34px}
+@media(max-width:1060px){.nav,.right .hide{display:none}}
+
+/* hero */
+.hero{padding:72px 0 40px;text-align:center}
+.hero h1{max-width:980px;margin:16px auto 0}
+.hero .lede{margin:22px auto 0}
+.hero .btns{justify-content:center;margin-top:32px}
+.w{display:inline-block;opacity:0;transform:translateY(12px);filter:blur(4px);animation:up .6s cubic-bezier(.2,.7,.2,1) forwards}
+.fade{opacity:0;animation:fd .8s ease .7s forwards}
+@keyframes up{to{opacity:1;transform:none;filter:none}}
+@keyframes fd{to{opacity:1}}
+
+/* stage */
+.stage{position:relative;background:var(--stage);border-radius:min(20px,1.5vw);box-shadow:inset 0 0 0 1px rgba(17,19,21,.06);padding:5.5% 3.25% 0;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.35),transparent 60%),repeating-linear-gradient(90deg,rgba(80,60,30,.025) 0 1px,transparent 1px 4px);pointer-events:none}
+.screen{position:relative;background:#F2F2F3;border-radius:min(12px,.9vw) min(12px,.9vw) 0 0;box-shadow:0 0 0 1px rgba(17,19,21,.08),0 24px 60px -20px rgba(60,40,10,.25);overflow:hidden;font-size:13px;color:var(--ink)}
+.chrome{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#fff}
+.chrome i{width:10px;height:10px;border-radius:50%;background:#E0E1E3}
+.chrome .url{margin-left:10px;flex:1;max-width:360px;background:var(--tile2);border-radius:6px;padding:3px 10px;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:440px}
+.side{background:#fff;border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.side b{font-size:11px;font-weight:500;color:var(--mute);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:.04em}
+.side span{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink2)}
+.side span.on{background:var(--tile2);color:var(--ink);font-weight:500}
+.side span i{width:14px;height:14px;border-radius:4px;border:1.5px solid currentColor;opacity:.7;flex:none}
+.view{display:none;padding:16px;gap:16px}
+.view.on{display:grid}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.v1{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+@media(max-width:900px){.v1,.v2,.v3{grid-template-columns:minmax(0,1fr)!important}}
+.msg{padding:9px 11px;border-radius:10px;margin-bottom:8px;line-height:1.45}
+.msg.me{background:var(--ink);color:#fff;margin-left:24px}
+.msg.ai{background:var(--tile2)}
+.step{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);padding:3px 0}
+.step::before{content:"";width:14px;height:14px;border-radius:50%;background:#1F8A4C;flex:none;mask:radial-gradient(circle,#000 38%,transparent 40%),linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude}
+.step.run::before{background:var(--blue)}
+.input{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--mute);display:flex;justify-content:space-between}
+.input em{font-style:normal;background:var(--ink);color:#fff;border-radius:6px;padding:0 8px}
+.site{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#FFF8EF}
+.site .snav{display:flex;justify-content:space-between;padding:10px 16px;font-weight:600;color:#5B3A1E;font-size:12px}
+.site .snav span{font-weight:400;opacity:.75;display:flex;gap:12px}
+.site .shero{padding:28px 20px 22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+.site .shero h4{margin:0;font-family:Georgia,serif;font-weight:400;font-size:clamp(20px,2.4vw,32px);line-height:1.1;color:#3B2412}
+.site .shero p{font-size:12px;color:#7A5A3E;margin-top:8px}
+.site .sb{display:inline-block;margin-top:12px;background:#C2562B;color:#fff;border-radius:999px;padding:6px 12px;font-size:11px}
+.bread{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F3C98B,#C98A45 55%,#9A5F2A);box-shadow:inset -10px -14px 0 rgba(90,50,20,.18),0 14px 0 -6px rgba(90,50,20,.15);position:relative}
+.bread::after{content:"";position:absolute;inset:24% 18%;background:repeating-linear-gradient(-35deg,transparent 0 16%,rgba(255,240,210,.55) 16% 19%);border-radius:50%}
+.site .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 20px 20px}
+.site .cards div{background:#fff;border-radius:8px;padding:10px;font-size:11px;color:#5B3A1E;border:1px solid #F0E2CF}
+.site .cards div b{display:block;height:44px;border-radius:6px;margin-bottom:6px;background:linear-gradient(135deg,#F6D9A8,#E3A764)}
+.site .cards div:nth-child(2) b{background:linear-gradient(135deg,#F1C6B5,#D9876A)}
+.site .cards div:nth-child(3) b{background:linear-gradient(135deg,#E9DFC8,#BFA77A)}
+.v2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.pill{font-size:11px;border-radius:999px;padding:2px 8px;background:#E3F4EA;color:#1F6B3F;white-space:nowrap}
+.pill.b{background:#E4ECFB;color:#2060DF}
+.pill.g{background:var(--tile2);color:var(--ink2)}
+.ptitle{font-weight:600;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between}
+.post{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.post b{width:40px;height:40px;border-radius:8px;background:linear-gradient(135deg,#F6D9A8,#C98A45)}
+.post:nth-child(3) b{background:linear-gradient(135deg,#F1C6B5,#C2562B)}
+.post:nth-child(4) b{background:linear-gradient(135deg,#E9DFC8,#8E7A55)}
+.v3{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpis div{background:var(--tile);border-radius:8px;padding:10px}
+.kpis small{color:var(--mute);font-size:11px;display:block}
+.kpis strong{font-family:var(--head);font-weight:500;font-size:22px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:6px}
+.bars i{flex:1;background:#CFE3EF;border-radius:4px 4px 0 0}
+.bars i.hi{background:var(--blue)}
+.note{font-size:11px;color:var(--mute);margin-top:8px}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.tabs{grid-template-columns:minmax(0,1fr)}}
+.tab{position:relative;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:28px 24px 30px;font:inherit;color:inherit;cursor:pointer}
+.tab .bar2{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:left}
+.tab.on .bar2{animation:prog 7s linear forwards}
+.tab .ic{width:24px;height:24px;border-radius:6px;background:var(--tile2);display:grid;place-items:center;color:var(--ink2);margin-bottom:14px}
+.tab.on .ic{background:var(--ink);color:#fff}
+.tab h3{color:var(--mute)}
+.tab.on h3{color:var(--ink)}
+.tab p{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.5}
+@keyframes prog{to{transform:scaleX(1)}}
+.dark .tab{border-top-color:var(--dkl)}
+.dark .tab .bar2{background:var(--dkh)}
+.dark .tab h3,.dark .tab p{color:#AFB3B6}
+.dark .tab.on h3{color:var(--dkh)}
+.dark .tab .ic{background:var(--dkc);color:var(--dkm)}
+.dark .tab.on .ic{background:var(--dkh);color:var(--dk)}
+
+/* logo cloud */
+.cloud{padding:56px 0 80px;text-align:center}
+.cloud .lab{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B7075}
+.marks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px;margin-top:32px;opacity:.75;align-items:center}
+@media(max-width:900px){.marks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.marks span{font-size:18px;color:#4A4F54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* split header */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:start}
+.split .r{padding-top:20px}
+@media(min-width:900px){.split .r{padding-left:80px}}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.split .r{padding-top:0}}
+.split .r .btns{margin-top:28px}
+.center{text-align:center}
+.center .lede{margin:20px auto 0}
+.center .btns{justify-content:center;margin-top:28px}
+
+/* AI dark */
+.wide{margin-top:44px;border-radius:16px;overflow:hidden;background:var(--dkc);border:.5px solid var(--dkl)}
+.agents{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:380px}
+@media(max-width:860px){.agents{grid-template-columns:minmax(0,1fr)}}
+.alist{padding:20px;border-right:.5px solid var(--dkl)}
+.alist .h{display:flex;justify-content:space-between;color:var(--dkh);font-weight:500;font-size:14px;margin-bottom:12px}
+.ag{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:10px;font-size:13px}
+.ag.on{background:#202325}
+.ag b{width:32px;height:32px;border-radius:8px;background:#26292B;display:grid;place-items:center;color:var(--dkh);font-weight:500;font-size:12px}
+.ag strong{display:block;color:var(--dkh);font-weight:500}
+.ag small{color:var(--dkm);font-size:12px}
+.st{font-size:11px;border-radius:999px;padding:2px 8px;background:#13324A;color:#7CC3EE;white-space:nowrap}
+.st.ok{background:#173323;color:#7FD3A0}
+.st.w{background:#2A2C2E;color:var(--dkm)}
+.arun{padding:20px;font-size:13px}
+.arun .q{background:#202325;border:.5px solid var(--dkl);border-radius:10px;padding:12px;color:var(--dkh)}
+.arun ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.arun li{position:relative;padding-left:26px;color:var(--dkb)}
+.arun li::before{content:"";position:absolute;left:4px;top:6px;width:10px;height:10px;border-radius:50%;background:#3FA66B}
+.arun li.n::before{background:var(--bluedk);box-shadow:0 0 0 4px rgba(40,147,204,.2)}
+.arun li small{display:block;color:var(--dkm)}
+.arun .appr{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.arun .appr span{border-radius:6px;padding:5px 10px;font-size:12px;background:#fff;color:var(--ink)}
+.arun .appr span+span{background:transparent;color:var(--dkh);border:1px solid #36393A}
+.dark .tabs{margin-top:8px}
+
+/* showcase / proof */
+.band{background:var(--band)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:900px){.g3{grid-template-columns:minmax(0,1fr)}}
+.span2{grid-column:span 2}
+@media(max-width:900px){.span2{grid-column:auto}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.imgcard{border-radius:16px;overflow:hidden;position:relative;min-height:300px;color:#fff;padding:28px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;background:linear-gradient(160deg,#C2562B,#6E2E14)}
+.imgcard .bigb{position:absolute;right:-40px;top:-30px;width:240px;opacity:.9}
+.imgcard strong{font-family:var(--head);font-weight:500;font-size:22px;position:relative}
+.imgcard p{position:relative;color:#FBE7DA;font-size:15px}
+.quote{font-size:24px;line-height:1.5;color:var(--ink);font-family:var(--head);letter-spacing:-.01em}
+.who{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid var(--line);padding-top:16px;margin-top:auto;font-size:14px}
+.who b{font-weight:600;display:block}
+.who span{color:var(--mute)}
+.story{background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.story .tag{font-size:13px;color:var(--mute)}
+.story h3{font-size:17px}
+.story .lnk{margin-top:auto;font-size:14px}
+.mini{height:120px;border-radius:10px;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-rows:18px 1fr}
+.mini i{display:block;background:#fff;border-bottom:1px solid var(--line)}
+.mini u{display:block;text-decoration:none}
+.sample{font-size:13px;color:var(--mute);margin-top:20px}
+
+/* migrate */
+.ruler{height:28px;margin-top:56px;background:repeating-linear-gradient(90deg,var(--strong) 0 1px,transparent 1px 16px);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.weeks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.weeks{grid-template-columns:minmax(0,1fr)}}
+.wk{border-left:1px solid var(--line);padding:24px}
+.wk .eye{font-size:13px}
+.wk h3{font-size:18px;font-weight:600;margin:10px 0 16px}
+.wk ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wk li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;font-size:14px;font-weight:430;color:var(--ink2)}
+.wk li svg{margin-top:3px}
+
+/* capabilities */
+.big2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:44px}
+@media(max-width:900px){.big2{grid-template-columns:minmax(0,1fr)}}
+.bigc{border-radius:16px;padding:28px;min-height:420px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative}
+.bigc.a{background:var(--stage)}
+.bigc.b{background:var(--tile2)}
+.bigc p{color:var(--ink2);font-size:15px;max-width:440px}
+.bigc .vis{margin-top:auto;background:#fff;border-radius:12px 12px 0 0;margin-bottom:-28px;padding:16px;box-shadow:0 0 0 1px rgba(17,19,21,.06);font-size:13px}
+.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:24px}
+@media(max-width:1100px){.t4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.t4{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--tile);border:.5px solid #eaebeb;border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:48px}
+.tile .box{width:40px;height:40px;border-radius:8px;background:#fff;border:.5px solid #eaebeb;display:grid;place-items:center;color:var(--ink)}
+.tile h3{font-size:16px;font-weight:600}
+.tile p{font-size:14px;color:var(--ink2);margin-top:6px}
+.post2{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
+.post2 b{display:block;font-weight:600;margin-bottom:4px}
+.post2 small{color:var(--mute)}
+.geo{display:grid;gap:8px}
+.geo div{display:grid;grid-template-columns:110px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:12px;color:var(--ink2)}
+.geo i{height:8px;border-radius:4px;background:var(--tile2);position:relative;overflow:hidden}
+.geo i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--blue);border-radius:4px}
+
+/* business dark */
+.biz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0}
+@media(max-width:860px){.biz{grid-template-columns:minmax(0,1fr)}}
+.biz>div{padding:20px}
+.biz>div+div{border-left:.5px solid var(--dkl)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td{padding:10px 6px;border-top:.5px solid var(--dkl);color:var(--dkb)}
+.tbl tr:first-child td{border-top:0}
+.tbl td:last-child{text-align:right;color:var(--dkh)}
+.bal{font-family:var(--head);font-size:34px;color:var(--dkh);margin:6px 0 14px}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+@media(max-width:860px){.c3{grid-template-columns:minmax(0,1fr)}}
+.c3 h3{font-size:17px;font-weight:600}
+.c3 p{font-size:15px;margin-top:8px;color:var(--dkm)}
+
+/* domains dark */
+.dom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:860px){.dom{grid-template-columns:minmax(0,1fr)}}
+.dcards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:32px}
+@media(max-width:520px){.dcards{grid-template-columns:minmax(0,1fr)}}
+.dcards a{background:var(--dkc);border-radius:12px;padding:20px;border:.5px solid var(--dkl);display:flex;flex-direction:column;gap:22px;color:var(--dkh);font-weight:500;font-size:15px}
+.dcards a small{color:var(--dkm);font-weight:400;font-size:13px;display:block;margin-top:4px}
+.dcards a:hover{background:#1D1F20}
+.search{background:var(--dkc);border:.5px solid var(--dkl);border-radius:16px;padding:20px;font-size:14px}
+.search .in{display:flex;gap:8px;background:#0F0F10;border:1px solid #36393A;border-radius:8px;padding:10px 12px;color:var(--dkh)}
+.search .in span{margin-left:auto;color:var(--dkm)}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-top:.5px solid var(--dkl);color:var(--dkb)}
+.drow:first-of-type{border-top:0;margin-top:8px}
+.drow b{font-weight:500;color:var(--dkh)}
+
+/* apps */
+.a2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:44px}
+@media(max-width:900px){.a2{grid-template-columns:minmax(0,1fr)}}
+.ac{background:var(--tile);border:.5px solid #eaebeb;border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:10px}
+.ac p{color:var(--ink2);font-size:15px}
+.ac .area{margin-top:20px;background:#fff;border-radius:12px;border:.5px solid #eaebeb;padding:18px;font-size:13px}
+.flow{display:grid;gap:0;justify-items:center}
+.node{width:100%;max-width:340px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:#fff}
+.node b{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;flex:none}
+.node small{display:block;color:var(--mute);font-size:11px}
+.link{width:1px;height:16px;background:var(--strong)}
+.apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.apps span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff}
+.wideapp{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center}
+@media(max-width:900px){.wideapp{grid-template-columns:minmax(0,1fr)}}
+.chat{background:#fff;border-radius:12px;border:.5px solid #eaebeb;padding:18px;font-size:14px;display:grid;gap:14px}
+.cm{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px}
+.cm b{width:32px;height:32px;border-radius:8px;background:#D9C8E8}
+.cm.bot b{background:var(--ink)}
+.cm strong{font-weight:600;font-size:14px}
+.cm small{color:var(--mute);font-weight:400;margin-left:6px}
+.cm p{color:var(--ink2);margin-top:2px}
+.at{color:#2060DF;background:#E4ECFB;border-radius:4px;padding:0 3px}
+.att{margin-top:8px;border-left:3px solid var(--line);padding:6px 10px;font-size:13px;color:var(--ink2)}
+
+/* agencies */
+.e3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px}
+@media(max-width:900px){.e3{grid-template-columns:minmax(0,1fr)}}
+.sq{aspect-ratio:1/1;background:var(--band);border:.5px solid #eaebeb;border-radius:12px;padding:24px;display:grid;place-items:center;margin-bottom:20px}
+@media(max-width:900px){.sq{aspect-ratio:16/10}}
+.e3 h3{font-size:18px;font-weight:600}
+.e3 p{font-size:15px;color:var(--ink2);margin:8px 0 14px}
+.wl{width:100%;max-width:280px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.wl .top{display:flex;gap:8px;align-items:center;padding:10px;border-bottom:1px solid var(--line);font-weight:600}
+.wl .top b{width:18px;height:18px;border-radius:5px;background:#2E6B5E}
+.wl .body{padding:10px;display:grid;gap:6px}
+.wl .body i{height:8px;border-radius:4px;background:var(--tile2)}
+.mem{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.mem:first-child{border-top:0}
+.mem b{width:28px;height:28px;border-radius:50%}
+
+/* developers */
+.dev{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:44px;border-radius:16px;overflow:hidden;background:var(--dkc);border:.5px solid var(--dkl)}
+@media(max-width:860px){.dev{grid-template-columns:minmax(0,1fr)}}
+pre{margin:0;padding:24px;overflow-x:auto;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dkb);background:#141516;border-right:.5px solid var(--dkl)}
+pre .k{color:#7CC3EE}pre .s{color:#9FD8A8}pre .c{color:#6E7378}
+.devt{padding:32px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.devt h3{font-size:22px;font-family:var(--head);font-weight:500}
+.d2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.d2{grid-template-columns:minmax(0,1fr)}}
+.d2 a{position:relative;background:var(--dkc);border:.5px solid var(--dkl);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.d2 a:hover{background:#1D1F20}
+.d2 a h3{font-size:18px;margin-top:auto}
+.d2 a p{font-size:15px;color:var(--dkm)}
+.d2 a .cor{position:absolute;top:24px;right:24px;width:40px;height:40px;border-radius:8px;background:#202325;border:.5px solid var(--dkl);display:grid;place-items:center;color:var(--dkh)}
+
+/* cta */
+.cta{padding:0 0 24px}
+.ctab{border-radius:min(20px,1.5vw);background:var(--stage);position:relative;overflow:hidden;padding:clamp(64px,10vw,140px) 24px;text-align:center}
+.ctab::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 90% at 50% 110%,rgba(194,86,43,.18),transparent 60%),radial-gradient(60% 60% at 50% 0%,rgba(255,255,255,.45),transparent 70%)}
+.ctab h2{position:relative;font-size:clamp(36px,5.4vw,68px);max-width:900px;margin:0 auto}
+.ctab .btns{position:relative;justify-content:center;margin-top:32px}
+
+/* footer */
+footer{background:var(--dk);color:var(--dkm);border-radius:0 0 24px 24px;overflow:hidden}
+.ftop{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(6,minmax(0,1fr));gap:32px;padding:72px 0 48px}
+@media(max-width:1100px){.ftop{grid-template-columns:repeat(3,minmax(0,1fr))}.ftop .fl{grid-column:1/-1}}
+@media(max-width:560px){.ftop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fl .logo{color:var(--dkh)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.badges span{font-size:11px;border:1px solid #36393A;border-radius:999px;padding:3px 9px;color:var(--dkm)}
+.ftop h4{margin:0 0 14px;font-size:12px;font-weight:600;color:#6E7378}
+.ftop ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13px}
+.ftop a:hover{color:var(--dkh)}
+.fbot{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;padding:24px 0;border-top:1px solid #1D1F20;font-size:13px}
+.soc{display:flex;gap:8px}
+.soc a{width:44px;height:44px;border-radius:8px;background:#1D1F20;border:1px solid #36393A;display:grid;place-items:center;color:var(--dkh)}
+.giant{background:#141415;padding:24px 0 0;overflow:hidden}
+.giant div{font-family:var(--head);font-weight:500;font-size:clamp(56px,13.4vw,240px);line-height:.8;letter-spacing:-.05em;color:#1D1F20;white-space:nowrap;text-align:center;transform:translateY(8%)}
+
+@media(prefers-reduced-motion:reduce){.w,.fade{animation:none;opacity:1;transform:none;filter:none}.tab.on .bar2{animation:none;transform:scaleX(1)}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="VirtuosoBuild home">
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#111315"/><path d="M5 6h3.2l2.8 8 2.8-8H17l-4.6 11H9.6z" fill="#fff"/></svg>
+      VirtuosoBuild
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#product">Product<span>▾</span></a>
+      <a href="#capabilities">Solutions<span>▾</span></a>
+      <a href="#developers">Resources<span>▾</span></a>
+      <a href="#pricing">Pricing</a>
+      <a href="#agencies">Agencies</a>
+    </nav>
+    <div class="right">
+      <a class="t hide" href="#product">View demo</a>
+      <a class="t hide" href="#cta">Contact sales</a>
+      <a class="t" href="#cta">Log in</a>
+      <a class="btn pri" href="#cta">Get started free</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="eye fade" style="animation-delay:0s">Websites, apps and stores from one prompt</div>
+    <h1 id="h1">Build your business online and get it customers</h1>
+    <p class="lede fade">Describe what you need. VirtuosoBuild designs the site, writes the copy, connects your domain and payments, then keeps working each week to bring you new customers.</p>
+    <div class="btns fade">
+      <a class="btn pri" href="#cta">Start building free</a>
+      <a class="btn sec" href="#cta">Talk to a human →</a>
+    </div>
+  </div>
+
+  <div class="wrap" id="product">
+    <div class="stage">
+      <div class="screen">
+        <div class="chrome"><i></i><i></i><i></i><div class="url">app.virtuosobuild.com / juniper-bakery</div></div>
+        <div class="app">
+          <div class="side">
+            <span style="font-weight:600;color:var(--ink)"><svg width="16" height="16" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="#C2562B"/></svg>Juniper Bakery</span>
+            <b>Build</b>
+            <span class="on" data-s="0"><i></i>Site editor</span>
+            <span><i></i>Brand</span>
+            <span><i></i>Pages</span>
+            <b>Launch</b>
+            <span data-s="1"><i></i>Domain</span>
+            <span><i></i>Social posts</span>
+            <b>Grow</b>
+            <span data-s="2"><i></i>Growth agent</span>
+            <span><i></i>Blog</span>
+            <span><i></i>Automations</span>
+          </div>
+          <div>
+            <div class="view v1 on" data-v="0">
+              <div class="panel">
+                <div class="msg me">A site for my bakery in Portland. Online preorders for weekend bread, and a page for wedding cakes.</div>
+                <div class="msg ai">Here is a first version. I used warm colors from your logo and added a preorder form with Saturday and Sunday pickup slots.</div>
+                <div class="step">Brand colors and fonts set</div>
+                <div class="step">5 pages written</div>
+                <div class="step">Preorder form with Stripe payments</div>
+                <div class="step run">Writing wedding cake page</div>
+                <div class="input">Ask for a change… <em>↵</em></div>
+              </div>
+              <div class="site">
+                <div class="snav">Juniper Bakery<span><span>Menu</span><span>Cakes</span><span>Visit</span></span></div>
+                <div class="shero">
+                  <div><h4>Slow bread, baked fresh every weekend</h4><p>Sourdough, rye and seasonal loaves from our wood oven in Portland.</p><span class="sb">Preorder for Saturday</span></div>
+                  <div class="bread" aria-hidden="true"></div>
+                </div>
+                <div class="cards"><div><b></b>Country loaf</div><div><b></b>Wedding cakes</div><div><b></b>Rye and seeds</div></div>
+              </div>
+            </div>
+            <div class="view v2" data-v="1">
+              <div class="panel">
+                <div class="ptitle">Launch checklist <span class="pill">Ready</span></div>
+                <div class="row"><span>juniperbakery.com</span><span class="pill">Connected</span></div>
+                <div class="row"><span>SSL certificate</span><span class="pill">Active</span></div>
+                <div class="row"><span>Stripe payouts</span><span class="pill">Verified</span></div>
+                <div class="row"><span>Google Business profile</span><span class="pill b">Synced</span></div>
+                <div class="row"><span>Search pages for “bakery near me”</span><span class="pill g">12 pages</span></div>
+                <div class="input">Publish to juniperbakery.com <em>Publish</em></div>
+              </div>
+              <div class="panel">
+                <div class="ptitle">Launch week posts <span class="pill b">Scheduled</span></div>
+                <div class="post"><b></b><div><strong>We’re open online</strong><div class="sm">Instagram · Fri 8:00 AM</div></div></div>
+                <div class="post"><b></b><div><strong>Preorder your weekend loaf</strong><div class="sm">Facebook · Sat 7:30 AM</div></div></div>
+                <div class="post"><b></b><div><strong>Behind the wood oven</strong><div class="sm">TikTok · Sun 10:00 AM</div></div></div>
+              </div>
+            </div>
+            <div class="view v3" data-v="2">
+              <div class="panel">
+                <div class="ptitle">Weekly growth report <span class="sm">Dec 8 – Dec 14</span></div>
+                <div class="kpis"><div><small>Visitors</small><strong>1,284</strong></div><div><small>Preorders</small><strong>96</strong></div><div><small>Cake inquiries</small><strong>11</strong></div></div>
+                <div class="bars" aria-hidden="true"><i style="height:30%"></i><i style="height:38%"></i><i style="height:35%"></i><i style="height:48%"></i><i style="height:52%"></i><i style="height:66%"></i><i class="hi" style="height:88%"></i></div>
+                <div class="note">Sample data for this demo</div>
+              </div>
+              <div class="panel">
+                <div class="ptitle">Next moves <span class="pill b">Agent</span></div>
+                <div class="row"><span>Publish “Best sourdough in Portland” post</span><span class="pill g">Draft</span></div>
+                <div class="row"><span>A/B test the preorder button text</span><span class="pill">Running</span></div>
+                <div class="row"><span>Email past cake customers about spring dates</span><span class="pill g">Needs OK</span></div>
+                <div class="input">Approve all <em>Approve</em></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" id="t1">
+      <button class="tab on" role="tab" aria-selected="true" data-i="0"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13.5 10.5 5l.5-3 3 3-3 .5L2.5 14z"/></svg></span><h3>Build from a prompt</h3><p>Type what you want. Get a full site with your brand, pages and working forms in minutes.</p></button>
+      <button class="tab" role="tab" aria-selected="false" data-i="1"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1.5c3 2 4 5 3.5 8.5h-7C4 6.5 5 3.5 8 1.5zM5 12l-1.5 2.5M11 12l1.5 2.5"/></svg></span><h3>Launch in one click</h3><p>Connect a domain, take payments and schedule your launch posts from the same place.</p></button>
+      <button class="tab" role="tab" aria-selected="false" data-i="2"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13 6 8.5l3 2.5 5-6M10 5h4v4"/></svg></span><h3>Grow every week</h3><p>A growth agent writes posts, runs tests and sends you a short report with what to do next.</p></button>
+    </div>
+  </div>
+
+  <div class="wrap cloud">
+    <div class="lab">Built for businesses like</div>
+    <div class="marks" id="marks"></div>
+  </div>
+
+  <section class="dark" id="ai">
+    <div class="wrap">
+      <div class="split">
+        <div><div class="eye">Virtuoso AI</div><h2 style="margin-top:14px">Agents that run the busy work while you run the business</h2></div>
+        <div class="r">
+          <p class="lede">Each site comes with AI agents that know your brand. They answer leads, write content and connect to the tools you already use. You stay in charge and approve anything that matters.</p>
+          <div class="btns"><a class="btn pri" href="#cta">Try Virtuoso AI</a><a class="btn sec" href="#cta">See how agents work →</a></div>
+        </div>
+      </div>
+      <div class="wide">
+        <div class="agents">
+          <div class="alist">
+            <div class="h">Agents <span style="color:var(--dkm);font-weight:400">Juniper Bakery</span></div>
+            <div class="ag on"><b>G</b><div><strong>Growth agent</strong><small>Weekly plan, posts and tests</small></div><span class="st">Working</span></div>
+            <div class="ag"><b>L</b><div><strong>Lead replier</strong><small>Answers cake inquiries in your voice</small></div><span class="st ok">Done</span></div>
+            <div class="ag"><b>S</b><div><strong>Social planner</strong><small>Turns new bakes into posts</small></div><span class="st ok">Done</span></div>
+            <div class="ag"><b>R</b><div><strong>Review keeper</strong><small>Asks happy buyers for reviews</small></div><span class="st w">Waiting</span></div>
+            <div class="ag"><b>I</b><div><strong>Invoice chaser</strong><small>Sends polite payment reminders</small></div><span class="st w">Paused</span></div>
+          </div>
+          <div class="arun">
+            <div class="q">Find out why preorders dropped last Sunday and fix it.</div>
+            <ol>
+              <li class="d">Checked site analytics<small>Mobile checkout took 3 extra taps on Sunday’s form.</small></li>
+              <li class="d">Compared with last month<small>Drop matches the new pickup time field.</small></li>
+              <li class="n">Drafted a shorter form<small>Pickup time now defaults to the next open slot.</small></li>
+            </ol>
+            <div class="appr"><span>Approve change</span><span>Review draft</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabs" id="t2">
+        <button class="tab on" data-i="0"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="6" r="3"/><path d="M2.5 14c1-3 3-4 5.5-4s4.5 1 5.5 4"/></svg></span><h3>Agents for every job</h3><p>Start from ready-made agents for leads, reviews, invoices and posts, or describe your own.</p></button>
+        <button class="tab" data-i="1"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13 6 8.5l3 2.5 5-6"/></svg></span><h3>A growth agent that reports back</h3><p>Every Monday you get a plain report on traffic and sales, with the next steps ready to approve.</p></button>
+        <button class="tab" data-i="2"><span class="bar2"></span><span class="ic"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="3.5" cy="8" r="1.8"/><circle cx="12.5" cy="4" r="1.8"/><circle cx="12.5" cy="12" r="1.8"/><path d="M5.2 7.2 10.8 4.8M5.2 8.8l5.6 2.4"/></svg></span><h3>Automations across 150+ apps</h3><p>When a form comes in, add it to your CRM and ping your phone. No code and no extra bill.</p></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="proof">
+    <div class="wrap">
+      <div class="center"><div class="eye">Made with VirtuosoBuild</div><h2 style="margin-top:14px">Real businesses, live in an afternoon</h2></div>
+      <div class="g3" style="margin-top:44px">
+        <div class="imgcard">
+          <svg class="bigb" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="90" fill="#E3A764"/><circle cx="100" cy="100" r="90" fill="url(#bg)"/><path d="M45 80q55-30 110 0M40 105q60-30 120 0M48 130q52-28 104 0" stroke="#FBE3BC" stroke-width="7" fill="none" stroke-linecap="round" opacity=".7"/><defs><radialGradient id="bg" cx=".35" cy=".3"><stop offset="0" stop-color="#F6D9A8"/><stop offset="1" stop-color="#9A5F2A"/></radialGradient></defs></svg>
+          <span class="eye" style="color:#FBE7DA;position:relative">Food and drink</span>
+          <strong>Juniper Bakery</strong>
+          <p>A preorder site with pickup slots, a cake inquiry form and Stripe checkout.</p>
+          <a class="lnk" href="#cta" style="color:#fff;position:relative">See the site ›</a>
+        </div>
+        <div class="card span2">
+          <p class="quote">“Most AI builders stop when the site goes live. We built VirtuosoBuild to keep going after launch, with posts, search pages and follow-ups that turn visitors into paying customers.”</p>
+          <div class="who"><div><b>The VirtuosoBuild team</b><span>Why we built it</span></div><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#111315"/><path d="M5 6h3.2l2.8 8 2.8-8H17l-4.6 11H9.6z" fill="#fff"/></svg></div>
+        </div>
+        <div class="story"><div class="mini"><i></i><u style="background:linear-gradient(135deg,#DDE7F0,#7DA2C2)"></u></div><span class="tag">Law firm</span><h3>Harbor &amp; Pike Law: a booking page that books consults while the team is in court</h3><a class="lnk" href="#cta">See the site ›</a></div>
+        <div class="story"><div class="mini"><i></i><u style="background:linear-gradient(135deg,#E3F0E6,#6FA785)"></u></div><span class="tag">Fitness studio</span><h3>Fernway Pilates: class packs, a waitlist and a members area in one build</h3><a class="lnk" href="#cta">See the site ›</a></div>
+        <div class="story"><div class="mini"><i></i><u style="background:linear-gradient(135deg,#F1E4F4,#A47AB4)"></u></div><span class="tag">Online store</span><h3>Lumen Candle Co.: print-on-demand products with no stock to hold</h3><a class="lnk" href="#cta">See the site ›</a></div>
+      </div>
+      <p class="sample">Sample businesses shown for this demo.</p>
+    </div>
+  </section>
+
+  <section id="migrate">
+    <div class="wrap">
+      <div class="center">
+        <h2>Move from Wix or Squarespace without losing a single visitor</h2>
+        <p class="lede">Paste your old site’s address. We copy your pages, keep your links working and set up redirects, so search engines follow you to the new site.</p>
+        <div class="btns"><a class="btn pri" href="#cta">Import my site</a><a class="btn sec" href="#cta">Talk to a human →</a></div>
+      </div>
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="weeks" id="weeks"></div>
+    </div>
+  </section>
+
+  <section id="capabilities" style="padding-top:40px">
+    <div class="wrap">
+      <div class="split">
+        <div><div class="eye">Core capabilities</div><h2 style="margin-top:14px">Everything a small business needs to be found and get paid</h2></div>
+        <div class="r">
+          <p class="lede">Your site, blog, store and payments share one brand and one dashboard. Change your logo once and it updates everywhere.</p>
+          <div class="btns"><a class="btn pri" href="#cta">Start building free</a><a class="btn sec" href="#pricing">See pricing →</a></div>
+        </div>
+      </div>
+      <div class="big2">
+        <div class="bigc a">
+          <h3 style="font-size:22px;font-family:var(--head);font-weight:500">Blog autopilot</h3>
+          <p>Pick your topics once. VirtuosoBuild writes a post each week in your voice, adds images and shares it to your social accounts.</p>
+          <div class="vis">
+            <div class="ptitle">Content calendar <span class="pill b">Autopilot on</span></div>
+            <div class="post2"><b>5 sourdough mistakes home bakers make</b><small>Mon Dec 22 · 1,100 words · 3 images</small></div>
+            <div class="post2"><b>How to order a wedding cake in Portland</b><small>Mon Dec 29 · 900 words · 2 images</small></div>
+          </div>
+        </div>
+        <div class="bigc b">
+          <h3 style="font-size:22px;font-family:var(--head);font-weight:500">Show up in Google and AI answers</h3>
+          <p>We build search pages for each service and city you serve, then check how often ChatGPT and Perplexity name your business.</p>
+          <div class="vis">
+            <div class="ptitle">AI search check <span class="sm">“best bakery in Portland”</span></div>
+            <div class="geo" id="geo"></div>
+            <div class="note">Sample data for this demo</div>
+          </div>
+        </div>
+      </div>
+      <div class="t4" id="t4"></div>
+    </div>
+  </section>
+
+  <section class="dark" id="business">
+    <div class="wrap">
+      <div class="split">
+        <div><div class="eye">Run the business</div><h2 style="margin-top:14px">Sell, book and get paid from the same dashboard</h2></div>
+        <div class="r">
+          <p class="lede">Add a store, take bookings or send an invoice. Money lands in your business account, and you can even form your company with us when you are ready.</p>
+          <div class="btns"><a class="btn pri" href="#cta">Open a store</a><a class="btn sec" href="#cta">Talk to a human →</a></div>
+        </div>
+      </div>
+      <div class="wide">
+        <div class="biz">
+          <div>
+            <div class="ptitle" style="color:var(--dkh)">Recent orders <span style="color:var(--dkm);font-weight:400">Today</span></div>
+            <table class="tbl"><tbody>
+              <tr><td>Country loaf × 2 · Pickup Sat 9:00</td><td>$24.00</td></tr>
+              <tr><td>Wedding cake tasting · Booking</td><td>$45.00</td></tr>
+              <tr><td>Invoice #1042 · Café Morrow</td><td>$380.00</td></tr>
+              <tr><td>“Proof” tote bag · Printful</td><td>$28.00</td></tr>
+              <tr><td>Rye and seeds × 1 · Pickup Sun 10:30</td><td>$11.00</td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <div style="font-size:13px">Business account</div>
+            <div class="bal">$8,412.60</div>
+            <div class="drow"><span>Next payout</span><b>Fri, Dec 19</b></div>
+            <div class="drow"><span>Open invoices</span><b>3</b></div>
+            <div class="drow"><span>Bookings this week</span><b>14</b></div>
+            <div class="note" style="color:var(--dkm)">Sample data for this demo</div>
+          </div>
+        </div>
+      </div>
+      <div class="c3">
+        <div><h3>Stores with no stock</h3><p>Sell your own products or print-on-demand items through Printful and CJ. We handle the orders and shipping updates.</p></div>
+        <div><h3>Bookings and payment links</h3><p>Let clients pick a time and pay a deposit. Share a payment link in a text or an email in seconds.</p></div>
+        <div><h3>Business account and formation</h3><p>Get paid through Stripe into a business account. Start your LLC from the same dashboard when you need one.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="domains" style="padding-top:0">
+    <div class="wrap">
+      <div class="dom">
+        <div>
+          <div class="eye">Domains</div>
+          <h2 style="margin-top:14px">Your name on the web, set up for you</h2>
+          <p class="lede" style="margin-top:18px">Search, buy and connect a domain in one step. We set up the records and the security certificate, so your site is live on your own address.</p>
+          <div class="dcards">
+            <a href="#cta"><span>Find a new domain ↗<small>Search hundreds of endings</small></span></a>
+            <a href="#cta"><span>Connect one you own ↗<small>Works with any registrar</small></span></a>
+          </div>
+        </div>
+        <div class="search">
+          <div class="in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>juniperbakery<span>Search</span></div>
+          <div class="drow"><b>juniperbakery.com</b><span class="st ok">Available</span></div>
+          <div class="drow"><b>juniperbakery.co</b><span class="st ok">Available</span></div>
+          <div class="drow"><b>juniper.bakery</b><span class="st ok">Available</span></div>
+          <div class="drow"><b>juniperbread.com</b><span class="st w">Taken</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps">
+    <div class="wrap">
+      <div class="center"><div class="eye">Integrations</div><h2 style="margin-top:14px">Works with the apps your business already uses</h2></div>
+      <div class="a2">
+        <div class="ac">
+          <h3 style="font-size:22px;font-family:var(--head);font-weight:500">Automations</h3>
+          <p>Connect forms, orders and bookings to more than 150 apps. Build a flow by describing it in a sentence.</p>
+          <div class="area">
+            <div class="flow">
+              <div class="node"><b style="background:#C2562B">VB</b><div>New cake inquiry<small>Trigger · Juniper Bakery form</small></div></div>
+              <div class="link"></div>
+              <div class="node"><b style="background:#FF7A59">H</b><div>Create contact<small>HubSpot</small></div></div>
+              <div class="link"></div>
+              <div class="node"><b style="background:#34A853">S</b><div>Add row to “Cake orders”<small>Google Sheets</small></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="ac">
+          <h3 style="font-size:22px;font-family:var(--head);font-weight:500">Social and email</h3>
+          <p>Post to Instagram, TikTok and more from one calendar. Send newsletters to your customer list without another tool.</p>
+          <div class="area">
+            <div class="apps" id="appgrid"></div>
+            <div class="note">Plus 140+ more apps</div>
+          </div>
+        </div>
+        <div class="ac wideapp">
+          <div>
+            <h3 style="font-size:22px;font-family:var(--head);font-weight:500">VirtuosoBuild in Slack</h3>
+            <p style="margin-top:10px">Ask for a change from the chat your team already lives in. Get sales alerts and approve agent work without opening the dashboard.</p>
+            <a class="lnk" href="#cta" style="margin-top:16px">Go to Slack app →</a>
+          </div>
+          <div class="chat">
+            <div class="cm"><b></b><div><strong>Maya<small>9:42 AM</small></strong><p><span class="at">@VirtuosoBuild</span> add a holiday hours banner to the site and post it on Instagram</p></div></div>
+            <div class="cm bot"><b></b><div><strong>VirtuosoBuild<small>9:42 AM</small></strong><p>Done. The banner is live on juniperbakery.com and the post goes out at noon.</p><div class="att">Holiday hours: closed Dec 25 and Jan 1</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="agencies" style="padding-top:20px">
+    <div class="wrap">
+      <div class="split">
+        <div><div class="eye">For agencies</div><h2 style="margin-top:14px">Build for clients under your own brand</h2></div>
+        <div class="r">
+          <p class="lede">Run every client site from one account. Put your logo on the dashboard, bill clients yourself and give each team the access they need.</p>
+          <div class="btns"><a class="btn pri" href="#cta">Start an agency plan</a><a class="btn sec" href="#cta">Talk to a human →</a></div>
+        </div>
+      </div>
+      <div class="e3">
+        <div>
+          <div class="sq"><div class="wl"><div class="top"><b></b>Fieldstone Studio</div><div class="body"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i><i style="width:45%"></i></div></div></div>
+          <h3>White label</h3><p>Your logo, colors and domain on the builder. Clients never see our name.</p><a class="lnk" href="#cta">Go to white label →</a>
+        </div>
+        <div>
+          <div class="sq"><div class="wl"><div class="mem"><b style="background:#D9C8E8"></b><span>Ana Ruiz</span><span class="pill g">Owner</span></div><div class="mem"><b style="background:#C8DDE8"></b><span>Ben Cole</span><span class="pill b">Editor</span></div><div class="mem"><b style="background:#E8DCC8"></b><span>Client team</span><span class="pill">Viewer</span></div></div></div>
+          <h3>Workspaces and roles</h3><p>Give each client a workspace. Invite your team and theirs with the right level of access.</p><a class="lnk" href="#cta">Go to workspaces →</a>
+        </div>
+        <div>
+          <div class="sq"><div class="wl"><div class="top">Client billing</div><div class="mem"><span></span><span>Juniper Bakery</span><span class="pill">Paid</span></div><div class="mem"><span></span><span>Fernway Pilates</span><span class="pill">Paid</span></div><div class="mem"><span></span><span>Harbor &amp; Pike</span><span class="pill g">Due</span></div></div></div>
+          <h3>Bill clients your way</h3><p>Set your own prices and charge clients through Stripe. We bill you one simple plan.</p><a class="lnk" href="#cta">Go to agency billing →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="developers">
+    <div class="wrap">
+      <div class="center"><div class="eye">For developers</div><h2 style="margin-top:14px">Own the code. Extend it any way you like.</h2>
+        <div class="btns"><a class="btn pri" href="#cta">Read the docs</a><a class="btn sec" href="#cta">Get an API key →</a></div>
+      </div>
+      <div class="dev">
+<pre><span class="c">// Create a site from a prompt</span>
+<span class="k">import</span> { VirtuosoBuild } <span class="k">from</span> <span class="s">"@virtuosobuild/sdk"</span>;
+
+<span class="k">const</span> vb = <span class="k">new</span> VirtuosoBuild();
+
+<span class="k">const</span> site = <span class="k">await</span> vb.sites.create({
+  prompt: <span class="s">"A bakery site with weekend preorders"</span>,
+  domain: <span class="s">"juniperbakery.com"</span>,
+});
+
+<span class="k">await</span> site.publish();</pre>
+        <div class="devt">
+          <h3>VirtuosoBuild SDK</h3>
+          <p class="sm" style="font-size:15px">Create sites, publish versions and read orders from your own code. Export any site as a clean Next.js project whenever you want it.</p>
+          <a class="lnk" href="#cta">Go to SDK docs →</a>
+        </div>
+      </div>
+      <div class="d2">
+        <a href="#cta"><span class="cor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3 1.5 8 5 13M11 3l3.5 5L11 13"/></svg></span><h3>MCP server</h3><p>Let Claude and other AI tools edit your sites and check your sales through a secure connection.</p></a>
+        <a href="#cta"><span class="cor"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><h3>Webhooks and API</h3><p>Get an event for every order, booking and form. Send it to any system you run.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="cta">
+    <div class="wrap">
+      <div class="ctab">
+        <h2>Your next customer is one prompt away</h2>
+        <div class="btns"><a class="btn pri" href="#top">Start building free</a><a class="btn sec" href="#top">Talk to a human →</a></div>
+      </div>
+    </div>
+  </section>
+  <span id="pricing"></span>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ftop" id="ftop">
+      <div class="fl">
+        <a class="logo" href="#top"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#E4E6E7"/><path d="M5 6h3.2l2.8 8 2.8-8H17l-4.6 11H9.6z" fill="#0F0F10"/></svg>VirtuosoBuild</a>
+        <p style="font-size:13px;margin-top:14px;max-width:260px">Websites and apps that build themselves and bring you customers.</p>
+        <div class="badges"><span>SSL on every site</span><span>Stripe payments</span><span>GDPR ready</span></div>
+      </div>
+    </div>
+    <div class="fbot">
+      <span>© 2026 VirtuosoBuild. All rights reserved.</span>
+      <div class="soc">
+        <a href="#top" aria-label="X"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M12.2 1.5h2.2L9.6 7l5.6 7.5h-4.4L7.4 10l-4 4.5H1.2l5.1-5.9L.9 1.5h4.5l3.1 4.1zm-.8 11.7h1.2L4.6 2.7H3.3z"/></svg></a>
+        <a href="#top" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M2 5.5h2.6V14H2zM3.3 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM6.3 5.5h2.5v1.2c.4-.7 1.3-1.4 2.7-1.4 2.8 0 3.3 1.8 3.3 4.2V14h-2.6v-4c0-1 0-2.2-1.4-2.2S9 8.9 9 9.9V14H6.3z"/></svg></a>
+        <a href="#top" aria-label="YouTube"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M15.3 4.6a2 2 0 0 0-1.4-1.4C12.7 2.9 8 2.9 8 2.9s-4.7 0-5.9.3A2 2 0 0 0 .7 4.6C.4 5.8.4 8 .4 8s0 2.2.3 3.4a2 2 0 0 0 1.4 1.4c1.2.3 5.9.3 5.9.3s4.7 0 5.9-.3a2 2 0 0 0 1.4-1.4c.3-1.2.3-3.4.3-3.4s0-2.2-.3-3.4zM6.5 10.2V5.8L10.4 8z"/></svg></a>
+        <a href="#top" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.8" y="1.8" width="12.4" height="12.4" rx="3.5"/><circle cx="8" cy="8" r="3"/><circle cx="11.9" cy="4.1" r=".6" fill="currentColor"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="giant" aria-hidden="true"><div>VirtuosoBuild</div></div>
+</footer>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // hero words
+  const h = $('#h1');
+  h.innerHTML = h.textContent.split(' ').map((w, i) => `<span class="w" style="animation-delay:${80 + i * 70}ms">${w}</span>`).join(' ');
+
+  // logo cloud
+  const marks = [['Juniper Bakery','Georgia,serif',400],['HARBOR & PIKE','Inter',600],['fernway','Inter Tight',500],['Lumen Candle Co.','Georgia,serif',400],['NORTHLINE','Inter Tight',600],['Maple Dental','Inter',500],['Café Morrow','Georgia,serif',400],['oakhouse','Inter Tight',600],['BRIGHTWELL','Inter',500],['Tidewater Yoga','Inter Tight',400],['Fieldstone','Georgia,serif',400],['KESTREL','Inter Tight',600]];
+  $('#marks').innerHTML = marks.map(([n,f,w]) => `<span style="font-family:${f};font-weight:${w}">${n}</span>`).join('');
+
+  // weeks
+  const chk = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#006399" stroke-width="2"><path d="m3 8.5 3 3 7-7"/></svg>';
+  const weeks = [
+    ['Week 1','Import and rebuild',['We copy your pages, images and blog posts','Your brand is matched or refreshed','Old links get redirects to new pages']],
+    ['Week 2','Connect and test',['Move your domain with no downtime','Turn on payments, bookings or your store','Check every form on phone and desktop']],
+    ['Week 3','Launch and grow',['Go live and tell search engines','Launch posts go out on your accounts','Your growth agent sends its first report']]
+  ];
+  $('#weeks').innerHTML = weeks.map(([e,t,l]) => `<div class="wk"><div class="eye">${e}</div><h3>${t}</h3><ul>${l.map(x => `<li>${chk}<span>${x}</span></li>`).join('')}</ul></div>`).join('');
+
+  // geo bars
+  const geo = [['Juniper Bakery',62],['Rival bakery A',48],['Rival bakery B',31],['Rival bakery C',18]];
+  $('#geo').innerHTML = geo.map(([n,v]) => `<div><span>${n}</span><i style="--w:${v}%"></i><span>${v}%</span></div>`).join('');
+
+  // tiles
+  const ic = {
+    img:'<path d="M2 12 6 8l3 3 2-2 3 3"/><rect x="2" y="2.5" width="12" height="11" rx="2"/>',
+    brand:'<circle cx="8" cy="8" r="5.5"/><circle cx="6" cy="6.5" r="1"/><circle cx="10" cy="6.5" r="1"/><circle cx="8" cy="10.5" r="1"/>',
+    ab:'<path d="M2 13 4.5 3h1L8 13M3 10h4M10 3h2.5a2.5 2.5 0 0 1 0 5H10zm0 5h3a2.5 2.5 0 0 1 0 5h-3z"/>',
+    ver:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/>'
+  };
+  const tiles = [
+    ['brand','AI brand kit','Get four logo ideas, a color palette and voice notes before you build a single page.'],
+    ['img','AI images and video','Make product shots, banners and short clips that match your brand.'],
+    ['ab','A/B tests','Try two headlines or buttons at once. The winner ships on its own.'],
+    ['ver','Versions and undo','Every change is saved. Roll back to any version in one click.']
+  ];
+  $('#t4').innerHTML = tiles.map(([i,t,p]) => `<div class="tile"><span class="box"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">${ic[i]}</svg></span><div><h3>${t}</h3><p>${p}</p></div></div>`).join('');
+
+  // app grid
+  const apps = [['IG','#C13584'],['TT','#111315'],['FB','#1877F2'],['in','#0A66C2'],['YT','#FF0000'],['P','#E60023'],['G','#4285F4'],['HS','#FF7A59'],['M','#FFE01B'],['St','#635BFF'],['Sl','#4A154B'],['N','#2F3437']];
+  $('#appgrid').innerHTML = apps.map(([a,c]) => `<span style="background:${c};${c==='#FFE01B'?'color:#111315':''}">${a}</span>`).join('');
+
+  // footer columns
+  const cols = [
+    ['Product',['Site builder','AI brand kit','Blog autopilot','Store','Bookings','Automations']],
+    ['Grow',['Growth agent','SEO pages','AI search check','Launch kit','A/B tests']],
+    ['Solutions',['Small business','Agencies','Online stores','Service pros','Creators']],
+    ['Resources',['Docs','SDK','MCP server','Templates','Changelog']],
+    ['Company',['About','Careers','Blog','Contact','Partners']],
+    ['Legal',['Terms','Privacy','Cookies','Acceptable use','DPA']]
+  ];
+  $('#ftop').insertAdjacentHTML('beforeend', cols.map(([h,l]) => `<div><h4>${h}</h4><ul>${l.map(x => `<li><a href="#top">${x}</a></li>`).join('')}</ul></div>`).join(''));
+
+  // tab sets
+  const setup = (id, onPick) => {
+    const tabs = [...document.querySelectorAll(`#${id} .tab`)];
+    let cur = 0, timer;
+    const pick = (i, user) => {
+      cur = i;
+      tabs.forEach((t, k) => { t.classList.toggle('on', k === i); t.setAttribute('aria-selected', k === i); const b = t.querySelector('.bar2'); b.style.animation = 'none'; b.offsetWidth; b.style.animation = ''; });
+      onPick && onPick(i);
+      clearTimeout(timer);
+      if (!reduce && !user) timer = setTimeout(() => pick((cur + 1) % tabs.length), 7000);
+    };
+    tabs.forEach((t, k) => t.addEventListener('click', () => pick(k, true)));
+    pick(0);
+  };
+  const views = [...document.querySelectorAll('.view')];
+  const sides = [...document.querySelectorAll('.side [data-s]')];
+  setup('t1', i => { views.forEach((v, k) => v.classList.toggle('on', k === i)); sides.forEach((s, k) => s.classList.toggle('on', k === i)); });
+  setup('t2');
+}
+</script>
+</body>
+</html>
