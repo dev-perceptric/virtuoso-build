@@ -58,7 +58,7 @@ Each decision has a default the plans assume. Change a default here and the plan
 | D6 | Database | Postgres 17 on Render, Drizzle ORM | Supabase, Neon |
 | D7 | Cache, rate limits, run event streams | Render Key Value (Redis-compatible) via `ioredis` | Upstash |
 | D8 | Job queue | `pg-boss` on the main Postgres | BullMQ |
-| D9 | Platform auth | Better Auth (email + password, Google) | Clerk, Auth.js |
+| D9 | Platform auth | Clerk (Organizations for workspaces), changed on 2026-12-18, see section 27.8 and D37 | Better Auth, Auth.js |
 | D10 | AI models | Claude Haiku 5.5 / Sonnet 5.5 / Opus 5.5 | — |
 | D11 | Preview engine | In-browser bundling (esbuild-wasm + esm.sh) | Cloud sandboxes (E2B), WebContainers |
 | D12 | Site hosting | One Cloudflare Worker + R2 + KV, Cloudflare for SaaS for custom domains | Workers for Platforms |
@@ -857,7 +857,7 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 | P7 SEO, launch, growth | `2026-12-13-p7-seo-launch-growth.md` | Keyword data, programmatic pages, GEO, SEO audits, launch kit, growth agent, A/B testing | 3.5 weeks |
 | P8 Commerce | `2026-12-13-p8-commerce.md` | Stripe Connect, payment links, invoices, store with Printful and CJ, bookings, SDK commerce calls | 4 weeks |
 | P9 Agency and business services | `2026-12-13-p9-agency-services.md` | Agency plan, client workspaces, white label, client billing, handover, human finish, formation referral, Money | 4 weeks |
-| P10 Automations and agents | `2026-12-18-p10-automations-agents.md` | Flows, agents, runs, connections, templates, webhooks, Build with AI (section 27) | 4 weeks |
+| P10 Automations and agents | `2026-12-18-p10-automations-agents.md` | Activepieces fork with Clerk tenancy, limits and credits, VirtuosoBuild pieces, agents, brand (section 27) | 11–13 weeks (1-week spike first) |
 
 - **Private beta** (invite list, real payments on): after P3.
 - **Public launch:** after P4, once the economics page shows margin at or above goal 4 for two weeks of beta use.
@@ -1366,19 +1366,18 @@ vb.config.json                  adds "brand": { "name", "presetId", "logo": "/lo
 
 ## 27. Automations and agents (Phase 10)
 
-Users build **flows** (a trigger, then steps) and **agents** (instructions plus tools) that run their business around the site: new records, paid orders, bookings, forms, schedules and webhooks lead to emails, Slack messages, HTTP calls, app record writes, social drafts and Claude answers. Plan: `plans/2026-12-18-p10-automations-agents.md`.
-
-The design borrows ideas from Activepieces (MIT parts only; nothing under its `packages/ee/` or `server/api/src/app/ee/` was read or used). No Activepieces code is copied.
+VirtuosoBuild Automations is a fork of the MIT-licensed parts of Activepieces, run as its own service on `automations.virtuosobuild.com`. It gives every workspace flows, agents, runs, connections, tables, templates and a pinned set of about 150 integrations to start. VirtuosoBuild adds multi-tenancy and login through Clerk, plan limits and credits, VirtuosoBuild triggers and actions, agents and our brand. Plan: `plans/2026-12-18-p10-automations-agents.md`. Research: `docs/research/2026-12-18-activepieces-features-and-clone-plan.md`.
 
 ### 27.1 Decisions
 
 | ID | Decision | Default | Other options |
 |---|---|---|---|
-| D32 | Flow storage | One JSON graph per flow version (`automation_flow_versions.graph`), changed only through typed operations (`applyOperation`) shared by the browser and the server | One row per step |
-| D33 | Engine host | In-process in `apps/worker` as the pg-boss job `automation.run`; pauses are rows in `automation_waitpoints`; resume replays the graph and skips finished steps | A separate sandbox service |
-| D34 | Integrations | Written in TypeScript inside `@vb/automations` (`defineIntegration`). No installable integrations, no code steps, no OAuth2 connections in v1 | npm-installed pieces |
-| D35 | Webhook host | `apps/data-api` (`/v1/hooks/...`, `/v1/resume/...`) | A new service |
-| D36 | Agent runtime | Claude through `ModelClient`, `fast` or `smart` tier, integration actions as strict tools, optional `finish` tool for structured output | A third-party agent runtime |
+| D32 | Automation product | Fork of Activepieces (MIT parts only) in repo `dev-perceptric/vb-automations`, kept on its own toolchain (bun, Fastify, TypeORM, BullMQ) | Our own engine plus Activepieces pieces through an adapter (fallback if the Task 1 spike fails) |
+| D33 | Paid-license code | Never read, copied or kept. Removed from the fork and blocked by a CI guard; upstream merges come from a filtered `upstream-mit` branch | — |
+| D34 | Fork changes | "Thin seams": upstream files change only at listed seam files; VirtuosoBuild code lives in `vb/` folders and `packages/pieces/custom/vb-*` | Spread edits |
+| D35 | Tenancy | One Clerk org = one workspace = one Activepieces project, under one platform | Platform per workspace |
+| D36 | AI and agents | AI steps and agents run on VirtuosoBuild's Claude setup (`apps/agent`), charged in credits. Activepieces' own AI providers are off; its agent runtime is paid code, so agents are our own | Activepieces AI providers |
+| D37 | Login | Clerk for all of VirtuosoBuild (replaces Better Auth, D9). App end users stay on the data API's OTP login | Better Auth with its organization plugin |
 
 ### 27.2 Plan limits
 
@@ -1391,36 +1390,44 @@ New `PlanLimits` fields in `packages/billing/src/plans.ts`:
 | `automationAgents` | 1 | 5 | 20 | 50 | 200 |
 | `automationMinScheduleMinutes` | 60 | 15 | 5 | 1 | 1 |
 | `automationRetentionDays` | 7 | 14 | 30 | 90 | 90 |
+| `automationPieceTier` | `free` | `paid` | `paid` | `paid` | `paid` |
 
-`ACTION_CREDITS` adds `automation.ai` (1), `agent.run.fast` (2), `agent.run.smart` (10). Only AI steps and agent runs cost credits. Test runs do not count toward `automationRunsPerMonth`.
+`ACTION_CREDITS` adds `automation.ai` (1), `agent.run.fast` (2), `agent.run.smart` (10). A run counts once, however many steps it has. Test runs do not count. At most 5 production runs at once per workspace.
 
 ### 27.3 Shared names (`@vb/shared`, `packages/shared/src/automations.ts`)
 
-`GRAPH_SCHEMA_VERSION`, `FlowGraph`, `TriggerStep`, `ActionStep` (`action | router | loop`), `RouterBranch`, `ConditionGroup`, `Condition`, `ConditionOp`, `FlowOperation`, `NewStep`, `FlowStatus`, `VersionState`, `RunEnv`, `FlowRunStatus`, `StepRunStatus`, `StepResult`, `WaitpointKind`, `ConnectionKind`, `AgentToolRef`, `AgentOutputField`, `AgentTranscriptItem`, `AutomationEvent`, with zod schemas. Exact definitions are in Task 1 of the Phase 10 plan.
+`AutomationEntitlements`, `AutomationEvent`, `TriggerSubscription`, `AgentRunRequest`, `AgentToolSpec`, `AgentOutputField`. Exact definitions are in Task 8 of the Phase 10 plan.
 
-- `LimitCode` adds `'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit'`.
+- `LimitCode` adds `'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit' | 'automation_piece_locked'`.
 - `CreditAction` adds `'automation.ai' | 'agent.run.fast' | 'agent.run.smart'`.
-- `JOBS` adds `automationRun: 'automation.run'`, `automationTick: 'automation.tick'`, `automationEvent: 'automation.event'`, `automationAgentRun: 'automation.agentRun'`, `automationSweep: 'automation.sweep'`, `automationCleanup: 'automation.cleanup'`.
+- `JOBS` adds `automationDeliver: 'automation.deliver'`.
 
-### 27.4 Data model (`schema/automations.ts`)
+### 27.4 Data
 
-`automation_flows`, `automation_flow_versions`, `automation_runs`, `automation_waitpoints`, `automation_connections`, `automation_trigger_state`, `automation_agents`, `automation_agent_runs`, `automation_usage`. Columns are listed in Task 3 of the Phase 10 plan.
+VirtuosoBuild tables (`schema/automations.ts`): `automation_usage`, `automation_run_counts`, `automation_trigger_subscriptions`, `automation_deliveries`, `automation_agent_runs`. `workspaces` adds `clerk_org_id`. Flows, runs, connections, tables and agents live in the fork's own Postgres database.
 
-### 27.5 New package
+### 27.5 Contracts between VirtuosoBuild and the fork
 
-| Package | Phase | Holds |
-|---|---|---|
-| `@vb/automations` | P10 | graph helpers and `applyOperation`, `validateGraph`, template resolver, integration SDK and v1 integrations (`core`, `http`, `email`, `ai`, `records`, `commerce`, `slack`, `capybaroar`), `safeFetch`, `executeFlow`, `runAutomationAgent`, official templates, Build with AI |
+- The fork checks Clerk session tokens itself (no network call) and provisions users and projects on first use.
+- The fork calls VirtuosoBuild's internal API (`/api/internal/automations/*`, bearer `VB_INTERNAL_TOKEN`) for entitlements, run counting, user and workspace names, email, social drafts, AI and agent runs, and trigger registration.
+- VirtuosoBuild sends events to flows as signed webhooks (`X-VB-Timestamp`, `X-VB-Signature`, `X-Idempotency-Key`) through the job `automation.deliver`. A flow never receives events caused by its own writes (`causedByFlowId`).
 
-### 27.6 Rules
+### 27.6 Hosting and settings
 
-- Step references use `{{step_n.path}}`, `{{trigger.path}}`, `{{connections.key.field}}`, `{{now}}` and loop fields. Paths only; no expressions are run.
-- Logs, API responses and agent transcripts show connection values as `**REDACTED**`.
-- Flow HTTP calls go through `safeFetch` (no private or metadata addresses, redirects checked, 15 s, 5 MB).
-- Engine limits per run: 100 steps, 100 loop items, 64 KB per step output, 1 MB per run, 5 minutes per leg, 30 days per wait.
-- A flow never starts from records it wrote itself (`causedByFlowId`).
-- At most 5 production runs at once per workspace.
+Render: app (1 CPU / 2 GB), two workers (1 CPU / 2 GB, concurrency 2), Key Value 1 GB, Postgres. About $95–150 a month to start. Fork settings in every environment: `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`.
 
-### 27.7 Later
+New VirtuosoBuild env vars: `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `CLERK_JWT_KEY` (web, agent, data-api), `VB_INTERNAL_TOKEN` (web, agent), `AUTOMATIONS_URL` (web).
 
-MCP server that exposes flows as tools and builder operations to outside agents, OAuth2 connections (Google Sheets, HubSpot, Gmail), code steps in an isolate, parallel branches, sub-flows, folders, shared connections across workspaces.
+### 27.7 Legal and brand
+
+Keep the MIT notice "Copyright (c) 2020-2024 Activepieces Inc." in the fork and on an in-app licenses page. No Activepieces name or logo in anything a customer sees. Counsel reviews the final brand before launch.
+
+### 27.8 Effect on other phases
+
+- **Phase 0:** auth tasks use Clerk (`@clerk/nextjs` with `proxy.ts`, `@hono/clerk-auth`, webhook sync, personal org per user). The P0 plan still describes Better Auth and must be updated before P0 starts.
+- **Phase 9:** agency white-label editor domains become Clerk satellite domains ($10 a month each). The P9 plan must be updated.
+- Sections 4 (sign up), 7.1–7.2 and 8.10 (auth helpers) follow D37 once those plans are updated.
+
+### 27.9 Later
+
+An MCP server for outside agents, API keys, more pieces in the allowlist, code steps for paid plans, embedding the builder inside generated apps.
