@@ -41,6 +41,8 @@ if ! git apply --3way --index "$PATCH_FILE"; then
   exit 2
 fi
 
+bun install --silent
+git add bun.lock
 echo "$target" > "$BASE_FILE"
 git add "$BASE_FILE"
 git commit --quiet --no-verify -m "chore: sync upstream ${base:0:10}..${target:0:10}"
