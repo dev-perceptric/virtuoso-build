@@ -236,7 +236,7 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 
 ## End-to-end test and upstream sync (2026-12-19, P10 Task 17, fork side)
 
-- `scripts/vb/e2e/automations.spec.ts`: a new app record starts a published automation once. It passes against a local stack with the dev issuer, app, worker and web app (about 15 seconds).
+- `scripts/vb/e2e/automations.e2e.ts`: a new app record starts a published automation once. It passes against a local stack with the dev issuer, app, worker and web app (about 15 seconds).
 - The stand-in now has `POST dev/records` (adds a record and sends `record.created` to subscribed flows) and `GET dev/emails/:workspaceId` (the sent-email inbox).
 - `scripts/vb/sync-upstream.sh` brings in upstream MIT changes since `vb/UPSTREAM_BASE` as a 3-way patch on a dated branch, leaving out the paid folders. The fork has no shared git history with upstream, so a plain merge does not work.
 - Rehearsal: synced upstream `main` from `c90c4de2` to `d37c0ab4` (2 commits). No conflicts, all vb tests and the end-to-end test passed. Steps and times are in `docs/vb/runbook.md`.

@@ -4,7 +4,7 @@ const CHROMIUM_PATH = process.env.VB_E2E_CHROMIUM
 
 export default defineConfig({
     testDir: '.',
-    testMatch: '*.spec.ts',
+    testMatch: '*.e2e.ts',
     timeout: 180_000,
     retries: 0,
     workers: 1,

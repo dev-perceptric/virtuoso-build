@@ -152,7 +152,7 @@ The fork began as a snapshot, so it shares no git history with upstream. A plain
 
 ## End-to-end test
 
-`scripts/vb/e2e/automations.spec.ts` checks the main job: a new app record starts a published automation once. It signs in through the dev issuer, imports a flow (vb-app-data "New record" to vb-email "Send email"), presses Publish in the builder, adds a record through the stand-in, and then checks for exactly one email and one Succeeded run on the Runs page. It deletes its flow at the end.
+`scripts/vb/e2e/automations.e2e.ts` checks the main job: a new app record starts a published automation once. It signs in through the dev issuer, imports a flow (vb-app-data "New record" to vb-email "Send email"), presses Publish in the builder, adds a record through the stand-in, and then checks for exactly one email and one Succeeded run on the Runs page. It deletes its flow at the end.
 
 Run it against a local stack:
 
