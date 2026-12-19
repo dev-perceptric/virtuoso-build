@@ -1,0 +1,68 @@
+# Build the VirtuosoBuild Automations image, push it to GHCR, then start it on the shared OVH server.
+# Same server and pattern as RiseLocale. Run by hand from the Actions tab.
+# Secret: OVH_SSH_KEY (private key whose public half is in ubuntu's authorized_keys).
+name: Deploy automations to OVH
+
+on:
+  workflow_dispatch:
+
+concurrency: deploy-ovh-automations
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  HOST: 149.56.19.140
+  SSH_USER: ubuntu
+  DIR: /docker/vb-automations
+  IMAGE: ghcr.io/dev-perceptric/virtuoso-build-automations
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+          labels: org.opencontainers.image.source=https://github.com/dev-perceptric/virtuoso-build
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          printf 'Host *\n  ServerAliveInterval 30\n' > ~/.ssh/config
+
+      - name: Copy files to the server
+        run: |
+          ssh "$SSH_USER@$HOST" "sudo mkdir -p $DIR && sudo chown $SSH_USER $DIR"
+          rsync -az --exclude secrets.env --exclude vb.env --exclude .env --exclude backups deploy/ovh/ "$SSH_USER@$HOST:$DIR/"
+
+      - name: Start the stack
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | ssh "$SSH_USER@$HOST" "VB_IMAGE=$IMAGE:${{ github.sha }} bash $DIR/deploy.sh"

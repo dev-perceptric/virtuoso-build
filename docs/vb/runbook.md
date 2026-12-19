@@ -1,49 +1,95 @@
 # VirtuosoBuild Automations runbook
 
-How to run, change and fix the automations service in production. The service is this fork of Activepieces (MIT), deployed on Render from `render.yaml`.
+How to run, change and fix the automations service in production. The service is this fork of Activepieces (MIT). It runs on the shared OVH server (149.56.19.140) the same way RiseLocale does: Docker Compose in `/docker/vb-automations`, Compose project `vb-automations`, behind the server's shared Traefik.
 
 ## What runs where
 
-| Piece | Render type | Size | Notes |
-|---|---|---|---|
-| `vb-automations-app` | web service | standard (1 CPU / 2 GB) | API and web app. `AP_CONTAINER_TYPE=APP`. Domain `automations.virtuosobuild.com`. |
-| `vb-automations-worker` | background worker × 2 | standard (1 CPU / 2 GB) | Runs flows. `AP_CONTAINER_TYPE=WORKER`, `AP_WORKER_CONCURRENCY=2`. |
-| `vb-automations-kv` | Key Value | standard (1 GB) | BullMQ queues and caches. `noeviction`, so jobs are never dropped. |
-| `vb-automations-db` | Postgres 16 | basic-4gb | Daily backups. Point-in-time restore comes with paid Postgres plans; set the window to 7 days in the dashboard. |
+| Service | Size | Notes |
+|---|---|---|
+| `app` | 1 CPU / 2 GB cap | API and web app. `AP_CONTAINER_TYPE=APP`. Traefik serves it at `automations.virtuosobuild.com` with a Let's Encrypt certificate. |
+| `worker` × 2 | 1 CPU / 2 GB cap each | Runs flows. `AP_CONTAINER_TYPE=WORKER`, `AP_WORKER_CONCURRENCY=2`. |
+| `redis` | 1 GB | BullMQ queues and caches. `noeviction` and append-only, so jobs survive a restart and are never dropped. |
+| `postgres` | Postgres 16 | Data lives in the `postgres-data` volume. |
+| `backup` | small | `pg_dump` once a day into `/docker/vb-automations/backups`, keeps 7 days. |
 
-Both app and worker use the same image (`Dockerfile`). The worker makes its own `AP_WORKER_TOKEN` from `AP_JWT_SECRET` at start, so both must share the secret. They do, through the `vb-automations-shared` env group.
+Nothing publishes a host port, since the server is shared with other projects. Traefik reaches the app on the project network `vb-automations_vb-network`.
 
-The worker talks to the app through `AP_FRONTEND_URL` (the public URL). That is why the blueprint can turn on `AP_NETWORK_MODE=STRICT`: in split mode the worker never calls `127.0.0.1`. Do not switch to `WORKER_AND_APP` with STRICT on, since that mode calls the app on loopback and the guard blocks it.
+App and workers use one image, built by GitHub Actions and pushed to `ghcr.io/dev-perceptric/virtuoso-build-automations`. The worker makes its own `AP_WORKER_TOKEN` from `AP_JWT_SECRET` at start, so both get the same secret.
 
-## Secrets to fill in the Render dashboard
+The worker talks to the app through `AP_FRONTEND_URL` (the public URL). That is why `AP_NETWORK_MODE=STRICT` can stay on: the worker never calls a private address. Do not point the worker at `http://app` and do not run `WORKER_AND_APP` mode with STRICT on, since the guard blocks those private addresses.
 
-The blueprint marks these `sync: false`. Render asks for them on the first deploy.
+## Files
+
+| File | What it does |
+|---|---|
+| `deploy/ovh/docker-compose.yaml` | The stack: app, workers, Postgres, Redis, backup |
+| `deploy/ovh/settings.env` | Non-secret settings (public URL, STRICT network mode, telemetry off) |
+| `deploy/ovh/deploy.sh` | Runs on the server: makes secrets once, writes `.env`, pulls the image and starts the stack |
+| `.github/workflows/vb-deploy-ovh.yml` | Builds and pushes the image, copies `deploy/ovh/` to the server, runs `deploy.sh` |
+
+## Secrets
+
+`deploy.sh` makes these once on the server in `/docker/vb-automations/secrets.env`. They never leave the server.
+
+| Key | Notes |
+|---|---|
+| `AP_ENCRYPTION_KEY` | Encrypts saved connections. Copy it to the password manager after the first deploy. Losing it loses every saved connection. |
+| `AP_JWT_SECRET` | Signs sessions and worker tokens. |
+| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | Database and queue passwords. |
+
+Fill these by hand in `/docker/vb-automations/vb.env` on the server:
 
 | Key | Where it comes from |
 |---|---|
-| `AP_ENCRYPTION_KEY` | 32 random characters: `openssl rand -hex 16`. Encrypts saved connections. Keep a copy in the password manager. Losing it loses every saved connection. |
-| `AP_SENTRY_DSN` | Sentry project `vb-automations`. The app sends it to the workers, so one value covers both. |
-| `AP_VB_PLATFORM_ID` | Optional. Leave it empty and the fork uses the first platform, which is made when the admin signs up on first boot. Set it only if there is more than one platform. |
 | `AP_VB_INTERNAL_TOKEN` | Same value as `VB_INTERNAL_TOKEN` on the VirtuosoBuild app. |
 | `AP_VB_AGENT_URL` | VirtuosoBuild agent service URL. |
+| `AP_SENTRY_DSN` | Sentry project `vb-automations`. The app sends it to the workers, so one value covers both. |
+| `AP_VB_PLATFORM_ID` | Optional. Leave it out and the fork uses the first platform, which is made when the admin signs up on first boot. Set it only if there is more than one platform. |
 
-`AP_JWT_SECRET` is generated by Render. Do not change it by hand; see rotation below.
+The GitHub repo needs one secret, `OVH_SSH_KEY`: the same deploy key RiseLocale uses (its public half is in ubuntu's `authorized_keys`).
 
 Pieces that sign in with OAuth need our own OAuth app for each one (client ID and secret entered when a user makes a connection, with `AP_CLOUD_AUTH_ENABLED=false`). Any piece on the allowlist that has no OAuth app yet should come off the list before launch.
+
+## Before the first deploy
+
+1. Point `automations.virtuosobuild.com` (A record) at 149.56.19.140.
+2. Add `OVH_SSH_KEY` to the GitHub repo secrets.
 
 ## Deploy
 
 1. Merge to `vb-automations-fork`. The `VirtuosoBuild checks` workflow must be green.
-2. Render builds the image once and rolls the app, then the workers.
-3. Watch the app log for the VirtuosoBuild banner and `GET /api/v1/health` returning 200.
+2. In GitHub Actions, run **Deploy automations to OVH**. It builds the image, tags it with the commit, copies `deploy/ovh/` to the server and runs `deploy.sh`.
+3. `deploy.sh` waits for `/api/v1/health` to answer and prints the service list.
 4. Open `/api/v1/health/system` as a platform admin. `release.current` must match `package.json`. A value of `0.0.0` means the version read failed, and workers will refuse jobs until it is fixed.
 5. Workers only take jobs when their version matches the app. During a deploy, old workers stay idle until they are replaced. This is expected.
 
+To look at the stack on the server:
+
+```bash
+cd /docker/vb-automations && docker compose -p vb-automations ps
+```
+
+```bash
+cd /docker/vb-automations && docker compose -p vb-automations logs --tail 100 app
+```
+
 ## Roll back
 
-1. In Render, open `vb-automations-app`, pick the last good deploy and press **Rollback**. Do the same for `vb-automations-worker`. Roll back both, or the version gate keeps workers idle.
-2. If the bad deploy ran a database migration, check `brain/knowledge/data-storage-observability/database.md` first. A migration marked `breaking = true` cannot be rolled back by code alone. Restore the database to a point before the deploy instead.
-3. Queued jobs stay in Key Value and run once the workers are back.
+1. Find the last good commit on `vb-automations-fork`. Each deploy is tagged with its commit in GHCR.
+2. On the server, set the image and restart app and workers together, or the version gate keeps workers idle:
+
+   ```bash
+   cd /docker/vb-automations && sed -i "s|^VB_IMAGE=.*|VB_IMAGE=ghcr.io/dev-perceptric/virtuoso-build-automations:<good sha>|" .env && docker compose -p vb-automations up -d app worker
+   ```
+
+   The image is private, so log in to GHCR first if the server no longer has it (`docker login ghcr.io` with a token that can read packages).
+3. If the bad deploy ran a database migration, check `brain/knowledge/data-storage-observability/database.md` first. A migration marked `breaking = true` cannot be rolled back by code alone. Restore the newest dump from before the deploy:
+
+   ```bash
+   cd /docker/vb-automations && docker compose -p vb-automations exec -T postgres pg_restore -U vb_automations -d vb_automations --clean --if-exists < backups/vb-automations-<date>.dump
+   ```
+
+4. Queued jobs stay in Redis and run once the workers are back.
 
 ## Rotate `VB_INTERNAL_TOKEN`
 
@@ -51,7 +97,7 @@ The fork reads this token from its own env and sends it on every internal call t
 
 1. Make a new token: `openssl rand -hex 32`.
 2. Have VirtuosoBuild accept both the old and the new token for a while. Its internal API needs to support two tokens for this step.
-3. In Render, set `AP_VB_INTERNAL_TOKEN` on `vb-automations-app` to the new value and redeploy.
+3. On the server, set `AP_VB_INTERNAL_TOKEN` in `/docker/vb-automations/vb.env` to the new value and run the deploy again (or run `deploy.sh` by hand with the current `VB_IMAGE`).
 4. Check that VirtuosoBuild triggers still fire (create a test record, look for a run).
 5. On VirtuosoBuild, drop the old token.
 
@@ -60,8 +106,8 @@ The fork reads this token from its own env and sends it on every internal call t
 Saved connections, variables, AI provider keys, event destination headers and the OIDC signing key are encrypted with this key. The script `packages/server/api/scripts/vb-rotate-encryption-key.ts` decrypts every one with the old key and encrypts it again with the new key, in one transaction. It reads every row before it writes any, so a wrong old key stops it with no changes.
 
 1. Make the new key: `openssl rand -hex 16`.
-2. Suspend `vb-automations-app` and `vb-automations-worker` in Render so nothing writes new secrets during the swap.
-3. From a Render shell or any machine that can reach the database, run a dry run first:
+2. Stop app and workers so nothing writes new secrets during the swap: `docker compose -p vb-automations stop app worker`.
+3. Run a dry run first from a machine with the repo that can reach the database (for example through an SSH tunnel to the `postgres` container):
 
    ```bash
    AP_POSTGRES_URL=<db url> VB_ROTATE_OLD_KEY=<old> VB_ROTATE_NEW_KEY=<new> npx tsx packages/server/api/scripts/vb-rotate-encryption-key.ts
@@ -69,14 +115,14 @@ Saved connections, variables, AI provider keys, event destination headers and th
 
    It prints how many rows it would change per column.
 4. Run it for real by adding `VB_ROTATE_DRY_RUN=false`.
-5. Set `AP_ENCRYPTION_KEY` in the shared env group to the new key. Resume both services.
+5. Put the new key in `/docker/vb-automations/secrets.env` and run the deploy again to start app and workers.
 6. Open one saved connection in the web app to confirm it still works.
 
 One-time sign-in codes are hashed with the key, so any code sent in the last few minutes stops working. Users just ask for a new one.
 
 ## Rotate `AP_JWT_SECRET`
 
-Changing it signs everyone out and gives workers a new token. Change it in the shared group, then redeploy app and workers together.
+Changing it signs everyone out and gives workers a new token. Change it in `/docker/vb-automations/secrets.env`, then run the deploy again so app and workers restart together.
 
 ## Merge from upstream Activepieces
 
@@ -97,7 +143,7 @@ The fork started at upstream commit `c90c4de2`. Upstream is MIT. Never pull or r
 |---|---|---|
 | App errors | Sentry, project `vb-automations`, events without the worker tag | New issue or a spike over 20 events in 10 minutes |
 | Worker errors | Sentry, same project, tag `service:vb-automations-worker` | Same rule. Workers report uncaught errors and flush before they exit. |
-| Queue backlog | Render alert on `vb-automations-kv` | Queue depth over 500 for 10 minutes. Add a worker instance, then look for a stuck flow. |
+| Queue backlog | Check on the server (cron or uptime monitor) reading BullMQ's waiting count in Redis | Queue depth over 500 for 10 minutes. Add a worker replica, then look for a stuck flow. |
 | AI spend | VirtuosoBuild spend alarm | Counts `automation.ai` and `agent.run.*` costs per workspace. |
 
 ## Security checks (2026-12-19)
@@ -121,7 +167,7 @@ Server-side calls (OAuth, webhooks the app makes) always go through `safeHttp`, 
 - A user token gets 403 on the worker connection route.
 - Only an engine token for the same project gets the secret back, and even then it is not logged.
 
-All four pass. The staging run (run logs and socket events on real traffic) is still to do.
+All four pass. The check on the OVH server (run logs and socket events on real traffic) is still to do.
 
 ### Load test
 
@@ -129,7 +175,7 @@ Script: `packages/server/api/scripts/vb-load-test.ts`. It signs tokens for N wor
 
 ```bash
 cd packages/server/api
-VB_LOAD_BASE_URL=https://<staging host> VB_LOAD_KEY_FILE=<staging signing key json> \
+VB_LOAD_BASE_URL=https://automations.virtuosobuild.com VB_LOAD_KEY_FILE=<signing key json> \
 VB_LOAD_WORKSPACES=50 VB_LOAD_CONCURRENCY=5 VB_LOAD_MINUTES=10 npx tsx scripts/vb-load-test.ts
 ```
 
@@ -145,8 +191,8 @@ Local smoke run (5 workspaces × 2 loops × 1 minute, one dev-mode worker with 2
 | Start delay p50 / p95 / max | 177 s / 344 s / 356 s |
 | Worker memory peak | 335 MB |
 
-This proves the script works end to end. The numbers say little about production: the loops fire as fast as the app answers, and one dev-mode worker cannot keep up. The real measure is the staging run with the blueprint's two workers. Record its p95 start delay and worker memory here.
+This proves the script works end to end. The numbers say little about production: the loops fire as fast as the app answers, and one dev-mode worker cannot keep up. The real measure is a run on the OVH server with its two workers. Record its p95 start delay and worker memory here.
 
-| Staging run | p95 start delay | Worker memory | Date |
+| OVH run | p95 start delay | Worker memory | Date |
 |---|---|---|---|
 | 50 × 5 × 10 min | pending | pending | pending |

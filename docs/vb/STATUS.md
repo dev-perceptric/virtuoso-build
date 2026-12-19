@@ -223,7 +223,7 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 
 ## Hosting, security and operations (2026-12-19, P10 Task 16, fork side)
 
-- `render.yaml`: app web service (`AP_CONTAINER_TYPE=APP`, `automations.virtuosobuild.com`), 2 background workers (`AP_CONTAINER_TYPE=WORKER`, 2 jobs each), Key Value and Postgres 16. One shared env group holds `AP_NETWORK_MODE=STRICT`, telemetry off, piece sync off, cloud auth off, `SANDBOX_CODE_ONLY` and the secrets (filled in Render, never in the file). `scripts/vb/render-blueprint.test.ts` keeps these settings from drifting.
+- Hosting: the shared OVH server, set up like RiseLocale. `deploy/ovh/` holds the Compose stack (app behind the shared Traefik at `automations.virtuosobuild.com`, 2 workers with 2 jobs each, Postgres 16, Redis, daily `pg_dump` kept 7 days), `settings.env` (`AP_NETWORK_MODE=STRICT`, telemetry off, piece sync off, cloud auth off, `SANDBOX_CODE_ONLY`) and `deploy.sh` (makes secrets once on the server). `.github/workflows/vb-deploy-ovh.yml` builds the image to GHCR and deploys over SSH, run by hand. `scripts/vb/ovh-deploy.test.ts` keeps the settings from drifting.
 - Network guard fix: the engine's socket guard missed raw-IP connects from `http.get` and `net.connect`, so the cloud metadata address was reachable with STRICT on. Fixed with two `VB-SEAM` lines in `socket-connect-guard.ts`. 25 new tests in `packages/server/engine/test/vb/network-guard.test.ts`.
 - Worker errors go to Sentry when the app sends a DSN (`packages/server/worker/src/lib/vb/error-reporting.ts`).
 - Secrets audit test (`test/vb/secrets.test.ts`): a known secret stays out of API answers and logs, and only an engine token for the same project can read it.
@@ -232,7 +232,7 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 - `docs/vb/runbook.md`: deploy, roll back, token and key rotation, upstream merge, alerts, and the results above.
 - The dev issuer takes `VB_DEV_DEFAULT_PLAN`. The api `scripts/` folder is now linted and type-checked with the spec config.
 - CI also runs the engine network tests and the worker tests.
-- Not done: the staging deploy on Render (costs money, waits for approval), and with it the isolation suite and the 50 × 5 × 10 minute load test against staging. The VirtuosoBuild side (`AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`) waits for the VirtuosoBuild app. Alerts are written down and not set up yet.
+- Not done: the first deploy to OVH (needs the `automations.virtuosobuild.com` DNS record and the `OVH_SSH_KEY` repo secret), and with it the isolation suite and the 50 × 5 × 10 minute load test on the server. The VirtuosoBuild side (`AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`) waits for the VirtuosoBuild app. Alerts are written down and not set up yet.
 
 ## Not done yet
 
