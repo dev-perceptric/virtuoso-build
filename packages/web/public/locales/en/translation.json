@@ -4766,5 +4766,7 @@
   "Licenses": "Licenses",
   "Third-party software": "Third-party software",
   "third-party licenses": "third-party licenses",
-  "Documentation": "Documentation"
+  "Documentation": "Documentation",
+  "You do not have access to automations": "You do not have access to automations",
+  "Your role in this workspace does not include automations. Ask a workspace owner to make you an editor.": "Your role in this workspace does not include automations. Ask a workspace owner to make you an editor."
 }

@@ -242,6 +242,20 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 - Rehearsal: synced upstream `main` from `c90c4de2` to `d37c0ab4` (2 commits). No conflicts, all vb tests and the end-to-end test passed. Steps and times are in `docs/vb/runbook.md`.
 - Not done: the run against the OVH server (waits for the first deploy) and the VirtuosoBuild-side end-to-end test (waits for the VB app).
 
+## P10 phase exit check (2026-12-19, fork side)
+
+| Item | Result |
+| --- | --- |
+| Fork CI green: paid-code guard, build, isolation suite, billing tests, piece check, brand grep | CI now also runs the API vb suite (isolation, billing, pieces, templates, agents, secrets) and the full build. All pass locally: API vb 67, build 58 s. |
+| VirtuosoBuild `pnpm turbo typecheck test build` | Blocked: no VirtuosoBuild app yet. |
+| e2e passes against staging | Passes locally against the stand-ins (3 tests). Staging run waits for the first OVH deploy. |
+| Real Slack + Google Sheets order flow | Needs your Slack workspace and Google account. Not done. |
+| Agent "Email me the 3 newest leads": two tool calls, no secrets | New API test passes: find records, then send email, and the transcript holds no secret. A run with a real model waits for the VirtuosoBuild agent service. |
+| Designer sees "no access", editor can publish | Done. A 403 from VirtuosoBuild now shows a "You do not have access to automations" page. The dev sign-in page has a designer user (`dana@acme.test`). Both cases are in the e2e test. |
+| `/admin/economics` margins | Blocked: VirtuosoBuild app. |
+| Legal sign-off on name and brand | Needs counsel. The licenses page shows the Activepieces MIT notice. |
+| Private beta, general availability | Waits for the items above. |
+
 ## Not done yet
 
 - The sign-in page background still shows a sample chat screen with "Acme Inc".

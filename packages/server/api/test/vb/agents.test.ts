@@ -27,6 +27,8 @@ const MANIFEST = path.join(REPO_ROOT, 'vb', 'piece-bundles', 'manifest.json')
 const AGENTS = '/api/v1/vb/agents'
 const EMAIL_PIECE = '@activepieces/piece-vb-email'
 const EMAIL_TOOL = 'vb-email__send_email'
+const APP_DATA_PIECE = '@activepieces/piece-vb-app-data'
+const FIND_TOOL = 'vb-app-data__find_records'
 const POLL_MS = 50
 const POLL_ATTEMPTS = 100
 
@@ -148,6 +150,25 @@ describe('Agents', () => {
         expect(internalApi.actions.ledger().filter((entry) => entry.workspaceId === 'ws_agent_a').map((entry) => entry.action)).toEqual(['agent.run.fast'])
     })
 
+    it('email me the 3 newest leads makes two tool calls and keeps secrets out of the transcript', async () => {
+        const workspace = await createWorkspace('ws_agent_leads')
+        const runAction = vi.spyOn(vbAgentRuntime, 'runAction')
+            .mockResolvedValueOnce({ ok: true, output: [{ id: 'rec_1', data: { name: 'Ana' } }, { id: 'rec_2', data: { name: 'Ben' } }, { id: 'rec_3', data: { name: 'Cy' } }] })
+            .mockResolvedValueOnce({ ok: true, output: { id: 'em_2', apiKey: 'sk-very-secret' } })
+        const agent = await createAgent({ workspace, body: { name: 'Lead mailer', tools: [findRecordsTool({ project: 'app_crm', entity: 'leads' }), emailTool({ to: 'usr_ws_agent_leads@vb.test' })] } })
+        const run = await startChat({ workspace, agentId: agent.id, prompt: `Email me the 3 newest leads\ntool ${FIND_TOOL} {"limit":3}\ntool ${EMAIL_TOOL} {"subject":"3 newest leads","html":"Ana, Ben, Cy"}\nset answer=Sent` })
+        const done = await waitForRun({ workspace, runId: run.id })
+        expect(done).toMatchObject({ status: 'succeeded', toolCalls: 2 })
+        expect(runAction).toHaveBeenCalledTimes(2)
+        expect(runAction.mock.calls[0][0].step.settings).toMatchObject({ pieceName: APP_DATA_PIECE, actionName: 'find_records', input: { project: 'app_crm', entity: 'leads', limit: 3 } })
+        expect(runAction.mock.calls[1][0].step.settings).toMatchObject({ pieceName: EMAIL_PIECE, actionName: 'send_email', input: { to: 'usr_ws_agent_leads@vb.test' } })
+        const tools = done.transcript.filter((entry: { type: string }) => entry.type === 'tool_call').map((entry: { tool: string }) => entry.tool)
+        expect(tools).toEqual([FIND_TOOL, EMAIL_TOOL])
+        const transcript = JSON.stringify(done.transcript)
+        expect(transcript).not.toContain('sk-very-secret')
+        expect(transcript).not.toContain(INTERNAL_TOKEN)
+    })
+
     it('stops at maxSteps with failed', async () => {
         const workspace = await createWorkspace('ws_agent_b')
         const runAction = vi.spyOn(vbAgentRuntime, 'runAction').mockResolvedValue({ ok: true, output: { id: 'em_2' } })
@@ -226,6 +247,10 @@ describe('Agents', () => {
         expect(JSON.parse(res.body)).toEqual([{ id: agent.id, name: 'Picker', outputFields: ['score'] }])
     })
 })
+
+function findRecordsTool(fixed: Record<string, unknown>): Record<string, unknown> {
+    return { pieceName: APP_DATA_PIECE, pieceVersion: '0.1.0', actionName: 'find_records', fixed }
+}
 
 function emailTool(fixed: Record<string, unknown>): Record<string, unknown> {
     return { pieceName: EMAIL_PIECE, pieceVersion: '0.1.0', actionName: 'send_email', fixed }

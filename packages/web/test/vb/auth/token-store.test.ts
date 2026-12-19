@@ -1,4 +1,4 @@
-import { createVbTokenStore } from '@/vb/auth/token-store';
+import { createVbTokenStore, VbNoAccessError } from '@/vb/auth/token-store';
 
 const WEB_URL = 'https://virtuosobuild.test';
 const NOW = Date.parse('2026-12-19T10:00:00Z');
@@ -35,6 +35,13 @@ function setup(fetchFn: (url: string, init: RequestInit) => Promise<Response>) {
 }
 
 describe('vb token store', () => {
+  it('stops with a no-access error when VirtuosoBuild answers 403', async () => {
+    const fetchFn = vi.fn(async () => new Response('{}', { status: 403 }));
+    const { store, navigate } = setup(fetchFn);
+    await expect(store.getToken()).rejects.toBeInstanceOf(VbNoAccessError);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
   it('fetches the token with the VirtuosoBuild cookie', async () => {
     const fetchFn = vi.fn(async () => tokenResponse('t1'));
     const { store } = setup(fetchFn);

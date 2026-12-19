@@ -27,6 +27,9 @@ export function createVbTokenStore({
       navigate(loginUrl());
       throw new VbSignedOutError();
     }
+    if (response.status === FORBIDDEN) {
+      throw new VbNoAccessError();
+    }
     if (!response.ok) {
       throw new Error(`VirtuosoBuild token request failed: ${response.status}`);
     }
@@ -107,7 +110,14 @@ export class VbSignedOutError extends Error {
   }
 }
 
+export class VbNoAccessError extends Error {
+  constructor() {
+    super('No automations access in this workspace');
+  }
+}
+
 const UNAUTHORIZED = 401;
+const FORBIDDEN = 403;
 const ENTRY_WORKSPACE_PARAM = 'workspace';
 const REFRESH_BEFORE_EXPIRY_MS = 60_000;
 

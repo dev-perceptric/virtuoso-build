@@ -41,6 +41,14 @@ const DEV_USERS: DevUser[] = [
             { id: 'ws_acme', name: 'Acme Builders', role: 'editor', agency: null },
         ],
     },
+    {
+        id: 'usr_dana',
+        email: 'dana@acme.test',
+        name: 'Dana Designer',
+        workspaces: [
+            { id: 'ws_acme', name: 'Acme Builders', role: 'designer', agency: null },
+        ],
+    },
 ]
 
 function readDefaultPlan(): PlanId {
@@ -149,6 +157,10 @@ async function handle({ req, res, privateKey, jwks }: HandleParams): Promise<voi
             return
         }
         const workspace = currentWorkspace({ user, workspaceId: cookies[WORKSPACE_COOKIE] })
+        if (workspace.role === 'designer') {
+            sendJson({ req, res, status: StatusCodes.FORBIDDEN, body: { error: 'no automations access' } })
+            return
+        }
         const token = await sign({ privateKey, sub: user.id, wid: workspace.id, wname: workspace.name, email: user.email, name: user.name, role: workspace.role })
         sendJson({ req, res, status: StatusCodes.OK, body: token })
         return
@@ -274,7 +286,7 @@ main().catch((error: unknown) => {
 type DevWorkspace = {
     id: string
     name: string
-    role: 'owner' | 'editor'
+    role: 'owner' | 'editor' | 'designer'
     agency: { id: string, name: string } | null
 }
 
