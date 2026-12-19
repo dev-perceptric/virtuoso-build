@@ -2,9 +2,9 @@ import { ActivepiecesError, ErrorCode, isNil, Permission } from '@activepieces/c
 import { PlatformRole, Principal, PrincipalType, UserIdentityProvider } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { userIdentityService } from '../../../../authentication/user-identity/user-identity-service'
-import { rbacService } from '../../../../vb/ce/rbac'
-import { projectMemberService } from '../../../../vb/ce/project-members'
 import { userService } from '../../../../user/user-service'
+import { projectMemberService } from '../../../../vb/ce/project-members'
+import { rbacService } from '../../../../vb/ce/rbac'
 import { AuthorizationRouteSecurity, ProjectAuthorizationConfig } from '../../authorization/authorization'
 import { AuthorizationType, RouteKind } from '../../authorization/common'
 

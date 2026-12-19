@@ -58,6 +58,7 @@ export const VbClaims = z.object({
     name: z.string().nullable(),
     role: z.enum(['owner', 'editor']),
     per: z.array(z.string()),
+    exp: z.number(),
 })
 export type VbClaims = z.infer<typeof VbClaims>
 

@@ -19,7 +19,7 @@ export const vbProvision = (log: FastifyBaseLogger) => ({
         const cacheKey = cacheKeyFor({ claims, platformId })
         const cached = await distributedStore.get<CachedPrincipal>(cacheKey)
         if (!isNil(cached)) {
-            return toPrincipal(cached)
+            return toPrincipal({ cached, claims })
         }
         const provisioned = await distributedLock(log).runExclusive({
             key: `vb:provision:${platformId}:${claims.wid}`,
@@ -27,7 +27,7 @@ export const vbProvision = (log: FastifyBaseLogger) => ({
             fn: () => provision({ claims, platformId, log }),
         })
         await distributedStore.put(cacheKey, provisioned, CACHE_TTL_SECONDS)
-        return toPrincipal(provisioned)
+        return toPrincipal({ cached: provisioned, claims })
     },
 })
 
@@ -135,11 +135,16 @@ function cacheKeyFor({ claims, platformId }: { claims: VbClaims, platformId: str
     return `vb:principal:v1:${platformId}:${claims.sub}:${claims.wid}:${Buffer.from(fingerprint).toString('base64url')}`
 }
 
-function toPrincipal(cached: CachedPrincipal): UserPrincipal {
+function toPrincipal({ cached, claims }: { cached: CachedPrincipal, claims: VbClaims }): UserPrincipal {
     return {
         id: cached.userId,
         type: PrincipalType.USER,
         platform: { id: cached.platformId },
+        vb: {
+            projectId: cached.projectId,
+            permissions: claims.per,
+            expiresAt: claims.exp,
+        },
     }
 }
 

@@ -1,11 +1,12 @@
 import { ActivepiecesError, ErrorCode, isNil, Permission, ProjectRole } from '@activepieces/core-utils'
-import { ApiToWorkerContract, createNotifyClient, Principal, PrincipalForType, PrincipalType, WebsocketServerEvent } from '@activepieces/shared'
+import { ApiToWorkerContract, createNotifyClient, Principal, PrincipalForType, PrincipalType, VbPrincipalScope, WebsocketServerEvent } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { Socket } from 'socket.io'
-import { accessTokenManager } from '../authentication/lib/access-token-manager'
-import { projectMemberService } from '../vb/ce/project-members'
 import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { app } from '../server'
+import { vbPermissions } from '../vb/auth/vb-permissions'
+import { projectMemberService } from '../vb/ce/project-members'
+import { authenticateOrThrow } from './security/v2/authn/authenticate'
 
 export type WebsocketListener<T, PR extends PrincipalType.USER | PrincipalType.WORKER> = (socket: Socket) => (data: T, principal: PrincipalForType<PR>, projectId: PR extends PrincipalType.USER ? string : null, callback?: (data: unknown) => void) => Promise<void>
 
@@ -22,20 +23,29 @@ const listener = {
 const eventPermissions: Partial<Record<WebsocketServerEvent, Permission>> = {}
 
 const projectRoleBySocket = new WeakMap<Socket, ProjectRole>()
+const vbScopeBySocket = new WeakMap<Socket, VbPrincipalScope>()
 
 export const websocketService = {
     to: (workerId: string) => app!.io.to(workerId),
-    socketHasPermission: ({ socket, permission }: SocketHasPermissionParams): boolean => hasPermission(projectRoleBySocket.get(socket), permission),
+    socketHasPermission: ({ socket, permission }: SocketHasPermissionParams): boolean => hasPermission({ role: projectRoleBySocket.get(socket), scope: vbScopeBySocket.get(socket), permission }),
     notifyWorkers: () => createNotifyClient<ApiToWorkerContract>(app!.io.to(WORKERS_ROOM)),
     async init(socket: Socket, log: FastifyBaseLogger): Promise<void> {
-        const listenersAttached = attachListeners({ socket, log })
+        const listenersAttached = attachListeners({ socket, log }).catch((error: unknown) => {
+            log.warn({ error }, 'Websocket connection refused')
+            socket.disconnect(true)
+        })
         socket.use((_packet, next) => {
             listenersAttached.finally(() => next()).catch(() => undefined)
         })
         await listenersAttached
     },
     async verifyPrincipal(socket: Socket): Promise<Principal> {
-        return accessTokenManager(app!.log).verifyPrincipal(socket.handshake.auth.token)
+        // VB-SEAM: sockets accept VirtuosoBuild tokens through the same sign-in path as HTTP.
+        const token: unknown = socket.handshake.auth.token
+        if (typeof token !== 'string' || token.length === 0) {
+            throw new ActivepiecesError({ code: ErrorCode.AUTHENTICATION, params: { message: 'Token is required' } })
+        }
+        return authenticateOrThrow(app!.log, `Bearer ${token}`)
     },
     addListener<T, PR extends PrincipalType.WORKER | PrincipalType.USER>(principalType: PR, event: WebsocketServerEvent, handler: WebsocketListener<T, PR>, permission?: Permission): void {
         switch (principalType) {
@@ -71,6 +81,12 @@ async function attachListeners({ socket, log }: AttachListenersParams): Promise<
     let projectRole: ProjectRole | undefined
     switch (type) {
         case PrincipalType.USER: {
+            const scope = vbPermissions.scopeOf(principal)
+            if (!isNil(scope)) {
+                vbPermissions.assertProject({ scope, projectId })
+                vbScopeBySocket.set(socket, scope)
+                closeWhenTokenExpires({ socket, expiresAt: scope.expiresAt })
+            }
             projectRole = await validateProjectId({ userId: principal.id, projectId, log })
             projectRoleBySocket.set(socket, projectRole)
             log.info({
@@ -110,7 +126,7 @@ async function attachListeners({ socket, log }: AttachListenersParams): Promise<
             const requiredPermission = castedType === PrincipalType.USER
                 ? eventPermissions[event as WebsocketServerEvent]
                 : undefined
-            if (!isNil(requiredPermission) && !hasPermission(projectRole, requiredPermission)) {
+            if (!isNil(requiredPermission) && !hasPermission({ role: projectRole, scope: vbScopeBySocket.get(socket), permission: requiredPermission })) {
                 log.warn({ event, userId: principal.id, projectId, requiredPermission }, 'Websocket event blocked: missing permission')
                 return
             }
@@ -144,8 +160,18 @@ const validateProjectId = async ({ userId, projectId, log }: ValidateProjectIdAr
     return role
 }
 
-function hasPermission(role: ProjectRole | undefined, permission: Permission): boolean {
-    return !isNil(role) && (role.permissions ?? []).includes(permission)
+function hasPermission({ role, scope, permission }: { role: ProjectRole | undefined, scope: VbPrincipalScope | undefined, permission: Permission }): boolean {
+    const roleAllows = !isNil(role) && (role.permissions ?? []).includes(permission)
+    if (isNil(scope)) {
+        return roleAllows
+    }
+    return roleAllows && vbPermissions.has({ scope, permission: vbPermissions.requiredFor(permission) })
+}
+
+function closeWhenTokenExpires({ socket, expiresAt }: { socket: Socket, expiresAt: number }): void {
+    const remainingMs = Math.max(0, expiresAt * 1000 - Date.now())
+    const timer = setTimeout(() => socket.disconnect(true), remainingMs)
+    socket.once('disconnect', () => clearTimeout(timer))
 }
 
 type ValidateProjectIdArgs = {

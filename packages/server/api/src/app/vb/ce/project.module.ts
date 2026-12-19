@@ -7,8 +7,9 @@ import { ProjectResourceType } from '../../core/security/authorization/common'
 import { securityAccess } from '../../core/security/authorization/fastify-security'
 import { projectService } from '../../project/project-service'
 import { userService } from '../../user/user-service'
-import { platformProjectService } from './platform-project-service'
+import { vbPermissions } from '../auth/vb-permissions'
 import { personalProjectsService } from './personal-projects'
+import { platformProjectService } from './platform-project-service'
 import { projectMemberService } from './project-members'
 
 export const platformProjectModule: FastifyPluginAsyncZod = async (app) => {
@@ -27,8 +28,10 @@ const projectController: FastifyPluginAsyncZod = async (app) => {
             isPrivileged: userService(req.log).isUserPrivileged(user),
             displayName: req.query.displayName,
         })
+        const vbScope = vbPermissions.scopeOf(req.principal)
         const filtered = projects.filter((project) =>
-            (isNil(req.query.externalId) || project.externalId === req.query.externalId)
+            (isNil(vbScope) || project.id === vbScope.projectId)
+            && (isNil(req.query.externalId) || project.externalId === req.query.externalId)
             && (isNil(req.query.types) || req.query.types.includes(project.type)))
         const data = await Promise.all(filtered.map((project) => platformProjectService(req.log).enrichProject(project)))
         return { data, next: null, previous: null }

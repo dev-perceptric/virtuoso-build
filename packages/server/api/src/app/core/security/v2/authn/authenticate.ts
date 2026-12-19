@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid'
 import { accessTokenManager } from '../../../../authentication/lib/access-token-manager'
 import { system } from '../../../../helper/system/system'
 import { AppSystemProp } from '../../../../helper/system/system-props'
-import { vbProvision } from '../../../../vb/auth/provision'
+import { vbSession } from '../../../../vb/auth/vb-session'
 import { vbToken } from '../../../../vb/auth/vb-token'
 
 export const authenticateOrThrow = async (log: FastifyBaseLogger, rawToken: string | null): Promise<Principal> => {
@@ -16,7 +16,7 @@ export const authenticateOrThrow = async (log: FastifyBaseLogger, rawToken: stri
     if (!isNil(rawToken) && rawToken.startsWith('Bearer ')) {
         const token = rawToken.replace('Bearer ', '')
         if (vbToken.isVbToken(token)) {
-            return authenticateVbToken({ log, token })
+            return vbSession.authenticate({ log, token })
         }
         const principal = await accessTokenManager(log).verifyPrincipal(token)
         if (vbOnly() && principal.type !== PrincipalType.ENGINE && principal.type !== PrincipalType.WORKER) {
@@ -28,15 +28,6 @@ export const authenticateOrThrow = async (log: FastifyBaseLogger, rawToken: stri
         id: nanoid(),
         type: PrincipalType.UNKNOWN,
     }
-}
-
-async function authenticateVbToken({ log, token }: { log: FastifyBaseLogger, token: string }): Promise<Principal> {
-    const jwksUrl = system.get(AppSystemProp.VB_JWKS_URL)
-    if (isNil(jwksUrl) || jwksUrl.length === 0) {
-        throw authenticationError('VirtuosoBuild sign-in is not set up')
-    }
-    const claims = await vbToken.verify({ token, keySet: vbToken.remoteKeySet(jwksUrl) })
-    return vbProvision(log).principalFromVb(claims)
 }
 
 function vbOnly(): boolean {

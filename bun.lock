@@ -161,7 +161,7 @@
     },
     "packages/core/shared": {
       "name": "@activepieces/shared",
-      "version": "0.238.0",
+      "version": "0.238.1",
       "dependencies": {
         "@activepieces/core-execution": "workspace:*",
         "@activepieces/core-formula": "workspace:*",
@@ -11330,6 +11330,7 @@
         "deno": "2.9.3",
         "form-data": "4.0.6",
         "sandbox-agent": "0.4.2",
+        "socket.io-client": "4.8.1",
         "tsconfig-paths": "4.2.0",
         "vitest": "5.0.5",
         "webpack-ignore-dynamic-require": "1.0.0",

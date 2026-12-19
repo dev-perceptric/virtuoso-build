@@ -1,6 +1,7 @@
 import { isNil } from '@activepieces/core-utils'
 import { PrincipalType } from '@activepieces/shared'
 import { FastifyRequest } from 'fastify'
+import { VbPermission, vbPermissions } from '../../../../vb/auth/vb-permissions'
 import { AuthorizationRouteSecurity } from '../../authorization/authorization'
 import { AuthorizationType, ProjectResourceType, RouteKind } from '../../authorization/common'
 import { authorizeOrThrow } from './authorize'
@@ -11,6 +12,11 @@ export const authorizationMiddleware = async (request: FastifyRequest): Promise<
     const security = request.routeOptions.config?.security
     const securityAccessRequest = await convertToSecurityAccessRequest(request)
     await authorizeOrThrow(request.principal, securityAccessRequest, request.log)
+    // VB-SEAM: deleting anything needs automations:publish for VirtuosoBuild users.
+    const vbScope = isNil(request.principal) ? undefined : vbPermissions.scopeOf(request.principal)
+    if (!isNil(vbScope) && request.method === 'DELETE') {
+        vbPermissions.assert({ scope: vbScope, permission: VbPermission.PUBLISH })
+    }
 
     const requestPath = request.routeOptions.config.url
     const bullmqRoute = requestPath.startsWith('/ui') || requestPath.startsWith('/api/ui')

@@ -66,12 +66,25 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - Checked: 7 unit tests pass (`npx vitest run test/unit/vb` in `packages/server/api`). End to end: three parallel first calls made one project, rename worked, editor role set, tampered token and API key got 401, old token works in `mixed` and gets 401 in `vb_only`.
 - Task 4 (the token routes in the VirtuosoBuild app) waits until that app exists. The dev issuer stands in for it.
 
+## Per-workspace permissions (2026-12-19, P10 Task 6)
+
+- A VirtuosoBuild token works only on the project for its workspace. Any other project ID gives 404, even when the same person belongs to that workspace too.
+- The token's `per` list sets what the person can do:
+  - `automations:read`: read flows, runs, tables, connections, agents.
+  - `automations:write`: change flows, tables, connections, agents; test steps.
+  - `automations:publish`: publish, turn flows on or off, and delete anything.
+  - `workspace:admin`: project settings, members, alerts.
+- The project list shows only the token's project.
+- Sockets take the VirtuosoBuild token, join only the token's project, and close when the token runs out.
+- Isolation suite: `packages/server/api/test/vb/isolation.test.ts`. It sends workspace B IDs to every route as a person who belongs to both workspaces and checks that no answer holds B data. It also checks 404s, the publish and admin limits, and sockets. Run it with `AP_EDITION=ce` after loading `.env.tests`: 7 tests pass. With the new checks removed, 5 fail.
+- The upstream test helpers import removed paid code, so the suite has its own setup.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4 and Tasks 6–14 are still open: VB app token routes, per-workspace permissions, web app on VB tokens, plan limits and billing, piece allowlist, VB pieces and agents.
+- P10 Task 4 and Tasks 7–14 are still open: VB app token routes, web app on VB tokens, plan limits and billing, piece allowlist, VB pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

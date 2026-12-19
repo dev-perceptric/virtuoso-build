@@ -2,6 +2,7 @@ import { ActivepiecesError, ErrorCode, isNil, Permission, ProjectRole } from '@a
 import { FlowOperationType, Principal, PrincipalType } from '@activepieces/shared'
 import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify'
 import { projectService } from '../../project/project-service'
+import { vbPermissions } from '../auth/vb-permissions'
 import { projectMemberService } from './project-members'
 
 export const rbacMiddleware = async (_request: FastifyRequest, _reply: FastifyReply): Promise<void> => {
@@ -22,6 +23,10 @@ export async function assertRoleHasPermission(principal: Principal, projectId: s
     if (principal.type !== PrincipalType.USER) {
         return
     }
+    const scope = vbPermissions.scopeOf(principal)
+    if (!isNil(scope)) {
+        vbPermissions.assertAccess({ scope, projectId, permission })
+    }
     const role = await getPrincipalRoleOrThrow(principal.id, projectId, log)
     if (!isNil(permission) && !role.permissions.includes(permission)) {
         throw new ActivepiecesError({ code: ErrorCode.AUTHORIZATION, params: { message: `Missing permission ${permission}` } })
@@ -29,6 +34,10 @@ export async function assertRoleHasPermission(principal: Principal, projectId: s
 }
 
 export async function assertUserHasPermissionToFlow(principal: Principal, projectId: string, operationType: FlowOperationType, log: FastifyBaseLogger): Promise<void> {
+    const scope = vbPermissions.scopeOf(principal)
+    if (!isNil(scope)) {
+        vbPermissions.assert({ scope, permission: vbPermissions.forFlowOperation(operationType) })
+    }
     const permission = operationType === FlowOperationType.CHANGE_STATUS ? Permission.UPDATE_FLOW_STATUS : Permission.WRITE_FLOW
     await assertRoleHasPermission(principal, projectId, permission, log)
 }

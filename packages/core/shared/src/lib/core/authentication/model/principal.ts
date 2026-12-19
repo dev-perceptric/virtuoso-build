@@ -26,6 +26,13 @@ export type UserPrincipal = {
         id: ApId
     }
     tokenVersion?: string
+    vb?: VbPrincipalScope
+}
+
+export type VbPrincipalScope = {
+    projectId: ProjectId
+    permissions: string[]
+    expiresAt: number
 }
 
 export type EnginePrincipal = {
