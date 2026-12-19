@@ -9,9 +9,10 @@ import { EntityManager, FindOptionsSelect, In, IsNull, Not } from 'typeorm'
 import { repoFactory } from '../../core/db/repo-factory'
 import { transaction } from '../../core/db/transaction'
 import { distributedStore } from '../../database/redis-connections'
-import { resolveVisibility, VisibilityPolicy } from '../../vb/ce/misc'
 import { flowVersionRepo } from '../../flows/flow-version/flow-version.service'
 import { projectService } from '../../project/project-service'
+import { resolveVisibility, VisibilityPolicy } from '../../vb/ce/misc'
+import { vbPieceAllowlist } from '../../vb/pieces/allowlist'
 import { pieceCache, PieceRegistryEntry } from './piece-cache'
 import { PieceMetadataEntity, PieceMetadataSchema } from './piece-metadata-entity'
 import { pieceTranslationService } from './piece-translation-service'
@@ -46,14 +47,17 @@ export const pieceMetadataService = (log: FastifyBaseLogger) => {
             const filteredPieces = params.includeHidden || isNil(policy) ? visiblePieces : policy.filterPieces(visiblePieces)
 
             const summaries = toPieceMetadataModelSummary({ pieces: filteredPieces, originalPieces: audiencePieces, suggestionType: params.suggestionType })
-            return params.includeHidden || isNil(policy) ? summaries : policy.filterComponents(summaries)
+            const result = params.includeHidden || isNil(policy) ? summaries : policy.filterComponents(summaries)
+            // VB-SEAM: the piece allowlist applies even when hidden pieces are asked for
+            return isNil(policy) ? result : policy.filterPieces(result)
         },
         async registry(params: RegistryParams): Promise<PiecePackageInformation[]> {
             const registry = filterRegistry(await loadRegistry(log), {
                 release: params.release,
                 platformId: params.platformId,
             })
-            return registry.map((piece) => ({
+            // VB-SEAM: only allowlisted pieces are offered for install
+            return registry.filter((piece) => !isNil(vbPieceAllowlist.tierOf(piece.name))).map((piece) => ({
                 name: piece.name,
                 version: piece.version,
             }))

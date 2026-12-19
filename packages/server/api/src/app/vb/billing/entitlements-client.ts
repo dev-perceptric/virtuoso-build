@@ -79,17 +79,21 @@ export const vbEntitlements = (log: FastifyBaseLogger) => ({
     },
 })
 
-export const vbLimitError = ({ limitCode, entitlements, message, limit, usage }: VbLimitErrorParams): ActivepiecesError => {
+export const vbLimitError = ({ limitCode, entitlements, message, limit, usage, requiredPlan }: VbLimitErrorParams): ActivepiecesError => {
     return new ActivepiecesError({
         code: ErrorCode.VB_PLAN_LIMIT,
         params: {
             limitCode,
-            requiredPlan: nextPlan(entitlements.plan),
+            requiredPlan: requiredPlan !== undefined ? requiredPlan : nextPlanOf(entitlements),
             limit,
             usage,
             message,
         },
     }, message)
+}
+
+function nextPlanOf(entitlements: AutomationEntitlements | null): string | null {
+    return isNil(entitlements) ? null : nextPlan(entitlements.plan)
 }
 
 function nextPlan(plan: string): string | null {
@@ -185,7 +189,8 @@ export type WorkspaceInfo = z.infer<typeof WorkspaceInfo>
 
 type VbLimitErrorParams = {
     limitCode: VbLimitCode
-    entitlements: AutomationEntitlements
+    entitlements: AutomationEntitlements | null
+    requiredPlan?: string | null
     message: string
     limit?: number
     usage?: number

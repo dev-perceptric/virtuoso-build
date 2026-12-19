@@ -93,6 +93,7 @@ import { platformProjectModule } from './vb/ce/project.module'
 import { rbacMiddleware } from './vb/ce/rbac'
 import { userModule } from './vb/ce/user.module'
 import { vbModule } from './vb/vb.module'
+import { vbPieceAllowlist } from './vb/pieces/allowlist'
 import { sweepOverdueDeadlines } from './waitpoints/waitpoint-deadline-sweep'
 import { webhookModule } from './webhooks/webhook-module'
 import { engineResponseWatcher } from './workers/engine-response-watcher'
@@ -327,6 +328,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     await app.register(aiToolConfigModule)
     await app.register(pieceUpgradeModule)
     await app.register(vbModule)
+    vbPieceAllowlist.load()
     billingProvider.set(vbBillingProvider)
     flowPublishHooks.set((log) => ({
         ...flowPublishHooks.defaults(log),

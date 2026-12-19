@@ -111,12 +111,23 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - The dev issuer now serves a stand-in internal API (`scripts/vb-internal-api.ts`). Its token is `vb-dev-internal-token` (set `VB_DEV_INTERNAL_TOKEN` to change it). Plans: Acme is Pro, Northwind is Free, Harbor is Starter. `POST /api/internal/automations/dev/plan {workspaceId, plan}` changes a plan. Plan numbers are in `scripts/vb-plan-limits.json`.
 - Checked: 8 billing tests pass (`test/vb/billing.test.ts`), and 23 VB tests pass in total. With the hooks turned off, the 4 route tests fail.
 
+## Piece allowlist (2026-12-19, P10 Task 10)
+
+- `vb/pieces-allowlist.json` lists the 161 pieces VirtuosoBuild offers, each pinned to the version in this repo with a tier: 28 core pieces and 133 business apps. 63 are `free` and 98 are `paid`. No AI pieces are on it; AI goes through `vb-ai` (Task 13).
+- Free workspaces see only `free` pieces. Paid plans see both. Pieces not on the list are hidden from every list, refuse a direct lookup (404) and are left out of the install registry. Asking for hidden pieces (`includeHidden=true`) does not get around it.
+- Testing a step or starting a manual run with a piece off the list, or a paid piece on Free, answers 402 `automation_piece_locked`. Turning a flow on checks the same thing (this replaced the short paid list from Task 9).
+- The API loads the list at boot and refuses to start without it. It looks for `vb/pieces-allowlist.json` above the working folder, or at `AP_VB_PIECES_ALLOWLIST`. The Docker image now copies `vb/`.
+- `bun scripts/vb/check-pieces.ts` checks that every row exists in `packages/pieces` with the same version, has an MIT license and is outside the paid-license folders. With `--build` it builds every listed piece and loads each one with the network blocked, so a piece that calls out when imported fails the check. The new `VirtuosoBuild checks` workflow runs it with `--build` and the paid-code guard on every push to this branch.
+- Before launch: many listed pieces sign in with OAuth. Each needs our own OAuth app (client ID and secret in the environment, `AP_CLOUD_AUTH_ENABLED=false`). A piece we have no OAuth app for should be taken off the list. The runtime checks piece names only. The pinned versions are held by the CI check.
+- `--build` run here: all 161 pieces build and none makes a network call when loaded (about 4 minutes to build, 2 to check).
+- Checked: 6 allowlist tests pass (`test/vb/pieces.test.ts`), and 29 VB tests pass in total. With the seams turned off, 4 of the 6 fail.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4, Task 8 and Tasks 10–14 are still open: VB app token routes, the real internal API, piece allowlist, VB pieces and agents.
+- P10 Task 4, Task 8 and Tasks 11–14 are still open: VB app token routes, the real internal API, VB events, VB pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

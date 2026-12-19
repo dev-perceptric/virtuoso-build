@@ -1,6 +1,7 @@
 import { ActivepiecesError, ErrorCode } from '@activepieces/core-utils'
 import { FieldType, PopulatedTable, TableState } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import { vbPieceAllowlist } from '../pieces/allowlist'
 
 export const alertsService = (_log: FastifyBaseLogger) => ({
     async sendAlertOnRunFinish(_params: Record<string, unknown>): Promise<void> {
@@ -74,8 +75,8 @@ export const platformTemplateService = () => ({
     },
 })
 
-export async function resolveVisibility(_params: { platformId?: string, projectId?: string, log: FastifyBaseLogger }): Promise<VisibilityPolicy | null> {
-    return null
+export async function resolveVisibility({ projectId, log }: { platformId?: string, projectId?: string, log: FastifyBaseLogger }): Promise<VisibilityPolicy | null> {
+    return vbPieceAllowlist.policyFor({ projectId, log })
 }
 
 export async function beginPlatformTeardown(_params: { platformId: string, log: FastifyBaseLogger }): Promise<void> {

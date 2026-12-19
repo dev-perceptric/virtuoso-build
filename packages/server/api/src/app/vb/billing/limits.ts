@@ -1,9 +1,9 @@
 import { isNil } from '@activepieces/core-utils'
-import { FlowActionType, FlowStatus, flowStructureUtil, FlowTriggerType, FlowVersion } from '@activepieces/shared'
+import { FlowStatus, FlowTriggerType, FlowVersion } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { flowRepo } from '../../flows/flow/flow.repo'
+import { vbPieceAllowlist } from '../pieces/allowlist'
 import { AutomationEntitlements, vbEntitlements, vbLimitError } from './entitlements-client'
-import { pieceTiers } from './piece-tiers'
 
 export const vbLimits = (log: FastifyBaseLogger) => ({
     async assertCanEnable({ projectId, flowId, flowVersion }: AssertCanEnableParams): Promise<void> {
@@ -13,7 +13,7 @@ export const vbLimits = (log: FastifyBaseLogger) => ({
         }
         await assertActiveFlowsLeft({ projectId, flowId, entitlements })
         assertScheduleAllowed({ flowVersion, entitlements })
-        assertPiecesAllowed({ flowVersion, entitlements })
+        vbPieceAllowlist.assertPiecesUsable({ flowVersion, entitlements })
     },
 })
 
@@ -56,31 +56,6 @@ function assertScheduleAllowed({ flowVersion, entitlements }: { flowVersion: Flo
         usage: gap,
         message: `Your plan runs schedules at most every ${entitlements.minScheduleMinutes} minutes`,
     })
-}
-
-function assertPiecesAllowed({ flowVersion, entitlements }: { flowVersion: FlowVersion, entitlements: AutomationEntitlements }): void {
-    if (entitlements.pieceTier === 'paid') {
-        return
-    }
-    const lockedPiece = piecesIn(flowVersion).find((pieceName) => pieceTiers.tierOf(pieceName) === 'paid')
-    if (isNil(lockedPiece)) {
-        return
-    }
-    throw vbLimitError({
-        limitCode: 'automation_piece_locked',
-        entitlements,
-        message: `${lockedPiece} needs a paid plan`,
-    })
-}
-
-function piecesIn(flowVersion: FlowVersion): string[] {
-    const names = flowStructureUtil.getAllSteps(flowVersion.trigger).flatMap((step) => {
-        if (step.type === FlowActionType.PIECE || step.type === FlowTriggerType.PIECE) {
-            return [step.settings.pieceName]
-        }
-        return []
-    })
-    return [...new Set(names)]
 }
 
 function cronMinGapMinutes(expression: string): number | null {

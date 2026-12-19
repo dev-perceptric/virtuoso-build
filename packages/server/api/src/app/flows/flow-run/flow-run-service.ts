@@ -15,6 +15,7 @@ import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { assertRunCreditsNotExceeded, CreditCheckSpeed, shouldBlockRunOnCredits } from '../../platform/billing-provider'
 import { projectService } from '../../project/project-service'
+import { vbPieceAllowlist } from '../../vb/pieces/allowlist'
 import { waitpointService } from '../../waitpoints/waitpoint-service'
 import { redisMetadataKey, RunsMetadataUpsertData } from '../../workers/job'
 import { jobQueue, JobType } from '../../workers/job-queue/job-queue'
@@ -404,6 +405,8 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
     async test({ projectId, flowVersionId, parentRunId, stepNameToTest, triggeredBy }: TestParams): Promise<FlowRun> {
         const flowVersion = await flowVersionService(log).getOneOrThrow(flowVersionId)
         await flowService(log).getOneOrThrow({ id: flowVersion.flowId, projectId })
+        // VB-SEAM: steps from pieces off the allowlist or above the plan do not run
+        await vbPieceAllowlist.assertFlowRunnable({ projectId, flowVersion, log })
 
         const triggerPayload = await sampleDataService(log).getOrReturnEmpty({
             projectId,
@@ -441,6 +444,8 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
     async startManualTrigger({ projectId, flowVersionId, triggeredBy }: StartManualTriggerParams): Promise<FlowRun> {
         const flowVersion = await flowVersionService(log).getOneOrThrow(flowVersionId)
         await flowService(log).getOneOrThrow({ id: flowVersion.flowId, projectId })
+        // VB-SEAM: steps from pieces off the allowlist or above the plan do not run
+        await vbPieceAllowlist.assertFlowRunnable({ projectId, flowVersion, log })
         if (!streamStepProgressUtils.hasManualTrigger({ flowVersion })) {
             const message = `Flow version ${flowVersionId} is not started by a manual trigger, so it cannot be run manually.`
             throw new ActivepiecesError({
