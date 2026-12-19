@@ -53,6 +53,8 @@ import { platformHooks } from '@/hooks/platform-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
+import { vbAuth } from '@/vb/auth/use-vb-session';
+import { VbWorkspaceSwitcher } from '@/vb/workspace-switcher';
 
 import { MCP_CLIENT_BRANDING } from '../../routes/mcp-server/mcp-client-display';
 import { recordAccess } from '../global-search/access-history';
@@ -67,6 +69,7 @@ export function AppNav() {
 
   return (
     <>
+      {vbAuth.enabled() && <VbWorkspaceSwitcher />}
       <DriversGroup />
       <SidebarGroup>
         <SidebarMenu>
@@ -92,7 +95,7 @@ export function AppNav() {
           />
         </SidebarMenu>
       </SidebarGroup>
-      <ProjectsGroup />
+      {!vbAuth.enabled() && <ProjectsGroup />}
     </>
   );
 }
@@ -138,7 +141,7 @@ export function PlatformAdminNavItem() {
   const showPlatformAdmin = useIsPlatformAdmin();
   const { embedState } = useEmbedding();
 
-  if (embedState.isEmbedded || !showPlatformAdmin) {
+  if (embedState.isEmbedded || !showPlatformAdmin || vbAuth.enabled()) {
     return null;
   }
 

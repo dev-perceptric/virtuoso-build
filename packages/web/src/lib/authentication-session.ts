@@ -9,6 +9,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { authenticationApi } from '@/api/authentication-api';
 import { queryClient } from '@/app/query-client';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 
 import { ApStorage } from './ap-browser-storage';
 import { telemetryUtils } from './telemetry-utils';
@@ -47,10 +48,16 @@ export const authenticationSession = {
     }
   },
   getToken(): string | null {
+    if (vbAuth.enabled()) {
+      return vbAuth.store()?.current() ?? null;
+    }
     return ApStorage.getInstance().getItem(tokenKey) ?? null;
   },
 
   getProjectId(): string | null {
+    if (vbAuth.enabled()) {
+      return vbAuth.session()?.projectId ?? null;
+    }
     const token = this.getToken();
     if (isNil(token)) {
       return null;
@@ -75,6 +82,9 @@ export const authenticationSession = {
     return null;
   },
   getCurrentUserId(): string | null {
+    if (vbAuth.enabled()) {
+      return vbAuth.session()?.userId ?? null;
+    }
     const token = this.getToken();
     if (isNil(token)) {
       return null;
@@ -90,6 +100,9 @@ export const authenticationSession = {
     return `/projects/${projectId}${path.startsWith('/') ? path : `/${path}`}`;
   },
   getPlatformId(): string | null {
+    if (vbAuth.enabled()) {
+      return vbAuth.session()?.platformId ?? null;
+    }
     const token = this.getToken();
     if (isNil(token)) {
       return null;
@@ -101,6 +114,9 @@ export const authenticationSession = {
     return null;
   },
   isOnboarding(): boolean {
+    if (vbAuth.enabled()) {
+      return false;
+    }
     const token = this.getToken();
     if (isNil(token)) {
       return false;
@@ -119,13 +135,19 @@ export const authenticationSession = {
     window.location.href = '/';
   },
   switchToProject(projectId: string) {
-    if (authenticationSession.getProjectId() === projectId) {
+    if (
+      vbAuth.enabled() ||
+      authenticationSession.getProjectId() === projectId
+    ) {
       return;
     }
     saveProjectId(projectId);
     window.dispatchEvent(new Event('storage'));
   },
   isLoggedIn(): boolean {
+    if (vbAuth.enabled()) {
+      return !isNil(vbAuth.session());
+    }
     const token = this.getToken();
     if (isNil(token)) {
       return false;
@@ -138,6 +160,12 @@ export const authenticationSession = {
     window.dispatchEvent(new Event('storage'));
   },
   logOut() {
+    const vbStore = vbAuth.store();
+    if (!isNil(vbStore)) {
+      telemetryUtils.resetIdentity();
+      window.location.href = vbStore.logoutUrl();
+      return;
+    }
     const hadSession = !isNil(this.getToken());
     this.clearSession();
     if (hadSession) {

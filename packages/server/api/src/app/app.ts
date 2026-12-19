@@ -331,7 +331,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     await app.register(passwordlessAuthModule)
     await app.register(aiToolConfigModule)
     await app.register(pieceUpgradeModule)
-    await vbModule(app)
+    await app.register(vbModule)
 
     await pieceSyncService(app.log).setup()
 

@@ -23,6 +23,7 @@ import {
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { routeLocation } from '@/lib/route-location';
 import { shellHandles } from '@/lib/shell-handle';
+import { vbAuthRoutes } from '@/vb/vb-sign-in-redirect';
 
 import { AppShellRoute } from '../components/app-shell';
 import { AppToaster } from '../components/app-toaster';
@@ -143,7 +144,9 @@ const routes = [
     element: <AppRoot />,
     errorElement: <RouteErrorBoundary />,
     children: [
-      ...[...devRoutes, ...publicRoutes, ...authRoutes].map(withErrorElement),
+      ...[...devRoutes, ...publicRoutes, ...vbAuthRoutes(authRoutes)].map(
+        withErrorElement,
+      ),
       {
         element: <AppShellRoute />,
         errorElement: <RouteErrorBoundary />,

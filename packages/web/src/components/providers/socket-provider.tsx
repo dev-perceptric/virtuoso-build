@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useSessionProjectId } from '@/hooks/use-session-project-id';
 import { API_BASE_URL } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 
 const socket = io(API_BASE_URL, {
   transports: ['websocket'],
@@ -42,7 +43,15 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       }
     };
     if (token) {
-      socket.auth = { token, projectId };
+      const vbStore = vbAuth.store();
+      socket.auth = vbStore
+        ? (callback) => {
+            vbStore
+              .getToken()
+              .then((freshToken) => callback({ token: freshToken, projectId }))
+              .catch(() => callback({ token, projectId }));
+          }
+        : { token, projectId };
       if (!socket.connected) {
         socket.connect();
         socket.on('connect', dismissConnectionLostToast);

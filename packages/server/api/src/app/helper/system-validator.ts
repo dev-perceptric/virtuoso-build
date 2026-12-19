@@ -360,6 +360,7 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.VB_AUTH_MODE]: enumValidator(['mixed', 'vb_only']),
     [AppSystemProp.VB_JWKS_URL]: stringValidator,
     [AppSystemProp.VB_PLATFORM_ID]: stringValidator,
+    [AppSystemProp.VB_WEB_URL]: urlValidator,
 
     // Embed
     [AppSystemProp.ALLOWED_EMBED_ORIGINS]: envValidators.listOf(envValidators.origin),

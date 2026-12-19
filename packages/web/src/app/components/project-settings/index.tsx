@@ -19,6 +19,8 @@ import { platformHooks } from '@/hooks/platform-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { vbAuth } from '@/vb/auth/use-vb-session';
+import { VbMembersNotice } from '@/vb/vb-members-notice';
 
 import { ProjectAvatar } from '../project-avatar';
 
@@ -148,7 +150,7 @@ export function ProjectSettingsDialog({
       case 'general':
         return <GeneralSettings form={form} />;
       case 'members':
-        return <MembersSettings />;
+        return vbAuth.enabled() ? <VbMembersNotice /> : <MembersSettings />;
       case 'alerts':
         return <AlertsSettings />;
       case 'pieces':

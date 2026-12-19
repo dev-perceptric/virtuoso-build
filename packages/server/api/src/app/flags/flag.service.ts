@@ -51,6 +51,7 @@ export const flagService = (log: FastifyBaseLogger) => ({
                 ApFlagId.TEMPLATES_PROJECT_ID,
                 ApFlagId.TERMS_OF_SERVICE_URL,
                 ApFlagId.THEME,
+                ApFlagId.VB_WEB_URL,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDER_REDIRECT_URL,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDERS_TO_SHOW_MAP,
                 ApFlagId.SAML_AUTH_ACS_URL,
@@ -144,6 +145,12 @@ export const flagService = (log: FastifyBaseLogger) => ({
             {
                 id: ApFlagId.CLOUD_AUTH_ENABLED,
                 value: system.getBoolean(AppSystemProp.CLOUD_AUTH_ENABLED) ?? true,
+                created,
+                updated,
+            },
+            {
+                id: ApFlagId.VB_WEB_URL,
+                value: system.get(AppSystemProp.VB_WEB_URL) ?? null,
                 created,
                 updated,
             },

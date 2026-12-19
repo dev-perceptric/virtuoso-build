@@ -1,5 +1,39 @@
-import { FastifyInstance } from 'fastify'
+import { PrincipalType } from '@activepieces/shared'
+import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
+import { StatusCodes } from 'http-status-codes'
+import { z } from 'zod'
+import { securityAccess } from '../core/security/authorization/fastify-security'
+import { vbPermissions } from './auth/vb-permissions'
 
-export async function vbModule(app: FastifyInstance): Promise<void> {
+export const vbModule: FastifyPluginAsyncZod = async (app) => {
     app.log.info({ vb: { edition: 'virtuosobuild' } }, 'VirtuosoBuild module loaded')
+    await app.register(vbSessionController, { prefix: '/v1/vb' })
+}
+
+const vbSessionController: FastifyPluginAsyncZod = async (app) => {
+    app.get('/session', SessionRequest, async (req) => {
+        const scope = vbPermissions.scopeOf(req.principal)
+        return {
+            userId: req.principal.id,
+            platformId: req.principal.platform.id,
+            projectId: scope?.projectId ?? null,
+            permissions: scope?.permissions ?? [],
+        }
+    })
+}
+
+const SessionRequest = {
+    config: {
+        security: securityAccess.publicPlatform([PrincipalType.USER]),
+    },
+    schema: {
+        response: {
+            [StatusCodes.OK]: z.object({
+                userId: z.string(),
+                platformId: z.string(),
+                projectId: z.string().nullable(),
+                permissions: z.array(z.string()),
+            }),
+        },
+    },
 }

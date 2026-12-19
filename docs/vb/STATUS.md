@@ -79,12 +79,27 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - Isolation suite: `packages/server/api/test/vb/isolation.test.ts`. It sends workspace B IDs to every route as a person who belongs to both workspaces and checks that no answer holds B data. It also checks 404s, the publish and admin limits, and sockets. Run it with `AP_EDITION=ce` after loading `.env.tests`: 7 tests pass. With the new checks removed, 5 fail.
 - The upstream test helpers import removed paid code, so the suite has its own setup.
 
+## Web app on VirtuosoBuild sign-in (2026-12-19, P10 Task 7)
+
+- Set `AP_VB_WEB_URL` (for example `https://virtuosobuild.com`) to turn it on. The API shares it through the `VB_WEB_URL` flag, and the JWKS address defaults to `{AP_VB_WEB_URL}/api/automations/jwks.json`. Without it, the old email sign-in stays.
+- On load, the web app gets a token from `{VB_WEB_URL}/api/automations/token` with the VirtuosoBuild cookie. The token is kept in memory only and refreshed one minute before it runs out. Many requests at once share one fetch.
+- Signed-out people go to `{VB_WEB_URL}/login?next=<this address>` and come back after signing in. The old sign-in, sign-up and invite pages send people there too.
+- A 401 from the API fetches a new token once and retries. A second 401 sends the person to sign in.
+- Sockets get a fresh token each time they connect.
+- The sidebar shows a workspace switcher in place of the project list. Agency client workspaces are grouped under the agency name. Switching posts to `{VB_WEB_URL}/api/workspaces/switch` and reloads.
+- The user menu has "Back to VirtuosoBuild" and "Sign out" (goes to `{VB_WEB_URL}/logout`). The Members tab links to `{VB_WEB_URL}/settings/members`. Platform Admin is hidden.
+- New API route: `GET /api/v1/vb/session` returns the user, platform and project for the token. The web app needs these IDs, and the VirtuosoBuild token doesn't carry them.
+- Workspace list shape used by the switcher (Task 4 should return this): `{ currentWorkspaceId, workspaces: [{ id, name, role: 'owner' | 'editor', agency: { id, name } | null }] }`.
+- The dev issuer now acts as the VirtuosoBuild site: a sign-in page with two test people, cookie session, workspace list, switch, sign-out and CORS for `http://localhost:4200`. Open the web app at `localhost` (not `127.0.0.1`) so the cookie is sent.
+- Checked: 10 web tests pass (`npx vitest run test/vb test/lib/api-vb.test.ts` in `packages/web`). In a real browser: sign-in redirect and return, workspace switch, user menu, sign-out, and no token in local or session storage. Screenshots: `docs/vb/screens/05-workspace-switcher.png`, `06-user-menu.png`, `07-dev-sign-in.png`.
+- Follow-up: the web app still calls two routes that list across the whole platform (`GET /v1/users` and `GET /v1/mcp-server/reach`). The API refuses them for VirtuosoBuild users with 403, which is correct, but the browser console shows the errors.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4 and Tasks 7–14 are still open: VB app token routes, web app on VB tokens, plan limits and billing, piece allowlist, VB pieces and agents.
+- P10 Task 4 and Tasks 8–14 are still open: VB app token routes, plan limits and billing, piece allowlist, VB pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

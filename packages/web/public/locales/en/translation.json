@@ -4722,5 +4722,12 @@
   "<b>{name}</b> refreshed": "<b>{name}</b> refreshed",
   "<b>{name}</b> cleared": "<b>{name}</b> cleared",
   "<b>{name}</b> revoked": "<b>{name}</b> revoked",
-  "<b>{name}</b> reset": "<b>{name}</b> reset"
+  "<b>{name}</b> reset": "<b>{name}</b> reset",
+  "Switch workspace": "Switch workspace",
+  "Workspace": "Workspace",
+  "Your workspaces": "Your workspaces",
+  "Members and invites are managed in VirtuosoBuild.": "Members and invites are managed in VirtuosoBuild.",
+  "Manage members in VirtuosoBuild": "Manage members in VirtuosoBuild",
+  "Back to VirtuosoBuild": "Back to VirtuosoBuild",
+  "Sign out": "Sign out"
 }

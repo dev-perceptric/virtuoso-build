@@ -13,6 +13,7 @@ import { apiErrors } from '@/lib/api-errors';
 import { authenticationSession } from '@/lib/authentication-session';
 import { chatDebug } from '@/lib/chat-debug-logger';
 import { editorSession } from '@/lib/editor-session';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 export const CLOUD_HOSTNAME = 'cloud.activepieces.com';
 
 export const isRunningCloudInDevMode = import.meta.env.MODE === 'cloud';
@@ -42,6 +43,19 @@ const disallowedRoutes = [
 ];
 //This is important to avoid redirecting to sign-in page when the user is deleted for embedding scenarios
 const ignroedGlobalErrorHandlerRoutes = ['/v1/users/me'];
+function isInvalidBearerToken(error: unknown): boolean {
+  if (!isAxiosError(error)) {
+    return false;
+  }
+  const data: unknown = error.response?.data;
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    'code' in data &&
+    data.code === ErrorCode.INVALID_BEARER_TOKEN
+  );
+}
+
 function isUrlRelative(url: string) {
   return !url.startsWith('http') && !url.startsWith('https');
 }
@@ -55,6 +69,11 @@ function globalErrorHandler(error: AxiosError) {
       errorCode === ErrorCode.SESSION_EXPIRED ||
       errorCode === ErrorCode.INVALID_BEARER_TOKEN
     ) {
+      const vbStore = vbAuth.store();
+      if (!isNil(vbStore)) {
+        window.location.assign(vbStore.loginUrl());
+        return;
+      }
       authenticationSession.logOut();
       console.log(errorCode);
       window.location.href = '/sign-in';
@@ -62,15 +81,21 @@ function globalErrorHandler(error: AxiosError) {
   }
 }
 
-function request<TResponse>(
+async function request<TResponse>(
   url: string,
   config: AxiosRequestConfig = {},
+  retriedWithFreshToken = false,
 ): Promise<TResponse> {
   const resolvedUrl = !isUrlRelative(url) ? url : `${API_URL}${url}`;
   const isApWebsite = resolvedUrl.startsWith(API_URL);
   const unAuthenticated = disallowedRoutes.some((route) =>
     resolvedUrl.replace(API_URL, '').startsWith(route),
   );
+  const vbStore = vbAuth.store();
+  const bearerToken =
+    !isNil(vbStore) && isApWebsite && !unAuthenticated
+      ? await vbStore.getToken()
+      : authenticationSession.getToken();
 
   const startedAt = performance.now();
   return axios({
@@ -78,11 +103,7 @@ function request<TResponse>(
     ...config,
     headers: {
       ...config.headers,
-      Authorization: getToken(
-        unAuthenticated,
-        isApWebsite,
-        authenticationSession.getToken(),
-      ),
+      Authorization: getToken(unAuthenticated, isApWebsite, bearerToken),
       ...(isApWebsite
         ? { [EDITOR_SESSION_ID_HEADER]: editorSession.getId() }
         : {}),
@@ -107,6 +128,14 @@ function request<TResponse>(
         status: isAxiosError(error) ? error.response?.status : undefined,
         error,
       });
+      if (
+        !isNil(vbStore) &&
+        !retriedWithFreshToken &&
+        isInvalidBearerToken(error)
+      ) {
+        vbStore.invalidate();
+        return request<TResponse>(url, config, true);
+      }
       if (
         isAxiosError(error) &&
         !ignroedGlobalErrorHandlerRoutes.includes(url)

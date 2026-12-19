@@ -2,7 +2,7 @@ import { isNil } from '@activepieces/core-utils';
 import { PlatformRole } from '@activepieces/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
-import { ChevronsUpDown, LogOut, UserCogIcon } from 'lucide-react';
+import { ArrowLeft, ChevronsUpDown, LogOut, UserCogIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { TextWithTooltip } from '@/components/custom/text-with-tooltip';
@@ -27,6 +27,7 @@ import {
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 
 import { HelpAndFeedback } from '../help-and-feedback';
 
@@ -46,10 +47,13 @@ export function SidebarUser() {
 
   const fullName = `${user.firstName} ${user.lastName}`;
 
+  const vbStore = vbAuth.store();
   const handleLogout = () => {
     userHooks.invalidateCurrentUser(queryClient);
     authenticationSession.logOut();
-    navigate('/sign-in');
+    if (!vbStore) {
+      navigate('/sign-in');
+    }
   };
 
   const openAccountSettings = () => {
@@ -146,9 +150,17 @@ export function SidebarUser() {
               <HelpAndFeedback />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {vbStore && (
+              <DropdownMenuItem asChild>
+                <a href={vbStore.homeUrl()} data-testid="vb-back-link">
+                  <ArrowLeft className="size-4" />
+                  {t('Back to VirtuosoBuild')}
+                </a>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="size-4" />
-              {t('Log out')}
+              {vbStore ? t('Sign out') : t('Log out')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
