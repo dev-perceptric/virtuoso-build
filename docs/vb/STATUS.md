@@ -153,15 +153,15 @@ All under `/api/internal/automations/workspaces/:wid/`, with `Authorization: Bea
 
 Events are POSTed to the subscription's `webhookUrl` as `{ event: { id, kind, occurredAt, data } }`, signed as above. Kinds: `record.created|updated|deleted`, `order.paid|refunded|shipped`, `booking.created|canceled`, `form.submitted`, `site.published|deploy_failed`. The stand-in (`scripts/vb-internal-workspace-data.ts`) serves all of this with sample data and can `emit` signed events.
 
-- Not done: the production image does not ship these pieces yet. The Dockerfile deletes `packages/pieces/custom`, and production installs pieces from published bundles. They load today only through `AP_DEV_PIECES=vb-app-data,vb-commerce,vb-forms,vb-site`. A seam to ship them in the image is still needed.
-- Checked: 23 piece tests pass (`npx vitest run` in each `packages/pieces/custom/vb-*`), 6 proxy tests pass (`test/vb/automations-proxy.test.ts`), 35 VB API tests pass in total, the allowlist check passes with 165 pieces. CI now also runs the piece tests.
+- Shipping: the image build runs `bun scripts/vb/pack-pieces.ts`. It builds the VB pieces, bundles each one into a self-contained tarball and writes `vb/piece-bundles/manifest.json` with their metadata. At boot the API registers any packed piece that is missing from `piece_metadata` (as an official piece) and serves its tarball from disk when the engine asks for it. The cloud piece sync skips them, so it never deletes them. Locally, run the same script once, or keep using `AP_DEV_PIECES`.
+- Checked: 23 piece tests pass (`npx vitest run` in each `packages/pieces/custom/vb-*`), 6 proxy tests pass (`test/vb/automations-proxy.test.ts`), 35 VB API tests pass in total, the allowlist check passes with 165 pieces. CI now also runs the piece tests and the pack script. 4 more API tests cover the packed pieces (`test/vb/builtin-pieces.test.ts`): they are registered at boot, registering again adds nothing, the engine gets the exact tarball, and other pieces still redirect to the normal download. A packed tarball installs with `bun install` and loads. A full Docker build was not run here (no Docker daemon in this session).
 
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, email/social/AI pieces and agents. VB pieces still need to ship in the production image.
+- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, email/social/AI pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

@@ -9,6 +9,7 @@ export const vbCommerce = createPiece({
   logoUrl: vbLogo('S'),
   categories: [PieceCategory.COMMERCE],
   minimumSupportedRelease: '0.88.2',
+  maximumSupportedRelease: '99999.99999.9999',
   authors: ['virtuosobuild'],
   auth: PieceAuth.None(),
   actions: [getOrder, getBooking],

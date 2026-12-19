@@ -9,6 +9,7 @@ export const vbSite = createPiece({
   logoUrl: vbLogo('W'),
   categories: [PieceCategory.CORE],
   minimumSupportedRelease: '0.88.2',
+  maximumSupportedRelease: '99999.99999.9999',
   authors: ['virtuosobuild'],
   auth: PieceAuth.None(),
   actions: [getSiteStats],

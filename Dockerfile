@@ -90,6 +90,10 @@ COPY . .
 # Build frontend, engine, server API, and worker
 RUN NODE_OPTIONS=--max-old-space-size=4096 npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker
 
+# VB-SEAM: pack the VirtuosoBuild pieces into vb/piece-bundles (tarballs + metadata).
+# The API registers them at boot and serves the tarballs to the engine.
+RUN bun scripts/vb/pack-pieces.ts
+
 # Source maps are off unless AP_BUILD_SOURCEMAP=true: there is no upload step yet, so
 # they'd be ~21MB of output that this layer deletes anyway. Turning them on adds about
 # 0.6GB of peak memory and a second or two. A build that opts in must upload them BEFORE

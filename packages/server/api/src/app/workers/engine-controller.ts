@@ -1,3 +1,4 @@
+import { createReadStream } from 'fs'
 
 import { ActivepiecesError, ErrorCode, isNil } from '@activepieces/core-utils'
 import { ChooseAiRouteRequest, ChooseAiRouteResponse, FileType, FlowVersion, GetFlowVersionForWorkerRequest, ListFlowsRequest, PrincipalType, SendFlowResponseRequest, StartAiRouteResponse, UpdateStepProgressRequest, UploadRunLogsRequest } from '@activepieces/shared'
@@ -59,6 +60,13 @@ export const flowEngineWorker: FastifyPluginAsyncZod = async (app) => {
         }
         if (resolution.type === 'redirect') {
             return reply.status(StatusCodes.TEMPORARY_REDIRECT).header('Location', resolution.url).send()
+        }
+        if (resolution.type === 'file') {
+            // VB-SEAM: serve packed VirtuosoBuild pieces from the image.
+            return reply
+                .status(StatusCodes.OK)
+                .header('Content-Type', 'application/octet-stream')
+                .send(createReadStream(resolution.path))
         }
         const { data } = await fileService(request.log).getDataOrThrow({
             fileId: resolution.archiveId,

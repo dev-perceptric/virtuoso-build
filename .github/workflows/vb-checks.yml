@@ -26,3 +26,5 @@ jobs:
           for piece in packages/pieces/custom/vb-*; do
             (cd "$piece" && npx vitest run) || exit 1
           done
+      - name: Pack VirtuosoBuild pieces
+        run: bun scripts/vb/pack-pieces.ts

@@ -6,6 +6,7 @@ import { IsNull } from 'typeorm'
 import { fileRepo } from '../file/file.service'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
+import { vbBuiltinPieces } from '../vb/pieces/builtin-pieces'
 import { pieceMetadataService, pieceRepos } from './metadata/piece-metadata-service'
 
 // Resolves a piece to a single downloadable link (see ADR 0002 — "Pieces are distributed as links").
@@ -23,6 +24,11 @@ export const pieceBundle = (log: FastifyBaseLogger) => ({
         }
         if (isNil(name) || isNil(version)) {
             return { type: 'not-found' }
+        }
+        // VB-SEAM: VirtuosoBuild pieces ship packed inside the image.
+        const packedFile = vbBuiltinPieces.bundleFile({ name, version })
+        if (!isNil(packedFile)) {
+            return { type: 'file', path: packedFile }
         }
         const metadata = await pieceMetadataService(log).get({ name, version, platformId, projectId })
         if (isNil(metadata)) {
@@ -107,4 +113,5 @@ type ResolveParams = {
 type PieceBundleResolution =
     | { type: 'redirect', url: string }
     | { type: 'stream', archiveId: string }
+    | { type: 'file', path: string }
     | { type: 'not-found' }

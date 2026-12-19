@@ -119,3 +119,6 @@ packages/**/package-lock.json
 /tools/translatable-text-by-json-path/
 dev/vb-keys
 dump.rdb
+
+# VirtuosoBuild packed pieces (built in the image)
+vb/piece-bundles/
