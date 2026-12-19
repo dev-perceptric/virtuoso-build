@@ -11176,6 +11176,19 @@
         "vitest": "5.0.5",
       },
     },
+    "packages/pieces/custom/vb-ai": {
+      "name": "@activepieces/piece-vb-ai",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
     "packages/pieces/custom/vb-app-data": {
       "name": "@activepieces/piece-vb-app-data",
       "version": "0.1.0",
@@ -11214,6 +11227,19 @@
         "vitest": "5.0.5",
       },
     },
+    "packages/pieces/custom/vb-email": {
+      "name": "@activepieces/piece-vb-email",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
     "packages/pieces/custom/vb-forms": {
       "name": "@activepieces/piece-vb-forms",
       "version": "0.1.0",
@@ -11229,6 +11255,19 @@
     },
     "packages/pieces/custom/vb-site": {
       "name": "@activepieces/piece-vb-site",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
+    "packages/pieces/custom/vb-social": {
+      "name": "@activepieces/piece-vb-social",
       "version": "0.1.0",
       "dependencies": {
         "@activepieces/pieces-common": "workspace:*",
@@ -13164,13 +13203,19 @@
 
     "@activepieces/piece-vapi": ["@activepieces/piece-vapi@workspace:packages/pieces/community/vapi"],
 
+    "@activepieces/piece-vb-ai": ["@activepieces/piece-vb-ai@workspace:packages/pieces/custom/vb-ai"],
+
     "@activepieces/piece-vb-app-data": ["@activepieces/piece-vb-app-data@workspace:packages/pieces/custom/vb-app-data"],
 
     "@activepieces/piece-vb-commerce": ["@activepieces/piece-vb-commerce@workspace:packages/pieces/custom/vb-commerce"],
 
+    "@activepieces/piece-vb-email": ["@activepieces/piece-vb-email@workspace:packages/pieces/custom/vb-email"],
+
     "@activepieces/piece-vb-forms": ["@activepieces/piece-vb-forms@workspace:packages/pieces/custom/vb-forms"],
 
     "@activepieces/piece-vb-site": ["@activepieces/piece-vb-site@workspace:packages/pieces/custom/vb-site"],
+
+    "@activepieces/piece-vb-social": ["@activepieces/piece-vb-social@workspace:packages/pieces/custom/vb-social"],
 
     "@activepieces/piece-vbout": ["@activepieces/piece-vbout@workspace:packages/pieces/community/vbout"],
 

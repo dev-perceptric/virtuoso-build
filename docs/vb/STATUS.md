@@ -156,12 +156,38 @@ Events are POSTed to the subscription's `webhookUrl` as `{ event: { id, kind, oc
 - Shipping: the image build runs `bun scripts/vb/pack-pieces.ts`. It builds the VB pieces, bundles each one into a self-contained tarball and writes `vb/piece-bundles/manifest.json` with their metadata. At boot the API registers any packed piece that is missing from `piece_metadata` (as an official piece) and serves its tarball from disk when the engine asks for it. The cloud piece sync skips them, so it never deletes them. Locally, run the same script once, or keep using `AP_DEV_PIECES`.
 - Checked: 23 piece tests pass (`npx vitest run` in each `packages/pieces/custom/vb-*`), 6 proxy tests pass (`test/vb/automations-proxy.test.ts`), 35 VB API tests pass in total, the allowlist check passes with 165 pieces. CI now also runs the piece tests and the pack script. 4 more API tests cover the packed pieces (`test/vb/builtin-pieces.test.ts`): they are registered at boot, registering again adds nothing, the engine gets the exact tarball, and other pieces still redirect to the normal download. A packed tarball installs with `bun install` and loads. A full Docker build was not run here (no Docker daemon in this session).
 
+## Email, social and AI pieces (2026-12-19, P10 Task 13, fork side)
+
+- Three more pieces in `packages/pieces/custom`, free on the allowlist and packed into the image like the others:
+  - **Workspace Email** (`vb-email`): `send_email` (to, subject, message).
+  - **Social Drafts** (`vb-social`): `draft_post` (text, channels from the workspace, image URL). It only ever makes drafts. The fork also forces `status: 'draft'` before forwarding, whatever the piece sends.
+  - **VirtuosoBuild AI** (`vb-ai`): `generate_text`, `extract_fields`, `classify`, each with a Fast or Smart model choice. `run_agent` comes with Task 14.
+- They go through the same engine-token proxy. New routes: `POST email/send`, `GET social/channels`, `POST social/drafts`, `POST ai/generate`, `POST ai/extract`, `POST ai/classify`.
+- Errors from VirtuosoBuild reach the flow as a `VbError` with the VB `code` and message, for example `recipient_not_allowed` or `insufficient_credits`.
+- The pack script now checks each piece's metadata against the piece schema, so a bad piece fails the build and CI instead of the API boot.
+
+### Contract VirtuosoBuild must serve (adds to the Task 12 table)
+
+| Method | Path | Rules | Answer |
+|---|---|---|---|
+| POST | `email/send` `{ to, subject, html, causedByFlowId }` | Send from `EMAIL_FROM` with the workspace name. `to` must be a member, the owner, or on the workspace list (max 20). 100 per workspace per day. | `{ id }`; `403 recipient_not_allowed`; `429 email_daily_limit` |
+| GET | `social/channels` | | `{ data: [{ id, name, network }] }` |
+| POST | `social/drafts` `{ text, channels, imageUrl?, status: 'draft' }` | Capybaroar draft only. Never publish. | `201 { id, status: 'draft', channels, text }` |
+| POST | `ai/generate` `{ prompt, instructions?, tier }` | `chargeAction('automation.ai')` (1 credit), then the model. Refund on a model error. Smart needs `smart` in `aiTiers`. | `{ text, creditsUsed, creditsLeft }` |
+| POST | `ai/extract` `{ text, fields: [{ name, description? }], tier }` | same | `{ fields: { name: value } }` + credits |
+| POST | `ai/classify` `{ text, categories: [string], tier }` | same | `{ category }` + credits |
+
+AI errors: `402 insufficient_credits`, `402 ai_tier_locked`, `502 ai_model_error` (credit refunded). The stand-in (`scripts/vb-internal-actions.ts`) follows all of these rules.
+
+- Not done: the VirtuosoBuild side of Task 13 (the real routes in `apps/web`, Resend, Capybaroar, `ModelClient`, the economics page). The VirtuosoBuild app is not in the repo yet.
+- Checked: 9 new piece tests pass (email 2, social 2, AI 5), plus 5 new proxy tests: generate charges 1 credit and returns text, a model error refunds the credit, no credits and Smart on Free answer 402, an email to a stranger is refused with `recipient_not_allowed`, and a post is always a draft. 44 VB API tests pass in total. The allowlist check passes with 168 pieces, and all 7 pieces pack and pass the schema check.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, email/social/AI pieces and agents.
+- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, the VirtuosoBuild side of Task 13, and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

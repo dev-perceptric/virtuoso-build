@@ -4,6 +4,7 @@ import { IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { createVbWorkspaceActions, VbWorkspaceActions } from './vb-internal-actions'
 import { createVbWorkspaceData, VbWorkspaceData } from './vb-internal-workspace-data'
 
 export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: CreateVbInternalApiParams): VbInternalApi {
@@ -11,6 +12,7 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
     const countedRuns = new Map<string, string>()
     const runsByWorkspace = new Map<string, number>()
     const data = createVbWorkspaceData()
+    const actions = createVbWorkspaceActions({ planAiTiers: (workspaceId) => entitlements(workspaceId).aiTiers })
 
     function planOf(workspaceId: string): PlanId {
         return workspacePlans.get(workspaceId) ?? defaultPlan
@@ -64,13 +66,14 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
             return true
         }
         if (rest[0] === 'workspaces' && rest.length > PATH_WITH_ID) {
-            const reply = data.handle({
+            const request = {
                 workspaceId: rest[1],
                 method: req.method ?? 'GET',
                 segments: rest.slice(PATH_WITH_ID),
                 query: Object.fromEntries(url.searchParams.entries()),
                 body: parseObject(await readBody(req)),
-            })
+            }
+            const reply = actions.handle(request) ?? data.handle(request)
             send({ res, status: reply.status, body: reply.body })
             return true
         }
@@ -109,6 +112,7 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
         },
         runsUsed: (workspaceId) => runsByWorkspace.get(usageKey(workspaceId)) ?? 0,
         data,
+        actions,
     }
 }
 
@@ -186,4 +190,5 @@ export type VbInternalApi = {
     setRunsUsed(params: { workspaceId: string, used: number }): void
     runsUsed(workspaceId: string): number
     data: VbWorkspaceData
+    actions: VbWorkspaceActions
 }

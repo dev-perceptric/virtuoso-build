@@ -2,6 +2,7 @@ import { execFileSync } from 'child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import path from 'path'
 import { preparePieceDistForPublish } from '../../packages/cli/src/lib/utils/prepare-piece-utils'
+import { PieceMetadata } from '../../packages/pieces/framework/src'
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..')
 const CUSTOM_DIR = path.join(REPO_ROOT, 'packages', 'pieces', 'custom')
@@ -50,7 +51,12 @@ function loadMetadata({ distDir, name, version }: { distDir: string, name: strin
     if (piece === undefined) {
         throw new Error(`${name}: no piece export found`)
     }
-    return { ...piece.metadata(), name, version, authors: piece.authors }
+    const metadata = { ...piece.metadata(), name, version, authors: piece.authors }
+    const checked = PieceMetadata.safeParse(metadata)
+    if (!checked.success) {
+        throw new Error(`${name}: metadata does not match the piece schema: ${JSON.stringify(checked.error.issues.map((issue) => issue.path.join('.')))}`)
+    }
+    return metadata
 }
 
 function readManifest(dir: string): { name: string, version: string, main: string } {

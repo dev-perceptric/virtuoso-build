@@ -1,4 +1,4 @@
-import { httpClient, HttpMethod } from '@activepieces/pieces-common'
+import { HttpError, httpClient, HttpMethod } from '@activepieces/pieces-common'
 import { ServerContext } from '@activepieces/pieces-framework'
 
 export const vbClient = (ctx: { server: ServerContext }) => ({
@@ -48,6 +48,19 @@ export const vbClient = (ctx: { server: ServerContext }) => ({
   async getBooking(bookingId: string): Promise<Record<string, unknown>> {
     return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['bookings', bookingId] })
   },
+  async sendEmail({ to, subject, html, causedByFlowId }: { to: string, subject: string, html: string, causedByFlowId: string }): Promise<{ id: string }> {
+    return send<{ id: string }>({ server: ctx.server, method: HttpMethod.POST, segments: ['email', 'send'], body: { to, subject, html, causedByFlowId } })
+  },
+  async listSocialChannels(): Promise<VbSocialChannel[]> {
+    const response = await send<{ data: VbSocialChannel[] }>({ server: ctx.server, method: HttpMethod.GET, segments: ['social', 'channels'] })
+    return response.data
+  },
+  async draftPost({ text, channels, imageUrl, causedByFlowId }: { text: string, channels: string[], imageUrl?: string, causedByFlowId: string }): Promise<VbSocialDraft> {
+    return send<VbSocialDraft>({ server: ctx.server, method: HttpMethod.POST, segments: ['social', 'drafts'], body: { text, channels, imageUrl, status: 'draft', causedByFlowId } })
+  },
+  async ai<T>({ task, input, causedByFlowId }: { task: 'generate' | 'extract' | 'classify', input: Record<string, unknown>, causedByFlowId: string }): Promise<T> {
+    return send<T>({ server: ctx.server, method: HttpMethod.POST, segments: ['ai', task], body: { ...input, causedByFlowId } })
+  },
   async siteStats({ projectId, days }: { projectId: string, days: number }): Promise<Record<string, unknown>> {
     return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['sites', projectId, 'stats'], query: { days: String(days) } })
   },
@@ -55,14 +68,39 @@ export const vbClient = (ctx: { server: ServerContext }) => ({
 
 async function send<T>({ server, method, segments, body, query }: SendParams): Promise<T> {
   const base = server.apiUrl.endsWith('/') ? server.apiUrl : `${server.apiUrl}/`
-  const response = await httpClient.sendRequest<T>({
-    method,
-    url: `${base}v1/vb/automations/${segments.map(encodeURIComponent).join('/')}`,
-    headers: { Authorization: `Bearer ${server.token}` },
-    queryParams: query,
-    body,
-  })
-  return response.body
+  try {
+    const response = await httpClient.sendRequest<T>({
+      method,
+      url: `${base}v1/vb/automations/${segments.map(encodeURIComponent).join('/')}`,
+      headers: { Authorization: `Bearer ${server.token}` },
+      queryParams: query,
+      body,
+    })
+    return response.body
+  }
+  catch (error) {
+    throw error instanceof HttpError ? vbErrorFrom(error) : error
+  }
+}
+
+function vbErrorFrom(error: HttpError): VbError {
+  const body = error.response.body
+  const record = typeof body === 'object' && body !== null && !Array.isArray(body) ? Object.fromEntries(Object.entries(body)) : {}
+  const code = typeof record['code'] === 'string' ? record['code'] : 'vb_request_failed'
+  const message = typeof record['message'] === 'string' ? record['message'] : `VirtuosoBuild answered ${error.response.status} (${code})`
+  return new VbError({ code, status: error.response.status, message })
+}
+
+export class VbError extends Error {
+  readonly code: string
+  readonly status: number
+
+  constructor({ code, status, message }: { code: string, status: number, message: string }) {
+    super(message)
+    this.name = 'VbError'
+    this.code = code
+    this.status = status
+  }
 }
 
 function recordPath({ projectId, entity }: { projectId: string, entity: string }): string[] {
@@ -89,6 +127,8 @@ export type VbTriggerKind =
   | 'site.published' | 'site.deploy_failed'
 export type VbTriggerScope = { projectId?: string, entity?: string, form?: string }
 export type VbTriggerSubscription = { id: string, secret: string }
+export type VbSocialChannel = { id: string, name: string, network: string }
+export type VbSocialDraft = { id: string, status: 'draft', channels: string[], text: string }
 export type VbProject = { id: string, name: string, kind: VbProjectKind }
 export type VbEntity = { name: string, label: string }
 export type VbForm = { name: string, label: string }

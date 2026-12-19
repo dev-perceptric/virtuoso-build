@@ -31,7 +31,9 @@ export function fakeVb(routes: Record<string, unknown>): Seen[] {
     if (!(key in routes)) {
       return new Response(JSON.stringify({ message: 'not found' }), { status: 404, headers: { 'content-type': 'application/json' } })
     }
-    return new Response(JSON.stringify(routes[key] ?? {}), { status: 200, headers: { 'content-type': 'application/json' } })
+    const value = routes[key]
+    const reply = value instanceof FakeReply ? value : new FakeReply({ status: 200, body: value ?? {} })
+    return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'content-type': 'application/json' } })
   }))
   return seen
 }
@@ -56,6 +58,16 @@ export function signedPayload({ secret, event, sign, nowSeconds = Math.floor(Dat
     rawBody,
     headers: { 'x-vb-timestamp': timestamp, 'x-vb-signature': sign({ secret, timestamp, body: rawBody }) },
     queryParams: {},
+  }
+}
+
+export class FakeReply {
+  readonly status: number
+  readonly body: unknown
+
+  constructor({ status, body }: { status: number, body: unknown }) {
+    this.status = status
+    this.body = body
   }
 }
 

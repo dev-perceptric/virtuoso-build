@@ -122,6 +122,63 @@ describe('VirtuosoBuild piece proxy', () => {
     })
 })
 
+describe('VirtuosoBuild email, social and AI through the proxy', () => {
+    it('generate charges 1 credit and returns text', async () => {
+        const workspace = await createWorkspace('ws_ai_a')
+        const flowId = await createFlow(workspace)
+        internalApi.actions.setCredits({ workspaceId: 'ws_ai_a', credits: 5 })
+        const res = await call({ workspace, method: 'POST', path: 'ai/generate', body: { prompt: 'a welcome note', tier: 'fast', causedByFlowId: flowId } })
+        expect(res.statusCode).toBe(StatusCodes.OK)
+        expect(JSON.parse(res.body)).toMatchObject({ text: 'Draft: a welcome note', creditsUsed: 1, creditsLeft: 4 })
+        expect(internalApi.actions.credits('ws_ai_a')).toBe(4)
+    })
+
+    it('a model error refunds the credit', async () => {
+        const workspace = await createWorkspace('ws_ai_b')
+        const flowId = await createFlow(workspace)
+        internalApi.actions.setCredits({ workspaceId: 'ws_ai_b', credits: 5 })
+        const res = await call({ workspace, method: 'POST', path: 'ai/generate', body: { prompt: '[fail]', tier: 'fast', causedByFlowId: flowId } })
+        expect(res.statusCode).toBe(StatusCodes.BAD_GATEWAY)
+        expect(JSON.parse(res.body)).toMatchObject({ code: 'ai_model_error' })
+        expect(internalApi.actions.credits('ws_ai_b')).toBe(5)
+        expect(internalApi.actions.ledger().filter((entry) => entry.workspaceId === 'ws_ai_b').map((entry) => entry.delta)).toEqual([-1, 1])
+    })
+
+    it('out of credits and the smart model on Free answer 402', async () => {
+        const workspace = await createWorkspace('ws_ai_c')
+        internalApi.actions.setCredits({ workspaceId: 'ws_ai_c', credits: 0 })
+        const empty = await call({ workspace, method: 'POST', path: 'ai/classify', body: { text: 'refund please', categories: ['sales', 'refund'], tier: 'fast' } })
+        expect(empty.statusCode).toBe(StatusCodes.PAYMENT_REQUIRED)
+        expect(JSON.parse(empty.body)).toMatchObject({ code: 'insufficient_credits' })
+        internalApi.actions.setCredits({ workspaceId: 'ws_ai_c', credits: 3 })
+        const smart = await call({ workspace, method: 'POST', path: 'ai/extract', body: { text: 'email: a@b.co', fields: [{ name: 'email' }], tier: 'smart' } })
+        expect(smart.statusCode).toBe(StatusCodes.PAYMENT_REQUIRED)
+        expect(JSON.parse(smart.body)).toMatchObject({ code: 'ai_tier_locked' })
+        expect(internalApi.actions.credits('ws_ai_c')).toBe(3)
+    })
+
+    it('an email to a stranger is refused with recipient_not_allowed', async () => {
+        const workspace = await createWorkspace('ws_mail_a')
+        const stranger = await call({ workspace, method: 'POST', path: 'email/send', body: { to: 'stranger@else.test', subject: 'Hi', html: 'x' } })
+        expect(stranger.statusCode).toBe(StatusCodes.FORBIDDEN)
+        expect(JSON.parse(stranger.body)).toMatchObject({ code: 'recipient_not_allowed' })
+        const owner = await call({ workspace, method: 'POST', path: 'email/send', body: { to: 'usr_ws_mail_a@vb.test', subject: 'Hi', html: 'x' } })
+        expect(owner.statusCode).toBe(StatusCodes.OK)
+        internalApi.actions.setEmailList({ workspaceId: 'ws_mail_a', addresses: ['team@acme.test'] })
+        const listed = await call({ workspace, method: 'POST', path: 'email/send', body: { to: 'Team@acme.test', subject: 'Hi', html: 'x' } })
+        expect(listed.statusCode).toBe(StatusCodes.OK)
+        expect(internalApi.actions.sentEmails().filter((email) => email.workspaceId === 'ws_mail_a')).toHaveLength(2)
+    })
+
+    it('draft_post is always saved as a draft', async () => {
+        const workspace = await createWorkspace('ws_social_a')
+        const res = await call({ workspace, method: 'POST', path: 'social/drafts', body: { text: 'Launch day', channels: ['ch_linkedin'], status: 'published' } })
+        expect(res.statusCode).toBe(StatusCodes.CREATED)
+        const draft = internalApi.actions.drafts().find((row) => row.workspaceId === 'ws_social_a')
+        expect(draft).toMatchObject({ status: 'draft', requestedStatus: 'draft' })
+    })
+})
+
 async function createWorkspace(wid: string): Promise<Workspace> {
     const userToken = await signUserToken(wid)
     const res = await app.inject({ method: 'GET', url: '/api/v1/projects', headers: { authorization: `Bearer ${userToken}` } })

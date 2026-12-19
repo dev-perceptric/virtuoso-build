@@ -1641,6 +1641,9 @@
       "@activepieces/piece-vb-commerce": ["packages/pieces/custom/vb-commerce/src/index.ts"],
       "@activepieces/piece-vb-forms": ["packages/pieces/custom/vb-forms/src/index.ts"],
       "@activepieces/piece-vb-site": ["packages/pieces/custom/vb-site/src/index.ts"],
+      "@activepieces/piece-vb-email": ["packages/pieces/custom/vb-email/src/index.ts"],
+      "@activepieces/piece-vb-social": ["packages/pieces/custom/vb-social/src/index.ts"],
+      "@activepieces/piece-vb-ai": ["packages/pieces/custom/vb-ai/src/index.ts"],
       "@activepieces/pieces-framework": [
         "packages/pieces/framework/src/index.ts"
       ],

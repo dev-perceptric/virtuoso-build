@@ -48,12 +48,20 @@ async function forward({ log, projectId, method, segments, query, body }: Forwar
     if (!owned) {
         return { status: StatusCodes.FORBIDDEN, data: { code: 'vb_flow_not_in_project' } }
     }
-    const isTriggerRegistration = method === 'POST' && segments.length === 1 && segments[0] === 'triggers'
-    const flowId = fieldOf({ value: body, key: 'flowId' })
-    const forwardedBody = isTriggerRegistration && typeof flowId === 'string'
-        ? { ...objectOf(body), webhookUrl: await domainHelper.getPublicApiUrl({ path: `v1/webhooks/${flowId}` }) }
-        : body
+    const forwardedBody = await pinServerFields({ method, segments, body })
     return entitlements.forward({ workspaceId, method, segments, query, body: forwardedBody })
+}
+
+async function pinServerFields({ method, segments, body }: { method: ProxyMethod, segments: string[], body: unknown }): Promise<unknown> {
+    const route = `${method} ${segments.join('/')}`
+    const flowId = fieldOf({ value: body, key: 'flowId' })
+    if (route === 'POST triggers' && typeof flowId === 'string') {
+        return { ...objectOf(body), webhookUrl: await domainHelper.getPublicApiUrl({ path: `v1/webhooks/${flowId}` }) }
+    }
+    if (route === 'POST social/drafts') {
+        return { ...objectOf(body), status: 'draft' }
+    }
+    return body
 }
 
 async function flowsBelongToProject({ projectId, flowIds }: { projectId: string, flowIds: string[] }): Promise<boolean> {
@@ -123,6 +131,12 @@ const ALLOWED_ROUTES: { method: ProxyMethod, path: string }[] = [
     { method: 'GET', path: 'orders/:id' },
     { method: 'GET', path: 'bookings/:id' },
     { method: 'GET', path: 'sites/:project/stats' },
+    { method: 'POST', path: 'email/send' },
+    { method: 'GET', path: 'social/channels' },
+    { method: 'POST', path: 'social/drafts' },
+    { method: 'POST', path: 'ai/generate' },
+    { method: 'POST', path: 'ai/extract' },
+    { method: 'POST', path: 'ai/classify' },
 ]
 
 type ProxyMethod = typeof METHODS[number]
