@@ -4,9 +4,10 @@ cd "$(dirname "$0")/../.."
 
 UPSTREAM_REF="${1:-upstream/main}"
 FORK_BRANCH="${VB_FORK_BRANCH:-vb-automations-fork}"
-MIT_BRANCH="upstream-mit"
+BASE_FILE="vb/UPSTREAM_BASE"
 MERGE_BRANCH="merge/upstream-$(date -u +%Y-%m-%d)"
-PAID_DIRS=(packages/ee packages/server/api/src/app/ee)
+PATCH_FILE="$(mktemp)"
+trap 'rm -f "$PATCH_FILE"' EXIT
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "Working tree has changes. Commit or stash them first."
@@ -20,29 +21,31 @@ git remote set-url --push upstream DISABLED
 git fetch upstream --tags --quiet
 
 started=$(date +%s)
-
-git switch --quiet -C "$MIT_BRANCH" "$UPSTREAM_REF"
-for dir in "${PAID_DIRS[@]}"; do
-  if [ -e "$dir" ]; then
-    git rm -r --quiet "$dir"
-  fi
-done
-if ! git diff --cached --quiet; then
-  git commit --quiet --no-verify -m "chore: remove paid-license folders from $UPSTREAM_REF"
+base=$(git show "$FORK_BRANCH:$BASE_FILE" | tr -d '[:space:]')
+target=$(git rev-parse "$UPSTREAM_REF^{commit}")
+if [ "$base" = "$target" ]; then
+  echo "Already at $target. Nothing to sync."
+  exit 0
 fi
 
 git switch --quiet -C "$MERGE_BRANCH" "$FORK_BRANCH"
-if git merge --no-ff --no-edit --quiet "$MIT_BRANCH"; then
-  echo "Merged $UPSTREAM_REF into $MERGE_BRANCH with no conflicts."
-else
-  echo "Conflicts to fix (only VB-SEAM files should need hand edits):"
+git diff --binary "$base" "$target" -- . \
+  ':(exclude)packages/ee' \
+  ':(exclude)packages/server/api/src/app/ee' > "$PATCH_FILE"
+echo "Upstream changed $(git diff --name-only "$base" "$target" -- . ':(exclude)packages/ee' ':(exclude)packages/server/api/src/app/ee' | wc -l | tr -d ' ') MIT files ($(git rev-list --count "$base..$target") commits)."
+
+if ! git apply --3way --index "$PATCH_FILE"; then
+  echo "Conflicts to fix by hand:"
   git diff --name-only --diff-filter=U
-  echo "Files in the fork that carry VB-SEAM lines:"
-  git grep -l "VB-SEAM:" -- packages | sort
+  echo "Fix them, keeping every VB-SEAM line, then: git add -A && echo $target > $BASE_FILE && git add $BASE_FILE && git commit"
   exit 2
 fi
+
+echo "$target" > "$BASE_FILE"
+git add "$BASE_FILE"
+git commit --quiet --no-verify -m "chore: sync upstream ${base:0:10}..${target:0:10}"
 
 bash scripts/vb/check-no-ee.sh
 bun scripts/vb/check-brand.ts
 
-echo "Merge took $(( $(date +%s) - started )) seconds. Next: run the VB tests and the e2e test, then merge $MERGE_BRANCH into $FORK_BRANCH."
+echo "Sync took $(( $(date +%s) - started )) seconds on $MERGE_BRANCH. Next: run the VB tests and the e2e test, then merge $MERGE_BRANCH into $FORK_BRANCH."
