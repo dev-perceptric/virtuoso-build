@@ -246,7 +246,7 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 
 | Item | Result |
 | --- | --- |
-| Fork CI green: paid-code guard, build, isolation suite, billing tests, piece check, brand grep | CI now also runs the API vb suite (isolation, billing, pieces, templates, agents, secrets) and the full build. All pass locally: API vb 67, build 58 s. |
+| Fork CI green: paid-code guard, build, isolation suite, billing tests, piece check, brand grep | Green in CI (run 50464121305, 14 minutes). CI now also runs the API vb suite (isolation, billing, pieces, templates, agents, secrets) and the full build. The first runs found two stale `google-calendar` pins left by the upstream sync; both are fixed and a script test now checks template pins. |
 | VirtuosoBuild `pnpm turbo typecheck test build` | Blocked: no VirtuosoBuild app yet. |
 | e2e passes against staging | Passes locally against the stand-ins (3 tests). Staging run waits for the first OVH deploy. |
 | Real Slack + Google Sheets order flow | Needs your Slack workspace and Google account. Not done. |
