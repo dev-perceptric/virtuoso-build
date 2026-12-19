@@ -28,3 +28,5 @@ jobs:
           done
       - name: Pack VirtuosoBuild pieces
         run: bun scripts/vb/pack-pieces.ts
+      - name: VirtuosoBuild web tests
+        run: cd packages/web && npx vitest run src/vb

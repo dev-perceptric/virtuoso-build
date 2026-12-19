@@ -1,3 +1,4 @@
+import { Permission } from '@activepieces/core-utils';
 import {
   isNil,
   PlatformRole,
@@ -48,7 +49,10 @@ import {
 import { templatesTelemetryApi } from '@/features/templates';
 import { chatPanelUtils } from '@/features/workspace/lib/chat-panel-open';
 import { useChatOn } from '@/features/workspace/lib/use-chat-on';
-import { useIsPlatformAdmin } from '@/hooks/authorization-hooks';
+import {
+  useAuthorization,
+  useIsPlatformAdmin,
+} from '@/hooks/authorization-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
@@ -65,7 +69,11 @@ import { sidebarStyles } from './sidebar-styles';
 
 export function AppNav() {
   const { data: currentUser } = userHooks.useCurrentUser();
-  const showAgents = useAgentsNavVisible();
+  const showApAgents = useAgentsNavVisible();
+  const { checkAccess } = useAuthorization();
+  const showAgents = vbAuth.enabled()
+    ? checkAccess(Permission.READ_AGENT)
+    : showApAgents;
 
   return (
     <>

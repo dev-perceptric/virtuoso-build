@@ -363,6 +363,7 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.VB_PIECES_ALLOWLIST]: stringValidator,
     [AppSystemProp.VB_PLATFORM_ID]: stringValidator,
     [AppSystemProp.VB_WEB_URL]: urlValidator,
+    [AppSystemProp.VB_AGENT_URL]: urlValidator,
 
     // Embed
     [AppSystemProp.ALLOWED_EMBED_ORIGINS]: envValidators.listOf(envValidators.origin),

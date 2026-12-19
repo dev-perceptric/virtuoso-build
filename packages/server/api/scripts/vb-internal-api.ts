@@ -4,15 +4,23 @@ import { IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { createVbAgentService, VbAgentService } from './vb-agent-service'
 import { createVbWorkspaceActions, VbWorkspaceActions } from './vb-internal-actions'
 import { createVbWorkspaceData, VbWorkspaceData } from './vb-internal-workspace-data'
 
-export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: CreateVbInternalApiParams): VbInternalApi {
+export function createVbInternalApi({ token, plans, defaultPlan = 'free', postToolCall }: CreateVbInternalApiParams): VbInternalApi {
     const workspacePlans = new Map<string, PlanId>(Object.entries(plans))
     const countedRuns = new Map<string, string>()
     const runsByWorkspace = new Map<string, number>()
     const data = createVbWorkspaceData()
     const actions = createVbWorkspaceActions({ planAiTiers: (workspaceId) => entitlements(workspaceId).aiTiers })
+    const agents = createVbAgentService({
+        token,
+        planAiTiers: (workspaceId) => entitlements(workspaceId).aiTiers,
+        spend: (change) => actions.spend(change),
+        refund: (change) => actions.refund(change),
+        postToolCall,
+    })
 
     function planOf(workspaceId: string): PlanId {
         return workspacePlans.get(workspaceId) ?? defaultPlan
@@ -52,6 +60,9 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
     }
 
     async function handle({ req, res }: { req: IncomingMessage, res: ServerResponse }): Promise<boolean> {
+        if (await agents.handle({ req, res })) {
+            return true
+        }
         const url = new URL(req.url ?? '/', 'http://localhost')
         if (!url.pathname.startsWith(INTERNAL_PREFIX)) {
             return false
@@ -113,6 +124,7 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
         runsUsed: (workspaceId) => runsByWorkspace.get(usageKey(workspaceId)) ?? 0,
         data,
         actions,
+        agents,
     }
 }
 
@@ -182,6 +194,7 @@ type CreateVbInternalApiParams = {
     token: string
     plans: Record<string, PlanId>
     defaultPlan?: PlanId
+    postToolCall?: (params: { url: string, body: string, headers: Record<string, string> }) => Promise<{ status: number, body: unknown }>
 }
 
 export type VbInternalApi = {
@@ -191,4 +204,5 @@ export type VbInternalApi = {
     runsUsed(workspaceId: string): number
     data: VbWorkspaceData
     actions: VbWorkspaceActions
+    agents: VbAgentService
 }

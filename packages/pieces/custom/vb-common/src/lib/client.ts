@@ -61,17 +61,23 @@ export const vbClient = (ctx: { server: ServerContext }) => ({
   async ai<T>({ task, input, causedByFlowId }: { task: 'generate' | 'extract' | 'classify', input: Record<string, unknown>, causedByFlowId: string }): Promise<T> {
     return send<T>({ server: ctx.server, method: HttpMethod.POST, segments: ['ai', task], body: { ...input, causedByFlowId } })
   },
+  async listAgents(): Promise<VbAgentOption[]> {
+    return send<VbAgentOption[]>({ server: ctx.server, method: HttpMethod.GET, area: 'agents', segments: ['engine', 'agents'] })
+  },
+  async startAgentRun({ agentId, prompt, flowRunId, waitpointId }: { agentId: string, prompt: string, flowRunId: string, waitpointId: string }): Promise<{ id: string, status: string }> {
+    return send<{ id: string, status: string }>({ server: ctx.server, method: HttpMethod.POST, area: 'agents', segments: ['engine', 'runs'], body: { agentId, prompt, flowRunId, waitpointId } })
+  },
   async siteStats({ projectId, days }: { projectId: string, days: number }): Promise<Record<string, unknown>> {
     return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['sites', projectId, 'stats'], query: { days: String(days) } })
   },
 })
 
-async function send<T>({ server, method, segments, body, query }: SendParams): Promise<T> {
+async function send<T>({ server, method, area = 'automations', segments, body, query }: SendParams): Promise<T> {
   const base = server.apiUrl.endsWith('/') ? server.apiUrl : `${server.apiUrl}/`
   try {
     const response = await httpClient.sendRequest<T>({
       method,
-      url: `${base}v1/vb/automations/${segments.map(encodeURIComponent).join('/')}`,
+      url: `${base}v1/vb/${area}/${segments.map(encodeURIComponent).join('/')}`,
       headers: { Authorization: `Bearer ${server.token}` },
       queryParams: query,
       body,
@@ -110,6 +116,7 @@ function recordPath({ projectId, entity }: { projectId: string, entity: string }
 type SendParams = {
   server: ServerContext
   method: HttpMethod
+  area?: 'automations' | 'agents'
   segments: string[]
   body?: unknown
   query?: Record<string, string>
@@ -127,6 +134,7 @@ export type VbTriggerKind =
   | 'site.published' | 'site.deploy_failed'
 export type VbTriggerScope = { projectId?: string, entity?: string, form?: string }
 export type VbTriggerSubscription = { id: string, secret: string }
+export type VbAgentOption = { id: string, name: string, outputFields: string[] }
 export type VbSocialChannel = { id: string, name: string, network: string }
 export type VbSocialDraft = { id: string, status: 'draft', channels: string[], text: string }
 export type VbProject = { id: string, name: string, kind: VbProjectKind }

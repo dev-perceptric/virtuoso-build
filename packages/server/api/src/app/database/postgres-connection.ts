@@ -8,6 +8,7 @@ import { BackgroundMigration } from './background-migration'
 import { commonProperties } from './database-connection'
 import { Migration } from './migration'
 import { VbBaseline1900000000000 } from './migration/postgres/vb/1900000000000-VbBaseline'
+import { VbAgents1900000000001 } from './migration/postgres/vb/1900000000001-VbAgents'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -26,6 +27,7 @@ export const getBackgroundMigrations = (): (new () => BackgroundMigration)[] => 
 export const getMigrations = (): (new () => Migration)[] => {
     return [
         VbBaseline1900000000000,
+        VbAgents1900000000001,
     ]
 }
 

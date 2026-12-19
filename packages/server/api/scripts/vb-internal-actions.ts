@@ -77,6 +77,19 @@ export function createVbWorkspaceActions({ planAiTiers }: { planAiTiers: (worksp
         },
         credits: (workspaceId) => credits.get(workspaceId) ?? DEFAULT_CREDITS,
         ledger: () => [...ledger],
+        spend: ({ workspaceId, action, amount }) => {
+            const balance = credits.get(workspaceId) ?? DEFAULT_CREDITS
+            if (balance < amount) {
+                return false
+            }
+            credits.set(workspaceId, balance - amount)
+            ledger.push({ workspaceId, action, delta: -amount })
+            return true
+        },
+        refund: ({ workspaceId, action, amount }) => {
+            credits.set(workspaceId, (credits.get(workspaceId) ?? DEFAULT_CREDITS) + amount)
+            ledger.push({ workspaceId, action: `${action}.refund`, delta: amount })
+        },
         sentEmails: () => [...sentEmails],
         drafts: () => [...drafts],
     }
@@ -119,6 +132,7 @@ type Reply = { status: number, body: unknown }
 type SentEmail = { id: string, workspaceId: string, to: string, subject: string, html: string, sentAt: string }
 type SocialDraft = { id: string, workspaceId: string, status: 'draft', text: string, channels: string[], requestedStatus: string }
 type CreditEntry = { workspaceId: string, action: string, delta: number }
+type CreditChange = { workspaceId: string, action: string, amount: number }
 type HandleParams = { workspaceId: string, method: string, segments: string[], body: Record<string, unknown> }
 
 export type VbWorkspaceActions = {
@@ -127,6 +141,8 @@ export type VbWorkspaceActions = {
     setCredits(params: { workspaceId: string, credits: number }): void
     credits(workspaceId: string): number
     ledger(): CreditEntry[]
+    spend(params: CreditChange): boolean
+    refund(params: CreditChange): void
     sentEmails(): SentEmail[]
     drafts(): SocialDraft[]
 }

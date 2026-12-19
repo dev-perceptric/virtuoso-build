@@ -6,8 +6,8 @@ import { classify, extractFields, generateText } from '../src/lib/actions/ai-act
 afterEach(() => vi.unstubAllGlobals())
 
 describe('VirtuosoBuild AI', () => {
-  test('the piece has three actions', () => {
-    expect(Object.keys(vbAi.actions()).sort()).toEqual(['classify', 'extract_fields', 'generate_text'])
+  test('the piece has four actions', () => {
+    expect(Object.keys(vbAi.actions()).sort()).toEqual(['classify', 'extract_fields', 'generate_text', 'run_agent'])
   })
 
   test('generate_text sends the prompt and returns the text', async () => {

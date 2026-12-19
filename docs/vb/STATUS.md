@@ -161,7 +161,7 @@ Events are POSTed to the subscription's `webhookUrl` as `{ event: { id, kind, oc
 - Three more pieces in `packages/pieces/custom`, free on the allowlist and packed into the image like the others:
   - **Workspace Email** (`vb-email`): `send_email` (to, subject, message).
   - **Social Drafts** (`vb-social`): `draft_post` (text, channels from the workspace, image URL). It only ever makes drafts. The fork also forces `status: 'draft'` before forwarding, whatever the piece sends.
-  - **VirtuosoBuild AI** (`vb-ai`): `generate_text`, `extract_fields`, `classify`, each with a Fast or Smart model choice. `run_agent` comes with Task 14.
+  - **VirtuosoBuild AI** (`vb-ai`): `generate_text`, `extract_fields`, `classify`, each with a Fast or Smart model choice. `run_agent` was added in Task 14.
 - They go through the same engine-token proxy. New routes: `POST email/send`, `GET social/channels`, `POST social/drafts`, `POST ai/generate`, `POST ai/extract`, `POST ai/classify`.
 - Errors from VirtuosoBuild reach the flow as a `VbError` with the VB `code` and message, for example `recipient_not_allowed` or `insufficient_credits`.
 - The pack script now checks each piece's metadata against the piece schema, so a bad piece fails the build and CI instead of the API boot.
@@ -182,12 +182,38 @@ AI errors: `402 insufficient_credits`, `402 ai_tier_locked`, `502 ai_model_error
 - Not done: the VirtuosoBuild side of Task 13 (the real routes in `apps/web`, Resend, Capybaroar, `ModelClient`, the economics page). The VirtuosoBuild app is not in the repo yet.
 - Checked: 9 new piece tests pass (email 2, social 2, AI 5), plus 5 new proxy tests: generate charges 1 credit and returns text, a model error refunds the credit, no credits and Smart on Free answer 402, an email to a stranger is refused with `recipient_not_allowed`, and a post is always a draft. 44 VB API tests pass in total. The allowlist check passes with 168 pieces, and all 7 pieces pack and pass the schema check.
 
+## Agents (2026-12-19, P10 Task 14, fork side)
+
+- Agents are our own code. Nothing comes from the Activepieces paid agent runtime.
+- Two new tables, added by a new migration after the baseline: `vb_agent` (name, description, instructions, model `fast | smart`, tools, output fields, max steps 1–25, avatar seed) and `vb_agent_run` (source `chat | flow`, flow run and waitpoint, prompt, status, transcript, output, error, tool call count).
+- Server code is in `packages/server/api/src/app/vb/agents`:
+  - `agent-tools.ts` turns each piece action into a strict JSON-schema tool named `<piece>__<action>`. Props set in `fixed` and connection props are left out. A `finish` tool carries the output fields. Tool results are censored: secret-looking keys become `[redacted]` and long values are cut.
+  - `agent.service.ts` saves agents and runs, checks the plan's agent count (`402 automation_agent_limit`), starts a run without waiting, and saves the answer in one write. It runs each tool call through the normal action-run path with the fixed values merged in. Step counting is a single conditional update, so an agent can never go past its max steps.
+  - `agent.controller.ts` at `/v1/vb/agents`: user routes for list, create, get, update, delete, run history and chat runs (project permissions `READ_AGENT` / `WRITE_AGENT`), engine routes for the flow step (`GET engine/agents`, `POST engine/runs`, which checks the flow run belongs to the project), and `POST tool-call` for the agent service.
+- The agent service URL is the new `AP_VB_AGENT_URL`. Without it (or without `AP_VB_INTERNAL_TOKEN`) agent runs answer `503 vb_agents_not_connected`. The rest of the app works as before.
+- Tool calls from the agent service must be signed: `x-vb-timestamp` and `x-vb-signature`, hex HMAC-SHA256 of `${timestamp}.${rawBody}` with `VB_INTERNAL_TOKEN`, at most 300 seconds old. Anything else gets `401 invalid_signature`.
+- **Run Agent** in `vb-ai` (`run_agent`): pick an agent and write the task. The step starts the run, then pauses on a webhook waitpoint. When the run ends, the fork resumes the waitpoint with `{ status, output, error, runId }`, so later steps read `{{step_3.output.priority}}`.
+- Web pages (shown when VirtuosoBuild sign-in is on, in `packages/web/src/vb/agents`): the agents list (search, workspace filter, count, two cards per row with an 8×8 pixel robot from the seed, "Ran 4 min ago" or "Never run", up to 4 piece icons and "+N"), the new and edit form (tools picker with "Reads" or "Writes" tags, "Let the agent decide" or "Set a value" per prop, a required connection, up to 12 output fields, max steps), and the agent page (chat with collapsible tool calls, settings and run history).
+- The stand-in agent service is `scripts/vb-agent-service.ts`, served by the stand-in internal API at `/automations/runs`. It charges `agent.run.fast` (1 credit) or `agent.run.smart` (3), runs a scripted loop from the prompt (`tool <name> <json>`, `set <field>=<value>`, `[fail]`, `[loop]`), calls back to the fork with signed tool calls, stops at max steps with `failed`, and refunds when the run fails before any output.
+
+### Contract the VirtuosoBuild agent service must serve
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| POST | `/automations/runs` (Bearer internal token) | `{ runId, workspaceId, agent: { id, name, instructions, tier, maxSteps, outputFields }, prompt, tools: [{ name, description, inputSchema }], callbackUrl }` | `{ status: 'succeeded' \| 'failed', transcript, output, error?, usage: { credits, steps } }`; `402 insufficient_credits`; `402 ai_tier_locked` |
+| POST | `callbackUrl` (signed, see above) | `{ runId, tool, input }` | `{ ok, output }` (censored) |
+
+Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, input, output, ok }`. The fork adds the user prompt itself.
+
+- Not done: the VirtuosoBuild side of Task 14 (`apps/agent` with the real Claude loop and `apps/web` routes). The VirtuosoBuild app is not in the repo yet. The tools picker does not yet check plan piece tiers when saving an agent; a locked piece fails at run time.
+- Checked: 11 new API tests pass (tool specs leave out fixed and connection props, the censor, a bad signature is refused, a chat run with fixed values and a censored transcript, max steps, refund on a model error, the Free plan's one-agent limit, another workspace cannot read an agent, a flow run resumes its waitpoint with the output, a flow run from another project is refused, the engine agent list). 4 new piece tests for `run_agent` (pause on a waitpoint, resume with the output, the agent dropdown). 5 new web tests ("Ran 4 min ago", "Never run", "+2" for 6 pieces, same seed same avatar). 55 VB API tests pass in total.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, the VirtuosoBuild side of Task 13, and agents.
+- P10 Task 4, Task 8 and Task 11 are still open: VB app token routes, the real internal API and VB events. The VirtuosoBuild sides of Tasks 13 and 14 wait for the VirtuosoBuild app.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

@@ -44,10 +44,11 @@ import { AppEventRoutingEntity } from '../trigger/app-event-routing/app-event-ro
 import { TriggerEventEntity } from '../trigger/trigger-events/trigger-event.entity'
 import { TriggerSourceEntity } from '../trigger/trigger-source/trigger-source-entity'
 import { UserEntity } from '../user/user-entity'
-import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
-import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
 import { UserInvitationEntity } from '../user-invitations/user-invitation.entity'
 import { VariableEntity } from '../variable/variable.entity'
+import { VbAgentEntity, VbAgentRunEntity } from '../vb/agents/agent.entity'
+import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
+import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
 import { WaitpointEntity } from '../waitpoints/waitpoint-entity'
 import { WaitpointSignalEntity } from '../waitpoints/waitpoint-signal-entity'
 import { DatabaseType } from './database-type'
@@ -108,6 +109,8 @@ function getEntities(): EntitySchema<unknown>[] {
         PlatformAnalyticsReportEntity,
         // CLOUD
         PlatformPlanEntity,
+        VbAgentEntity,
+        VbAgentRunEntity,
         EventDestinationEntity,
 
     ]
