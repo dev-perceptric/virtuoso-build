@@ -11,7 +11,7 @@ describe('ovh deploy', () => {
         expect(settings.get('AP_NETWORK_MODE')).toBe('STRICT')
         expect(settings.get('AP_TELEMETRY_ENABLED')).toBe('false')
         expect(settings.get('AP_PIECES_SYNC_MODE')).toBe('OFFICIAL_AUTO')
-        expect(settings.get('AP_CLOUD_AUTH_ENABLED')).toBe('false')
+        expect(settings.get('AP_CLOUD_AUTH_ENABLED')).toBe('true')
         expect(settings.get('AP_EXECUTION_MODE')).toBe('SANDBOX_CODE_ONLY')
         expect(settings.get('AP_EDITION')).toBe('ce')
         expect(settings.get('AP_WORKER_CONCURRENCY')).toBe('2')

@@ -71,12 +71,13 @@ describe('VirtuosoBuild piece allowlist', () => {
         expect(vbPieceAllowlist.tierOf(UNLISTED_PIECE)).toBeNull()
     })
 
-    it('hides the pieces that need the VirtuosoBuild app when it is not connected', () => {
+    it('shows every piece but the VirtuosoBuild-only ones when the VirtuosoBuild app is not connected', () => {
         const connectedUrl = process.env.AP_VB_WEB_URL
         expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(true)
         process.env.AP_VB_WEB_URL = ''
         expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(false)
         expect(vbPieceAllowlist.isUsable({ pieceName: FREE_PIECE, planTier: null })).toBe(true)
+        expect(vbPieceAllowlist.isUsable({ pieceName: UNLISTED_PIECE, planTier: null })).toBe(true)
         process.env.AP_VB_WEB_URL = connectedUrl
     })
 

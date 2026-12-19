@@ -30,8 +30,11 @@ export const vbPieceAllowlist = {
         return vbPieceAllowlist.load().get(pieceName)?.tier ?? null
     },
     isUsable({ pieceName, planTier }: { pieceName: string, planTier: PieceTier | null }): boolean {
+        if (!vbAppConnected()) {
+            return !pieceName.startsWith(VB_ONLY_PIECE_PREFIX)
+        }
         const tier = vbPieceAllowlist.tierOf(pieceName)
-        if (isNil(tier) || (pieceName.startsWith(VB_ONLY_PIECE_PREFIX) && !vbAppConnected())) {
+        if (isNil(tier)) {
             return false
         }
         return isNil(planTier) || planTier === 'paid' || tier === 'free'

@@ -223,7 +223,7 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 
 ## Hosting, security and operations (2026-12-19, P10 Task 16, fork side)
 
-- Hosting: the shared OVH server, set up like RiseLocale. `deploy/ovh/` holds the Compose stack (app behind the shared Traefik at `automations.virtuosobuild.com`, 2 workers with 2 jobs each, Postgres 16, Redis, daily `pg_dump` kept 7 days), `settings.env` (`AP_NETWORK_MODE=STRICT`, telemetry off, piece sync on (piece list from the Activepieces catalog; it was off at first, which left the piece list empty), cloud auth off, `SANDBOX_CODE_ONLY`) and `deploy.sh` (makes secrets once on the server). `.github/workflows/vb-deploy-ovh.yml` builds the image to GHCR and deploys over SSH, run by hand. `scripts/vb/ovh-deploy.test.ts` keeps the settings from drifting.
+- Hosting: the shared OVH server, set up like RiseLocale. `deploy/ovh/` holds the Compose stack (app behind the shared Traefik at `automations.virtuosobuild.com`, 2 workers with 2 jobs each, Postgres 16, Redis, daily `pg_dump` kept 7 days), `settings.env` (`AP_NETWORK_MODE=STRICT`, telemetry off, piece sync on (piece list from the Activepieces catalog; it was off at first, which left the piece list empty), cloud auth on, `SANDBOX_CODE_ONLY`) and `deploy.sh` (makes secrets once on the server). `.github/workflows/vb-deploy-ovh.yml` builds the image to GHCR and deploys over SSH, run by hand. `scripts/vb/ovh-deploy.test.ts` keeps the settings from drifting.
 - Network guard fix: the engine's socket guard missed raw-IP connects from `http.get` and `net.connect`, so the cloud metadata address was reachable with STRICT on. Fixed with two `VB-SEAM` lines in `socket-connect-guard.ts`. 25 new tests in `packages/server/engine/test/vb/network-guard.test.ts`.
 - Worker errors go to Sentry when the app sends a DSN (`packages/server/worker/src/lib/vb/error-reporting.ts`).
 - Secrets audit test (`test/vb/secrets.test.ts`): a known secret stays out of API answers and logs, and only an engine token for the same project can read it.
@@ -261,7 +261,8 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 The fork is now the whole VirtuosoBuild product. It runs on its own, with no separate VirtuosoBuild app. The plans for that app (P0 to P9) are dropped.
 
 - Sign-up and sign-in are Activepieces' own pages. `AP_ALLOW_OPEN_SIGN_UP=true` lets anyone sign up. Each user gets a private "Personal Project".
-- When `AP_VB_WEB_URL` is empty, the pieces that need the VirtuosoBuild app (`@activepieces/piece-vb-*`) are hidden and cannot run. Without it there are no plan limits, so every allowlisted piece is open.
+- When `AP_VB_WEB_URL` is empty, every piece in the Activepieces catalog is open, the same as a normal Activepieces install, except the ones that need the VirtuosoBuild app (`@activepieces/piece-vb-*`). The 168-piece allowlist and its tiers only apply when the VirtuosoBuild app is connected.
+- OVH runs with `AP_CLOUD_AUTH_ENABLED=true`, so Gmail, Slack and other OAuth apps connect in one click through Activepieces' shared OAuth apps. Their consent screens say "Activepieces".
 - The product name is "VirtuosoBuild" everywhere (was "VirtuosoBuild Automations").
 - The 10 official templates now use common pieces: Typeform, Gmail, Google Sheets, Stripe, Google Calendar, schedule, HTTP, RSS, Discord, approval, webhook and Slack. Seeding removes official templates that are no longer shipped.
 - The OVH deploy settings drop `AP_VB_WEB_URL` and `AP_VB_JWKS_URL` and turn on open sign-up.
