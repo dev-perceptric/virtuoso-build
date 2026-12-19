@@ -1636,6 +1636,11 @@
       ],
       "@activepieces/ai-providers": ["packages/core/ai-providers/src/index.ts"],
       "@activepieces/pieces-common": ["packages/pieces/common/src/index.ts"],
+      "@activepieces/vb-pieces-common": ["packages/pieces/custom/vb-common/src/index.ts"],
+      "@activepieces/piece-vb-app-data": ["packages/pieces/custom/vb-app-data/src/index.ts"],
+      "@activepieces/piece-vb-commerce": ["packages/pieces/custom/vb-commerce/src/index.ts"],
+      "@activepieces/piece-vb-forms": ["packages/pieces/custom/vb-forms/src/index.ts"],
+      "@activepieces/piece-vb-site": ["packages/pieces/custom/vb-site/src/index.ts"],
       "@activepieces/pieces-framework": [
         "packages/pieces/framework/src/index.ts"
       ],

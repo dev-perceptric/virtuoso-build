@@ -122,12 +122,46 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - `--build` run here: all 161 pieces build and none makes a network call when loaded (about 4 minutes to build, 2 to check).
 - Checked: 6 allowlist tests pass (`test/vb/pieces.test.ts`), and 29 VB tests pass in total. With the seams turned off, 4 of the 6 fail.
 
+## VirtuosoBuild pieces (2026-12-19, P10 Task 12)
+
+- Four pieces live in `packages/pieces/custom`, all MIT and on the allowlist as `free`:
+  - **App Data** (`vb-app-data`): triggers `record_created`, `record_updated`, `record_deleted` (pick an app and a data type); actions `create_record`, `update_record`, `find_records`, `get_record`, `delete_record`.
+  - **Store & Bookings** (`vb-commerce`): triggers `order_paid`, `order_refunded`, `order_shipped`, `booking_created`, `booking_canceled`; actions `get_order`, `get_booking`.
+  - **Site Forms** (`vb-forms`): trigger `form_submitted` (pick a site and a form).
+  - **Sites** (`vb-site`): triggers `site_published`, `deploy_failed`; action `get_site_stats` (30 days).
+- Shared code is in `vb-common` (`@activepieces/vb-pieces-common`): the client, the signature check, the dropdowns and one webhook trigger builder.
+- Pieces never hold `VB_INTERNAL_TOKEN`. They call the fork at `/v1/vb/automations/*` with their engine token. That route (engine tokens only) finds the workspace from the engine's project and forwards to VirtuosoBuild with the internal token. Only the routes listed in `vb/pieces/automations-proxy.ts` go through; anything else is 404. Any `flowId` or `causedByFlowId` must be a flow in the same project (else 403), and the server replaces the trigger's `webhookUrl` with that flow's own webhook URL. A project with no workspace gets 503 `vb_not_connected`.
+- Triggers register on enable, store `{ id, secret }`, and unregister on disable. A run only starts when `X-VB-Timestamp` and `X-VB-Signature` (hex HMAC-SHA256 of `timestamp.rawBody`) match and the timestamp is within 5 minutes. The event's `kind` must match the trigger.
+- Write actions send `causedByFlowId` so VirtuosoBuild can skip events a flow caused itself.
+
+### Contract VirtuosoBuild must serve (Tasks 8 and 11)
+
+All under `/api/internal/automations/workspaces/:wid/`, with `Authorization: Bearer VB_INTERNAL_TOKEN`:
+
+| Method | Path | Answer |
+|---|---|---|
+| GET | `projects?kind=app\|site` | `{ data: [{ id, name, kind }] }` |
+| GET | `projects/:project/entities` | `{ data: [{ name, label }] }` |
+| GET | `projects/:project/forms` | `{ data: [{ name, label }] }` |
+| GET | `samples?kind&projectId&entity&form&limit` | `{ data: [eventData] }` |
+| POST | `triggers` `{ kind, flowId, webhookUrl, projectId?, entity?, form? }` | `201 { id, secret }` |
+| DELETE | `triggers/:id` | `{ deleted }` |
+| GET / POST | `projects/:project/entities/:entity/records` (`field`, `value`, `limit`; body `{ data, causedByFlowId }`) | `{ data: [record] }` / `201 record` |
+| GET / POST / DELETE | `projects/:project/entities/:entity/records/:id` (delete takes `causedByFlowId` in the query) | `record` / `record` / `{ deleted }` |
+| GET | `orders/:id`, `bookings/:id` | the order or booking |
+| GET | `sites/:project/stats?days=30` | `{ siteId, days, views, visitors }` |
+
+Events are POSTed to the subscription's `webhookUrl` as `{ event: { id, kind, occurredAt, data } }`, signed as above. Kinds: `record.created|updated|deleted`, `order.paid|refunded|shipped`, `booking.created|canceled`, `form.submitted`, `site.published|deploy_failed`. The stand-in (`scripts/vb-internal-workspace-data.ts`) serves all of this with sample data and can `emit` signed events.
+
+- Not done: the production image does not ship these pieces yet. The Dockerfile deletes `packages/pieces/custom`, and production installs pieces from published bundles. They load today only through `AP_DEV_PIECES=vb-app-data,vb-commerce,vb-forms,vb-site`. A seam to ship them in the image is still needed.
+- Checked: 23 piece tests pass (`npx vitest run` in each `packages/pieces/custom/vb-*`), 6 proxy tests pass (`test/vb/automations-proxy.test.ts`), 35 VB API tests pass in total, the allowlist check passes with 165 pieces. CI now also runs the piece tests.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4, Task 8 and Tasks 11–14 are still open: VB app token routes, the real internal API, VB events, VB pieces and agents.
+- P10 Task 4, Task 8, Task 11, Task 13 and Task 14 are still open: VB app token routes, the real internal API, VB events, email/social/AI pieces and agents. VB pieces still need to ship in the production image.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

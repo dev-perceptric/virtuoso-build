@@ -4,11 +4,13 @@ import { IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { createVbWorkspaceData, VbWorkspaceData } from './vb-internal-workspace-data'
 
 export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: CreateVbInternalApiParams): VbInternalApi {
     const workspacePlans = new Map<string, PlanId>(Object.entries(plans))
     const countedRuns = new Map<string, string>()
     const runsByWorkspace = new Map<string, number>()
+    const data = createVbWorkspaceData()
 
     function planOf(workspaceId: string): PlanId {
         return workspacePlans.get(workspaceId) ?? defaultPlan
@@ -61,6 +63,17 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
             send({ res, status: StatusCodes.OK, body: entitlements(rest[1]) })
             return true
         }
+        if (rest[0] === 'workspaces' && rest.length > PATH_WITH_ID) {
+            const reply = data.handle({
+                workspaceId: rest[1],
+                method: req.method ?? 'GET',
+                segments: rest.slice(PATH_WITH_ID),
+                query: Object.fromEntries(url.searchParams.entries()),
+                body: parseObject(await readBody(req)),
+            })
+            send({ res, status: reply.status, body: reply.body })
+            return true
+        }
         if (req.method === 'GET' && rest[0] === 'workspaces' && rest.length === PATH_WITH_ID) {
             send({ res, status: StatusCodes.OK, body: { name: rest[1], plan: planOf(rest[1]) } })
             return true
@@ -95,6 +108,7 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free' }: Crea
             runsByWorkspace.set(usageKey(workspaceId), used)
         },
         runsUsed: (workspaceId) => runsByWorkspace.get(usageKey(workspaceId)) ?? 0,
+        data,
     }
 }
 
@@ -171,4 +185,5 @@ export type VbInternalApi = {
     setPlan(params: { workspaceId: string, plan: PlanId }): void
     setRunsUsed(params: { workspaceId: string, used: number }): void
     runsUsed(workspaceId: string): number
+    data: VbWorkspaceData
 }

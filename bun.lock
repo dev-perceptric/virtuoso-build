@@ -161,7 +161,7 @@
     },
     "packages/core/shared": {
       "name": "@activepieces/shared",
-      "version": "0.238.1",
+      "version": "0.238.2",
       "dependencies": {
         "@activepieces/core-execution": "workspace:*",
         "@activepieces/core-formula": "workspace:*",
@@ -184,7 +184,7 @@
     },
     "packages/core/utils": {
       "name": "@activepieces/core-utils",
-      "version": "0.17.0",
+      "version": "0.17.1",
       "dependencies": {
         "deepmerge-ts": "8.0.2",
         "ipaddr.js": "2.3.0",
@@ -11176,6 +11176,70 @@
         "vitest": "5.0.5",
       },
     },
+    "packages/pieces/custom/vb-app-data": {
+      "name": "@activepieces/piece-vb-app-data",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
+    "packages/pieces/custom/vb-commerce": {
+      "name": "@activepieces/piece-vb-commerce",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
+    "packages/pieces/custom/vb-common": {
+      "name": "@activepieces/vb-pieces-common",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
+    "packages/pieces/custom/vb-forms": {
+      "name": "@activepieces/piece-vb-forms",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
+    "packages/pieces/custom/vb-site": {
+      "name": "@activepieces/piece-vb-site",
+      "version": "0.1.0",
+      "dependencies": {
+        "@activepieces/pieces-common": "workspace:*",
+        "@activepieces/pieces-framework": "workspace:*",
+        "@activepieces/vb-pieces-common": "workspace:*",
+        "tslib": "2.6.2",
+      },
+      "devDependencies": {
+        "vitest": "5.0.5",
+      },
+    },
     "packages/pieces/framework": {
       "name": "@activepieces/pieces-framework",
       "version": "0.45.0",
@@ -13100,6 +13164,14 @@
 
     "@activepieces/piece-vapi": ["@activepieces/piece-vapi@workspace:packages/pieces/community/vapi"],
 
+    "@activepieces/piece-vb-app-data": ["@activepieces/piece-vb-app-data@workspace:packages/pieces/custom/vb-app-data"],
+
+    "@activepieces/piece-vb-commerce": ["@activepieces/piece-vb-commerce@workspace:packages/pieces/custom/vb-commerce"],
+
+    "@activepieces/piece-vb-forms": ["@activepieces/piece-vb-forms@workspace:packages/pieces/custom/vb-forms"],
+
+    "@activepieces/piece-vb-site": ["@activepieces/piece-vb-site@workspace:packages/pieces/custom/vb-site"],
+
     "@activepieces/piece-vbout": ["@activepieces/piece-vbout@workspace:packages/pieces/community/vbout"],
 
     "@activepieces/piece-vercel": ["@activepieces/piece-vercel@workspace:packages/pieces/community/vercel"],
@@ -13237,6 +13309,8 @@
     "@activepieces/server-utils": ["@activepieces/server-utils@workspace:packages/server/utils"],
 
     "@activepieces/shared": ["@activepieces/shared@workspace:packages/core/shared"],
+
+    "@activepieces/vb-pieces-common": ["@activepieces/vb-pieces-common@workspace:packages/pieces/custom/vb-common"],
 
     "@actual-app/api": ["@actual-app/api@26.10.0", "", { "dependencies": { "@actual-app/core": "26.10.0", "@actual-app/crdt": "3.1.3", "better-sqlite3": "^13.0.3", "compare-versions": "^6.1.1", "uuid": "^14.0.2" } }, "sha512-yVpl37aXJ6kikV5wljRgedji5NQ0lQNhCUfoBOpDvxrxVfKpPuUdAbq94k4GvF53kf4r1E4h7yjonDoxdVcumA=="],
 

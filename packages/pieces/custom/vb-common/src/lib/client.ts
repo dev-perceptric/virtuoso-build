@@ -1,0 +1,95 @@
+import { httpClient, HttpMethod } from '@activepieces/pieces-common'
+import { ServerContext } from '@activepieces/pieces-framework'
+
+export const vbClient = (ctx: { server: ServerContext }) => ({
+  async registerTrigger(params: VbTriggerScope & { kind: VbTriggerKind, flowId: string, webhookUrl: string }): Promise<VbTriggerSubscription> {
+    return send<VbTriggerSubscription>({ server: ctx.server, method: HttpMethod.POST, segments: ['triggers'], body: params })
+  },
+  async unregisterTrigger(id: string): Promise<void> {
+    await send<unknown>({ server: ctx.server, method: HttpMethod.DELETE, segments: ['triggers', id] })
+  },
+  async listProjects(kind: VbProjectKind): Promise<VbProject[]> {
+    const response = await send<{ data: VbProject[] }>({ server: ctx.server, method: HttpMethod.GET, segments: ['projects'], query: { kind } })
+    return response.data
+  },
+  async listEntities(projectId: string): Promise<VbEntity[]> {
+    const response = await send<{ data: VbEntity[] }>({ server: ctx.server, method: HttpMethod.GET, segments: ['projects', projectId, 'entities'] })
+    return response.data
+  },
+  async listForms(projectId: string): Promise<VbForm[]> {
+    const response = await send<{ data: VbForm[] }>({ server: ctx.server, method: HttpMethod.GET, segments: ['projects', projectId, 'forms'] })
+    return response.data
+  },
+  async samples({ kind, scope, limit }: { kind: VbTriggerKind, scope: VbTriggerScope, limit: number }): Promise<unknown[]> {
+    const query = Object.fromEntries(Object.entries({ kind, ...scope, limit: String(limit) }).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+    const response = await send<{ data: unknown[] }>({ server: ctx.server, method: HttpMethod.GET, segments: ['samples'], query })
+    return response.data
+  },
+  async createRecord({ projectId, entity, data, causedByFlowId }: RecordWrite): Promise<VbRecord> {
+    return send<VbRecord>({ server: ctx.server, method: HttpMethod.POST, segments: recordPath({ projectId, entity }), body: { data, causedByFlowId } })
+  },
+  async updateRecord({ projectId, entity, recordId, data, causedByFlowId }: RecordWrite & { recordId: string }): Promise<VbRecord> {
+    return send<VbRecord>({ server: ctx.server, method: HttpMethod.POST, segments: [...recordPath({ projectId, entity }), recordId], body: { data, causedByFlowId } })
+  },
+  async getRecord({ projectId, entity, recordId }: RecordRef): Promise<VbRecord> {
+    return send<VbRecord>({ server: ctx.server, method: HttpMethod.GET, segments: [...recordPath({ projectId, entity }), recordId] })
+  },
+  async deleteRecord({ projectId, entity, recordId, causedByFlowId }: RecordRef & { causedByFlowId: string }): Promise<{ deleted: boolean }> {
+    return send<{ deleted: boolean }>({ server: ctx.server, method: HttpMethod.DELETE, segments: [...recordPath({ projectId, entity }), recordId], query: { causedByFlowId } })
+  },
+  async findRecords({ projectId, entity, field, value, limit }: { projectId: string, entity: string, field?: string, value?: string, limit: number }): Promise<VbRecord[]> {
+    const query: Record<string, string> = field && value !== undefined ? { field, value, limit: String(limit) } : { limit: String(limit) }
+    const response = await send<{ data: VbRecord[] }>({ server: ctx.server, method: HttpMethod.GET, segments: recordPath({ projectId, entity }), query })
+    return response.data
+  },
+  async getOrder(orderId: string): Promise<Record<string, unknown>> {
+    return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['orders', orderId] })
+  },
+  async getBooking(bookingId: string): Promise<Record<string, unknown>> {
+    return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['bookings', bookingId] })
+  },
+  async siteStats({ projectId, days }: { projectId: string, days: number }): Promise<Record<string, unknown>> {
+    return send<Record<string, unknown>>({ server: ctx.server, method: HttpMethod.GET, segments: ['sites', projectId, 'stats'], query: { days: String(days) } })
+  },
+})
+
+async function send<T>({ server, method, segments, body, query }: SendParams): Promise<T> {
+  const base = server.apiUrl.endsWith('/') ? server.apiUrl : `${server.apiUrl}/`
+  const response = await httpClient.sendRequest<T>({
+    method,
+    url: `${base}v1/vb/automations/${segments.map(encodeURIComponent).join('/')}`,
+    headers: { Authorization: `Bearer ${server.token}` },
+    queryParams: query,
+    body,
+  })
+  return response.body
+}
+
+function recordPath({ projectId, entity }: { projectId: string, entity: string }): string[] {
+  return ['projects', projectId, 'entities', entity, 'records']
+}
+
+type SendParams = {
+  server: ServerContext
+  method: HttpMethod
+  segments: string[]
+  body?: unknown
+  query?: Record<string, string>
+}
+
+type RecordRef = { projectId: string, entity: string, recordId: string }
+type RecordWrite = { projectId: string, entity: string, data: Record<string, unknown>, causedByFlowId: string }
+type VbProjectKind = 'app' | 'site'
+
+export type VbTriggerKind =
+  | 'record.created' | 'record.updated' | 'record.deleted'
+  | 'order.paid' | 'order.refunded' | 'order.shipped'
+  | 'booking.created' | 'booking.canceled'
+  | 'form.submitted'
+  | 'site.published' | 'site.deploy_failed'
+export type VbTriggerScope = { projectId?: string, entity?: string, form?: string }
+export type VbTriggerSubscription = { id: string, secret: string }
+export type VbProject = { id: string, name: string, kind: VbProjectKind }
+export type VbEntity = { name: string, label: string }
+export type VbForm = { name: string, label: string }
+export type VbRecord = { id: string, entity: string, data: Record<string, unknown>, createdAt: string, updatedAt: string }

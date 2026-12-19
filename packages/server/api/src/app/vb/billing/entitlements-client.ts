@@ -70,6 +70,15 @@ export const vbEntitlements = (log: FastifyBaseLogger) => ({
         await updateRunsUsed({ workspaceId, used: count.used })
         return count
     },
+    async forward({ workspaceId, method, segments, query, body }: ForwardParams): Promise<ForwardResult> {
+        const path = ['/api/internal/automations/workspaces', workspaceId, ...segments].map((segment, index) => index === 0 ? segment : encodeURIComponent(segment)).join('/')
+        const { data: response, error } = await tryCatch(() => client().request({ method, url: path, params: query, data: body, validateStatus: () => true }))
+        if (!isNil(error) || isNil(response)) {
+            log.warn({ workspace: { id: workspaceId }, error }, '[vbEntitlements] Could not reach VirtuosoBuild')
+            return { status: StatusCodes.BAD_GATEWAY, data: { code: 'vb_unreachable' } }
+        }
+        return { status: response.status, data: response.data }
+    },
     async workspaceName(workspaceId: string): Promise<WorkspaceInfo | null> {
         const { data: response, error } = await tryCatch(() => client().get(`/api/internal/automations/workspaces/${encodeURIComponent(workspaceId)}`))
         if (!isNil(error) || isNil(response)) {
@@ -186,6 +195,19 @@ const WorkspaceInfo = z.object({
     plan: z.string(),
 })
 export type WorkspaceInfo = z.infer<typeof WorkspaceInfo>
+
+type ForwardParams = {
+    workspaceId: string
+    method: 'GET' | 'POST' | 'DELETE'
+    segments: string[]
+    query: Record<string, string>
+    body: unknown
+}
+
+type ForwardResult = {
+    status: number
+    data: unknown
+}
 
 type VbLimitErrorParams = {
     limitCode: VbLimitCode

@@ -21,3 +21,8 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Piece allowlist
         run: bun scripts/vb/check-pieces.ts --build
+      - name: VirtuosoBuild piece tests
+        run: |
+          for piece in packages/pieces/custom/vb-*; do
+            (cd "$piece" && npx vitest run) || exit 1
+          done
