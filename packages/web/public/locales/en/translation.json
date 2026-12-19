@@ -1884,7 +1884,7 @@
   "Search pieces and actions...": "Search pieces and actions...",
   "tools": "tools",
   "Unlock Billing & Usage": "Unlock Billing & Usage",
-  "For questions about billing contact us at support@activepieces.com": "For questions about billing contact us at support@activepieces.com",
+  "For questions about billing contact us at support@virtuosobuild.com": "For questions about billing contact us at support@virtuosobuild.com",
   "Billing information refreshed": "Billing information refreshed",
   "Refresh": "Refresh",
   "Auto recharge your AI credits — {remaining} of {total} left.": "Auto recharge your AI credits — {remaining} of {total} left.",
@@ -4760,5 +4760,11 @@
   "Your plan has no agents left. Upgrade in VirtuosoBuild to add more.": "Your plan has no agents left. Upgrade in VirtuosoBuild to add more.",
   "Could not save the agent. Try again.": "Could not save the agent. Try again.",
   "Reads": "Reads",
-  "Writes": "Writes"
+  "Writes": "Writes",
+  "Ran {ago} ago": "Ran {ago} ago",
+  "agent": "agent",
+  "Licenses": "Licenses",
+  "Third-party software": "Third-party software",
+  "third-party licenses": "third-party licenses",
+  "Documentation": "Documentation"
 }

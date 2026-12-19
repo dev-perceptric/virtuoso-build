@@ -1,0 +1,91 @@
+{
+  "name": "Webhook to saved record",
+  "summary": "Save incoming webhook data as a record and reply.",
+  "description": "Catch a webhook, save its body as a record in your app data, and answer the caller with the new record id.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Developers"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Webhook to saved record",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Catch webhook",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-webhook",
+          "pieceVersion": "0.3.1",
+          "triggerName": "catch_webhook",
+          "input": {
+            "authType": "none"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the record",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-app-data",
+            "pieceVersion": "0.1.0",
+            "actionName": "create_record",
+            "input": {
+              "data": "{{trigger['body']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Respond",
+            "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-webhook",
+              "pieceVersion": "0.3.1",
+              "actionName": "return_response",
+              "input": {
+                "responseType": "json",
+                "fields": {
+                  "status": 200,
+                  "headers": {},
+                  "body": {
+                    "id": "{{step_1['output']['id']}}"
+                  }
+                },
+                "respond": "stop"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

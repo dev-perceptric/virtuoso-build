@@ -100,7 +100,7 @@ const PLAN_FEATURE_SAMPLES: Record<PlanFeature, PlanFeatureSampleSpec> = {
       description:
         'Stream every audit event in OpenTelemetry (OTLP) format to Datadog, PostHog, Grafana Loki, or any OTLP backend. Or send it as raw JSON to a webhook or a handler flow.',
       documentationUrl:
-        'https://www.activepieces.com/docs/admin-guide/guides/event-streaming',
+        'https://docs.virtuosobuild.com/automations/admin-guide/guides/event-streaming',
     },
   },
   pieces: {

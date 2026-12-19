@@ -19,7 +19,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { vbAuth } from '../auth/use-vb-session';
 
 import { AgentCard } from './agent-card';
-import { agentCardUtils } from './agent-card-utils';
 import { vbAgentsHooks } from './agents-api';
 
 export function VbAgentsListPage() {
@@ -69,7 +68,9 @@ export function VbAgentsListPage() {
         </div>
         <WorkspaceFilter />
         <span className="ml-auto text-sm text-gray-11">
-          {t(agentCardUtils.countLabel(agents.length))}
+          {t('{count, plural, =1 {1 agent} other {# agents}}', {
+            count: agents.length,
+          })}
         </span>
       </div>
       {isError && (

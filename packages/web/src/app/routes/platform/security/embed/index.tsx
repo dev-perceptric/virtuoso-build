@@ -146,7 +146,7 @@ const EmbedPage = () => {
             {description}{' '}
             <a
               {...adminControl(AdminControl.EMBEDDING_DOCS_LINK)}
-              href="https://www.activepieces.com/docs/embedding/overview"
+              href="https://docs.virtuosobuild.com/automations/embedding/overview"
               target="_blank"
               rel="noopener noreferrer"
               className="text-accent-11 underline"

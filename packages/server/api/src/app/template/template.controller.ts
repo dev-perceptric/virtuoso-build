@@ -1,29 +1,21 @@
 import { ActivepiecesError, ErrorCode, isNil } from '@activepieces/core-utils'
-import { ALL_PRINCIPAL_TYPES, ApEdition, ApFlagId, CreateTemplateRequestBody, ListTemplatesRequestQuery, Principal, PrincipalType, SERVICE_KEY_SECURITY_OPENAPI, Template, TemplateType, UpdateTemplateRequestBody } from '@activepieces/shared'
+import { ALL_PRINCIPAL_TYPES, ApFlagId, CreateTemplateRequestBody, ListTemplatesRequestQuery, Principal, PrincipalType, SERVICE_KEY_SECURITY_OPENAPI, Template, TemplateType, UpdateTemplateRequestBody } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
-import { platformMustBeOwnedByCurrentUser } from '../vb/ce/authorization'
-import { flagService } from '../flags/flag.service'
 import { migrateFlowVersionTemplateList } from '../flows/flow-version/migrations'
-import { system } from '../helper/system/system'
 import { platformService } from '../platform/platform.service'
-import { communityTemplates } from './community-templates.service'
+import { platformMustBeOwnedByCurrentUser } from '../vb/ce/authorization'
+import { vbOfficialTemplates } from '../vb/templates/official-templates'
 import { templateService } from './template.service'
-
-const edition = system.getEdition()
 
 export const templateController: FastifyPluginAsyncZod = async (app) => {
     app.get('/:id', GetParams, async (request) => {
         const template = await templateService(app.log).getOne({ id: request.params.id })
         if (!isNil(template)) {
             return template
-        }
-        const communityTemplate = edition === ApEdition.CLOUD ? null : await communityTemplates(request.log).getOne(request.params.id)
-        if (!isNil(communityTemplate)) {
-            return communityTemplate
         }
         throw new ActivepiecesError({
             code: ErrorCode.ENTITY_NOT_FOUND,
@@ -35,11 +27,10 @@ export const templateController: FastifyPluginAsyncZod = async (app) => {
         })
     })
 
-    app.get('/categories', GetCategoriesParams, async (request) => {
-        if (edition === ApEdition.CLOUD) {
-            return flagService(request.log).getOne(ApFlagId.TEMPLATES_CATEGORIES)
-        }
-        return communityTemplates(request.log).getCategories()
+    app.get('/categories', GetCategoriesParams, async () => {
+        // VB-SEAM: categories come from the VirtuosoBuild official templates
+        const now = new Date().toISOString()
+        return { id: ApFlagId.TEMPLATES_CATEGORIES, value: vbOfficialTemplates.categories(), created: now, updated: now }
     })
 
     app.get('/', ListTemplatesParams, async (request) => {
@@ -237,15 +228,13 @@ async function loadOfficialTemplatesOrReturnEmpty(
     if (!isNil(query.type) && query.type !== TemplateType.OFFICIAL) {
         return []
     }
-    if (edition === ApEdition.CLOUD) {
-        const officialTemplatesFromCloud = await templateService(log).list({
-            platformId: null,
-            type: TemplateType.OFFICIAL,
-            ...query,
-        })
-        return officialTemplatesFromCloud.data
-    }
-    return communityTemplates(log).list({ ...query, type: TemplateType.OFFICIAL })
+    // VB-SEAM: official templates are the VirtuosoBuild ones seeded at boot
+    const officialTemplates = await templateService(log).list({
+        platformId: null,
+        type: TemplateType.OFFICIAL,
+        ...query,
+    })
+    return officialTemplates.data
 }
 
 async function loadCustomTemplatesOrReturnEmpty(

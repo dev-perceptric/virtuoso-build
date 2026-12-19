@@ -100,4 +100,10 @@ describe('vb token store', () => {
     expect(store.current()).toBeNull();
     expect(await store.getToken()).toBe('t2');
   });
+
+  it('links back to the VirtuosoBuild dashboard with the current workspace', () => {
+    const { store } = setup(vi.fn(async () => tokenResponse('t1')));
+    expect(store.homeUrl('ws_abc')).toBe(`${WEB_URL}/?workspace=ws_abc`);
+    expect(store.homeUrl()).toBe(`${WEB_URL}/`);
+  });
 });

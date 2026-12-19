@@ -138,7 +138,7 @@
     "vitest": "5.0.5"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "bun ../../scripts/vb/third-party-licenses.ts && vite build",
     "serve": "vite",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",

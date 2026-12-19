@@ -60,7 +60,7 @@ export function AccountSettingsPage() {
                   className="text-accent-11 hover:underline"
                   rel="noopener noreferrer"
                   target="_blank"
-                  to="https://www.activepieces.com/docs/about/i18n"
+                  to="https://docs.virtuosobuild.com/automations/about/i18n"
                 >
                   {t('Help translate VirtuosoBuild →')}
                 </Link>

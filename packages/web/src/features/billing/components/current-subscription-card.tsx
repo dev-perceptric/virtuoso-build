@@ -233,7 +233,7 @@ function buildSalesUrl({
   return url.toString();
 }
 
-const SALES_URL = 'https://www.activepieces.com/sales';
+const SALES_URL = 'https://virtuosobuild.com/contact';
 
 type CurrentSubscriptionCardProps = {
   info: PlatformBillingInformation;

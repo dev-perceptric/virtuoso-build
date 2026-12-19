@@ -133,10 +133,7 @@ export function VbAgentPage() {
                   run.status === 'failed' ? 'text-red-600' : 'text-gray-11',
                 )}
               >
-                {`${t(STATUS_LABELS[run.status])} · ${t(
-                  agentCardUtils.lastRunLabel({ lastRun: run, now: Date.now() })
-                    .text,
-                )}${run.source === 'flow' ? ` · ${t('from a flow')}` : ''}`}
+                {runSummary({ run, now: Date.now() })}
               </span>
             </button>
           ))}
@@ -218,8 +215,21 @@ function SettingRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-const STATUS_LABELS: Record<VbAgentRun['status'], string> = {
-  running: 'Running',
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-};
+function statusLabel(status: VbAgentRun['status']): string {
+  const labels: Record<VbAgentRun['status'], string> = {
+    running: t('Running'),
+    succeeded: t('Succeeded'),
+    failed: t('Failed'),
+  };
+  return labels[status];
+}
+
+function runSummary({ run, now }: { run: VbAgentRun; now: number }): string {
+  const { ago } = agentCardUtils.lastRunLabel({ lastRun: run, now });
+  const parts = [
+    statusLabel(run.status),
+    ago === null ? t('Never run') : t('Ran {ago} ago', { ago }),
+    run.source === 'flow' ? t('from a flow') : null,
+  ];
+  return parts.filter((part) => part !== null).join(' · ');
+}

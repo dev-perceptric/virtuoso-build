@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { vbEntryWorkspace } from './entry-workspace';
 import { createVbTokenStore, VbTokenStore } from './token-store';
 
 let tokenStore: VbTokenStore | null = null;
@@ -32,6 +33,7 @@ export const vbAuth = {
         return () => window.clearTimeout(timer);
       },
     });
+    await openEntryWorkspace(tokenStore);
     const token = await tokenStore.getToken();
     const response = await fetch(`${apiUrl}/v1/vb/session`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -52,6 +54,19 @@ export function useVbSession(): VbSession | null {
       return () => listeners.delete(listener);
     },
     () => session,
+  );
+}
+
+async function openEntryWorkspace(store: VbTokenStore): Promise<void> {
+  const workspaceId = vbEntryWorkspace.read(window.location.href);
+  if (workspaceId === null) {
+    return;
+  }
+  await store.switchWorkspace(workspaceId).catch(() => undefined);
+  window.history.replaceState(
+    window.history.state,
+    '',
+    vbEntryWorkspace.strip(window.location.href),
   );
 }
 

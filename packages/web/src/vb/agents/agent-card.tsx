@@ -31,7 +31,9 @@ export function AgentCard({
             <span
               className={cn('size-1.5 rounded-full', TONE_DOT[lastRun.tone])}
             />
-            {t(lastRun.text)}
+            {lastRun.ago === null
+              ? t('Never run')
+              : t('Ran {ago} ago', { ago: lastRun.ago })}
           </span>
         </div>
       </div>

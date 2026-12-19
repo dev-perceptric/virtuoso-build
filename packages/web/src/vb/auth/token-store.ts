@@ -64,8 +64,12 @@ export function createVbTokenStore({
     logoutUrl() {
       return `${base}/logout`;
     },
-    homeUrl() {
-      return `${base}/`;
+    homeUrl(workspaceId?: string) {
+      return workspaceId === undefined
+        ? `${base}/`
+        : `${base}/?${ENTRY_WORKSPACE_PARAM}=${encodeURIComponent(
+            workspaceId,
+          )}`;
     },
     membersUrl() {
       return `${base}/settings/members`;
@@ -104,6 +108,7 @@ export class VbSignedOutError extends Error {
 }
 
 const UNAUTHORIZED = 401;
+const ENTRY_WORKSPACE_PARAM = 'workspace';
 const REFRESH_BEFORE_EXPIRY_MS = 60_000;
 
 const VbTokenResponse = z.object({
@@ -131,7 +136,7 @@ export type VbTokenStore = {
   invalidate: () => void;
   loginUrl: () => string;
   logoutUrl: () => string;
-  homeUrl: () => string;
+  homeUrl: (workspaceId?: string) => string;
   membersUrl: () => string;
   listWorkspaces: () => Promise<VbWorkspaceList>;
   switchWorkspace: (workspaceId: string) => Promise<void>;

@@ -426,7 +426,7 @@ async function readJsonTemplate(file: File): Promise<SharedTemplate | null> {
 }
 
 const TABLE_TEMPLATE_DOCS_URL =
-  'https://www.activepieces.com/docs/tables/import-export#importing-a-json-template';
+  'https://docs.virtuosobuild.com/automations/tables/import-export#importing-a-json-template';
 
 ImportTableDialog.displayName = 'ImportTableDialog';
 export { ImportTableDialog };

@@ -17,6 +17,8 @@ jobs:
           bun-version: latest
       - name: No paid-license code
         run: bash scripts/vb/check-no-ee.sh
+      - name: No Activepieces brand in the UI
+        run: bun scripts/vb/check-brand.ts
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Piece allowlist
@@ -29,4 +31,8 @@ jobs:
       - name: Pack VirtuosoBuild pieces
         run: bun scripts/vb/pack-pieces.ts
       - name: VirtuosoBuild web tests
-        run: cd packages/web && npx vitest run src/vb
+        run: cd packages/web && npx vitest run test/vb
+      - name: VirtuosoBuild script tests
+        run: bun test scripts/vb
+      - name: Email brand tests
+        run: cd packages/server/api && npx vitest run test/unit/vb

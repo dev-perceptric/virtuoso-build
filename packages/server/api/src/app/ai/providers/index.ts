@@ -39,7 +39,7 @@ export const aiProviders: Record<AIProviderName, AIProviderStrategy<AIProviderAu
     [AIProviderName.VERCEL_GATEWAY]: vercelGatewayProvider,
     [AIProviderName.ACTIVEPIECES]: {
         ...openRouterProvider,
-        name: 'Activepieces',
+        name: 'VirtuosoBuild AI',
         async validateConnection(_authConfig, _config, _log): Promise<void> {
             // Activepieces provider is managed internally, no external validation needed
         },

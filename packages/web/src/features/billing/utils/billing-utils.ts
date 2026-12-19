@@ -232,7 +232,7 @@ const BILLING_DATE_FORMAT = 'MMM D, YYYY';
 
 export const enterpriseDocs = {
   switchToEnterpriseUrl:
-    'https://www.activepieces.com/docs/install/configuration/overview#enterprise-edition-optional',
+    'https://docs.virtuosobuild.com/automations/install/configuration/overview#enterprise-edition-optional',
 };
 
 export const enterpriseMotion = {

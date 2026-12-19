@@ -1,0 +1,83 @@
+{
+  "name": "Booking reminder 24 hours before",
+  "summary": "Email a reminder one day before each booking.",
+  "description": "When a customer books, wait until 24 hours before the start time, then send them a reminder email.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Bookings"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Booking reminder 24 hours before",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New booking",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-vb-commerce",
+          "pieceVersion": "0.1.0",
+          "triggerName": "booking_created",
+          "input": {},
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Wait until 24 hours before",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-delay",
+            "pieceVersion": "0.4.7",
+            "actionName": "delay_until",
+            "input": {
+              "delayUntilTimestamp": "{{new Date(new Date(trigger['output']['startsAt']).getTime() - 86400000).toISOString()}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Send the reminder",
+            "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-vb-email",
+              "pieceVersion": "0.1.0",
+              "actionName": "send_email",
+              "input": {
+                "to": "{{trigger['output']['customer']['email']}}",
+                "subject": "Reminder: {{trigger['output']['service']}} tomorrow",
+                "html": "<p>Hi {{trigger['output']['customer']['name']}}, this is a reminder that your {{trigger['output']['service']}} starts at {{trigger['output']['startsAt']}}.</p>"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

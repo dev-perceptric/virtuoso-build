@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { agentCardUtils } from './agent-card-utils';
+import { agentCardUtils } from '@/vb/agents/agent-card-utils';
 
 const NOW = Date.parse('2026-12-19T10:00:00Z');
 
@@ -10,12 +10,12 @@ describe('agent card', () => {
       lastRun: { status: 'succeeded', created: '2026-12-19T09:56:00Z' },
       now: NOW,
     });
-    expect(label).toEqual({ text: 'Ran 4 min ago', tone: 'ok' });
+    expect(label).toEqual({ ago: '4 min', tone: 'ok' });
   });
 
   it('says Never run when there is no run', () => {
     expect(agentCardUtils.lastRunLabel({ lastRun: null, now: NOW })).toEqual({
-      text: 'Never run',
+      ago: null,
       tone: 'idle',
     });
   });
@@ -25,7 +25,7 @@ describe('agent card', () => {
       lastRun: { status: 'failed', created: '2026-12-19T08:00:00Z' },
       now: NOW,
     });
-    expect(label).toEqual({ text: 'Ran 2 h ago', tone: 'failed' });
+    expect(label).toEqual({ ago: '2 h', tone: 'failed' });
   });
 
   it('shows 4 piece icons and +2 for 6 pieces', () => {

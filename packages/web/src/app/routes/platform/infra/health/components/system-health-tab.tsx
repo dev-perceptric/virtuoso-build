@@ -30,10 +30,10 @@ import { HealthCheckStatus } from '@/lib/statuses';
 import { DailyHealthStrip } from './daily-health-strip';
 
 const HARDWARE_DOCS_LINK =
-  'https://www.activepieces.com/docs/install/configuration/hardware#technical-specifications';
+  'https://docs.virtuosobuild.com/automations/install/configuration/hardware#technical-specifications';
 
 const PRODUCTION_SETUP_LINK =
-  'https://www.activepieces.com/docs/install/configure-operate/production-setup#what-it-looks-like';
+  'https://docs.virtuosobuild.com/automations/install/configure-operate/production-setup#what-it-looks-like';
 
 // Matches UNKNOWN_VERSION in @activepieces/server-utils: the sentinel the backend reports when
 // it could not read its release from package.json. Not importable here (server-only package).
@@ -100,7 +100,7 @@ export function SystemHealthTab({ onSeeRuns }: SystemHealthTabProps) {
       status: isVersionUpToDate
         ? HealthCheckStatus.PASSED
         : HealthCheckStatus.FAILED,
-      link: 'https://github.com/activepieces/activepieces/releases',
+      link: 'https://docs.virtuosobuild.com/automations/changelog',
       message: (
         <span className="flex flex-wrap items-center gap-x-2">
           <span>
@@ -120,7 +120,7 @@ export function SystemHealthTab({ onSeeRuns }: SystemHealthTabProps) {
       status: releaseIntegrityOk
         ? HealthCheckStatus.PASSED
         : HealthCheckStatus.FAILED,
-      link: 'https://www.activepieces.com/docs/install/configuration/overview',
+      link: 'https://docs.virtuosobuild.com/automations/install/configuration/overview',
       message: releaseIntegrityMessage,
     },
     {

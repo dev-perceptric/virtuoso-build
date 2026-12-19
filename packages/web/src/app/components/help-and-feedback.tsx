@@ -1,6 +1,6 @@
 import { ApFlagId, supportUrl } from '@activepieces/shared';
 import { t } from 'i18next';
-import { BookOpen, CircleHelp, History } from 'lucide-react';
+import { BookOpen, CircleHelp, History, Scale } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import {
@@ -25,21 +25,21 @@ export const HelpAndFeedback = () => {
       <DropdownMenuSubContent className="w-[220px]">
         <DropdownMenuItem asChild>
           <Link
-            to="https://activepieces.com/docs"
+            to="https://docs.virtuosobuild.com/automations"
             target="_blank"
             rel="noopener noreferrer"
             className="flex justify-between w-full"
           >
             <div className="flex items-center gap-2">
               <BookOpen className="size-4" />
-              <span>Documentation</span>
+              <span>{t('Documentation')}</span>
             </div>
           </Link>
         </DropdownMenuItem>
 
         <DropdownMenuItem asChild>
           <Link
-            to="https://github.com/activepieces/activepieces/releases"
+            to="https://docs.virtuosobuild.com/automations/changelog"
             target="_blank"
             rel="noopener noreferrer"
             className="flex justify-between w-full"
@@ -47,6 +47,15 @@ export const HelpAndFeedback = () => {
             <div className="flex items-center gap-2">
               <History className="size-4" />
               <span>{t('Changelog')}</span>
+            </div>
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link to="/licenses" className="flex justify-between w-full">
+            <div className="flex items-center gap-2">
+              <Scale className="size-4" />
+              <span>{t('Licenses')}</span>
             </div>
           </Link>
         </DropdownMenuItem>

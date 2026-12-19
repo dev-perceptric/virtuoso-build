@@ -28,6 +28,7 @@ import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
 import { vbAuth } from '@/vb/auth/use-vb-session';
+import { useVbWorkspaces } from '@/vb/auth/use-vb-workspaces';
 
 import { HelpAndFeedback } from '../help-and-feedback';
 
@@ -40,6 +41,7 @@ export function SidebarUser() {
   const navigate = useNavigate();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const isCollapsed = state === 'collapsed' && !isMobile;
+  const { data: vbWorkspaces } = useVbWorkspaces();
 
   if (!user || embedState.isEmbedded) {
     return null;
@@ -152,7 +154,10 @@ export function SidebarUser() {
             <DropdownMenuSeparator />
             {vbStore && (
               <DropdownMenuItem asChild>
-                <a href={vbStore.homeUrl()} data-testid="vb-back-link">
+                <a
+                  href={vbStore.homeUrl(vbWorkspaces?.currentWorkspaceId)}
+                  data-testid="vb-back-link"
+                >
                   <ArrowLeft className="size-4" />
                   {t('Back to VirtuosoBuild')}
                 </a>

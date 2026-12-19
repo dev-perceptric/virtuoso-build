@@ -122,3 +122,4 @@ dump.rdb
 
 # VirtuosoBuild packed pieces (built in the image)
 vb/piece-bundles/
+packages/web/public/vb/third-party-licenses.json

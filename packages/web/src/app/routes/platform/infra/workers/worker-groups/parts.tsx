@@ -706,4 +706,4 @@ function NoGroupsHint({
 }
 
 export const DOCS_URL =
-  'https://www.activepieces.com/docs/install/configure-operate/worker-groups';
+  'https://docs.virtuosobuild.com/automations/install/configure-operate/worker-groups';

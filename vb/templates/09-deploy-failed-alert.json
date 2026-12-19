@@ -1,0 +1,59 @@
+{
+  "name": "Deploy failed to Slack alert",
+  "summary": "Post to Slack when your site fails to publish.",
+  "description": "When a site deploy fails, post the error to a Slack channel so the team can fix it fast.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sites"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Deploy failed to Slack alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Deploy failed",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-vb-site",
+          "pieceVersion": "0.1.0",
+          "triggerName": "deploy_failed",
+          "input": {},
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Alert the team",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "Deploy {{trigger['output']['deployId']}} failed: {{trigger['output']['error']}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

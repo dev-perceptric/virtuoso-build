@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { Building2, Check, ChevronsUpDown } from 'lucide-react';
 
@@ -21,15 +20,11 @@ import {
 
 import { VbWorkspace } from './auth/token-store';
 import { vbAuth } from './auth/use-vb-session';
+import { useVbWorkspaces } from './auth/use-vb-workspaces';
 
 export function VbWorkspaceSwitcher() {
   const store = vbAuth.store();
-  const { data } = useQuery({
-    queryKey: ['vb-workspaces'],
-    queryFn: () => store!.listWorkspaces(),
-    enabled: store !== null,
-    staleTime: WORKSPACES_STALE_MS,
-  });
+  const { data } = useVbWorkspaces();
 
   if (store === null || data === undefined) {
     return null;
@@ -120,8 +115,6 @@ function groupWorkspaces(workspaces: VbWorkspace[]): WorkspaceGroup[] {
     (group) => group.workspaces.length > 0,
   );
 }
-
-const WORKSPACES_STALE_MS = 60_000;
 
 type WorkspaceGroup = {
   key: string;

@@ -1,8 +1,9 @@
 import { t } from 'i18next';
 import { Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { DataFetchErrorState } from '@/components/custom/data-fetch-error-state';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,14 +27,27 @@ import {
 
 export function VbAgentEditorPage() {
   const { agentId } = useParams<{ agentId: string }>();
-  const navigate = useNavigate();
-  const { data: existing } = vbAgentsHooks.useAgent(agentId);
-  const save = vbAgentsHooks.useSave(agentId);
-  const [form, setForm] = useState<AgentInput>(EMPTY_AGENT);
-
-  useEffect(() => {
-    if (existing !== undefined) {
-      setForm({
+  const {
+    data: existing,
+    isLoadingError,
+    refetch,
+  } = vbAgentsHooks.useAgent(agentId);
+  if (agentId === undefined) {
+    return (
+      <AgentEditorForm key="new" agentId={undefined} initial={EMPTY_AGENT} />
+    );
+  }
+  if (isLoadingError) {
+    return <DataFetchErrorState entity={t('agent')} onRetry={refetch} />;
+  }
+  if (existing === undefined) {
+    return null;
+  }
+  return (
+    <AgentEditorForm
+      key={existing.id}
+      agentId={agentId}
+      initial={{
         name: existing.name,
         description: existing.description,
         instructions: existing.instructions,
@@ -41,9 +55,21 @@ export function VbAgentEditorPage() {
         tools: existing.tools,
         outputFields: existing.outputFields,
         maxSteps: existing.maxSteps,
-      });
-    }
-  }, [existing]);
+      }}
+    />
+  );
+}
+
+function AgentEditorForm({
+  agentId,
+  initial,
+}: {
+  agentId: string | undefined;
+  initial: AgentInput;
+}) {
+  const navigate = useNavigate();
+  const save = vbAgentsHooks.useSave(agentId);
+  const [form, setForm] = useState<AgentInput>(initial);
 
   const update = (patch: Partial<AgentInput>) =>
     setForm((current) => ({ ...current, ...patch }));

@@ -77,6 +77,14 @@ const AccountSettingsPage = lazyWithRetry(
   'account-settings',
 );
 
+const VbLicensesPage = lazyWithRetry(
+  () =>
+    import('@/vb/licenses/licenses-page').then((m) => ({
+      default: m.VbLicensesPage,
+    })),
+  'vb-licenses',
+);
+
 const accountRoutes = [
   {
     path: '/account-settings',
@@ -85,6 +93,17 @@ const accountRoutes = [
       <PageTitle title="Account Settings">
         <Suspense fallback={<RouteLoadingBar />}>
           <AccountSettingsPage />
+        </Suspense>
+      </PageTitle>
+    ),
+  },
+  {
+    path: '/licenses',
+    handle: shellHandles.project,
+    element: (
+      <PageTitle title="Licenses">
+        <Suspense fallback={<RouteLoadingBar />}>
+          <VbLicensesPage />
         </Suspense>
       </PageTitle>
     ),

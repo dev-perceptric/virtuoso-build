@@ -4,7 +4,7 @@ import { t } from 'i18next';
 import { MCP_CLIENT_BRANDING } from './mcp-client-display';
 
 const GENERIC_ICON = MCP_CLIENT_BRANDING.unknown.icon;
-const FALLBACK_SLUG = 'activepieces';
+const FALLBACK_SLUG = 'virtuosobuild';
 
 function claudeDeepLink({
   serverUrl,
@@ -685,13 +685,12 @@ export const mcpClientCatalog = {
     })),
 };
 
-const LISTED_BRAND_NAME = 'Activepieces';
+const LISTED_BRAND_NAME = 'VirtuosoBuild Automations';
 const CLAUDE_DIRECTORY_URL =
-  'https://claude.ai/directory/cloud-activepieces-com';
+  'https://docs.virtuosobuild.com/automations/mcp/claude';
 const CURSOR_DIRECTORY_URL =
-  'https://cursor.directory/plugins/activepieces-mcp-connector-for-cursor';
-const CHATGPT_APP_URL =
-  'https://chatgpt.com/plugins/plugin_asdk_app_6abd993104c481919ffbfd1c90241e27';
+  'https://docs.virtuosobuild.com/automations/mcp/cursor';
+const CHATGPT_APP_URL = 'https://docs.virtuosobuild.com/automations/mcp/chatgpt';
 const CHATGPT_PLUGINS_URL = 'https://chatgpt.com/plugins';
 export type ClientGroupKey = 'terminal' | 'editors' | 'chat' | 'other';
 

@@ -30,11 +30,9 @@ import { authenticationMiddleware } from './core/security/v2/authn/authenticatio
 import { authorizationMiddleware } from './core/security/v2/authz/authorization-middleware'
 import { backgroundMigrationRunner } from './database/background-migration-runner'
 import { distributedLock, redisConnections, redisHelper } from './database/redis-connections'
-import { eventDestinationHooks } from './event-destinations/event-destinations-hooks'
 import { fileModule } from './file/file.module'
 import { flagModule } from './flags/flag.module'
-import { flagHooks } from './flags/flags.hooks'
-import { flowPublishHooks, publishHooksFactory } from './flows/flow/flow-publish-hooks'
+import { flowPublishHooks } from './flows/flow/flow-publish-hooks'
 import { flowBackgroundJobs } from './flows/flow/flow.jobs'
 import { humanInputModule } from './flows/flow/human-input/human-input.module'
 import { flowRunModule } from './flows/flow-run/flow-run-module'
@@ -42,7 +40,6 @@ import { pieceUpgradeModule } from './flows/flow-version/piece-upgrade.module'
 import { flowModule } from './flows/flow.module'
 import { folderModule } from './flows/folder/folder.module'
 import { domainHelper } from './helper/domain-helper'
-import { exceptionHandler } from './helper/exception-handler'
 import { clientLogsModule } from './helper/logs/client-logs.module'
 import { openapiModule } from './helper/openapi/openapi.module'
 import { rejectedPromiseHandler } from './helper/promise-handler'
@@ -58,7 +55,6 @@ import { knowledgeBaseReembedJob } from './knowledge-base/knowledge-base-reembed
 import { knowledgeBaseModule } from './knowledge-base/knowledge-base.module'
 import { mcpActivityController } from './mcp/activity/mcp-activity-controller'
 import { mcpServerModule } from './mcp/mcp-module'
-import { mcpToolHooks } from './mcp/mcp-tool-hooks'
 import { mcpOAuthApproveController } from './mcp/oauth/code/mcp-oauth-approve.controller'
 import { mcpOAuthGrantsController } from './mcp/oauth/token/mcp-oauth-grants.controller'
 import { platformAdminApi } from './mcp/platform-admin/platform-admin-api'
@@ -71,7 +67,6 @@ import { billingProvider } from './platform/billing-provider'
 import { piecesReportModule } from './platform/pieces-report/pieces-report.module'
 import { platformConfigurationModule } from './platform/platform-configuration.module'
 import { platformModule } from './platform/platform.module'
-import { projectHooks } from './project/project-hooks'
 import { storeEntryModule } from './store-entry/store-entry.module'
 import { tablesModule } from './tables/tables.module'
 import { templateModule } from './template/template.module'
@@ -79,8 +74,6 @@ import { toolSearchReindexJob } from './tool-search/tool-search-reindex.job'
 import { appEventRoutingModule } from './trigger/app-event-routing/app-event-routing.module'
 import { triggerModule } from './trigger/trigger.module'
 import { platformUserModule } from './user/platform/platform-user-module'
-import { userHooks } from './user/user-hooks'
-import { userInvitationHooks } from './user-invitations/user-invitation-hooks'
 import { invitationModule } from './user-invitations/user-invitation.module'
 import { variableModule } from './variable/variable.module'
 import { vbLimits } from './vb/billing/limits'
@@ -92,9 +85,10 @@ import { platformProjectBackgroundJobs } from './vb/ce/project-jobs'
 import { platformProjectModule } from './vb/ce/project.module'
 import { rbacMiddleware } from './vb/ce/rbac'
 import { userModule } from './vb/ce/user.module'
-import { vbModule } from './vb/vb.module'
 import { vbPieceAllowlist } from './vb/pieces/allowlist'
 import { vbBuiltinPieces } from './vb/pieces/builtin-pieces'
+import { vbOfficialTemplates } from './vb/templates/official-templates'
+import { vbModule } from './vb/vb.module'
 import { sweepOverdueDeadlines } from './waitpoints/waitpoint-deadline-sweep'
 import { webhookModule } from './webhooks/webhook-module'
 import { engineResponseWatcher } from './workers/engine-response-watcher'
@@ -124,7 +118,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
             openapi: '3.1.0',
             servers: [
                 {
-                    url: 'https://cloud.activepieces.com/api',
+                    url: 'https://automations.virtuosobuild.com/api',
                     description: 'Production Server',
                 },
             ],
@@ -141,11 +135,11 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
                 },
             },
             info: {
-                title: 'VirtuosoBuild API',
+                title: 'VirtuosoBuild Automations API',
                 version: '0.0.0',
             },
             externalDocs: {
-                url: 'https://www.activepieces.com/docs',
+                url: 'https://docs.virtuosobuild.com/automations',
                 description: 'Find more info here',
             },
         },
@@ -332,6 +326,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     vbPieceAllowlist.load()
     vbBuiltinPieces.load(app.log)
     await vbBuiltinPieces.register(app.log)
+    await vbOfficialTemplates.seed(app.log)
     billingProvider.set(vbBillingProvider)
     flowPublishHooks.set((log) => ({
         ...flowPublishHooks.defaults(log),
@@ -374,15 +369,16 @@ export async function getAdapter() {
 
 export async function appPostBoot(app: FastifyInstance): Promise<void> {
 
+    // VB-SEAM: VirtuosoBuild boot banner
     app.log.info(`
-             _____   _______   _____  __      __  ______   _____    _____   ______    _____   ______    _____
-    /\\      / ____| |__   __| |_   _| \\ \\    / / |  ____| |  __ \\  |_   _| |  ____|  / ____| |  ____|  / ____|
-   /  \\    | |         | |      | |    \\ \\  / /  | |__    | |__) |   | |   | |__    | |      | |__    | (___
-  / /\\ \\   | |         | |      | |     \\ \\/ /   |  __|   |  ___/    | |   |  __|   | |      |  __|    \\___ \\
- / ____ \\  | |____     | |     _| |_     \\  /    | |____  | |       _| |_  | |____  | |____  | |____   ____) |
-/_/    \\_\\  \\_____|    |_|    |_____|     \\/     |______| |_|      |_____| |______|  \\_____| |______| |_____/
+ __     ___      _                         ____        _ _     _
+ \\ \\   / (_)_ __| |_ _   _  ___  ___  ___ | __ ) _   _(_) | __| |
+  \\ \\ / /| | '__| __| | | |/ _ \\/ __|/ _ \\|  _ \\| | | | | |/ _\` |
+   \\ V / | | |  | |_| |_| | (_) \\__ \\ (_) | |_) | |_| | | | (_| |
+    \\_/  |_|_|   \\__|\\__,_|\\___/|___/\\___/|____/ \\__,_|_|_|\\__,_|
+                                                        Automations
 
-The application started on ${await domainHelper.getPublicApiUrl({ path: '' })}, as specified by the AP_FRONTEND_URL variables.`)
+VirtuosoBuild Automations started on ${await domainHelper.getPublicApiUrl({ path: '' })}, as set by AP_FRONTEND_URL.`)
 
     const environment = system.get(AppSystemProp.ENVIRONMENT)
     const pieces = process.env.AP_DEV_PIECES

@@ -1,0 +1,85 @@
+{
+  "name": "Order paid: thank-you email and sheet row",
+  "summary": "Thank the customer and log the order in Google Sheets.",
+  "description": "When an order is paid, email the customer a thank-you note and add a row to a Google Sheet.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Order paid: thank-you email and sheet row",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Order paid",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-vb-commerce",
+          "pieceVersion": "0.1.0",
+          "triggerName": "order_paid",
+          "input": {},
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Thank the customer",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-email",
+            "pieceVersion": "0.1.0",
+            "actionName": "send_email",
+            "input": {
+              "to": "{{trigger['output']['customer']['email']}}",
+              "subject": "Thanks for your order #{{trigger['output']['number']}}",
+              "html": "<p>Hi {{trigger['output']['customer']['name']}}, thanks for your order #{{trigger['output']['number']}}.</p>"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row to the sheet",
+            "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "first_row_headers": true,
+                "as_string": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
