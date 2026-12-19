@@ -2,9 +2,10 @@ import { ActivepiecesError, apId, Cursor, ErrorCode, isNil, ProjectRole, SeekPag
 import { DefaultProjectRole, Permission, ProjectMember, ProjectMemberWithUser } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { In } from 'typeorm'
+import { userIdentityRepository } from '../../authentication/user-identity/user-identity-service'
 import { repoFactory } from '../../core/db/repo-factory'
 import { projectService } from '../../project/project-service'
-import { userService } from '../../user/user-service'
+import { userRepo, userService } from '../../user/user-service'
 import { ProjectMemberEntity, ProjectRoleEntity } from './project-members.entity'
 
 export const projectMemberRepo = repoFactory(ProjectMemberEntity)
@@ -84,13 +85,43 @@ export const projectMemberService = (log: FastifyBaseLogger) => ({
             take: limit,
             order: { created: 'ASC' },
         })
+        if (members.length === 0) {
+            return { data: [], next: null, previous: null }
+        }
         const project = await projectService(log).getOneOrThrow(projectId)
-        const data = await Promise.all(members.map(async (member) => ({
-            ...member,
-            user: await userService(log).getMetaInformation({ id: member.userId }),
-            projectRole: await projectRoleService.getOneOrThrowById({ id: member.projectRoleId }),
-            project: { id: project.id, displayName: project.displayName },
-        })))
+        const users = await userRepo().findBy({ platformId, id: In(members.map((member) => member.userId)) })
+        const identities = await userIdentityRepository().findBy({ id: In(users.map((user) => user.identityId)) })
+        const roles = await projectRoleRepo().findBy({ id: In(members.map((member) => member.projectRoleId)) })
+        const usersById = new Map(users.map((user) => [user.id, user]))
+        const identitiesById = new Map(identities.map((identity) => [identity.id, identity]))
+        const rolesById = new Map(roles.map((role) => [role.id, role]))
+        const data = members.flatMap((member) => {
+            const user = usersById.get(member.userId)
+            const identity = isNil(user) ? undefined : identitiesById.get(user.identityId)
+            const projectRole = rolesById.get(member.projectRoleId)
+            if (isNil(user) || isNil(identity) || isNil(projectRole)) {
+                return []
+            }
+            return [{
+                ...member,
+                user: {
+                    id: user.id,
+                    email: identity.email,
+                    firstName: identity.firstName,
+                    lastName: identity.lastName,
+                    platformId: user.platformId,
+                    platformRole: user.platformRole,
+                    status: user.status,
+                    externalId: user.externalId,
+                    created: user.created,
+                    updated: user.updated,
+                    lastActiveDate: user.lastActiveDate,
+                    imageUrl: identity.imageUrl,
+                },
+                projectRole,
+                project: { id: project.id, displayName: project.displayName },
+            }]
+        })
         return { data, next: null, previous: null }
     },
 })

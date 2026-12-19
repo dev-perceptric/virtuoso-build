@@ -1,5 +1,5 @@
 import { ActivepiecesError, ApId, ErrorCode, isNil, Permission, ProjectRole, SeekPage } from '@activepieces/core-utils'
-import { CreatePlatformProjectRequest, GetCurrentProjectMemberRoleQuery, ListProjectRequestForPlatformQueryParams, PrincipalType, ProjectType, ProjectWithLimits, UpdateProjectPlatformRequest } from '@activepieces/shared'
+import { CreatePlatformProjectRequest, GetCurrentProjectMemberRoleQuery, ListProjectMembersRequestQuery, ListProjectRequestForPlatformQueryParams, PrincipalType, ProjectMemberWithUser, ProjectType, ProjectWithLimits, UpdateProjectPlatformRequest } from '@activepieces/shared'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
@@ -85,6 +85,16 @@ const projectController: FastifyPluginAsyncZod = async (app) => {
 }
 
 const projectMemberRoleController: FastifyPluginAsyncZod = async (app) => {
+    app.get('/', ListMembersRequest, async (req) => {
+        return projectMemberService(req.log).list({
+            platformId: req.principal.platform.id,
+            projectId: req.query.projectId,
+            projectRoleId: req.query.projectRoleId,
+            cursorRequest: null,
+            limit: Math.min(req.query.limit ?? MAX_MEMBERS_PAGE, MAX_MEMBERS_PAGE),
+        })
+    })
+
     app.get('/role', RoleRequest, async (req) => {
         return projectMemberService(req.log).getRole({ projectId: req.query.projectId, userId: req.principal.id })
     })
@@ -161,6 +171,22 @@ const DeleteRequest = {
     },
     schema: {
         params: z.object({ id: ApId }),
+    },
+}
+
+const MAX_MEMBERS_PAGE = 100
+
+const ListMembersRequest = {
+    config: {
+        security: securityAccess.project([PrincipalType.USER, PrincipalType.SERVICE], Permission.READ_PROJECT_MEMBER, {
+            type: ProjectResourceType.QUERY,
+        }),
+    },
+    schema: {
+        querystring: ListProjectMembersRequestQuery,
+        response: {
+            [StatusCodes.OK]: SeekPage(ProjectMemberWithUser),
+        },
     },
 }
 

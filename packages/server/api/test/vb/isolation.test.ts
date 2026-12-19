@@ -116,6 +116,16 @@ describe('VirtuosoBuild workspace isolation', () => {
         }
     })
 
+    it('lists members of the token project only', async () => {
+        const own = await call({ token: workspaceA.token, method: 'GET', url: `/api/v1/project-members?projectId=${workspaceA.projectId}` })
+        expect(own.statusCode).toBe(StatusCodes.OK)
+        const members: { userId: string, user: { email: string }, projectRole: { name: string } }[] = JSON.parse(own.body).data
+        expect(members.map((member) => member.user.email)).toContain('a@vb.test')
+        expect(members.find((member) => member.user.email === 'a@vb.test')?.projectRole.name).toBe('Admin')
+        const other = await call({ token: workspaceA.token, method: 'GET', url: `/api/v1/project-members?projectId=${workspaceB.projectId}` })
+        expect(other.statusCode).toBe(StatusCodes.NOT_FOUND)
+    })
+
     it('a token without automations:publish cannot publish, enable or delete', async () => {
         const token = await signToken({ sub: 'usr_a_editor', wid: 'ws_a', wname: 'zzaplain workspace', email: 'a-editor@vb.test', role: 'editor', per: EDITOR_PERMISSIONS })
         const publish = await call({ token, method: 'POST', url: `/api/v1/flows/${workspaceA.flowId}`, body: { type: 'LOCK_AND_PUBLISH', request: {} } })

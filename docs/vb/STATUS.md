@@ -93,7 +93,7 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - The dev issuer now acts as the VirtuosoBuild site: a sign-in page with two test people, cookie session, workspace list, switch, sign-out and CORS for `http://localhost:4200`. Open the web app at `localhost` (not `127.0.0.1`) so the cookie is sent.
 - Checked: 10 web tests pass (`npx vitest run test/vb test/lib/api-vb.test.ts` in `packages/web`). In a real browser: sign-in redirect and return, workspace switch, user menu, sign-out, and no token in local or session storage. Screenshots: `docs/vb/screens/05-workspace-switcher.png`, `06-user-menu.png`, `07-dev-sign-in.png`.
 - The web app skips the two routes that list across the whole platform (`GET /v1/users` and `GET /v1/mcp-server/reach`) when VirtuosoBuild sign-in is on. The API refuses them for VirtuosoBuild users. MCP access is taken to be the token's own project.
-- Open: `GET /v1/project-members` returns 404 in both sign-in modes because that route was paid code and is removed. Owner filters and the flow owner menu call it.
+- `GET /v1/project-members?projectId=` is rebuilt in `vb/ce`. It lists the members of one project, with users and roles loaded in batches. It needs `READ_PROJECT_MEMBER`, and a VirtuosoBuild token gets 404 for any other project. The isolation suite covers it (8 tests pass).
 
 ## Not done yet
 
