@@ -1,9 +1,12 @@
 # Build the VirtuosoBuild Automations image, push it to GHCR, then start it on the shared OVH server.
-# Same server and pattern as RiseLocale. Run by hand from the Actions tab.
+# Same server and pattern as RiseLocale: deploys on every push to vb-automations-fork.
 # Secret: OVH_SSH_KEY (private key whose public half is in ubuntu's authorized_keys).
+# The deploy is skipped until OVH_SSH_KEY is set and automations.virtuosobuild.com points at the server.
 name: Deploy automations to OVH
 
 on:
+  push:
+    branches: [vb-automations-fork]
   workflow_dispatch:
 
 concurrency: deploy-ovh-automations
@@ -19,7 +22,23 @@ env:
   IMAGE: ghcr.io/dev-perceptric/virtuoso-build-automations
 
 jobs:
+  ready:
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          HAS_KEY: ${{ secrets.OVH_SSH_KEY != '' }}
+        run: |
+          ip=$(getent hosts automations.virtuosobuild.com | awk '{print $1}' | head -1)
+          if [ "$HAS_KEY" != "true" ]; then echo "::warning::OVH_SSH_KEY is not set, skipping the deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$ip" != "$HOST" ]; then echo "::warning::automations.virtuosobuild.com points at '${ip:-nothing}', not $HOST, skipping the deploy"; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
   deploy:
+    needs: ready
+    if: needs.ready.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

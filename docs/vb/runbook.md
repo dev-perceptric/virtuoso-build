@@ -58,7 +58,7 @@ Pieces that sign in with OAuth need our own OAuth app for each one (client ID an
 ## Deploy
 
 1. Merge to `vb-automations-fork`. The `VirtuosoBuild checks` workflow must be green.
-2. In GitHub Actions, run **Deploy automations to OVH**. It builds the image, tags it with the commit, copies `deploy/ovh/` to the server and runs `deploy.sh`.
+2. The push starts **Deploy automations to OVH**. It builds the image, tags it with the commit, copies `deploy/ovh/` to the server and runs `deploy.sh`. It skips itself, with a warning, until `OVH_SSH_KEY` is set and the DNS record points at the server.
 3. `deploy.sh` waits for `/api/v1/health` to answer and prints the service list.
 4. Open `/api/v1/health/system` as a platform admin. `release.current` must match `package.json`. A value of `0.0.0` means the version read failed, and workers will refuse jobs until it is fixed.
 5. Workers only take jobs when their version matches the app. During a deploy, old workers stay idle until they are replaced. This is expected.
