@@ -588,7 +588,7 @@ footer{background:var(--night);color:var(--night-muted);margin-top:0}
 }
 html:not(.js) .app{opacity:1;transform:none}
 .feat-grid.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-footer .wordmark svg{border-radius:6px;box-shadow:0 0 0 1px #363a43}
+
 @media(max-width:1000px){.feat-grid.flip{grid-template-columns:minmax(0,1fr)}}
 
 /* zed-direction: grid paper, rails, hairlines, mono touches */
