@@ -36,11 +36,11 @@ jobs:
         run: bun test scripts/vb
       - name: Server unit tests (email brand, tokens, key rotation)
         run: cd packages/server/api && npx vitest run test/unit/vb
+      - name: Build app, engine, worker and web
+        run: NODE_OPTIONS=--max-old-space-size=4096 npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker
       - name: Server vb tests (isolation, billing, pieces, templates, agents, secrets)
         run: cd packages/server/api && set -a && . ./.env.tests && set +a && AP_EDITION=ce npx vitest run test/vb
       - name: Outbound network guard tests
         run: cd packages/server/engine && npx vitest run test/vb test/network
       - name: Worker error reporting tests
         run: cd packages/server/worker && npx vitest run test/lib/vb
-      - name: Build app, engine, worker and web
-        run: NODE_OPTIONS=--max-old-space-size=4096 npx turbo run build --filter=web --filter=@activepieces/engine --filter=api --filter=worker
