@@ -125,18 +125,18 @@ export async function hasCreditsLeft({ platformId, log }: { platformId: string, 
     return isNil(left) || left > 0
 }
 
-export async function shouldBlockRunOnCredits({ platformId, environment, creditCheckSpeed, log }: RunCreditsGateParams): Promise<boolean> {
+export async function shouldBlockRunOnCredits({ platformId, projectId, environment, creditCheckSpeed, log }: RunCreditsGateParams): Promise<boolean> {
     if (system.getEdition() === ApEdition.ENTERPRISE) {
         return false
     }
     if (environment !== RunEnvironment.PRODUCTION) {
         return false
     }
-    return billingProvider.get(log).shouldBlockOnCredits({ platformId, creditCheckSpeed })
+    return billingProvider.get(log).shouldBlockOnCredits({ platformId, projectId, creditCheckSpeed })
 }
 
-export async function assertRunCreditsNotExceeded({ platformId, environment, creditCheckSpeed, log }: RunCreditsGateParams): Promise<void> {
-    const blocked = await shouldBlockRunOnCredits({ platformId, environment, creditCheckSpeed, log })
+export async function assertRunCreditsNotExceeded({ platformId, projectId, environment, creditCheckSpeed, log }: RunCreditsGateParams): Promise<void> {
+    const blocked = await shouldBlockRunOnCredits({ platformId, projectId, environment, creditCheckSpeed, log })
     if (!blocked) {
         return
     }
@@ -200,6 +200,7 @@ type EmptyBillingOverviewParams = {
 
 type RunCreditsGateParams = {
     platformId: string
+    projectId: string
     environment: RunEnvironment
     creditCheckSpeed: CreditCheckSpeed
     log: FastifyBaseLogger
@@ -207,6 +208,7 @@ type RunCreditsGateParams = {
 
 export type ShouldBlockOnCreditsParams = {
     platformId: string
+    projectId?: string
     creditCheckSpeed: CreditCheckSpeed
 }
 

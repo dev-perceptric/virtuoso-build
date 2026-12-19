@@ -5,6 +5,7 @@ import { FastifyBaseLogger } from 'fastify'
 import { Socket } from 'socket.io'
 import { accessTokenManager } from '../../authentication/lib/access-token-manager'
 import { redisConnections, redisHelper } from '../../database/redis-connections'
+import { vbConcurrencyInterceptor } from '../../vb/billing/concurrency'
 import { engineResponseWatcher } from '../engine-response-watcher'
 import { QueueName } from '../job'
 import { jobMigrations } from '../migrations/job-data-migrations'
@@ -22,7 +23,8 @@ import { workerShutdownTracker } from './worker-shutdown-tracker'
 const DRAIN_DELAY_SECONDS = 15
 const LOCK_DURATION_MS = 120_000
 
-const interceptors: JobInterceptor[] = [rateLimiterInterceptor, zombiePollingInterceptor, pollingExclusivityInterceptor]
+// VB-SEAM: workspace run concurrency
+const interceptors: JobInterceptor[] = [vbConcurrencyInterceptor, rateLimiterInterceptor, zombiePollingInterceptor, pollingExclusivityInterceptor]
 const workerPromises = new Map<string, Promise<BullMQWorker>>()
 const dispatchers = new Map<string, QueueDispatcher>()
 

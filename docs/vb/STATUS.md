@@ -95,12 +95,28 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - The web app skips the two routes that list across the whole platform (`GET /v1/users` and `GET /v1/mcp-server/reach`) when VirtuosoBuild sign-in is on. The API refuses them for VirtuosoBuild users. MCP access is taken to be the token's own project.
 - `GET /v1/project-members?projectId=` is rebuilt in `vb/ce`. It lists the members of one project, with users and roles loaded in batches. It needs `READ_PROJECT_MEMBER`, and a VirtuosoBuild token gets 404 for any other project. The isolation suite covers it (8 tests pass).
 
+## Plan limits and billing (2026-12-19, P10 Task 9)
+
+- Turn it on with `AP_VB_WEB_URL` and `AP_VB_INTERNAL_TOKEN`. The fork calls VirtuosoBuild's internal API at `{AP_VB_WEB_URL}/api/internal/automations/*` with `Authorization: Bearer <token>`. Without both settings, no limits apply. A project counts as a workspace when its `externalId` is set.
+- The internal URL must pass the SSRF filter. For a local or private address, add it to `AP_SSRF_ALLOW_LIST`.
+- Entitlements are cached in Redis for 60 seconds per workspace. If VirtuosoBuild can't be reached, the request is let through and a warning is logged.
+- **Runs:** each production run is counted once through `POST /usage/run` (key: run id). When `runsUsed >= runsPerMonth`, webhooks answer 402 before any run is made, and other run paths create a QUOTA_EXCEEDED run, as Activepieces already does. The run checks now carry the project id.
+- **Turning a flow on** checks three things and answers 402 with the code `VB_PLAN_LIMIT` and `params: { limitCode, requiredPlan, limit, usage }`:
+  - `automation_flow_limit` when the workspace already has `activeFlows` flows on.
+  - `automation_schedule_limit` when a schedule fires more often than `minScheduleMinutes`. Cron schedules are read for their smallest gap.
+  - `automation_piece_locked` when a Free workspace uses a paid piece. The paid list is in `vb/billing/piece-tiers.ts` for now. Task 10 moves it to the piece allowlist.
+- **Concurrency:** at most `maxConcurrentRuns` (5) production runs at once per workspace. The job broker holds a slot in `vb:running:<projectId>` (15-minute lease). A run with no free slot goes back to the queue for 10 seconds.
+- **Retention:** a nightly job (03:17) removes the log file of finished runs older than `retentionDays`. Run rows stay. Paused runs keep their logs. Log slice files are still removed by the normal 30-day cleanup.
+- New error code `VB_PLAN_LIMIT` in `@activepieces/core-utils` (version 0.17.1).
+- The dev issuer now serves a stand-in internal API (`scripts/vb-internal-api.ts`). Its token is `vb-dev-internal-token` (set `VB_DEV_INTERNAL_TOKEN` to change it). Plans: Acme is Pro, Northwind is Free, Harbor is Starter. `POST /api/internal/automations/dev/plan {workspaceId, plan}` changes a plan. Plan numbers are in `scripts/vb-plan-limits.json`.
+- Checked: 8 billing tests pass (`test/vb/billing.test.ts`), and 23 VB tests pass in total. With the hooks turned off, the 4 route tests fail.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Task 4 and Tasks 8–14 are still open: VB app token routes, plan limits and billing, piece allowlist, VB pieces and agents.
+- P10 Task 4, Task 8 and Tasks 10–14 are still open: VB app token routes, the real internal API, piece allowlist, VB pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

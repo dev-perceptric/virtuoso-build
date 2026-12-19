@@ -43,6 +43,7 @@ export type ApErrorParams =
     | PausedFlowTimeoutExceededParams
     | PermissionDeniedErrorParams
     | QuotaExceededParams
+    | VbPlanLimitParams
     | FeatureDisabledErrorParams
     | SignUpDisabledParams
     | LastProjectParams
@@ -437,6 +438,19 @@ ErrorCode.QUOTA_EXCEEDED,
 }
 >
 
+export type VbPlanLimitParams = BaseErrorParams<
+ErrorCode.VB_PLAN_LIMIT,
+{
+    limitCode: VbLimitCode
+    requiredPlan: string | null
+    limit?: number
+    usage?: number
+    message?: string
+}
+>
+
+export type VbLimitCode = 'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit' | 'automation_piece_locked'
+
 export type ErrorUpdatingSubscriptionParams = BaseErrorParams<
 ErrorCode.ERROR_UPDATING_SUBSCRIPTION,
 {
@@ -686,6 +700,7 @@ export enum ErrorCode {
     PAUSED_FLOW_TIMEOUT_EXCEEDED = 'PAUSED_FLOW_TIMEOUT_EXCEEDED',
     PERMISSION_DENIED = 'PERMISSION_DENIED',
     QUOTA_EXCEEDED = 'QUOTA_EXCEEDED',
+    VB_PLAN_LIMIT = 'VB_PLAN_LIMIT',
     FEATURE_DISABLED = 'FEATURE_DISABLED',
     AI_CREDIT_LIMIT_EXCEEDED = 'AI_CREDIT_LIMIT_EXCEEDED',
     SIGN_UP_DISABLED = 'SIGN_UP_DISABLED',

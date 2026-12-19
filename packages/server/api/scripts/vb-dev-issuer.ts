@@ -3,6 +3,7 @@ import { createServer, IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
 import { StatusCodes } from 'http-status-codes'
 import { exportJWK, generateKeyPair, importJWK, JWK, SignJWT } from 'jose'
+import { createVbInternalApi } from './vb-internal-api'
 
 const PORT = Number(process.env.VB_DEV_ISSUER_PORT ?? '4300')
 const AUTOMATIONS_ORIGINS = (process.env.VB_DEV_AUTOMATIONS_ORIGINS ?? 'http://localhost:4200').split(',')
@@ -15,6 +16,10 @@ const COOKIE_PAIR_LENGTH = 2
 const TOKEN_LIFETIME_SECONDS = Number(process.env.VB_DEV_TOKEN_SECONDS ?? '600')
 const SESSION_COOKIE = 'vb_dev_session'
 const WORKSPACE_COOKIE = 'vb_ws'
+const INTERNAL_API = createVbInternalApi({
+    token: process.env.VB_DEV_INTERNAL_TOKEN ?? 'vb-dev-internal-token',
+    plans: { ws_acme: 'pro', ws_northwind: 'free', ws_harbor: 'starter' },
+})
 
 const DEV_USERS: DevUser[] = [
     {
@@ -57,6 +62,9 @@ async function main(): Promise<void> {
 
     const server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
         try {
+            if (await INTERNAL_API.handle({ req, res })) {
+                return
+            }
             await handle({ req, res, privateKey, jwks })
         }
         catch (error) {

@@ -1020,6 +1020,7 @@ async function changeStatus(params: ChangeStatusParams, log: FastifyBaseLogger):
     })
     if (params.newStatus === FlowStatus.ENABLED) {
         assertTriggerIsSelected({ trigger: publishedFlowVersion.trigger })
+        await flowPublishHooks.get(log).assertCanEnable({ projectId: flowToUpdate.projectId, flowId: flowToUpdate.id, flowVersion: publishedFlowVersion })
     }
 
     await flowSideEffects(log).preUpdateStatus({

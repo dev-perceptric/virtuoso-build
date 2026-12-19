@@ -141,6 +141,25 @@ export const webhookService = {
             }
         }
 
+        // VB-SEAM: a workspace past its run limit answers 402 before any run is queued
+        const runsBlocked = execute && flow.status === FlowStatus.ENABLED && flowVersionToRun === WebhookFlowVersionToRun.LOCKED_FALL_BACK_TO_LATEST && await shouldBlockRunOnCredits({
+            platformId: flowExecutionResult.platformId,
+            projectId: flow.projectId,
+            environment: RunEnvironment.PRODUCTION,
+            creditCheckSpeed: CreditCheckSpeed.FAST,
+            log: pinoLogger,
+        })
+        if (runsBlocked) {
+            wideEvent.set({ webhook: { quotaExceeded: true } })
+            return {
+                status: StatusCodes.PAYMENT_REQUIRED,
+                body: {},
+                headers: {
+                    [webhookHeader]: webhookRequestId,
+                },
+            }
+        }
+
         pinoLogger.info('Adding webhook job to queue')
 
         const resolvedPayload = payload ?? await resolveData()
@@ -275,6 +294,7 @@ async function handleSync(params: SyncWebhookParams): Promise<EngineHttpResponse
 
     const creditsExhausted = await shouldBlockRunOnCredits({
         platformId,
+        projectId,
         environment: runEnvironment,
         creditCheckSpeed: CreditCheckSpeed.FAST,
         log: logger,

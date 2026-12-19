@@ -1,0 +1,7 @@
+{
+    "free": { "activeFlows": 2, "runsPerMonth": 100, "agents": 1, "minScheduleMinutes": 60, "retentionDays": 7, "pieceTier": "free" },
+    "starter": { "activeFlows": 10, "runsPerMonth": 2000, "agents": 5, "minScheduleMinutes": 15, "retentionDays": 14, "pieceTier": "paid" },
+    "pro": { "activeFlows": 50, "runsPerMonth": 20000, "agents": 20, "minScheduleMinutes": 5, "retentionDays": 30, "pieceTier": "paid" },
+    "business": { "activeFlows": 200, "runsPerMonth": 100000, "agents": 50, "minScheduleMinutes": 1, "retentionDays": 90, "pieceTier": "paid" },
+    "agency": { "activeFlows": 500, "runsPerMonth": 300000, "agents": 200, "minScheduleMinutes": 1, "retentionDays": 90, "pieceTier": "paid" }
+}

@@ -25,6 +25,9 @@ export const flowPublishHooks = hooksFactory.create<FlowPublishHooks>(() => ({
     async findMissingRequiredActions(): Promise<RequiredActionsCheckResult | null> {
         return null
     },
+    async assertCanEnable(): Promise<void> {
+        return
+    },
 }))
 
 export type RoutePublishParams = {
@@ -46,4 +49,5 @@ export type SubmitForApprovalParams = {
 export type FlowPublishHooks = {
     assertReferencesResolve(params: { projectId: ProjectId, agentExternalIds: string[], entityManager: EntityManager }): Promise<void>
     findMissingRequiredActions(params: { projectId: ProjectId, platformId: PlatformId, flowVersion: FlowVersion }): Promise<RequiredActionsCheckResult | null>
+    assertCanEnable(params: { projectId: ProjectId, flowId: string, flowVersion: FlowVersion }): Promise<void>
 }

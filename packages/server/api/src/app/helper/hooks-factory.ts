@@ -10,6 +10,9 @@ export const hooksFactory = {
             set(newHooksCreator: (log: FastifyBaseLogger) => T): void {
                 hooksCreator = newHooksCreator
             },
+            defaults(log: FastifyBaseLogger): T {
+                return defaultHooks(log)
+            },
             get(log: FastifyBaseLogger): T {
                 if (isNil(hooksCreator)) {
                     return defaultHooks(log)

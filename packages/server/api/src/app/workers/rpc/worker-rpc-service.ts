@@ -450,6 +450,7 @@ async function startRunsForPayloads({ input, log }: StartRunsForPayloadsParams):
 
     const creditsExhausted = await shouldBlockRunOnCredits({
         platformId,
+        projectId,
         environment,
         creditCheckSpeed: CreditCheckSpeed.BACKGROUND,
         log: log.child({ rpc: 'submitPayloads', flowVersion: { id: flowVersionId } }),

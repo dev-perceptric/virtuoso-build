@@ -159,6 +159,7 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
 
         await assertRunCreditsNotExceeded({
             platformId: project.platformId,
+            projectId: oldFlowRun.projectId,
             environment: oldFlowRun.environment,
             creditCheckSpeed: CreditCheckSpeed.NORMAL,
             log,
@@ -452,6 +453,7 @@ export const flowRunService = (log: FastifyBaseLogger) => ({
 
         const creditsExhausted = await shouldBlockRunOnCredits({
             platformId,
+            projectId,
             environment: RunEnvironment.PRODUCTION,
             creditCheckSpeed: CreditCheckSpeed.NORMAL,
             log,

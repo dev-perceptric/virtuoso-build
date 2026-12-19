@@ -23,6 +23,7 @@ export enum SystemJobName {
     RUN_BACKGROUND_MIGRATIONS = 'run-background-migrations',
     AUDIT_LOG_RETENTION = 'audit-log-retention',
     TRIAL_SEAT_GRACE_SWEEP = 'trial-seat-grace-sweep',
+    VB_RETENTION = 'vb-retention',
 }
 
 type DeleteFlowDurableSystemJobData =  {
@@ -88,6 +89,7 @@ type SystemJobDataMap = {
     [SystemJobName.RUN_BACKGROUND_MIGRATIONS]: RunBackgroundMigrationsSystemJobData
     [SystemJobName.AUDIT_LOG_RETENTION]: Record<string, never>
     [SystemJobName.TRIAL_SEAT_GRACE_SWEEP]: Record<string, never>
+    [SystemJobName.VB_RETENTION]: Record<string, never>
 }
 
 export type SystemJobData<T extends SystemJobName = SystemJobName> = T extends SystemJobName ? SystemJobDataMap[T] : never

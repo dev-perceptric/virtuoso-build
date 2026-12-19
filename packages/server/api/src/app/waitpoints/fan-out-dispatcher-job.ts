@@ -80,7 +80,7 @@ export async function handleFanOutDispatchGaveUp({ data, log }: JobParams): Prom
 async function dispatchChunks({ data, source, target, log }: DispatchChunksParams): Promise<DispatchOutcome> {
     let afterSequence: number | null = START_OF_BARRIER
     while (!isNil(afterSequence)) {
-        if (await shouldBlockRunOnCredits({ platformId: target.platformId, environment: target.environment, creditCheckSpeed: CreditCheckSpeed.NORMAL, log })) {
+        if (await shouldBlockRunOnCredits({ platformId: target.platformId, projectId: target.projectId, environment: target.environment, creditCheckSpeed: CreditCheckSpeed.NORMAL, log })) {
             return 'credits-exhausted'
         }
         const cursor: number = afterSequence

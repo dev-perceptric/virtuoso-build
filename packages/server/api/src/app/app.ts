@@ -14,21 +14,14 @@ import { installAiKeyHealthReporter } from './ai/ai-key-health-reporter'
 import { aiProviderService } from './ai/ai-provider-service'
 import { aiProviderModule } from './ai/ai-provider.module'
 import { aiToolConfigModule } from './ai/ai-tool-config.module'
-import { aiUsageHooks } from './ai/ai-usage-hooks'
 import { aiUsageService } from './ai/ai-usage-service'
 import { platformModelTierModule } from './ai/platform-model-tier.module'
-import { aiUsageJobs } from './ai/usage/ai-usage-jobs'
-import { aiUsageModule } from './ai/usage/ai-usage.module'
 import { platformAnalyticsModule } from './analytics/platform-analytics.module'
-import { setPlatformOAuthService } from './app-connection/app-connection-service/oauth2'
 import { appConnectionModule } from './app-connection/app-connection.module'
 import { platformAppConnectionModule } from './app-connection/platform-app-connection.module'
 import { authenticationModule } from './authentication/authentication.module'
-import { emailDomainHooks } from './authentication/email-domain-hooks'
 import { otpModule } from './authentication/otp/otp-module'
 import { passwordlessAuthModule } from './authentication/passwordless-auth.module'
-import { ssoProviderHooks } from './authentication/sso-provider-hooks'
-import { verifiedDomainHooks } from './authentication/verified-domain-hooks'
 import { canaryRoutingMiddleware } from './core/canary/canary-routing.middleware'
 import { collaborativeModule } from './core/collaborative/collaborative.module'
 import { oidcModule } from './core/security/oidc/oidc.module'
@@ -37,13 +30,6 @@ import { authenticationMiddleware } from './core/security/v2/authn/authenticatio
 import { authorizationMiddleware } from './core/security/v2/authz/authorization-middleware'
 import { backgroundMigrationRunner } from './database/background-migration-runner'
 import { distributedLock, redisConnections, redisHelper } from './database/redis-connections'
-import { agentHelpers } from './vb/ce/agents'
-import { rbacMiddleware } from './vb/ce/rbac'
-import { personalProjectsService } from './vb/ce/personal-projects'
-import { platformProjectBackgroundJobs } from './vb/ce/project-jobs'
-import { platformProjectModule } from './vb/ce/project.module'
-import { userModule } from './vb/ce/user.module'
-import { vbModule } from './vb/vb.module'
 import { eventDestinationHooks } from './event-destinations/event-destinations-hooks'
 import { fileModule } from './file/file.module'
 import { flagModule } from './flags/flag.module'
@@ -97,7 +83,16 @@ import { userHooks } from './user/user-hooks'
 import { userInvitationHooks } from './user-invitations/user-invitation-hooks'
 import { invitationModule } from './user-invitations/user-invitation.module'
 import { variableModule } from './variable/variable.module'
-import { resumePageHooks } from './waitpoints/resume-page-hooks'
+import { vbLimits } from './vb/billing/limits'
+import { vbRetention } from './vb/billing/retention'
+import { vbBillingProvider } from './vb/billing/vb-billing-provider'
+import { agentHelpers } from './vb/ce/agents'
+import { personalProjectsService } from './vb/ce/personal-projects'
+import { platformProjectBackgroundJobs } from './vb/ce/project-jobs'
+import { platformProjectModule } from './vb/ce/project.module'
+import { rbacMiddleware } from './vb/ce/rbac'
+import { userModule } from './vb/ce/user.module'
+import { vbModule } from './vb/vb.module'
 import { sweepOverdueDeadlines } from './waitpoints/waitpoint-deadline-sweep'
 import { webhookModule } from './webhooks/webhook-module'
 import { engineResponseWatcher } from './workers/engine-response-watcher'
@@ -332,6 +327,12 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     await app.register(aiToolConfigModule)
     await app.register(pieceUpgradeModule)
     await app.register(vbModule)
+    billingProvider.set(vbBillingProvider)
+    flowPublishHooks.set((log) => ({
+        ...flowPublishHooks.defaults(log),
+        assertCanEnable: (params) => vbLimits(log).assertCanEnable(params),
+    }))
+    await vbRetention(app.log).register()
 
     await pieceSyncService(app.log).setup()
 
