@@ -136,7 +136,7 @@ The fork began as a snapshot, so it shares no git history with upstream. A plain
    - makes `merge/upstream-<date>` from `vb-automations-fork`,
    - applies the upstream diff since `vb/UPSTREAM_BASE` as a 3-way patch, leaving out both paid folders,
    - moves `vb/UPSTREAM_BASE` forward and commits,
-   - runs `check-no-ee.sh` and `check-brand.ts`.
+   - runs `check-no-ee.sh`, `check-brand.ts` and `check-pieces.ts` (a piece whose version changed upstream needs its pin updated in `vb/pieces-allowlist.json`).
 3. If it stops with conflicts, fix only those files. Search for `VB-SEAM:` to find where the fork changes upstream files, and keep our side of each seam. Then do the commit step the script prints.
 4. Run `bun install`, the steps in `.github/workflows/vb-checks.yml`, the API vb suite (`cd packages/server/api && export $(cat .env.tests | xargs) && AP_EDITION=ce npx vitest run test/vb test/unit/vb`) and the end-to-end test (below).
 5. Fast-forward `vb-automations-fork` to the merge branch and push to origin. Never push to the upstream remote. A push to `vb-automations-fork` deploys.
@@ -147,6 +147,7 @@ The fork began as a snapshot, so it shares no git history with upstream. A plain
 - Time: the sync script took 2 seconds (fetch not counted; the first full fetch took about 1 minute). Tests took about 4 minutes. End to end, about 10 minutes.
 - Results on the merge branch: API vb + unit vb 88 passed, engine 71, worker 2, web 18, script tests 11, end-to-end test passed.
 - First try found the unrelated-history problem above. The script now uses the recorded base.
+- CI then failed on the piece allowlist: upstream bumped `piece-google-calendar` to 0.15.2 and the list pinned 0.15.1. The script now runs `check-pieces.ts` and stops with the piece to update.
 - The newest release tag (`0.95.0`, 14 December) sits on a release branch that is older than our base. Track upstream `main` and pass a release tag only when we want to stay on releases.
 
 ## End-to-end test

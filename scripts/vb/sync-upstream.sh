@@ -49,5 +49,9 @@ git commit --quiet --no-verify -m "chore: sync upstream ${base:0:10}..${target:0
 
 bash scripts/vb/check-no-ee.sh
 bun scripts/vb/check-brand.ts
+if ! bun scripts/vb/check-pieces.ts; then
+  echo "Upstream changed a piece version. Update its pin in vb/pieces-allowlist.json on $MERGE_BRANCH."
+  exit 3
+fi
 
 echo "Sync took $(( $(date +%s) - started )) seconds on $MERGE_BRANCH. Next: run the VB tests and the e2e test, then merge $MERGE_BRANCH into $FORK_BRANCH."

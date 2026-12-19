@@ -55,7 +55,7 @@
     {"name": "@activepieces/piece-glide", "version": "0.1.8", "tier": "paid"},
     {"name": "@activepieces/piece-gmail", "version": "0.19.11", "tier": "free"},
     {"name": "@activepieces/piece-google-bigquery", "version": "0.1.10", "tier": "paid"},
-    {"name": "@activepieces/piece-google-calendar", "version": "0.15.1", "tier": "free"},
+    {"name": "@activepieces/piece-google-calendar", "version": "0.15.2", "tier": "free"},
     {"name": "@activepieces/piece-google-contacts", "version": "0.6.6", "tier": "free"},
     {"name": "@activepieces/piece-google-docs", "version": "0.7.8", "tier": "free"},
     {"name": "@activepieces/piece-google-drive", "version": "0.14.8", "tier": "free"},
