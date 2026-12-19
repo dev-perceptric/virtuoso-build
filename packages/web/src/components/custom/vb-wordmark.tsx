@@ -47,12 +47,15 @@ VbBrandName.displayName = 'VbBrandName';
 
 const VbWordmark = ({ className }: { className?: string }) => (
   <div
-    className={cn('flex h-full items-center gap-2.5 text-gray-12', className)}
+    className={cn(
+      'flex h-full items-center gap-[0.35em] text-[1.6rem] text-gray-12',
+      className,
+    )}
     role="img"
     aria-label={t('logo')}
   >
-    <VbMark className="h-[70%] w-auto shrink-0" />
-    <VbBrandName className="text-[1.6rem] leading-none" />
+    <VbMark className="size-[1.2em] shrink-0" />
+    <VbBrandName className="leading-none" />
   </div>
 );
 VbWordmark.displayName = 'VbWordmark';
