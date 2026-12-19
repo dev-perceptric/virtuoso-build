@@ -16,7 +16,7 @@
   --night:#0e0f12;--night-raised:#17181c;--night-deep:#121317;--night-ink:#eef0f3;--night-muted:#9a9ea8;--line-night:#272a31;
   --brand:#1348dc;--brand-hover:#0f3bbb;--brand-text:#1348dc;--brand-tint:#e6ecfd;
   --accent:#d5442c;--accent-night:#ff8a73;--accent-tint:#fde6e0;
-  --logo:#c83c25;
+  --logo:#1348dc;
   --ok:#1f8a4c;
   --head:"IBM Plex Serif",Georgia,"Times New Roman",serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -58,7 +58,7 @@ section{padding:var(--sec) 0}
 .night .eye{color:var(--night-muted)}
 .night .eye::before{background:#5c7cf0;box-shadow:3px 3px 0 #23305a}
 h1,h2{font-family:var(--head);font-weight:300;letter-spacing:-.02em;color:var(--ink)}
-h1 em,h2 em{font-style:italic}
+h1 em,h2 em{font-style:normal}
 h1{font-size:clamp(42px,6vw,80px);line-height:1.02}
 h2{font-size:clamp(34px,4.3vw,58px);line-height:1.06;text-wrap:balance}
 .eye+h1,.eye+h2{margin-top:18px}
@@ -83,6 +83,7 @@ h3{font-size:18px;font-weight:600;line-height:1.35;color:var(--ink)}
 .wordmark b{color:var(--logo);font-weight:700}
 .wordmark svg{flex:none}
 footer .wordmark{color:var(--night-ink)}
+footer .wordmark b{color:#7f9dff}
 
 /* reveal */
 .reveal{animation:up .7s var(--ease) backwards}
