@@ -2,6 +2,7 @@ import { t } from 'i18next';
 import { Menu } from 'lucide-react';
 
 import { Dot } from '@/components/custom/dot';
+import { VbBrandName } from '@/components/custom/vb-wordmark';
 import { ChatSparkIcon } from '@/components/icons/chat-spark';
 import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar-shadcn';
@@ -42,7 +43,11 @@ export function MobileSidebarBar() {
         draggable={false}
       />
       <span className="truncate text-sm font-medium text-gray-12">
-        {branding.websiteName}
+        {branding.websiteName === 'VirtuosoBuild' ? (
+          <VbBrandName />
+        ) : (
+          branding.websiteName
+        )}
       </span>
       {chatOn && !fullPage && (
         <Button

@@ -9,6 +9,7 @@ import {
 import React, { ComponentType, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
+import { VbBrandName } from '@/components/custom/vb-wordmark';
 import {
   ChevronLeftIcon,
   ChevronLeftIconHandle,
@@ -127,9 +128,13 @@ function AppHeader() {
   );
   const brandName = (
     <span className={sidebarStyles.labelFade}>
-      {showSwitcher
-        ? currentPlatform?.name ?? t('platform')
-        : branding.websiteName}
+      {showSwitcher ? (
+        currentPlatform?.name ?? t('platform')
+      ) : branding.websiteName === 'VirtuosoBuild' ? (
+        <VbBrandName />
+      ) : (
+        branding.websiteName
+      )}
     </span>
   );
 
