@@ -159,6 +159,8 @@ Run it against a local stack:
 1. Start the dev issuer (`cd packages/server/api && npx tsx scripts/vb-dev-issuer.ts`), the app, the worker (`AP_PORT=3001` and an `AP_WORKER_TOKEN`) and the web app (`npx vite --port 4200` in `packages/web`). Use the env from "Run it locally" in `docs/vb/STATUS.md`, plus `AP_DEV_PIECES` with `vb-app-data,vb-email`, `AP_VB_WEB_URL=http://localhost:4300`, `AP_VB_INTERNAL_TOKEN=vb-dev-internal-token` and `AP_SSRF_ALLOW_LIST=127.0.0.1,::1` (the app blocks loopback addresses otherwise).
 2. `npx playwright test -c scripts/vb/e2e` (in this container add `VB_E2E_CHROMIUM=/opt/pw-browsers/chromium`).
 
+`scripts/vb/e2e/standalone.e2e.ts` checks the fork on its own. Start the app, worker and web app with `AP_ALLOW_OPEN_SIGN_UP=true` and no `AP_VB_WEB_URL`, then run `VB_E2E_MODE=standalone npx playwright test -c scripts/vb/e2e`. With `VB_E2E_MODE=standalone` the VirtuosoBuild tests are skipped, and without it the standalone tests are skipped.
+
 `VB_E2E_APP_URL`, `VB_E2E_ISSUER_URL` and `VB_E2E_INTERNAL_TOKEN` point it at another stack. The VirtuosoBuild-side test (`e2e/tests/automations.spec.ts` in the VB app) waits for the VB app.
 
 ## Alerts

@@ -1,37 +1,40 @@
 {
-  "name": "Deploy failed to Slack alert",
-  "summary": "Post to Slack when your site fails to publish.",
-  "description": "When a site deploy fails, post the error to a Slack channel so the team can fix it fast.",
+  "name": "New calendar event to Slack",
+  "summary": "Post each new Google Calendar event to Slack.",
+  "description": "When a new event is added to your Google Calendar, post its title and start time to a Slack channel.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
   "categories": [
-    "Sites"
+    "Productivity"
   ],
   "type": "OFFICIAL",
   "flows": [
     {
-      "displayName": "Deploy failed to Slack alert",
+      "displayName": "New calendar event to Slack",
       "schemaVersion": "29",
       "valid": false,
       "trigger": {
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "Deploy failed",
+        "displayName": "New event",
         "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
         "settings": {
-          "pieceName": "@activepieces/piece-vb-site",
-          "pieceVersion": "0.1.0",
-          "triggerName": "deploy_failed",
-          "input": {},
+          "pieceName": "@activepieces/piece-google-calendar",
+          "pieceVersion": "0.15.2",
+          "triggerName": "new_event",
+          "input": {
+            "auth": "{{connections['google-calendar']}}",
+            "exclude_all_day": false
+          },
           "propertySettings": {}
         },
         "nextAction": {
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Alert the team",
+          "displayName": "Post the event to Slack",
           "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
           "settings": {
             "pieceName": "@activepieces/piece-slack",
@@ -39,7 +42,7 @@
             "actionName": "send_channel_message",
             "input": {
               "auth": "{{connections['slack']}}",
-              "text": "Deploy {{trigger['output']['deployId']}} failed: {{trigger['output']['error']}}",
+              "text": "New event: {{trigger['summary']}} at {{trigger['start']['dateTime']}}",
               "sendAsBot": true
             },
             "propertySettings": {},

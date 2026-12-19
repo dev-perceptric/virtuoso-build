@@ -1,0 +1,61 @@
+{
+  "name": "New blog post to Discord",
+  "summary": "Share each new RSS item in a Discord channel.",
+  "description": "When your blog or any RSS feed has a new item, post its title and link to a Discord channel through a webhook.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New blog post to Discord",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New RSS item",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-rss",
+          "pieceVersion": "0.8.3",
+          "triggerName": "new-item",
+          "input": {
+            "rss_feed_url": "https://example.com/feed.xml"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post to Discord",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-discord",
+            "pieceVersion": "0.9.5",
+            "actionName": "send_message_webhook",
+            "input": {
+              "webhook_url": "https://discord.com/api/webhooks/your-webhook",
+              "content": "{{trigger['title']}}\n{{trigger['link']}}",
+              "tts": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,46 +1,53 @@
 {
-  "name": "Order paid: thank-you email and sheet row",
-  "summary": "Thank the customer and log the order in Google Sheets.",
-  "description": "When an order is paid, email the customer a thank-you note and add a row to a Google Sheet.",
+  "name": "Weekly report from an API to Slack",
+  "summary": "Every Monday, fetch numbers from a URL and post them to Slack.",
+  "description": "Every Monday morning, call an HTTP endpoint that returns your numbers and post the result to a Slack channel.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
   "categories": [
-    "Commerce"
+    "Reports"
   ],
   "type": "OFFICIAL",
   "flows": [
     {
-      "displayName": "Order paid: thank-you email and sheet row",
+      "displayName": "Weekly report from an API to Slack",
       "schemaVersion": "29",
       "valid": false,
       "trigger": {
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "Order paid",
+        "displayName": "Every Monday",
         "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
         "settings": {
-          "pieceName": "@activepieces/piece-vb-commerce",
-          "pieceVersion": "0.1.0",
-          "triggerName": "order_paid",
-          "input": {},
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_week",
+          "input": {
+            "day_of_the_week": 1,
+            "hour_of_the_day": 9,
+            "timezone": "UTC"
+          },
           "propertySettings": {}
         },
         "nextAction": {
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Thank the customer",
+          "displayName": "Fetch the numbers",
           "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
           "settings": {
-            "pieceName": "@activepieces/piece-vb-email",
-            "pieceVersion": "0.1.0",
-            "actionName": "send_email",
+            "pieceName": "@activepieces/piece-http",
+            "pieceVersion": "0.13.8",
+            "actionName": "send_request",
             "input": {
-              "to": "{{trigger['output']['customer']['email']}}",
-              "subject": "Thanks for your order #{{trigger['output']['number']}}",
-              "html": "<p>Hi {{trigger['output']['customer']['name']}}, thanks for your order #{{trigger['output']['number']}}.</p>"
+              "method": "GET",
+              "url": "https://example.com/api/stats",
+              "headers": {},
+              "queryParams": {},
+              "authType": "NONE",
+              "failureMode": "continue_none"
             },
             "propertySettings": {},
             "errorHandlingOptions": {
@@ -56,16 +63,16 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Add a row to the sheet",
+            "displayName": "Post the report",
             "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
             "settings": {
-              "pieceName": "@activepieces/piece-google-sheets",
-              "pieceVersion": "0.21.9",
-              "actionName": "insert_row",
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
               "input": {
-                "auth": "{{connections['google-sheets']}}",
-                "first_row_headers": true,
-                "as_string": true
+                "auth": "{{connections['slack']}}",
+                "text": "Weekly numbers:\n{{step_1['body']}}",
+                "sendAsBot": true
               },
               "propertySettings": {},
               "errorHandlingOptions": {

@@ -49,6 +49,12 @@ export const vbOfficialTemplates = {
             })
             return slug
         }))
+        await templateRepo().createQueryBuilder()
+            .delete()
+            .where('id LIKE :prefix', { prefix: `${ID_PREFIX}%` })
+            .andWhere('type = :type', { type: TemplateType.OFFICIAL })
+            .andWhere('id NOT IN (:...kept)', { kept: saved.length > 0 ? saved.map((slug) => vbOfficialTemplates.idFor(slug)) : [''] })
+            .execute()
         log.info({ vb: { officialTemplates: saved.length } }, '[vbOfficialTemplates] official templates ready')
         return saved.length
     },

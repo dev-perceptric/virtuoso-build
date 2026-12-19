@@ -4,7 +4,9 @@ import path from 'path'
 import { FlowActionType, flowStructureUtil, FlowTriggerType, Step, TemplateType } from '@activepieces/shared'
 import { FastifyInstance } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
+import { databaseConnection } from '../../src/app/database/database-connection'
 import { templateValidator } from '../../src/app/template/template-validator'
+import { TemplateEntity } from '../../src/app/template/template.entity'
 import { vbPieceAllowlist } from '../../src/app/vb/pieces/allowlist'
 import { vbOfficialTemplates } from '../../src/app/vb/templates/official-templates'
 import { setupTestEnvironment } from '../helpers/test-setup'
@@ -49,10 +51,20 @@ describe('VirtuosoBuild official templates', () => {
         expect(res.json<{ data: unknown[] }>().data).toHaveLength(templates.length)
     })
 
+    it('seeding removes official templates that are no longer shipped', async () => {
+        const repo = databaseConnection().getRepository(TemplateEntity)
+        const kept = await repo.findOneByOrFail({ id: vbOfficialTemplates.idFor(templates[0].slug) })
+        const staleId = vbOfficialTemplates.idFor('99-retired-template')
+        await repo.save({ ...kept, id: staleId, name: 'Retired template' })
+        await vbOfficialTemplates.seed(app.log)
+        expect(await repo.findOneBy({ id: staleId })).toBeNull()
+        expect(await repo.countBy({ type: TemplateType.OFFICIAL })).toBe(templates.length)
+    })
+
     it('serves the categories of the templates', async () => {
         const res = await app.inject({ method: 'GET', url: '/api/v1/templates/categories' })
         expect(res.statusCode).toBe(StatusCodes.OK)
-        expect(res.json<{ value: string[] }>().value).toEqual(expect.arrayContaining(['Sales', 'Commerce', 'AI']))
+        expect(res.json<{ value: string[] }>().value).toEqual(expect.arrayContaining(['Sales', 'Commerce', 'Developers']))
     })
 })
 

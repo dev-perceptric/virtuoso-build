@@ -25,7 +25,7 @@ export const vbEmailBrand = {
 
 const EMAIL_DIR = path.resolve(__dirname, '../../../assets/emails')
 const TRAILING_SLASHES = /\/+$/
-const VB_PRODUCT_NAME = 'VirtuosoBuild Automations'
+const VB_PRODUCT_NAME = 'VirtuosoBuild'
 const VB_PRIMARY_COLOR = '#111315'
 const VB_PRIMARY_COLOR_LIGHT = '#f4f5f5'
 const VB_SUPPORT_URL = 'https://virtuosobuild.com/contact'

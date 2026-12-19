@@ -256,9 +256,22 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 | Legal sign-off on name and brand | Needs counsel. The licenses page shows the Activepieces MIT notice. |
 | Private beta, general availability | Waits for the items above. |
 
+## Standalone product (2026-12-19)
+
+The fork is now the whole VirtuosoBuild product. It runs on its own, with no separate VirtuosoBuild app. The plans for that app (P0 to P9) are dropped.
+
+- Sign-up and sign-in are Activepieces' own pages. `AP_ALLOW_OPEN_SIGN_UP=true` lets anyone sign up. Each user gets a private "Personal Project".
+- When `AP_VB_WEB_URL` is empty, the pieces that need the VirtuosoBuild app (`@activepieces/piece-vb-*`) are hidden and cannot run. Without it there are no plan limits, so every allowlisted piece is open.
+- The product name is "VirtuosoBuild" everywhere (was "VirtuosoBuild Automations").
+- The 10 official templates now use common pieces: Typeform, Gmail, Google Sheets, Stripe, Google Calendar, schedule, HTTP, RSS, Discord, approval, webhook and Slack. Seeding removes official templates that are no longer shipped.
+- The OVH deploy settings drop `AP_VB_WEB_URL` and `AP_VB_JWKS_URL` and turn on open sign-up.
+- The VirtuosoBuild sign-in code stays in the fork. Setting `AP_VB_WEB_URL` turns it back on.
+- New end-to-end test `scripts/vb/e2e/standalone.e2e.ts`: sign-up gives a private project, VB-only pieces are hidden, and a published webhook flow answers its caller. 3/3 pass locally.
+
 ## Not done yet
 
-- The sign-in page background still shows a sample chat screen with "Acme Inc".
+- Plans and billing for the standalone product. Activepieces' billing is paid-license code, so this needs our own.
+- Email (SMTP) for password reset and invitations is not set up on OVH.
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
 - P10 Task 4, Task 8 and Task 11 are still open: VB app token routes, the real internal API and VB events. The VirtuosoBuild sides of Tasks 13 and 14 wait for the VirtuosoBuild app.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.

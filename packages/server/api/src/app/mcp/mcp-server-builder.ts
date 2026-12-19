@@ -54,8 +54,8 @@ export async function buildMcpServer({ mcp, userId, platformId, platformDisabled
     const projectId = mcp.projectId
 
     const server = new McpServer({
-        name: 'VirtuosoBuild Automations',
-        title: 'VirtuosoBuild Automations',
+        name: 'VirtuosoBuild',
+        title: 'VirtuosoBuild',
         version: '1.0.0',
         websiteUrl: 'https://virtuosobuild.com',
         description: 'Automation and workflow MCP server by VirtuosoBuild',

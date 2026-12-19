@@ -31,7 +31,7 @@ export const vbPieceAllowlist = {
     },
     isUsable({ pieceName, planTier }: { pieceName: string, planTier: PieceTier | null }): boolean {
         const tier = vbPieceAllowlist.tierOf(pieceName)
-        if (isNil(tier)) {
+        if (isNil(tier) || (pieceName.startsWith(VB_ONLY_PIECE_PREFIX) && !vbAppConnected())) {
             return false
         }
         return isNil(planTier) || planTier === 'paid' || tier === 'free'
@@ -67,6 +67,11 @@ export const vbPieceAllowlist = {
     },
 }
 
+function vbAppConnected(): boolean {
+    const url = system.get(AppSystemProp.VB_WEB_URL)
+    return !isNil(url) && url.length > 0
+}
+
 function piecesIn(flowVersion: FlowVersion): string[] {
     const names = flowStructureUtil.getAllSteps(flowVersion.trigger).flatMap((step) => {
         if (step.type === FlowActionType.PIECE || step.type === FlowTriggerType.PIECE) {
@@ -93,6 +98,8 @@ function ancestorsOf(start: string): string[] {
     }
     return [start, ...ancestorsOf(parent)]
 }
+
+const VB_ONLY_PIECE_PREFIX = '@activepieces/piece-vb-'
 
 const ALLOWLIST_RELATIVE_PATH = path.join('vb', 'pieces-allowlist.json')
 

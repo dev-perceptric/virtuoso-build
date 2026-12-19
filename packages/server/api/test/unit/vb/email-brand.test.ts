@@ -11,7 +11,7 @@ describe('VirtuosoBuild email brand', () => {
     it('uses an absolute PNG logo from the public URL', () => {
         const vars = vbEmailBrand.vars({ publicUrl: 'https://automations.virtuosobuild.com/' })
         expect(vars.fullLogoUrl).toBe('https://automations.virtuosobuild.com/vb/full-logo.png')
-        expect(vars.platformName).toBe('VirtuosoBuild Automations')
+        expect(vars.platformName).toBe('VirtuosoBuild')
     })
 
     it.each(TEMPLATES)('renders %s with the VirtuosoBuild brand', async (template) => {

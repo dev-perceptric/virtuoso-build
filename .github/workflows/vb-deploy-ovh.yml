@@ -1,4 +1,4 @@
-# Build the VirtuosoBuild Automations image, push it to GHCR, then start it on the shared OVH server.
+# Build the VirtuosoBuild image, push it to GHCR, then start it on the shared OVH server.
 # Same server and pattern as RiseLocale: deploys on every push to vb-automations-fork.
 # Secret: OVH_SSH_KEY (private key whose public half is in ubuntu's authorized_keys).
 # The deploy is skipped until OVH_SSH_KEY is set and automations.virtuosobuild.com points at the server.

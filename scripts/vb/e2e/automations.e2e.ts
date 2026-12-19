@@ -1,5 +1,7 @@
 import { expect, Page, test } from '@playwright/test'
 
+test.skip(process.env.VB_E2E_MODE === 'standalone', 'needs the VirtuosoBuild stand-ins; unset VB_E2E_MODE')
+
 const cleanups: (() => Promise<void>)[] = []
 
 test.afterEach(async () => {

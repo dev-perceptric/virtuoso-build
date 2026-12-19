@@ -1,0 +1,61 @@
+{
+  "name": "Webhook alert to Slack",
+  "summary": "Post to Slack whenever a service calls your webhook.",
+  "description": "Give any service this webhook URL. Each time it is called, the request body is posted to a Slack channel.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Developers"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Webhook alert to Slack",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Catch webhook",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-webhook",
+          "pieceVersion": "0.3.1",
+          "triggerName": "catch_webhook",
+          "input": {
+            "authType": "none"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Alert the team",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "Webhook received:\n{{trigger['body']}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

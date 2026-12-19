@@ -685,12 +685,13 @@ export const mcpClientCatalog = {
     })),
 };
 
-const LISTED_BRAND_NAME = 'VirtuosoBuild Automations';
+const LISTED_BRAND_NAME = 'VirtuosoBuild';
 const CLAUDE_DIRECTORY_URL =
   'https://docs.virtuosobuild.com/automations/mcp/claude';
 const CURSOR_DIRECTORY_URL =
   'https://docs.virtuosobuild.com/automations/mcp/cursor';
-const CHATGPT_APP_URL = 'https://docs.virtuosobuild.com/automations/mcp/chatgpt';
+const CHATGPT_APP_URL =
+  'https://docs.virtuosobuild.com/automations/mcp/chatgpt';
 const CHATGPT_PLUGINS_URL = 'https://chatgpt.com/plugins';
 export type ClientGroupKey = 'terminal' | 'editors' | 'chat' | 'other';
 

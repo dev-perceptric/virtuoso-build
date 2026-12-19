@@ -18,6 +18,7 @@ const FREE_PIECE = '@activepieces/piece-gmail'
 const PAID_PIECE = '@activepieces/piece-hubspot'
 const UNLISTED_PIECE = '@activepieces/piece-openai'
 const WEBHOOK_PIECE = '@activepieces/piece-webhook'
+const VB_ONLY_PIECE = '@activepieces/piece-vb-app-data'
 
 let app: FastifyInstance
 let vbServer: Server
@@ -68,6 +69,15 @@ describe('VirtuosoBuild piece allowlist', () => {
         expect(vbPieceAllowlist.tierOf(FREE_PIECE)).toBe('free')
         expect(vbPieceAllowlist.tierOf(PAID_PIECE)).toBe('paid')
         expect(vbPieceAllowlist.tierOf(UNLISTED_PIECE)).toBeNull()
+    })
+
+    it('hides the pieces that need the VirtuosoBuild app when it is not connected', () => {
+        const connectedUrl = process.env.AP_VB_WEB_URL
+        expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(true)
+        process.env.AP_VB_WEB_URL = ''
+        expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(false)
+        expect(vbPieceAllowlist.isUsable({ pieceName: FREE_PIECE, planTier: null })).toBe(true)
+        process.env.AP_VB_WEB_URL = connectedUrl
     })
 
     it('shows a Free workspace only free pieces, even when hidden pieces are asked for', async () => {

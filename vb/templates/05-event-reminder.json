@@ -1,30 +1,33 @@
 {
-  "name": "Booking reminder 24 hours before",
-  "summary": "Email a reminder one day before each booking.",
-  "description": "When a customer books, wait until 24 hours before the start time, then send them a reminder email.",
+  "name": "Event reminder 24 hours before",
+  "summary": "Email a reminder one day before each new event.",
+  "description": "When a new event is added to your Google Calendar, wait until 24 hours before it starts, then send a reminder email.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
   "categories": [
-    "Bookings"
+    "Productivity"
   ],
   "type": "OFFICIAL",
   "flows": [
     {
-      "displayName": "Booking reminder 24 hours before",
+      "displayName": "Event reminder 24 hours before",
       "schemaVersion": "29",
       "valid": false,
       "trigger": {
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "New booking",
+        "displayName": "New event",
         "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
         "settings": {
-          "pieceName": "@activepieces/piece-vb-commerce",
-          "pieceVersion": "0.1.0",
-          "triggerName": "booking_created",
-          "input": {},
+          "pieceName": "@activepieces/piece-google-calendar",
+          "pieceVersion": "0.15.2",
+          "triggerName": "new_event",
+          "input": {
+            "auth": "{{connections['google-calendar']}}",
+            "exclude_all_day": true
+          },
           "propertySettings": {}
         },
         "nextAction": {
@@ -38,7 +41,7 @@
             "pieceVersion": "0.4.7",
             "actionName": "delay_until",
             "input": {
-              "delayUntilTimestamp": "{{new Date(new Date(trigger['output']['startsAt']).getTime() - 86400000).toISOString()}}"
+              "delayUntilTimestamp": "{{new Date(new Date(trigger['start']['dateTime']).getTime() - 86400000).toISOString()}}"
             },
             "propertySettings": {},
             "errorHandlingOptions": {
@@ -57,13 +60,18 @@
             "displayName": "Send the reminder",
             "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
             "settings": {
-              "pieceName": "@activepieces/piece-vb-email",
-              "pieceVersion": "0.1.0",
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
               "actionName": "send_email",
               "input": {
-                "to": "{{trigger['output']['customer']['email']}}",
-                "subject": "Reminder: {{trigger['output']['service']}} tomorrow",
-                "html": "<p>Hi {{trigger['output']['customer']['name']}}, this is a reminder that your {{trigger['output']['service']}} starts at {{trigger['output']['startsAt']}}.</p>"
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "Reminder: {{trigger['summary']}} tomorrow",
+                "body_type": "html",
+                "body": "<p>This is a reminder that {{trigger['summary']}} starts at {{trigger['start']['dateTime']}}.</p>",
+                "draft": false
               },
               "propertySettings": {},
               "errorHandlingOptions": {

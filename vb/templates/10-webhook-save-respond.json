@@ -1,7 +1,7 @@
 {
-  "name": "Webhook to saved record",
-  "summary": "Save incoming webhook data as a record and reply.",
-  "description": "Catch a webhook, save its body as a record in your app data, and answer the caller with the new record id.",
+  "name": "Webhook to Google Sheets row",
+  "summary": "Save incoming webhook data as a sheet row and reply.",
+  "description": "Catch a webhook, add its body as a row in a Google Sheet, and answer the caller with a short JSON reply.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
@@ -11,7 +11,7 @@
   "type": "OFFICIAL",
   "flows": [
     {
-      "displayName": "Webhook to saved record",
+      "displayName": "Webhook to Google Sheets row",
       "schemaVersion": "29",
       "valid": false,
       "trigger": {
@@ -33,14 +33,17 @@
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Save the record",
+          "displayName": "Add a row",
           "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
           "settings": {
-            "pieceName": "@activepieces/piece-vb-app-data",
-            "pieceVersion": "0.1.0",
-            "actionName": "create_record",
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
             "input": {
-              "data": "{{trigger['body']}}"
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": false,
+              "as_string": true
             },
             "propertySettings": {},
             "errorHandlingOptions": {
@@ -68,7 +71,7 @@
                   "status": 200,
                   "headers": {},
                   "body": {
-                    "id": "{{step_1['output']['id']}}"
+                    "saved": true
                   }
                 },
                 "respond": "stop"

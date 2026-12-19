@@ -1,0 +1,172 @@
+{
+  "name": "Form reply with approval",
+  "summary": "Approve a reply before it goes out to the person who wrote in.",
+  "description": "When a Typeform is submitted, you get an email with approve and reject links. The reply is sent only after you approve.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Form reply with approval",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Form submitted",
+        "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-typeform",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['typeform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create approval links",
+          "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-approval",
+            "pieceVersion": "0.2.6",
+            "actionName": "create_approval_links",
+            "input": {},
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Ask for approval",
+            "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "Approve the reply to a new form",
+                "body_type": "html",
+                "body": "<pre>{{trigger['form_response']['answers']}}</pre><p><a href=\"{{step_1['approvalLink']}}\">Approve</a> · <a href=\"{{step_1['disapprovalLink']}}\">Reject</a></p>",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Wait for approval",
+              "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-approval",
+                "pieceVersion": "0.2.6",
+                "actionName": "wait_for_approval",
+                "input": {},
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If approved",
+                "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Approved",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_3['approved']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Send the reply",
+                    "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-gmail",
+                      "pieceVersion": "0.19.11",
+                      "actionName": "send_email",
+                      "input": {
+                        "auth": "{{connections['gmail']}}",
+                        "receiver": [
+                          "{{trigger['form_response']['hidden']['email']}}"
+                        ],
+                        "subject": "Re: your message",
+                        "body_type": "html",
+                        "body": "<p>Thanks for writing to us. We will follow up soon.</p>",
+                        "draft": false
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

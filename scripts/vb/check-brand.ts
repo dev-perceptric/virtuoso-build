@@ -64,7 +64,7 @@ if (require.main === module) {
     const leaks = findBrandLeaks()
     leaks.forEach((leak) => console.error(`${leak.file}:${leak.line}: ${leak.text}`))
     if (leaks.length > 0) {
-        console.error(`Found ${leaks.length} user-facing "Activepieces" strings. Use "VirtuosoBuild Automations" instead.`)
+        console.error(`Found ${leaks.length} user-facing "Activepieces" strings. Use "VirtuosoBuild" instead.`)
         process.exit(1)
     }
     console.log('No user-facing Activepieces strings found')

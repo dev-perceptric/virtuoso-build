@@ -92,7 +92,7 @@ async function fetchFirst<T>(candidates: string[]): Promise<T | null> {
 
 async function registerClient({ registrationEndpoint, redirectUrl, scope, tokenEndpointAuthMethod }: RegisterClientParams): Promise<ClientRegistrationResponse> {
     const { data: response, error } = await tryCatch(() => safeHttp.axios.post<ClientRegistrationResponse>(registrationEndpoint, {
-        client_name: 'VirtuosoBuild Automations',
+        client_name: 'VirtuosoBuild',
         redirect_uris: [redirectUrl],
         grant_types: ['authorization_code', 'refresh_token'],
         response_types: ['code'],

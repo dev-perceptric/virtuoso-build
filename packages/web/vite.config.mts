@@ -10,7 +10,7 @@ export default defineConfig(({ command, mode }) => {
   const isDev = command === 'serve' || mode === 'development';
   const emitSourcemap = process.env.AP_BUILD_SOURCEMAP === 'true';
 
-  const AP_TITLE = 'VirtuosoBuild Automations';
+  const AP_TITLE = 'VirtuosoBuild';
   const AP_FAVICON = '/favicon.ico';
 
   return {

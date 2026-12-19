@@ -1,7 +1,7 @@
 {
-  "name": "New lead to Slack and email",
-  "summary": "Post each new lead to Slack and email the owner.",
-  "description": "When someone fills in your lead form, post the lead to a Slack channel and send the owner an email with the details.",
+  "name": "New Typeform lead to Slack and Gmail",
+  "summary": "Post each new form lead to Slack and email yourself.",
+  "description": "When someone fills in your Typeform, post the answers to a Slack channel and send yourself an email with the details.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
@@ -11,20 +11,22 @@
   "type": "OFFICIAL",
   "flows": [
     {
-      "displayName": "New lead to Slack and email",
+      "displayName": "New Typeform lead to Slack and Gmail",
       "schemaVersion": "29",
       "valid": false,
       "trigger": {
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "New lead",
+        "displayName": "New Typeform submission",
         "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
         "settings": {
-          "pieceName": "@activepieces/piece-vb-forms",
-          "pieceVersion": "0.1.0",
-          "triggerName": "form_submitted",
-          "input": {},
+          "pieceName": "@activepieces/piece-typeform",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['typeform']}}"
+          },
           "propertySettings": {}
         },
         "nextAction": {
@@ -39,7 +41,7 @@
             "actionName": "send_channel_message",
             "input": {
               "auth": "{{connections['slack']}}",
-              "text": "New lead: {{trigger['output']['fields']['name']}} ({{trigger['output']['fields']['email']}})\n{{trigger['output']['fields']['message']}}",
+              "text": "New lead from your form:\n{{trigger['form_response']['answers']}}",
               "sendAsBot": true
             },
             "propertySettings": {},
@@ -56,16 +58,21 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Email the owner",
+            "displayName": "Email yourself",
             "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
             "settings": {
-              "pieceName": "@activepieces/piece-vb-email",
-              "pieceVersion": "0.1.0",
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
               "actionName": "send_email",
               "input": {
-                "to": "owner@example.com",
-                "subject": "New lead: {{trigger['output']['fields']['name']}}",
-                "html": "<p><strong>{{trigger['output']['fields']['name']}}</strong> ({{trigger['output']['fields']['email']}}) wrote:</p><p>{{trigger['output']['fields']['message']}}</p>"
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "New lead from your form",
+                "body_type": "html",
+                "body": "<p>A new lead filled in your form:</p><pre>{{trigger['form_response']['answers']}}</pre>",
+                "draft": false
               },
               "propertySettings": {},
               "errorHandlingOptions": {

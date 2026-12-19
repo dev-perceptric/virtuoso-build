@@ -135,7 +135,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
                 },
             },
             info: {
-                title: 'VirtuosoBuild Automations API',
+                title: 'VirtuosoBuild API',
                 version: '0.0.0',
             },
             externalDocs: {
@@ -378,7 +378,7 @@ export async function appPostBoot(app: FastifyInstance): Promise<void> {
     \\_/  |_|_|   \\__|\\__,_|\\___/|___/\\___/|____/ \\__,_|_|_|\\__,_|
                                                         Automations
 
-VirtuosoBuild Automations started on ${await domainHelper.getPublicApiUrl({ path: '' })}, as set by AP_FRONTEND_URL.`)
+VirtuosoBuild started on ${await domainHelper.getPublicApiUrl({ path: '' })}, as set by AP_FRONTEND_URL.`)
 
     const environment = system.get(AppSystemProp.ENVIRONMENT)
     const pieces = process.env.AP_DEV_PIECES

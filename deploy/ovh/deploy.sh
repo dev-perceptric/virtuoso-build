@@ -38,7 +38,7 @@ docker logout ghcr.io >/dev/null 2>&1 || true
 
 for i in $(seq 1 60); do
 	if "${COMPOSE[@]}" exec -T app curl -fsS http://127.0.0.1/api/v1/health >/dev/null 2>&1; then
-		echo "VirtuosoBuild Automations is up"; break
+		echo "VirtuosoBuild is up"; break
 	fi
 	[ "$i" = 60 ] && { "${COMPOSE[@]}" ps; "${COMPOSE[@]}" logs --tail 80 app; exit 1; }
 	sleep 5
