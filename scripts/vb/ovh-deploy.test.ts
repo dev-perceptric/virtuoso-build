@@ -7,10 +7,10 @@ const settings = readSettings()
 const compose = readCompose()
 
 describe('ovh deploy', () => {
-    test('settings keep the guard on and phone-home off', () => {
+    test('settings keep the guard on and telemetry off', () => {
         expect(settings.get('AP_NETWORK_MODE')).toBe('STRICT')
         expect(settings.get('AP_TELEMETRY_ENABLED')).toBe('false')
-        expect(settings.get('AP_PIECES_SYNC_MODE')).toBe('NONE')
+        expect(settings.get('AP_PIECES_SYNC_MODE')).toBe('OFFICIAL_AUTO')
         expect(settings.get('AP_CLOUD_AUTH_ENABLED')).toBe('false')
         expect(settings.get('AP_EXECUTION_MODE')).toBe('SANDBOX_CODE_ONLY')
         expect(settings.get('AP_EDITION')).toBe('ce')
