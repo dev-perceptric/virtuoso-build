@@ -4,7 +4,7 @@
 
 **Goal:** Give every VirtuosoBuild workspace a full automation product (flows, agents, runs, connections, tables, templates and about 750 integrations) by forking the MIT-licensed parts of Activepieces. VirtuosoBuild adds what the free code leaves out: multi-tenancy, sign-in through VirtuosoBuild's Better Auth, plan limits and credits, VirtuosoBuild triggers and actions, agents, and our own brand.
 
-**Architecture:** A new repo, `dev-perceptric/vb-automations`, holds a fork of Activepieces with the paid-license folders removed. It runs as its own Render service group on `automations.virtuosobuild.com` (app, workers, Key Value, Postgres database). We keep upstream files untouched except at a short list of "seam" files, and put all VirtuosoBuild code in new folders (`packages/server/api/src/app/vb/`, `packages/web/src/vb/`, `packages/pieces/custom/vb-*`). People sign in only on VirtuosoBuild (Better Auth). One VirtuosoBuild workspace = one Activepieces project, under one Activepieces platform. VirtuosoBuild gives the fork a short-lived signed token for the active workspace; the fork checks it in `authenticateOrThrow` against VirtuosoBuild's public key and uses our own permission checks. Plan limits and credits stay in `@vb/billing`; the fork asks VirtuosoBuild through a small internal API and reports runs through Activepieces' MIT `billingProvider` hooks. VirtuosoBuild events (records, orders, bookings, forms, deploys) reach flows through custom pieces with webhook triggers. AI steps and agents run on VirtuosoBuild's Claude setup so credits and margins stay in one place.
+**Architecture:** A new repo, `dev-perceptric/vb-automations`, holds a fork of Activepieces with the paid-license folders removed. It runs on our shared OVH server as its own Docker Compose stack on `automations.virtuosobuild.com` (app, workers, Redis, Postgres), set up the same way as RiseLocale. We keep upstream files untouched except at a short list of "seam" files, and put all VirtuosoBuild code in new folders (`packages/server/api/src/app/vb/`, `packages/web/src/vb/`, `packages/pieces/custom/vb-*`). People sign in only on VirtuosoBuild (Better Auth). One VirtuosoBuild workspace = one Activepieces project, under one Activepieces platform. VirtuosoBuild gives the fork a short-lived signed token for the active workspace; the fork checks it in `authenticateOrThrow` against VirtuosoBuild's public key and uses our own permission checks. Plan limits and credits stay in `@vb/billing`; the fork asks VirtuosoBuild through a small internal API and reports runs through Activepieces' MIT `billingProvider` hooks. VirtuosoBuild events (records, orders, bookings, forms, deploys) reach flows through custom pieces with webhook triggers. AI steps and agents run on VirtuosoBuild's Claude setup so credits and margins stay in one place.
 
 **Tech Stack:**
 - Fork: bun + Turborepo, Fastify 5, TypeORM on Postgres, BullMQ + Redis, React 19 + Vite, `jose`, Activepieces `pieces-framework`.
@@ -58,7 +58,7 @@
 | `packages/web/src/vb/*` | token store, workspace switcher, agents pages, brand |
 | `packages/pieces/custom/vb-{app-data,commerce,forms,site,email,social,ai}` | VirtuosoBuild pieces |
 | `vb/pieces-allowlist.json` | pinned community pieces we ship, with the lowest plan for each |
-| `render.yaml` | Render blueprint for the fork |
+| `deploy/ovh/` | Docker Compose stack, settings and deploy script for the OVH server |
 
 **Seam files (upstream files we change)**
 
@@ -127,10 +127,10 @@ Expected: about 171 import lines in about 43 server files, plus 5 web files that
 
 - [ ] **Step 4: Build and run locally.** Build `api`, `worker`, `engine` and `web` with `bun run build`. Start Postgres and Redis. Set `AP_EDITION=ce`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`. Build the flow "Every 5 minutes → HTTP GET" against a local echo server and see a successful run.
 
-- [ ] **Step 5: Run it on Render.** Deploy app + 1 worker (1 CPU, 2 GB) + Key Value + Postgres. Confirm `SANDBOX_CODE_ONLY` works there (a code step `return 1 + 1` runs). Record worker memory under 2 concurrent runs.
+- [ ] **Step 5: Run it on the OVH server.** Deploy app + 1 worker (1 CPU, 2 GB) + Redis + Postgres. Confirm `SANDBOX_CODE_ONLY` works there (a code step `return 1 + 1` runs). Record worker memory under 2 concurrent runs.
 
 - [ ] **Step 6: Decide.** Write the go/no-go in `docs/vb/spike-report.md`:
-  - **Go** when everything builds with the paid folders gone, the flow runs on Render, and the remaining stub work looks like 7 engineer-weeks or less.
+  - **Go** when everything builds with the paid folders gone, the flow runs on the OVH server, and the remaining stub work looks like 7 engineer-weeks or less.
   - **No-go** otherwise. Fall back to "our own engine plus Activepieces pieces through an adapter" (research report, option B) and rewrite this plan before going further.
 
 - [ ] **Step 7: Commit**
@@ -197,7 +197,7 @@ What to do:
 - Make one baseline migration from the MIT entities only: boot a fresh Postgres with only MIT entities registered, print the schema with TypeORM, and save it as migration `VbBaseline1797000000000`. Later upstream migrations that touch tables we do not have are skipped by `skip-if-missing.ts`, and each skip is written in the merge notes.
 - Add our own table `vb_project_member` (`id`, `projectId`, `userId`, `role` `'admin' | 'editor'`, `created`, unique (`projectId`, `userId`)). It records who has used each project, from the tokens.
 - In `app.ts`: register `vbAuthModule`, `vbBillingModule`, `vbInternalModule`, `vbAgentsModule`; remove the paid modules; replace the boot banner.
-- Defaults in `.env.example` and `render.yaml`: `AP_EDITION=ce`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `AP_WORKER_CONCURRENCY=2`, `AP_EXECUTION_DATA_RETENTION_DAYS=90` (plan retention is enforced per project in Task 9).
+- Defaults in `.env.example` and `deploy/ovh/settings.env`: `AP_EDITION=ce`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `AP_WORKER_CONCURRENCY=2`, `AP_EXECUTION_DATA_RETENTION_DAYS=90` (plan retention is enforced per project in Task 9).
 
 - [ ] **Step 1: Write the failing test.** From an empty database, run migrations and boot the API. Expected: `/v1/flags` answers 200, and none of the paid table names listed in the spike report exist.
 - [ ] **Step 2: Run it.** Expected: FAIL.
@@ -731,17 +731,17 @@ git commit -m "feat(vb): brand, licenses page, templates and dashboard entry"
 **Repo:** fork and VirtuosoBuild.
 
 **Files:**
-- Fork: `render.yaml`, `docs/vb/runbook.md`, Sentry setup in api and worker
+- Fork: `deploy/ovh/` (Compose stack, settings, deploy script), `.github/workflows/vb-deploy-ovh.yml`, `docs/vb/runbook.md`, Sentry setup in api and worker
 - VirtuosoBuild: `render.yaml` (env), spec section 20 env table
 
-**Render blueprint (start size, about $95–150 a month):**
+**OVH stack (shared OVH server, behind its Traefik, like RiseLocale):**
 
-| Service | Plan | Notes |
+| Service | Size | Notes |
 |---|---|---|
-| `vb-automations-app` (web) | 1 CPU / 2 GB | `AP_CONTAINER_TYPE=APP`, domain `automations.virtuosobuild.com` |
-| `vb-automations-worker` (background worker) × 2 | 1 CPU / 2 GB | `AP_CONTAINER_TYPE=WORKER`, `AP_WORKER_CONCURRENCY=2` |
-| Key Value | 1 GB | BullMQ and caches |
-| Postgres | 1 CPU / 4 GB, or a separate database on VirtuosoBuild's instance | daily backups, 7-day point-in-time restore |
+| `app` | 1 CPU / 2 GB cap | `AP_CONTAINER_TYPE=APP`, domain `automations.virtuosobuild.com` |
+| `worker` × 2 | 1 CPU / 2 GB cap each | `AP_CONTAINER_TYPE=WORKER`, `AP_WORKER_CONCURRENCY=2` |
+| Redis | 1 GB | BullMQ and caches, `noeviction` |
+| Postgres 16 | own container | daily `pg_dump`, kept 7 days |
 
 Environment (fork): `AP_ENCRYPTION_KEY`, `AP_JWT_SECRET`, `AP_FRONTEND_URL`, `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`, `VB_WEB_URL`, `VB_JWKS_URL`, `VB_PLATFORM_ID`, `VB_INTERNAL_URL`, `VB_INTERNAL_TOKEN`, `VB_AGENT_URL`, OAuth client IDs and secrets per allowlisted piece, `SENTRY_DSN`.
 
@@ -751,16 +751,16 @@ Security work:
 - Outbound network: confirm what the fork's network setting blocks (private, loopback, link-local and metadata addresses). If it does not cover all of them, add an MIT guard around the HTTP piece and the engine's fetch in `vb/` (DNS check before connect, recheck on redirect).
 - Secrets audit: grep run logs, socket events and API answers in staging for a known test secret.
 - Load test: 50 workspaces × 5 concurrent webhook-triggered runs for 10 minutes. Record p95 start delay and worker memory.
-- Alerts: Sentry for api and worker; a Render alert on queue depth over 500 for 10 minutes; VirtuosoBuild's spend alarm counts `automation.ai` and `agent.run.*` costs.
+- Alerts: Sentry for api and worker; a server check on queue depth over 500 for 10 minutes; VirtuosoBuild's spend alarm counts `automation.ai` and `agent.run.*` costs.
 - Runbook: deploy, roll back, rotate `VB_INTERNAL_TOKEN`, rotate `AP_ENCRYPTION_KEY` (re-encrypt job), upstream merge steps.
 
-- [ ] **Step 1:** Deploy staging from the blueprint. Run the isolation suite and the load test against it.
+- [ ] **Step 1:** Deploy to the OVH server. Run the isolation suite and the load test against it.
 - [ ] **Step 2:** Fix what they find. Record results in `docs/vb/runbook.md`.
 - [ ] **Step 3: Commit** (one commit per repo)
 
 ```bash
 git add -A
-git commit -m "chore(vb): Render blueprint, security checks, runbook"
+git commit -m "chore(vb): OVH deploy, security checks, runbook"
 ```
 
 ---
