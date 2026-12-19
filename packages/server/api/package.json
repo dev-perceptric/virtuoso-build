@@ -82,6 +82,7 @@
     "fuse.js": "7.0.0",
     "http-status-codes": "2.2.0",
     "ioredis": "5.4.2",
+    "jose": "6.2.3",
     "jsonwebtoken": "9.0.1",
     "jwks-rsa": "3.1.0",
     "mammoth": "1.11.0",

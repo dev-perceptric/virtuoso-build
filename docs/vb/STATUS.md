@@ -53,12 +53,25 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - Project settings hide the Pieces and Environment tabs. The flow menu hides Push to Git. The settings gear hides when no tab is left.
 - Screenshot: `docs/vb/screens/04-platform-admin.png`.
 
+## Sign-in with VirtuosoBuild tokens (2026-12-19, P10 Task 5)
+
+- The API accepts a VirtuosoBuild token: an EdDSA JWT from `vb-web` for `vb-automations`, checked against the JWKS at `AP_VB_JWKS_URL`.
+- The first call makes the user (matched by `sub`), the project (matched by `wid`) and the membership. Owners get Admin. Editors get Editor. A new workspace name renames the project.
+- A lock per workspace stops two first calls from making two projects. The result is cached in Redis for 5 minutes.
+- API keys (`sk-...`) are refused.
+- `AP_VB_AUTH_MODE` is `mixed` by default, so the old email sign-in still works until the web app moves to VB tokens (Task 7). `vb_only` refuses old user tokens. Engine and worker tokens always work.
+- `AP_VB_PLATFORM_ID` picks the platform. Without it, the oldest platform is used.
+- The JWKS fetch uses `jose` directly with the admin-set URL. It does not go through `safeHttp`.
+- Test issuer: `npx tsx packages/server/api/scripts/vb-dev-issuer.ts` (port 4300). It serves `/api/automations/jwks.json` and `/api/automations/token?sub=&wid=&wname=&email=&name=&role=`. Keys go in `dev/vb-keys/` (git-ignored).
+- Checked: 7 unit tests pass (`npx vitest run test/unit/vb` in `packages/server/api`). End to end: three parallel first calls made one project, rename worked, editor role set, tampered token and API key got 401, old token works in `mixed` and gets 401 in `vb_only`.
+- Task 4 (the token routes in the VirtuosoBuild app) waits until that app exists. The dev issuer stands in for it.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
-- P10 Tasks 4–14 are still open: VB token auth, plan limits and billing, piece allowlist, VB pieces and agents.
+- P10 Task 4 and Tasks 6–14 are still open: VB app token routes, per-workspace permissions, web app on VB tokens, plan limits and billing, piece allowlist, VB pieces and agents.
 - Upstream tests for removed features were deleted. The remaining test suites were not run.
 
 ## Run it locally

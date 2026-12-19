@@ -357,6 +357,9 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.IS_CANARY_APP]: booleanValidator,
     // SSRF protection
     [AppSystemProp.SSRF_ALLOW_LIST]: stringValidator,
+    [AppSystemProp.VB_AUTH_MODE]: enumValidator(['mixed', 'vb_only']),
+    [AppSystemProp.VB_JWKS_URL]: stringValidator,
+    [AppSystemProp.VB_PLATFORM_ID]: stringValidator,
 
     // Embed
     [AppSystemProp.ALLOWED_EMBED_ORIGINS]: envValidators.listOf(envValidators.origin),
