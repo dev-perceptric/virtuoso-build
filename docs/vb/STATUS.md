@@ -48,7 +48,6 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 
 ## Not done yet
 
-- Create the repo `dev-perceptric/vb-automations`. It did not exist, so the work is on the `vb-automations-fork` branch for now. To move it there, push that branch as `main` in the new repo.
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
 - Paid pages in the web app still show in menus and will error: alerts, API keys, git sync, releases, custom roles, SSO and audit log. Hide them next.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
