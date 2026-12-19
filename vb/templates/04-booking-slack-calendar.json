@@ -60,7 +60,7 @@
             "lastUpdatedDate": "2026-12-19T00:00:00.000Z",
             "settings": {
               "pieceName": "@activepieces/piece-google-calendar",
-              "pieceVersion": "0.15.1",
+              "pieceVersion": "0.15.2",
               "actionName": "create_google_calendar_event",
               "input": {
                 "auth": "{{connections['google-calendar']}}",

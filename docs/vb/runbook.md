@@ -147,7 +147,7 @@ The fork began as a snapshot, so it shares no git history with upstream. A plain
 - Time: the sync script took 2 seconds (fetch not counted; the first full fetch took about 1 minute). Tests took about 4 minutes. End to end, about 10 minutes.
 - Results on the merge branch: API vb + unit vb 88 passed, engine 71, worker 2, web 18, script tests 11, end-to-end test passed.
 - First try found the unrelated-history problem above. The script now uses the recorded base.
-- CI then failed on the piece allowlist: upstream bumped `piece-google-calendar` to 0.15.2 and the list pinned 0.15.1. The script now runs `check-pieces.ts` and stops with the piece to update.
+- CI then failed on the piece allowlist: upstream bumped `piece-google-calendar` to 0.15.2 and the list pinned 0.15.1. Template 04 also pinned 0.15.1. The script now runs `check-pieces.ts` and the script tests (which compare template pins with the allowlist) and stops with what to update.
 - The newest release tag (`0.95.0`, 14 December) sits on a release branch that is older than our base. Track upstream `main` and pass a release tag only when we want to stay on releases.
 
 ## End-to-end test

@@ -53,5 +53,9 @@ if ! bun scripts/vb/check-pieces.ts; then
   echo "Upstream changed a piece version. Update its pin in vb/pieces-allowlist.json on $MERGE_BRANCH."
   exit 3
 fi
+if ! bun test scripts/vb; then
+  echo "A script check failed. If a template pins an old piece version, update it in vb/templates on $MERGE_BRANCH."
+  exit 4
+fi
 
 echo "Sync took $(( $(date +%s) - started )) seconds on $MERGE_BRANCH. Next: run the VB tests and the e2e test, then merge $MERGE_BRANCH into $FORK_BRANCH."
