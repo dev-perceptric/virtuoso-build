@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { isProjectAccessError } from '@/app/routes/mcp-server/project-access';
 import { api } from '@/lib/api';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 
 import { mcpApi } from './mcp-api';
 
@@ -14,7 +15,8 @@ const MCP_REACH_QUERY_KEY = ['mcp-reach'];
 
 export const mcpHooks = {
   useMcpReach(options: { enabled?: boolean } = {}): McpReach {
-    const enabled = options.enabled ?? true;
+    const vbProjectId = vbAuth.session()?.projectId ?? null;
+    const enabled = (options.enabled ?? true) && !vbAuth.enabled();
     const { data, error, isLoading } = useQuery({
       queryKey: MCP_REACH_QUERY_KEY,
       queryFn: () => mcpApi.reach(),
@@ -22,6 +24,13 @@ export const mcpHooks = {
       enabled,
     });
 
+    if (vbAuth.enabled()) {
+      return {
+        projectIds: isNil(vbProjectId) ? [] : [vbProjectId],
+        isResolved: true,
+        reachesMcp: !isNil(vbProjectId),
+      };
+    }
     const projectIds = data?.projectIds ?? null;
     return {
       projectIds,

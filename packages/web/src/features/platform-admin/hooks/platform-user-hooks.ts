@@ -17,6 +17,7 @@ import { platformUserApi } from '@/api/platform-user-api';
 import { userInvitationApi } from '@/features/members/api/user-invitation';
 import { useAuthorization } from '@/hooks/authorization-hooks';
 import { userHooks } from '@/hooks/user-hooks';
+import { vbAuth } from '@/vb/auth/use-vb-session';
 
 export const platformUserKeys = {
   users: ['users'] as const,
@@ -188,7 +189,12 @@ function useCanListUsers(): boolean {
   const { data: currentUser } = userHooks.useCurrentUser();
   const { checkAccess, isFetchingProjectRole } = useAuthorization();
   const hasInvitePermission = checkAccess(Permission.WRITE_INVITATION);
-  return !isNil(currentUser) && hasInvitePermission && !isFetchingProjectRole;
+  return (
+    !vbAuth.enabled() &&
+    !isNil(currentUser) &&
+    hasInvitePermission &&
+    !isFetchingProjectRole
+  );
 }
 
 function isUnexpired(invitation: UserInvitation): boolean {
