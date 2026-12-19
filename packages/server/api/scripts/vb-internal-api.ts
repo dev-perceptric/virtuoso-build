@@ -109,6 +109,20 @@ export function createVbInternalApi({ token, plans, defaultPlan = 'free', postTo
             send({ res, status: StatusCodes.OK, body: entitlements(String(body['workspaceId'] ?? '')) })
             return true
         }
+        if (req.method === 'POST' && rest[0] === 'dev' && rest[1] === 'records') {
+            const body = parseObject(await readBody(req))
+            const workspaceId = String(body['workspaceId'] ?? '')
+            const projectId = String(body['projectId'] ?? '')
+            const entity = String(body['entity'] ?? '')
+            const reply = data.handle({ workspaceId, method: 'POST', segments: ['projects', projectId, 'entities', entity, 'records'], query: {}, body: { data: body['data'] } })
+            const deliveries = reply.status === StatusCodes.CREATED ? await data.emit({ workspaceId, kind: 'record.created', data: reply.body, projectId, entity }) : []
+            send({ res, status: reply.status, body: { record: reply.body, deliveries } })
+            return true
+        }
+        if (req.method === 'GET' && rest[0] === 'dev' && rest[1] === 'emails' && rest.length === DEV_PATH_WITH_ID) {
+            send({ res, status: StatusCodes.OK, body: { data: actions.sentEmails().filter((email) => email.workspaceId === rest[2]) } })
+            return true
+        }
         send({ res, status: StatusCodes.NOT_FOUND, body: { error: 'not found' } })
         return true
     }
@@ -165,6 +179,7 @@ async function readBody(req: IncomingMessage): Promise<string> {
 const INTERNAL_PREFIX = '/api/internal/automations/'
 const MAX_CONCURRENT_RUNS = 5
 const PATH_WITH_ID = 2
+const DEV_PATH_WITH_ID = 3
 const MONTH_PREFIX_LENGTH = 7
 const PLAN_ORDER: PlanId[] = ['free', 'starter', 'pro', 'business', 'agency']
 
