@@ -126,16 +126,39 @@ Changing it signs everyone out and gives workers a new token. Change it in `/doc
 
 ## Merge from upstream Activepieces
 
-The fork started at upstream commit `c90c4de2`. Upstream is MIT. Never pull or read anything under `packages/ee/` or `packages/server/api/src/app/ee/`; those folders are under a paid license and are removed in the fork.
+Upstream is MIT. Never pull or read anything under `packages/ee/` or `packages/server/api/src/app/ee/`; those folders are under a paid license and are removed in the fork.
 
-1. `git fetch upstream main`
-2. `git checkout -b vb/upstream-merge-<date> vb-automations-fork`
-3. `git merge upstream/main`
-4. Delete any `ee` folders the merge brings back, then run `bash scripts/vb/check-no-ee.sh`.
-5. Fix conflicts. Search for `VB-SEAM:` to find every place the fork changes an upstream file. Keep our side of each seam.
-6. Run `bun install`, then the checks from `.github/workflows/vb-checks.yml` and the API vb suite (`cd packages/server/api && export $(cat .env.tests | xargs) && AP_EDITION=ce npx vitest run test/vb`).
-7. Run `bun scripts/vb/check-brand.ts` for new Activepieces text in the UI.
-8. Open a pull request into `vb-automations-fork`. Never push to the upstream remote.
+The fork began as a snapshot, so it shares no git history with upstream. A plain `git merge upstream/main` fails with "unrelated histories". The fork records the last upstream commit it took in `vb/UPSTREAM_BASE`, and `scripts/vb/sync-upstream.sh` applies only what changed upstream since then.
+
+1. Start from a clean `vb-automations-fork`.
+2. Run `bash scripts/vb/sync-upstream.sh` (or `bash scripts/vb/sync-upstream.sh <tag or commit>` for a release). It:
+   - fetches upstream and turns off pushing to it,
+   - makes `merge/upstream-<date>` from `vb-automations-fork`,
+   - applies the upstream diff since `vb/UPSTREAM_BASE` as a 3-way patch, leaving out both paid folders,
+   - moves `vb/UPSTREAM_BASE` forward and commits,
+   - runs `check-no-ee.sh` and `check-brand.ts`.
+3. If it stops with conflicts, fix only those files. Search for `VB-SEAM:` to find where the fork changes upstream files, and keep our side of each seam. Then do the commit step the script prints.
+4. Run `bun install`, the steps in `.github/workflows/vb-checks.yml`, the API vb suite (`cd packages/server/api && export $(cat .env.tests | xargs) && AP_EDITION=ce npx vitest run test/vb test/unit/vb`) and the end-to-end test (below).
+5. Fast-forward `vb-automations-fork` to the merge branch and push to origin. Never push to the upstream remote. A push to `vb-automations-fork` deploys.
+
+### Rehearsal (2026-12-19)
+
+- Range: `c90c4de2` to `d37c0ab4` (upstream `main`, 2 commits, 5 MIT files). No conflicts.
+- Time: the sync script took 2 seconds (fetch not counted; the first full fetch took about 1 minute). Tests took about 4 minutes. End to end, about 10 minutes.
+- Results on the merge branch: API vb + unit vb 88 passed, engine 71, worker 2, web 18, script tests 11, end-to-end test passed.
+- First try found the unrelated-history problem above. The script now uses the recorded base.
+- The newest release tag (`0.95.0`, 14 December) sits on a release branch that is older than our base. Track upstream `main` and pass a release tag only when we want to stay on releases.
+
+## End-to-end test
+
+`scripts/vb/e2e/automations.spec.ts` checks the main job: a new app record starts a published automation once. It signs in through the dev issuer, imports a flow (vb-app-data "New record" to vb-email "Send email"), presses Publish in the builder, adds a record through the stand-in, and then checks for exactly one email and one Succeeded run on the Runs page. It deletes its flow at the end.
+
+Run it against a local stack:
+
+1. Start the dev issuer (`cd packages/server/api && npx tsx scripts/vb-dev-issuer.ts`), the app, the worker (`AP_PORT=3001` and an `AP_WORKER_TOKEN`) and the web app (`npx vite --port 4200` in `packages/web`). Use the env from "Run it locally" in `docs/vb/STATUS.md`, plus `AP_DEV_PIECES` with `vb-app-data,vb-email`, `AP_VB_WEB_URL=http://localhost:4300`, `AP_VB_INTERNAL_TOKEN=vb-dev-internal-token` and `AP_SSRF_ALLOW_LIST=127.0.0.1,::1` (the app blocks loopback addresses otherwise).
+2. `npx playwright test -c scripts/vb/e2e` (in this container add `VB_E2E_CHROMIUM=/opt/pw-browsers/chromium`).
+
+`VB_E2E_APP_URL`, `VB_E2E_ISSUER_URL` and `VB_E2E_INTERNAL_TOKEN` point it at another stack. The VirtuosoBuild-side test (`e2e/tests/automations.spec.ts` in the VB app) waits for the VB app.
 
 ## Alerts
 

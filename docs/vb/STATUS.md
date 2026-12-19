@@ -5,7 +5,7 @@ Branch: `vb-automations-fork` in `dev-perceptric/virtuoso-build`
 
 ## What works
 
-- The fork is Activepieces (MIT) at upstream commit `c90c4de2`.
+- The fork is Activepieces (MIT). The last upstream commit it took is in `vb/UPSTREAM_BASE`.
 - All paid-license code is gone: `packages/ee/` and `packages/server/api/src/app/ee/`. It was deleted without being read.
 - `scripts/vb/check-no-ee.sh` fails if paid code or imports of it come back. It passes now.
 - `LICENSES/activepieces-MIT.txt` and `NOTICE` keep the MIT credit.
@@ -233,6 +233,14 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 - The dev issuer takes `VB_DEV_DEFAULT_PLAN`. The api `scripts/` folder is now linted and type-checked with the spec config.
 - CI also runs the engine network tests and the worker tests.
 - Not done: the first deploy to OVH (needs the `automations.virtuosobuild.com` DNS record and the `OVH_SSH_KEY` repo secret), and with it the isolation suite and the 50 × 5 × 10 minute load test on the server. The VirtuosoBuild side (`AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`) waits for the VirtuosoBuild app. Alerts are written down and not set up yet.
+
+## End-to-end test and upstream sync (2026-12-19, P10 Task 17, fork side)
+
+- `scripts/vb/e2e/automations.spec.ts`: a new app record starts a published automation once. It passes against a local stack with the dev issuer, app, worker and web app (about 15 seconds).
+- The stand-in now has `POST dev/records` (adds a record and sends `record.created` to subscribed flows) and `GET dev/emails/:workspaceId` (the sent-email inbox).
+- `scripts/vb/sync-upstream.sh` brings in upstream MIT changes since `vb/UPSTREAM_BASE` as a 3-way patch on a dated branch, leaving out the paid folders. The fork has no shared git history with upstream, so a plain merge does not work.
+- Rehearsal: synced upstream `main` from `c90c4de2` to `d37c0ab4` (2 commits). No conflicts, all vb tests and the end-to-end test passed. Steps and times are in `docs/vb/runbook.md`.
+- Not done: the run against the OVH server (waits for the first deploy) and the VirtuosoBuild-side end-to-end test (waits for the VB app).
 
 ## Not done yet
 
