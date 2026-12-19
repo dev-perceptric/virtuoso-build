@@ -279,9 +279,18 @@ The fork is now the whole VirtuosoBuild product. It runs on its own, with no sep
 - Setup: a platform admin adds an AI provider and a model tier under Platform Admin, AI. Without one, a run fails with `no_ai_provider`.
 - Checked on 2026-12-19 with Gemini: the request reached Google, which refused it because the test key had no prepaid credits left.
 
+## Chat, MCP and homepage (2026-12-19)
+
+- **Chat** (`/chat`, `packages/server/api/src/app/vb/chat`, `packages/web/src/vb/chat`): one chat box for the whole company. It runs on the platform's default AI tier and uses the MIT in-app chat tools from `mcp/tools` (find apps, list connections, run an app action, list flows and runs, find table records, build a flow) plus saved agents. Conversations are saved per user and project in `vb_chat_conversation`.
+- Chat asks the user to confirm before it sends, creates, changes or deletes something, through its instructions. There is no hard approval step yet.
+- **Outside MCP servers**: each project can add MCP servers (https only) under Chat, Outside tools. Tokens are encrypted. Calls go through the SSRF-safe HTTP client.
+- **Chat as MCP**: each project's MCP server now also offers `vb_ask`, `vb_list_agents`, `vb_start_agent_run` and `vb_get_agent_run`, so Claude, ChatGPT or Cursor can use Chat and agents.
+- **Homepage**: static site in `deploy/ovh/site`, served by the `site` nginx service for `virtuosobuild.com` and `www.virtuosobuild.com`. It needs DNS A records for both names pointing at 149.56.19.140. Watercolor paintings go in `deploy/ovh/site/assets/art` (see its README).
+
 ## Not done yet
 
-- Company-wide Chat page on the agent engine.
+- A hard approval step for risky Chat actions, and permission-aware answers.
+- Real watercolor paintings for the homepage.
 - Plans and billing for the standalone product. Activepieces' billing is paid-license code, so this needs our own.
 - Email (SMTP) for password reset and invitations is not set up on OVH.
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.

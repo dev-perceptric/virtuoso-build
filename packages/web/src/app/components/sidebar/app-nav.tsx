@@ -11,6 +11,7 @@ import {
 import { t } from 'i18next';
 import {
   Bot,
+  MessageSquare,
   Compass,
   Lock,
   Shield,
@@ -77,6 +78,14 @@ export function AppNav() {
       <DriversGroup />
       <SidebarGroup>
         <SidebarMenu>
+          {checkAccess(Permission.WRITE_FLOW) && (
+            <ApSidebarItem
+              type="link"
+              to="/chat"
+              icon={MessageSquare}
+              label={t('Chat')}
+            />
+          )}
           {showAgents && (
             <ApSidebarItem
               type="link"

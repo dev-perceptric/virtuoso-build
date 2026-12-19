@@ -76,6 +76,28 @@ services:
           cpus: "1"
           memory: 2g
 
+  site:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    networks:
+      - vb-network
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+      - ./site.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64m
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "vb-automations_vb-network"
+      traefik.http.services.vb-site.loadbalancer.server.port: "80"
+      traefik.http.routers.vb-site.rule: "Host(`virtuosobuild.com`) || Host(`www.virtuosobuild.com`)"
+      traefik.http.routers.vb-site.entrypoints: "websecure"
+      traefik.http.routers.vb-site.tls.certresolver: "letsencrypt"
+      traefik.http.routers.vb-site.service: "vb-site"
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped

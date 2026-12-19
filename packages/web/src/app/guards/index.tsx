@@ -1,11 +1,9 @@
 import { lazy, Suspense, useEffect } from 'react';
 import {
-  Navigate,
   Outlet,
   RouterProvider,
   createBrowserRouter,
   createMemoryRouter,
-  useLocation,
 } from 'react-router-dom';
 
 import { PageTitle } from '@/app/components/page-title';
@@ -15,14 +13,12 @@ import { projectRoutes } from '@/app/routes/project-routes';
 import { publicRoutes, templateRoutes } from '@/app/routes/public-routes';
 import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
 import { useEmbedding } from '@/components/providers/embed-provider';
-import {
-  chatPanelUtils,
-  useChatPanel,
-} from '@/features/workspace/lib/chat-panel-open';
+import { chatPanelUtils } from '@/features/workspace/lib/chat-panel-open';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { routeLocation } from '@/lib/route-location';
 import { shellHandles } from '@/lib/shell-handle';
 import { vbAgentRoutes } from '@/vb/agents/vb-agent-routes';
+import { vbChatRoutes } from '@/vb/chat/vb-chat-routes';
 import { vbAuthRoutes } from '@/vb/vb-sign-in-redirect';
 
 import { AppShellRoute } from '../components/app-shell';
@@ -31,17 +27,6 @@ import { RouteErrorBoundary } from '../components/global-error-boundary';
 
 import { DefaultRoute } from './default-route';
 import { TokenCheckerWrapper } from './project-route-wrapper';
-
-const chatElement = <PageTitle title="Chat">{null}</PageTitle>;
-
-const chatRoutes = [
-  { path: '/chat', handle: shellHandles.chat, element: <ChatHome /> },
-  {
-    path: '/chat/:conversationId',
-    handle: shellHandles.chat,
-    element: chatElement,
-  },
-];
 
 const AccountSettingsPage = lazyWithRetry(
   () =>
@@ -107,7 +92,7 @@ const devRoutes =
     : [];
 
 const shellRoutes = [
-  ...chatRoutes,
+  ...vbChatRoutes(),
   ...vbAgentRoutes(),
   ...accountRoutes,
   ...projectRoutes,
@@ -171,21 +156,6 @@ function AppRoot() {
       <AppToaster />
     </>
   );
-}
-
-function ChatHome() {
-  const conversationId = useChatPanel((s) => s.conversationId);
-  const { state } = useLocation();
-  if (conversationId !== null) {
-    return (
-      <Navigate
-        to={chatPanelUtils.routeFor(conversationId)}
-        replace
-        state={state}
-      />
-    );
-  }
-  return chatElement;
 }
 
 function withErrorElement<T extends object>(route: T) {

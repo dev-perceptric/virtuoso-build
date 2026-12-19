@@ -1,6 +1,7 @@
 import { McpToolDefinition, ProjectScopedMcpServer } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { isToolSearchEnabled } from '../../tool-search/tool-search-flag'
+import { vbChatMcpTools } from '../../vb/chat/chat-mcp-tools'
 import { mcpToolHooks } from '../mcp-tool-hooks'
 import { apAddBranchTool } from './ap-add-branch'
 import { apAddStepTool } from './ap-add-step'
@@ -126,6 +127,8 @@ export const ALL_CONTROLLABLE_TOOL_NAMES = [
 
 export const activepiecesTools = (mcp: ProjectScopedMcpServer, userId: string | undefined, log: FastifyBaseLogger): McpToolDefinition[] => [
     ...inAppChatTools(mcp, userId, log),
+    // VB-SEAM: VirtuosoBuild chat and agents as MCP tools
+    ...vbChatMcpTools(mcp, userId, log),
     ...mcpToolHooks.get(log).editionTools({ mcp, userId }),
 ]
 

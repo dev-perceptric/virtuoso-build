@@ -49,6 +49,7 @@ import { VariableEntity } from '../variable/variable.entity'
 import { VbAgentEntity, VbAgentRunEntity } from '../vb/agents/agent.entity'
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
 import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
+import { VbChatConversationEntity, VbChatMcpServerEntity } from '../vb/chat/chat.entity'
 import { WaitpointEntity } from '../waitpoints/waitpoint-entity'
 import { WaitpointSignalEntity } from '../waitpoints/waitpoint-signal-entity'
 import { DatabaseType } from './database-type'
@@ -110,6 +111,8 @@ function getEntities(): EntitySchema<unknown>[] {
         // CLOUD
         PlatformPlanEntity,
         VbAgentEntity,
+        VbChatConversationEntity,
+        VbChatMcpServerEntity,
         VbAgentRunEntity,
         EventDestinationEntity,
 

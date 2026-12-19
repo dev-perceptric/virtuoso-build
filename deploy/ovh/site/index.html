@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VirtuosoBuild: put AI to work across your business</title>
+<meta name="description" content="VirtuosoBuild connects to the apps your company uses. Ask it questions, give tasks to agents, and turn answers into flows that run on their own.">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InterTightVariable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="6"/>
+  </filter>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="wordmark" href="#main" aria-label="VirtuosoBuild home">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#17140f"/><path d="M5.5 6.5h3.3l3.2 8.6 3.2-8.6h3.3L13.6 18h-3.2z" fill="#faf7f2"/><circle cx="18.2" cy="17" r="1.8" fill="#c83c25"/></svg>
+      <span>Virtuoso<b>Build</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#product">Product</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <div class="acct">
+      <a class="t" href="https://automations.virtuosobuild.com/sign-in">Log in</a>
+      <a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu"><span class="lines" aria-hidden="true"></span><span class="sr">Menu</span></button>
+    </div>
+  </div>
+  <div class="wrap mobile-menu" id="mobile-menu">
+    <nav aria-label="Mobile">
+      <a href="#product">Product</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#docs">Docs</a>
+    </nav>
+    <div class="btns">
+      <a class="btn btn-sec" href="https://automations.virtuosobuild.com/sign-in">Log in</a>
+      <a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="eye reveal">AI for the whole company</div>
+      <h1 id="hero-title" class="reveal d1">Embed AI through every layer of your business.</h1>
+      <p class="lede reveal d2">VirtuosoBuild connects to every app your company uses. Anyone can ask it a question, hand it a task, or set it to run on its own.</p>
+      <div class="btns reveal d3">
+        <a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free</a>
+        <a class="btn btn-sec" href="#how">See how it works</a>
+      </div>
+
+      <div class="stage art art--hero reveal d4" id="product">
+        <div class="wash" aria-hidden="true"></div>
+        <div class="paint" aria-hidden="true"></div>
+
+        <div class="chat" role="group" aria-label="Example chat with VirtuosoBuild">
+          <div class="chat-head">
+            <span class="dot" aria-hidden="true"></span>
+            <strong>Chat</strong><span>Sales workspace</span>
+            <button class="replay" type="button" id="chat-replay" hidden>Replay</button>
+          </div>
+
+          <p class="sr">Example: someone asks which deals over $10k went quiet this month. VirtuosoBuild answers with four deals, cites HubSpot and Gmail as sources, and offers to draft follow-up emails.</p>
+
+          <div class="chat-body" id="chat-body" aria-hidden="true">
+            <div class="msg-me" id="chat-q" hidden>Which deals over $10k went quiet this month?</div>
+
+            <div class="msg-ai" id="chat-think" hidden>
+              <span class="av">V</span>
+              <div class="thinking">Looking in
+                <span class="pill"><i style="background:#c8643f">H</i>HubSpot</span>
+                <span class="pill"><i style="background:#b8463a">G</i>Gmail</span>
+              </div>
+            </div>
+
+            <div class="msg-ai" id="chat-a" hidden>
+              <span class="av">V</span>
+              <div class="answer">
+                <p>Four open deals over $10k have had no reply from the buyer in more than two weeks.</p>
+                <ul class="deals">
+                  <li><b>Pinecrest Dental</b><span>$24,000</span><em>Last reply Nov 21</em></li>
+                  <li><b>Blue Harbor Freight</b><span>$18,500</span><em>Last reply Nov 18</em></li>
+                  <li><b>Maple Street Bakery</b><span>$12,800</span><em>Last reply Nov 26</em></li>
+                  <li><b>Ridgeway Schools</b><span>$11,200</span><em>Last reply Nov 14</em></li>
+                </ul>
+                <div class="sources">Sources
+                  <span class="pill"><i style="background:#c8643f">H</i>HubSpot deals</span>
+                  <span class="pill"><i style="background:#b8463a">G</i>Gmail threads</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="offer" id="chat-offer" hidden style="padding:0 18px 4px 56px">
+            <button class="btn btn-ink" type="button" id="chat-draft">Draft follow-ups?</button>
+            <span class="done-note" id="chat-done" role="status"></span>
+          </div>
+
+          <div class="chat-input" aria-hidden="true">
+            <span class="typed ph" id="chat-typed">Ask about your deals or tickets</span>
+            <span class="send idle" id="chat-send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="ask-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Ask</div>
+          <h2 id="ask-title">Ask anything across your apps.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">Type a question the way you would ask a coworker. VirtuosoBuild looks through the apps you connected and writes back a clear answer. Each answer lists the apps it came from, so you can open the source and check.</p>
+        </div>
+      </div>
+
+      <div class="ask-stage art art--ask">
+        <div class="wash" aria-hidden="true"></div>
+        <div class="paint" aria-hidden="true"></div>
+        <article class="qa">
+          <p class="q">What did the Lakeview team ask for in their recent support tickets?</p>
+          <p class="a">They asked for a way to export reports as a spreadsheet and for a second admin seat. The export request came up twice this month.</p>
+          <div class="sources">From
+            <span class="pill"><i style="background:#4d8a6a">Z</i>Zendesk</span>
+            <span class="pill"><i style="background:#7a4f7a">S</i>Slack</span>
+          </div>
+        </article>
+        <article class="qa">
+          <p class="q">Which invoices are more than 30 days late?</p>
+          <p class="a">Five invoices are late, worth $14,300 in total. The oldest one belongs to Oak Street Cafe. You last emailed them about it on Nov 3.</p>
+          <div class="sources">From
+            <span class="pill"><i style="background:#3f7d5a">Q</i>QuickBooks</span>
+            <span class="pill"><i style="background:#b8463a">G</i>Gmail</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="points">
+        <div>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+          <h3>Every answer shows its sources</h3>
+          <p>You see which apps the facts came from. Click through to the deal, ticket or email when you want the full story.</p>
+        </div>
+        <div>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>Keep the chat going</h3>
+          <p>Ask a follow-up or sort the list another way. When you are ready, ask it to act on what it found.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="agents" aria-labelledby="agents-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Agents</div>
+          <h2 id="agents-title">Agents that get the job done.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">Describe a task in plain words. The agent uses your apps as tools and works through the steps until the job is finished. When it is done, you get a short report of what happened.</p>
+        </div>
+      </div>
+
+      <div class="agent">
+        <div class="agent-task">
+          <span class="lab">The task</span>
+          <p class="box">Every Monday, check the web form sheet for new leads. Look up each company and add the good fits to HubSpot. Then post a short summary in #sales.</p>
+          <span class="lab">Tools it can use</span>
+          <div class="tools">
+            <span class="pill"><i style="background:#3f7d5a">S</i>Google Sheets</span>
+            <span class="pill"><i style="background:#c8643f">H</i>HubSpot</span>
+            <span class="pill"><i style="background:#7a4f7a">S</i>Slack</span>
+            <span class="pill"><i style="background:#4b6c8a">W</i>Web search</span>
+          </div>
+        </div>
+        <div class="agent-run">
+          <div class="h"><span>Run from Monday, 9:00 AM</span><span class="status">Finished</span></div>
+          <ol class="steps">
+            <li><span class="n" aria-hidden="true">1</span><div><strong>Read the new rows</strong><small>Google Sheets</small><div class="out">9 new leads since last Monday</div></div></li>
+            <li><span class="n" aria-hidden="true">2</span><div><strong>Looked up each company</strong><small>Web search</small><div class="out">Found size and industry for 9 of 9</div></div></li>
+            <li><span class="n" aria-hidden="true">3</span><div><strong>Added the good fits</strong><small>HubSpot</small><div class="out">Created 6 contacts and 6 deals</div></div></li>
+            <li><span class="n" aria-hidden="true">4</span><div><strong>Posted the summary</strong><small>Slack, #sales</small><div class="out">"6 new leads added this week. Top pick: Pinecrest Dental."</div></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="points">
+        <div>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
+          <h3>Write it like a note to a new hire</h3>
+          <p>There is no special code to learn. Say what you want done and which apps it may use.</p>
+        </div>
+        <div>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h3>Every step is on record</h3>
+          <p>Open any run to see each tool the agent used and what came back. If something looks off, you can see where.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="automate" aria-labelledby="automate-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Automate</div>
+          <h2 id="automate-title">Turn the answer into a flow.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">Need the same answer every week? Turn it into a flow. Flows start on their own when something happens in an app or when the clock says so.</p>
+        </div>
+      </div>
+
+      <div class="flow-stage art art--automate">
+        <div class="wash" aria-hidden="true"></div>
+        <div class="paint" aria-hidden="true"></div>
+        <ol class="flow" aria-label="Example flow">
+          <li class="node trig"><span class="ic" style="background:#c83c25" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div>Every weekday at 8:00 AM<small>Schedule</small></div><span class="tag">Trigger</span></li>
+          <li class="wire" aria-hidden="true"></li>
+          <li class="node"><span class="ic" style="background:#c8643f" aria-hidden="true">H</span><div>Find deals over $10k with no reply in 14 days<small>HubSpot</small></div></li>
+          <li class="wire" aria-hidden="true"></li>
+          <li class="node"><span class="ic" style="background:#0e6b63" aria-hidden="true">AI</span><div>Write a short follow-up for each deal<small>AI step</small></div></li>
+          <li class="wire" aria-hidden="true"></li>
+          <li class="node"><span class="ic" style="background:#b8463a" aria-hidden="true">G</span><div>Save each one as a draft<small>Gmail</small></div></li>
+          <li class="wire" aria-hidden="true"></li>
+          <li class="node"><span class="ic" style="background:#7a4f7a" aria-hidden="true">S</span><div>Post the list for the team<small>Slack</small></div></li>
+        </ol>
+      </div>
+
+      <div class="duo">
+        <div class="tile">
+          <h3>Triggers</h3>
+          <p>Start a flow the moment something happens, like a new form entry or a deal that changes stage.</p>
+          <div class="eg"><span class="pill">New row in a sheet</span><span class="pill">Deal stage changed</span><span class="pill">Email received</span><span class="pill">Webhook</span></div>
+        </div>
+        <div class="tile">
+          <h3>Schedules</h3>
+          <p>Run a flow on a timetable you pick, from every few minutes up to once a month.</p>
+          <div class="eg"><span class="pill">Every hour</span><span class="pill">Weekdays at 8:00</span><span class="pill">First of the month</span><span class="pill">Custom cron</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sunk" id="apps" aria-labelledby="apps-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Apps</div>
+          <h2 id="apps-title">780+ apps.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">VirtuosoBuild works with the tools your teams already pay for. If an app has an API and is missing from the list, a plain HTTP step can still reach it.</p>
+        </div>
+      </div>
+
+      <ul class="apps-grid" aria-label="Some of the apps you can connect">
+        <li class="app"><i aria-hidden="true">Gm</i><span>Gmail</span></li>
+        <li class="app"><i aria-hidden="true">Sl</i><span>Slack</span></li>
+        <li class="app"><i aria-hidden="true">Hs</i><span>HubSpot</span></li>
+        <li class="app"><i aria-hidden="true">Sf</i><span>Salesforce</span></li>
+        <li class="app"><i aria-hidden="true">Gs</i><span>Google Sheets</span></li>
+        <li class="app"><i aria-hidden="true">No</i><span>Notion</span></li>
+        <li class="app"><i aria-hidden="true">At</i><span>Airtable</span></li>
+        <li class="app"><i aria-hidden="true">St</i><span>Stripe</span></li>
+        <li class="app"><i aria-hidden="true">Sh</i><span>Shopify</span></li>
+        <li class="app"><i aria-hidden="true">Qb</i><span>QuickBooks</span></li>
+        <li class="app"><i aria-hidden="true">Xe</i><span>Xero</span></li>
+        <li class="app"><i aria-hidden="true">Zd</i><span>Zendesk</span></li>
+        <li class="app"><i aria-hidden="true">Ic</i><span>Intercom</span></li>
+        <li class="app"><i aria-hidden="true">Ji</i><span>Jira</span></li>
+        <li class="app"><i aria-hidden="true">Li</i><span>Linear</span></li>
+        <li class="app"><i aria-hidden="true">As</i><span>Asana</span></li>
+        <li class="app"><i aria-hidden="true">Tr</i><span>Trello</span></li>
+        <li class="app"><i aria-hidden="true">Cu</i><span>ClickUp</span></li>
+        <li class="app"><i aria-hidden="true">Mo</i><span>monday.com</span></li>
+        <li class="app"><i aria-hidden="true">Gh</i><span>GitHub</span></li>
+        <li class="app"><i aria-hidden="true">Gd</i><span>Google Drive</span></li>
+        <li class="app"><i aria-hidden="true">Db</i><span>Dropbox</span></li>
+        <li class="app"><i aria-hidden="true">Ol</i><span>Outlook</span></li>
+        <li class="app"><i aria-hidden="true">Mt</i><span>Microsoft Teams</span></li>
+        <li class="app"><i aria-hidden="true">Dc</i><span>Discord</span></li>
+        <li class="app"><i aria-hidden="true">Tg</i><span>Telegram</span></li>
+        <li class="app"><i aria-hidden="true">Wa</i><span>WhatsApp</span></li>
+        <li class="app"><i aria-hidden="true">Mc</i><span>Mailchimp</span></li>
+        <li class="app"><i aria-hidden="true">Kl</i><span>Klaviyo</span></li>
+        <li class="app"><i aria-hidden="true">Ca</i><span>Calendly</span></li>
+        <li class="app"><i aria-hidden="true">Tf</i><span>Typeform</span></li>
+        <li class="app"><i aria-hidden="true">Gc</i><span>Google Calendar</span></li>
+        <li class="app"><i aria-hidden="true">Zm</i><span>Zoom</span></li>
+        <li class="app"><i aria-hidden="true">Pd</i><span>Pipedrive</span></li>
+        <li class="app"><i aria-hidden="true">Wc</i><span>WooCommerce</span></li>
+        <li class="app"><i aria-hidden="true">Wf</i><span>Webflow</span></li>
+        <li class="app"><i aria-hidden="true">Wp</i><span>WordPress</span></li>
+        <li class="app"><i aria-hidden="true">Tw</i><span>Twilio</span></li>
+        <li class="app"><i aria-hidden="true">Pg</i><span>Postgres</span></li>
+        <li class="app"><i aria-hidden="true">Fd</i><span>Freshdesk</span></li>
+        <li class="app"><i aria-hidden="true">Fi</i><span>Figma</span></li>
+        <li class="app more"><i aria-hidden="true">+</i><span>Hundreds more</span></li>
+      </ul>
+      <div class="apps-foot">
+        <span>App names belong to their owners and are shown to list what you can connect.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="where" aria-labelledby="where-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Where you work</div>
+          <h2 id="where-title">Use it from the tools you already have open.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">VirtuosoBuild comes with an MCP server. MCP is a common way for AI apps to use outside tools. Add it once, and your AI app can reach every app you connected here.</p>
+        </div>
+      </div>
+
+      <div class="tools4">
+        <article class="tool">
+          <span class="mono" aria-hidden="true">Cl</span>
+          <span class="via">Through MCP</span>
+          <h3>Claude</h3>
+          <p>Ask Claude about your deals or tickets. It pulls the facts through VirtuosoBuild and can start your flows.</p>
+          <p class="ex">"Summarize this week's new support tickets for me."</p>
+        </article>
+        <article class="tool">
+          <span class="mono" aria-hidden="true">Gp</span>
+          <span class="via">Through MCP</span>
+          <h3>ChatGPT</h3>
+          <p>Connect VirtuosoBuild in ChatGPT and use your company's apps from a normal chat.</p>
+          <p class="ex">"Add the people from this email to our HubSpot list."</p>
+        </article>
+        <article class="tool">
+          <span class="mono" aria-hidden="true">Cu</span>
+          <span class="via">Through MCP</span>
+          <h3>Cursor</h3>
+          <p>Let your coding agent read the ticket it is working on and post an update when the work is done.</p>
+          <p class="ex">"Open the Linear issue for this bug and mark it in review."</p>
+        </article>
+        <article class="tool slack">
+          <span class="mono" aria-hidden="true">Sl</span>
+          <span class="via">Flow template</span>
+          <h3>Slack</h3>
+          <p>Start from a ready-made Slack flow. Mention the bot in a channel and it answers with facts from your apps.</p>
+          <p class="ex">@VirtuosoBuild who owns the Pinecrest deal?</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sunk" id="solutions" aria-labelledby="teams-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Solutions</div>
+          <h2 id="teams-title">Help for every team.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">Each team gets a head start. Here is one task per team to try first.</p>
+        </div>
+      </div>
+
+      <div class="depts">
+        <article class="dept">
+          <h3>Marketing</h3>
+          <p>Keep campaigns moving without the copy and paste.</p>
+          <p class="try"><b>Try</b><span>Post each new blog article to LinkedIn and add it to the next newsletter draft.</span></p>
+        </article>
+        <article class="dept">
+          <h3>Sales</h3>
+          <p>Spend more of your day talking with buyers.</p>
+          <p class="try"><b>Try</b><span>Look up each new lead and write a first email for you to review.</span></p>
+        </article>
+        <article class="dept">
+          <h3>Support</h3>
+          <p>Answer faster with the whole story in hand.</p>
+          <p class="try"><b>Try</b><span>Sort new tickets by topic and send urgent ones to the on-call channel.</span></p>
+        </article>
+        <article class="dept">
+          <h3>Operations</h3>
+          <p>Stop small tasks from piling up.</p>
+          <p class="try"><b>Try</b><span>Turn each signed contract into a project with tasks and due dates.</span></p>
+        </article>
+        <article class="dept">
+          <h3>Finance</h3>
+          <p>Close the month with fewer late nights.</p>
+          <p class="try"><b>Try</b><span>Match Stripe payouts to QuickBooks and flag anything that does not line up.</span></p>
+        </article>
+        <article class="dept">
+          <h3>HR</h3>
+          <p>Give new hires a smooth first week.</p>
+          <p class="try"><b>Try</b><span>When someone is hired, create their accounts and send them a welcome plan.</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="night" id="trust" aria-labelledby="trust-title">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="eye">Trust</div>
+          <h2 id="trust-title">You stay in charge of your data.</h2>
+        </div>
+        <div class="r">
+          <p class="lede">Here is how VirtuosoBuild handles the apps and data you connect.</p>
+        </div>
+      </div>
+
+      <ul class="trust4">
+        <li>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <h3>Each project is kept apart</h3>
+          <p>Every project keeps its own app connections and data. One project cannot see what is inside another.</p>
+        </li>
+        <li>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></div>
+          <h3>Every run is saved</h3>
+          <p>Each flow run and agent run is stored with its steps. Open any run to review what went in and what came out.</p>
+        </li>
+        <li>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/></svg></div>
+          <h3>Your AI keys are your own</h3>
+          <p>You add the keys for the AI models you use. Your AI usage runs on your own account with that provider.</p>
+        </li>
+        <li>
+          <div class="k" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div>
+          <h3>Open-source at the core</h3>
+          <p>The engine that runs your flows is open source. Anyone can read the code and see how it works.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="cta" id="pricing" aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta-band art art--cta">
+        <div class="wash" aria-hidden="true"></div>
+        <div class="paint" aria-hidden="true"></div>
+        <h2 id="cta-title">Put AI to work in your business today.</h2>
+        <p class="lede">It is free to start. Connect your first app and ask your first question.</p>
+        <div class="btns">
+          <a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free</a>
+          <a class="btn btn-sec" href="https://automations.virtuosobuild.com/sign-in">Log in</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="docs">
+  <div class="wrap">
+    <div class="ftop">
+      <div class="fl">
+        <a class="wordmark" href="#main" aria-label="VirtuosoBuild home">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#f3eee6"/><path d="M5.5 6.5h3.3l3.2 8.6 3.2-8.6h3.3L13.6 18h-3.2z" fill="#17140f"/><circle cx="18.2" cy="17" r="1.8" fill="#c83c25"/></svg>
+          <span>Virtuoso<b>Build</b></span>
+        </a>
+        <p>AI that works with the apps your company already uses.</p>
+      </div>
+      <nav aria-label="Product links">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#how">Ask</a></li>
+          <li><a href="#agents">Agents</a></li>
+          <li><a href="#automate">Flows</a></li>
+          <li><a href="#apps">Apps</a></li>
+          <li><a href="#where">MCP</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company links">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#solutions">Solutions</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#docs">Docs</a></li>
+          <li><a href="#trust">Trust</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Account links">
+        <h4>Account</h4>
+        <ul>
+          <li><a href="https://automations.virtuosobuild.com/sign-in">Log in</a></li>
+          <li><a href="https://automations.virtuosobuild.com/sign-up">Start free</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="fbot">
+      <span>© 2026 VirtuosoBuild</span>
+      <span>Built on the open-source <a href="https://github.com/activepieces/activepieces">Activepieces</a> project (MIT).</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
