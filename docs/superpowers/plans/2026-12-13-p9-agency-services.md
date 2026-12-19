@@ -4,7 +4,7 @@
 
 **Goal:** Agencies can buy the `agency` plan, run up to 50 client workspaces under their own brand and domain, bill their clients, and hand sites over. Any paid user can buy a human design polish. Anyone can start a company through our formation partner. US users on paid plans can open a business account with virtual cards.
 
-**Architecture:** Pure rules (who can open which workspace, wholesale counts, handover outcomes, white label lookup, finish due dates) live in a new package `@vb/agency`, which depends only on `@vb/shared`, `@vb/db`, `@vb/billing` and `@vb/secrets`. `apps/web` owns every page, route and webhook branch. `apps/worker` runs `agency.billingSync` and `finish.sla`, and the Phase 3 `domains.poll` job also polls agency editor domains on Render. All Stripe calls go through the `StripeLike` slice from Phase 2, extended here, so tests never touch real Stripe. Render calls go through a small `RenderDomains` client with a fake for tests.
+**Architecture:** Pure rules (who can open which workspace, wholesale counts, handover outcomes, white label lookup, finish due dates) live in a new package `@vb/agency`, which depends only on `@vb/shared`, `@vb/db`, `@vb/billing` and `@vb/secrets`. `apps/web` owns every page, route and webhook branch. `apps/worker` runs `agency.billingSync` and `finish.sla`, and the Phase 3 `domains.poll` job also polls agency editor domains (Cloudflare for SaaS custom hostnames that send traffic to our OVH server). All Stripe calls go through the `StripeLike` slice from Phase 2, extended here, so tests never touch real Stripe. Cloudflare calls go through a small `AgencyDomains` client with a fake for tests.
 
 **Tech Stack:** TypeScript strict, Drizzle + PGlite, `stripe` Node SDK (Billing, Checkout, Connect, Treasury, Issuing), pg-boss, ioredis (`memory://` in tests), Next.js 16 App Router + middleware, Better Auth, shadcn/ui, Vitest, Playwright (`--trace off`).
 
@@ -25,8 +25,8 @@
 - The client billing subscription lives on the agency's connected account with no `application_fee_percent`. We never suspend a client workspace because the client stopped paying the agency.
 - Formation partner: `doola`. The partner postback must carry header `x-partner-secret` equal to `FORMATION_PARTNER_SECRET` (timing-safe compare).
 - Money: only when `MONEY_ENABLED === 'true'`, the plan has `money`, the workspace has a `connect_accounts` row with `charges_enabled` and `country = 'US'`. Virtual cards only. Spending limit 100 to 1,000,000 cents per month.
-- Render calls use `RENDER_API_KEY` and `RENDER_WEB_SERVICE_ID`. Stripe Connect calls pass `{ stripeAccount }` as the request option.
-- No test calls Stripe, Render, Resend or the formation partner for real. All DB tests use `createTestDb()`.
+- Agency domains use the P3 Cloudflare client with `AGENCY_ORIGIN_HOST` as the custom origin and show `AGENCY_DOMAIN_TARGET` as the CNAME target. Stripe Connect calls pass `{ stripeAccount }` as the request option.
+- No test calls Stripe, Cloudflare, Resend or the formation partner for real. All DB tests use `createTestDb()`.
 - Owner-only actions (agency settings, client billing, handover, Money, finish checkout) throw `ForbiddenError` for editors.
 
 ## Review Focus
@@ -58,7 +58,7 @@
 | `packages/agency/src/handover.ts` | `createHandoverToken`, `applyHandover` |
 | `packages/agency/src/white-label.ts` | `resolveWhiteLabel`, `WhiteLabel` |
 | `packages/agency/src/finish.ts` | `FINISH_PACKAGES`, `addBusinessDays`, `finishDueAt` |
-| `packages/agency/src/render-domains.ts` | `RenderDomains` client and `makeFakeRenderDomains` |
+| `packages/agency/src/agency-domains.ts` | `AgencyDomains` client and `makeFakeAgencyDomains` |
 | `packages/agency/src/index.ts` | public exports |
 | `packages/email/src/mailer.ts` | (modify) optional `fromName` |
 | `packages/email/src/templates.ts` | (modify) agency, handover, finish, formation templates |
@@ -79,7 +79,7 @@
 | `apps/agent/src/routes/runs.ts` | (modify) access through `canAccessProject` |
 | `apps/worker/src/jobs/agency-billing-sync.ts` | `runAgencyBillingSync` |
 | `apps/worker/src/jobs/finish-sla.ts` | `runFinishSla` |
-| `apps/worker/src/jobs/domains-poll.ts` | (modify) poll agency domains on Render |
+| `apps/worker/src/jobs/domains-poll.ts` | (modify) poll agency domains in Cloudflare |
 | `apps/worker/src/jobs/credits-grant.ts` | (modify) grant monthly credits to wholesale client workspaces |
 | `e2e/agency.spec.ts` | agency end to end |
 
@@ -1012,56 +1012,61 @@ git commit -m "agency: white label branding by host, cookie or workspace"
 
 ---
 
-### Task 10: Agency editor domain through the Render API
+### Task 10: Agency editor domain through Cloudflare for SaaS
 
 **Files:**
-- Create: `packages/agency/src/render-domains.ts`, `apps/web/src/app/api/agency/domain/route.ts`, `apps/web/src/server/agency/domain.ts`
-- Modify: `apps/worker/src/jobs/domains-poll.ts`, `apps/worker/src/deps.ts`, `apps/web/src/server/deps.ts`, `apps/web/src/app/(app)/agency/settings/page.tsx`
-- Test: `packages/agency/src/render-domains.test.ts`, `apps/web/src/server/agency/domain.test.ts`, `apps/worker/src/jobs/domains-poll.test.ts` (extend)
+- Create: `packages/agency/src/agency-domains.ts`, `apps/web/src/app/api/agency/domain/route.ts`, `apps/web/src/server/agency/domain.ts`
+- Modify: `packages/cloudflare/src/custom-hostnames.ts` (P3: `create` takes an optional `customOriginServer`), `apps/site-router/src/index.ts` (pass agency hosts to the origin), `apps/worker/src/jobs/domains-poll.ts`, `apps/worker/src/deps.ts`, `apps/web/src/server/deps.ts`, `apps/web/src/app/(app)/agency/settings/page.tsx`, `deploy/ovh/docker-compose.yaml` (catch-all Traefik router on `web`)
+- Test: `packages/agency/src/agency-domains.test.ts`, `apps/web/src/server/agency/domain.test.ts`, `apps/worker/src/jobs/domains-poll.test.ts` (extend), `apps/site-router/src/index.test.ts` (extend)
+
+**How traffic flows:** the agency adds `CNAME build.acme.com → cname.vbsite.app` (env `AGENCY_DOMAIN_TARGET`). We add `build.acme.com` as a Cloudflare for SaaS custom hostname on the `vbsite.app` zone with `custom_origin_server` set to `app-origin.vbsite.app` (env `AGENCY_ORIGIN_HOST`, a proxied A record to the OVH server). Cloudflare issues the certificate. The site router Worker sees every request on the zone, so for a host whose KV entry is `{ kind: 'agency' }` it returns `fetch(request)`, which goes on to the OVH server. On the server, a low-priority Traefik router on `web` (`HostRegexp(`^.+$`)`, `priority: 1`, entrypoint `websecure`, no cert resolver) serves any host that no other router claims. Cloudflare connects to the origin in SSL mode Full. Check in staging that the Cloudflare plan on `vbsite.app` allows `custom_origin_server` before building the rest.
 
 **Interfaces:**
 - Produces:
 
 ```ts
-export type RenderDomain = { id: string; name: string; verificationStatus: 'verified' | 'unverified' };
-export interface RenderDomains {
-  add(name: string): Promise<RenderDomain>;          // POST /v1/services/{serviceId}/custom-domains { name }
-  get(idOrName: string): Promise<RenderDomain | null>; // GET  /v1/services/{serviceId}/custom-domains/{idOrName}; 404 -> null
-  verify(idOrName: string): Promise<void>;          // POST /v1/services/{serviceId}/custom-domains/{idOrName}/verify
-  remove(idOrName: string): Promise<void>;          // DELETE …/{idOrName}; 404 is fine
+export type AgencyDomain = { id: string; hostname: string; status: 'pending' | 'active' | 'failed' };
+export interface AgencyDomains {
+  add(hostname: string): Promise<AgencyDomain>;    // cf.customHostnames.create(hostname, { customOriginServer: originHost })
+  get(id: string): Promise<AgencyDomain | null>;   // cf.customHostnames.get(id); 404 -> null
+  remove(id: string): Promise<void>;               // cf.customHostnames.delete(id); 404 is fine
 }
-export function createRenderDomains(opts: { apiKey: string; serviceId: string }, fetchImpl?: typeof fetch): RenderDomains; // base https://api.render.com, header Authorization: Bearer
-export function makeFakeRenderDomains(): RenderDomains & { state: Map<string, RenderDomain>; markVerified(name: string): void };
-export function setAgencyDomain(deps: { db: Db; render: RenderDomains; redis: Redis }, args: { user: SessionUser; agencyWorkspace: WorkspaceRow; hostname: string | null }): Promise<{ status: 'none' | 'pending'; cname: string | null }>;
+export function createAgencyDomains(opts: { cf: Cf; originHost: string }): AgencyDomains;
+export function makeFakeAgencyDomains(): AgencyDomains & { state: Map<string, AgencyDomain>; markActive(hostname: string): void };
+export function setAgencyDomain(deps: { db: Db; domains: AgencyDomains; cf: Cf; redis: Redis }, args: { user: SessionUser; agencyWorkspace: WorkspaceRow; hostname: string | null }): Promise<{ status: 'none' | 'pending'; cname: string | null }>;
 ```
 
-Rules: the hostname must be a subdomain (at least three labels, `^[a-z0-9-]+(\.[a-z0-9-]+){2,}$`, max 253 chars), must not end in `virtuosobuild.com` or `vbsite.app`, and must not be used by another agency (`ConflictError`). Setting a new name removes the old one from Render first. `null` removes the domain and sets status `none`. The UI shows "Add a CNAME record from `build.acme.com` to `virtuoso-web.onrender.com`" (the Render service hostname, env `RENDER_WEB_HOSTNAME`, listed in spec 24). After any change, delete Redis key `wl:origins`.
+Rules: the hostname must be a subdomain (at least three labels, `^[a-z0-9-]+(\.[a-z0-9-]+){2,}$`, max 253 chars), must not end in `virtuosobuild.com` or `vbsite.app`, and must not be used by another agency or by a site's custom domain (`ConflictError`). Setting a new name removes the old custom hostname and its KV entry first. `null` removes the domain and sets status `none`. The id is stored in `agencies.cf_hostname_id`. The UI shows "Add a CNAME record from `build.acme.com` to `cname.vbsite.app`". After any change, delete Redis key `wl:origins`.
 
-`runDomainsPoll` gains a second pass: for agencies with `app_domain_status = 'pending'`: call `render.verify` then `render.get`; `verified` → `active` and delete `wl:origins`; pending longer than 72 hours (measured from `app_domain_updated_at`, set whenever the domain changes) → `failed` and email the agency owner.
+`runDomainsPoll` gains a second pass: for agencies with `app_domain_status = 'pending'`: call `domains.get`; `active` → `active`, write KV `{ kind: 'agency' }` for the hostname (`cf.kv.putHost`) and delete `wl:origins`; `failed`, or pending longer than 72 hours (measured from `app_domain_updated_at`, set whenever the domain changes) → `failed` and email the agency owner.
 
 - [ ] **Step 1: Write the failing tests**
 
 ```ts
-// render-domains.test.ts
+// agency-domains.test.ts
 import { expect, it } from 'vitest';
-import { createRenderDomains } from './render-domains';
+import { createCf, fakeFetch } from '@vb/cloudflare';
+import { createAgencyDomains } from './agency-domains';
 
-it('calls the Render custom domains API', async () => {
-  const seen: { url: string; method: string; auth: string | null }[] = [];
-  const fetchImpl = async (url: string | URL | Request, init?: RequestInit) => {
-    seen.push({ url: String(url), method: init?.method ?? 'GET', auth: new Headers(init?.headers).get('authorization') });
-    if (String(url).endsWith('/custom-domains')) return Response.json([{ id: 'cdm_1', name: 'build.acme.com', verificationStatus: 'unverified' }], { status: 201 });
-    if (init?.method === 'GET' || !init?.method) return new Response('not found', { status: 404 });
-    return new Response(null, { status: 204 });
-  };
-  const r = createRenderDomains({ apiKey: 'rnd_x', serviceId: 'srv-1' }, fetchImpl as typeof fetch);
-  expect(await r.add('build.acme.com')).toEqual({ id: 'cdm_1', name: 'build.acme.com', verificationStatus: 'unverified' });
-  expect(await r.get('build.acme.com')).toBeNull();
-  await r.remove('cdm_1');
-  expect(seen[0]).toEqual({ url: 'https://api.render.com/v1/services/srv-1/custom-domains', method: 'POST', auth: 'Bearer rnd_x' });
-  expect(seen[2].method).toBe('DELETE');
+it('creates custom hostnames that point at the OVH origin', async () => {
+  const f = fakeFetch({
+    'POST https://api.cloudflare.com/client/v4/zones/zone-1/custom_hostnames': async (req) => {
+      const body = await req.json();
+      expect(body.custom_origin_server).toBe('app-origin.vbsite.app');
+      return Response.json({ success: true, result: { id: 'ch_1', hostname: 'build.acme.com', status: 'pending', ssl: { status: 'pending_validation' } } });
+    },
+    'GET https://api.cloudflare.com/client/v4/zones/zone-1/custom_hostnames/ch_2': () => new Response('not found', { status: 404 }),
+    'DELETE https://api.cloudflare.com/client/v4/zones/zone-1/custom_hostnames/ch_1': () => Response.json({ success: true }),
+  });
+  const domains = createAgencyDomains({ cf: createCf({ ...TEST_CF_CONFIG, zoneId: 'zone-1' }, f.fetch), originHost: 'app-origin.vbsite.app' });
+  expect(await domains.add('build.acme.com')).toEqual({ id: 'ch_1', hostname: 'build.acme.com', status: 'pending' });
+  expect(await domains.get('ch_2')).toBeNull();
+  await domains.remove('ch_1');
+  expect(f.calls.map((c) => c.method)).toEqual(['POST', 'GET', 'DELETE']);
 });
 ```
+
+`TEST_CF_CONFIG` is the config object the P3 Cloudflare client tests use.
 
 ```ts
 // domain.test.ts
@@ -1069,47 +1074,60 @@ import { describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createRedis, createTestDb, schema } from '@vb/db';
 import { seedAgency } from '@vb/db/testing';
-import { makeFakeRenderDomains } from '@vb/agency';
+import { makeFakeAgencyDomains } from '@vb/agency';
+import { makeFakeCf } from '@vb/cloudflare/testing';
 import { ConflictError } from '../http';
 import { setAgencyDomain } from './domain';
 
 describe('setAgencyDomain', () => {
   it('adds, replaces and removes the domain', async () => {
     const db = await createTestDb();
-    const render = makeFakeRenderDomains();
+    const domains = makeFakeAgencyDomains();
+    const cf = makeFakeCf();
     const redis = createRedis('memory://');
     const ag = await seedAgency(db);
     const [ws] = await db.select().from(schema.workspaces).where(eq(schema.workspaces.id, ag.workspaceId));
     const user = { id: ag.ownerId, email: 'o@x.com', name: null, emailVerified: true, role: 'user' as const };
-    expect((await setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: 'build.acme.com' })).status).toBe('pending');
-    await setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: 'app.acme.com' });
-    expect([...render.state.keys()]).toEqual(['app.acme.com']);
-    await setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: null });
-    expect(render.state.size).toBe(0);
+    expect((await setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: 'build.acme.com' })).status).toBe('pending');
+    await setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: 'app.acme.com' });
+    expect([...domains.state.keys()]).toEqual(['app.acme.com']);
+    await setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: null });
+    expect(domains.state.size).toBe(0);
   });
   it('rejects our own domains, apex names and taken names', async () => {
     const db = await createTestDb();
-    const render = makeFakeRenderDomains();
+    const domains = makeFakeAgencyDomains();
+    const cf = makeFakeCf();
     const redis = createRedis('memory://');
     await seedAgency(db, { appDomain: 'build.acme.com' });
     const ag = await seedAgency(db);
     const [ws] = await db.select().from(schema.workspaces).where(eq(schema.workspaces.id, ag.workspaceId));
     const user = { id: ag.ownerId, email: 'o@x.com', name: null, emailVerified: true, role: 'user' as const };
-    await expect(setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: 'x.vbsite.app' })).rejects.toThrow();
-    await expect(setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: 'acme.com' })).rejects.toThrow();
-    await expect(setAgencyDomain({ db, render, redis }, { user, agencyWorkspace: ws, hostname: 'build.acme.com' })).rejects.toBeInstanceOf(ConflictError);
+    await expect(setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: 'x.vbsite.app' })).rejects.toThrow();
+    await expect(setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: 'acme.com' })).rejects.toThrow();
+    await expect(setAgencyDomain({ db, domains, cf, redis }, { user, agencyWorkspace: ws, hostname: 'build.acme.com' })).rejects.toBeInstanceOf(ConflictError);
   });
 });
 ```
 
-Extend `domains-poll.test.ts`: a pending agency domain that the fake marks verified becomes `active`; one older than 72 hours becomes `failed`.
+Use the P3 Cloudflare fake under whatever name P3 gave it if it differs from `makeFakeCf`.
+
+Extend `domains-poll.test.ts`: a pending agency domain that the fake marks active becomes `active` and gets KV `{ kind: 'agency' }`; one older than 72 hours becomes `failed`. Extend the site router test: a host whose KV entry is `{ kind: 'agency' }` is passed to `fetch(request)` unchanged, with no badge and no visit counted.
 
 - [ ] **Step 2: Run to verify they fail**
 
-Run: `pnpm --filter @vb/agency exec vitest run src/render-domains.test.ts && pnpm --filter @vb/web exec vitest run src/server/agency/domain.test.ts && pnpm --filter @vb/worker exec vitest run src/jobs/domains-poll.test.ts`
+Run: `pnpm --filter @vb/agency exec vitest run src/agency-domains.test.ts && pnpm --filter @vb/web exec vitest run src/server/agency/domain.test.ts && pnpm --filter @vb/worker exec vitest run src/jobs/domains-poll.test.ts && pnpm --filter @vb/site-router test`
 Expected: FAIL — modules missing.
 
-- [ ] **Step 3: Implement.** Non-2xx responses other than the documented 404 cases throw `Error('render <status>: <body first 200 chars>')`.
+- [ ] **Step 3: Implement.** Cloudflare errors other than the documented 404 cases throw `Error('cloudflare <status>: <body first 200 chars>')` (the P3 client already does this). Add the catch-all router labels to `web` in `deploy/ovh/docker-compose.yaml`:
+
+```yaml
+      traefik.http.routers.vb-agency.rule: "HostRegexp(`^.+$`)"
+      traefik.http.routers.vb-agency.priority: "1"
+      traefik.http.routers.vb-agency.entrypoints: "websecure"
+      traefik.http.routers.vb-agency.tls: "true"
+      traefik.http.routers.vb-agency.service: "vb-web"
+```
 
 - [ ] **Step 4: Run to verify they pass**
 
@@ -1119,8 +1137,8 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/agency apps/web/src apps/worker/src packages/db
-git commit -m "agency: custom editor domain through Render"
+git add packages/agency packages/cloudflare apps/site-router apps/web/src apps/worker/src packages/db deploy/ovh
+git commit -m "agency: custom editor domain through Cloudflare for SaaS"
 ```
 
 ---
@@ -1893,7 +1911,7 @@ git commit -m "money: virtual cards with monthly spending limits"
 - Create: `e2e/agency.spec.ts`
 - Modify: `apps/web/src/app/api/test/*` (non-production test helpers from P0–P2: add `POST /api/test/set-plan` `{ email, plan }` if P2 did not already add it)
 
-The test runs with `AGENT_MODEL=fake`, `EMAIL_TRANSPORT=memory`, Stripe and Render fakes switched on by `VB_FAKE_STRIPE=1` and `VB_FAKE_RENDER=1` (non-production only; `getDeps()` refuses them when `NODE_ENV === 'production'`).
+The test runs with `AGENT_MODEL=fake`, `EMAIL_TRANSPORT=memory`, Stripe and agency domain fakes switched on by `VB_FAKE_STRIPE=1` and `VB_FAKE_AGENCY_DOMAINS=1` (non-production only; `getDeps()` refuses them when `NODE_ENV === 'production'`).
 
 - [ ] **Step 1: Write the test**
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A working monorepo where a person can sign up, verify their email, sign in, and land on an empty dashboard for their personal Free workspace, with CI, local dev and a Render deploy blueprint in place.
+**Goal:** A working monorepo where a person can sign up, verify their email, sign in, and land on an empty dashboard for their personal Free workspace, with CI, local dev and a deploy to our OVH server in place.
 
 **Architecture:** pnpm + Turborepo monorepo. `apps/web` (Next.js 16) hosts auth (Better Auth) and the dashboard. `apps/agent` (Hono) and `apps/worker` (pg-boss) start as skeletons with health checks and token checks so later phases only add routes and jobs. Shared code lives in `@vb/*` packages that export from `src/index.ts` only.
 
@@ -844,17 +844,22 @@ git commit -m "dev: add docker compose, env example and one-command setup"
 
 ---
 
-### Task 12: Error tracking, Render blueprint and end-to-end signup test
+### Task 12: Error tracking, OVH deploy and end-to-end signup test
 
 **Files:**
-- Create: `render.yaml`
+- Create: `deploy/ovh/docker-compose.yaml`, `deploy/ovh/settings.env`, `deploy/ovh/deploy.sh`, `apps/web/Dockerfile`, `apps/agent/Dockerfile`, `apps/worker/Dockerfile`, `.github/workflows/deploy-ovh.yml`
 - Create: `apps/web/sentry.server.config.ts`, `apps/web/sentry.client.config.ts`, `apps/web/instrumentation.ts`, `apps/agent/src/sentry.ts`, `apps/worker/src/sentry.ts`
 - Create: `e2e/package.json`, `e2e/playwright.config.ts`, `e2e/tests/signup.spec.ts`
 - Modify: `.github/workflows/ci.yml` (job `e2e` on push to `main`)
 
 **Interfaces:**
 - Consumes: everything above.
-- Produces: `render.yaml` with services `vb-web` (web, `pnpm --filter @vb/web start`, health `/api/health`), `vb-agent` (web, `pnpm --filter @vb/agent start`, health `/health`), `vb-worker` (worker, `pnpm --filter @vb/worker start`), `vb-db` (Postgres 17), `vb-kv` (Key Value). Build command for all: `corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@vb/<app>...`. `vb-web` runs `pnpm --filter @vb/db migrate` as `preDeployCommand`. Env var groups: `vb-shared` (spec section 20 names, values set in the Render dashboard, `sync: false`).
+- Produces: the OVH stack (spec 5.2), set up the same way as RiseLocale on the shared server.
+  - `deploy/ovh/docker-compose.yaml`, Compose project `virtuosobuild`: `web` (image from `apps/web/Dockerfile`, `pnpm --filter @vb/web start`, health `/api/health`, Traefik host `virtuosobuild.com`), `agent` (health `/health`, Traefik host `agent.virtuosobuild.com`), `worker` (no Traefik labels), `postgres` (`postgres:17-alpine`, volume `postgres-data`), `redis` (`redis:7`, password, `noeviction`, append-only), `backup` (daily `pg_dump -Fc` into `./backups`, kept 7 days). No service publishes a host port. Traefik labels use entrypoint `websecure`, cert resolver `letsencrypt` and `traefik.docker.network: virtuosobuild_vb-network`.
+  - Each Dockerfile builds with `corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@vb/<app>...` and runs as a non-root user.
+  - `deploy/ovh/settings.env`: non-secret spec section 20 values (public URLs, `EMAIL_TRANSPORT=resend`, `AGENT_MODEL=anthropic`).
+  - `deploy/ovh/deploy.sh` (runs on the server in `/docker/virtuosobuild`): makes `secrets.env` once (`POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `BETTER_AUTH_SECRET`, `INTERNAL_JWT_SECRET`, `IP_HASH_SALT`), joins `settings.env`, `secrets.env` and `app.env` (third-party keys, filled by hand on the server) into `.env`, pulls the images, runs `docker compose run --rm web pnpm --filter @vb/db migrate`, then `docker compose up -d --remove-orphans` and waits for `/api/health`.
+  - `.github/workflows/deploy-ovh.yml`: builds and pushes `ghcr.io/dev-perceptric/virtuoso-build-{web,agent,worker}:<sha>`, copies `deploy/ovh/` to `/docker/virtuosobuild` with `rsync` (keeping `secrets.env`, `app.env`, `.env` and `backups`), then pipes a GHCR read token into `ssh ubuntu@149.56.19.140 "VB_TAG=<sha> bash /docker/virtuosobuild/deploy.sh"`. Secret: `OVH_SSH_KEY`. Runs on push to `main` after CI passes.
 - Sentry: each app calls `Sentry.init({ dsn, tracesSampleRate: 0.1, environment })` only when its DSN is set.
 
 - [ ] **Step 1: Write the failing end-to-end test**
@@ -896,16 +901,16 @@ test('signed-out visit to the dashboard goes to login', async ({ page }) => {
 Run: `pnpm setup && pnpm build && pnpm --filter @vb/e2e exec playwright test --trace off`
 Expected: 2 passed. If it fails, fix the app (not the test) and re-run.
 
-- [ ] **Step 3: Validate the blueprint**
+- [ ] **Step 3: Validate the stack**
 
-Run: `pnpm dlx @render-oss/cli blueprint validate render.yaml` (or the Render dashboard "Validate" on a preview branch)
-Expected: valid, 5 resources.
+Run: `docker compose -f deploy/ovh/docker-compose.yaml --env-file deploy/ovh/settings.env config -q` with dummy secrets exported, then `bash -n deploy/ovh/deploy.sh`
+Expected: no output from either. Then build the three images locally (`docker build -f apps/web/Dockerfile .` and the same for agent and worker).
 
 - [ ] **Step 4: Commit**
 
 ```bash
-git add render.yaml apps e2e .github
-git commit -m "ops: add sentry, render blueprint and signup end-to-end test"
+git add deploy apps e2e .github
+git commit -m "ops: add sentry, OVH deploy and signup end-to-end test"
 ```
 
 ---
@@ -914,4 +919,4 @@ git commit -m "ops: add sentry, render blueprint and signup end-to-end test"
 
 - `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass in CI.
 - The Playwright signup test passes in CI on `main`.
-- A Render preview of the blueprint serves `/api/health` and `/health`.
+- The first deploy to the OVH server serves `https://virtuosobuild.com/api/health` and `https://agent.virtuosobuild.com/health`.

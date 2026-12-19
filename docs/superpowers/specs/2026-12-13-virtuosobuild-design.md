@@ -55,14 +55,14 @@ Each decision has a default the plans assume. Change a default here and the plan
 | D3 | Repo layout | pnpm workspaces + Turborepo monorepo | Polyrepo |
 | D4 | Web framework | Next.js 16 (App Router) | Remix, plain Vite SPA |
 | D5 | Backend services | Hono on Node 24 | Fastify |
-| D6 | Database | Postgres 17 on Render, Drizzle ORM | Supabase, Neon |
-| D7 | Cache, rate limits, run event streams | Render Key Value (Redis-compatible) via `ioredis` | Upstash |
+| D6 | Database | Postgres 17 in a container on our OVH server, Drizzle ORM | Supabase, Neon |
+| D7 | Cache, rate limits, run event streams | Redis 7 in a container on our OVH server via `ioredis` | Upstash |
 | D8 | Job queue | `pg-boss` on the main Postgres | BullMQ |
 | D9 | Platform auth | Better Auth (email + password, Google) | Clerk, Auth.js |
 | D10 | AI models | Claude Haiku 5.5 / Sonnet 5.5 / Opus 5.5 | — |
 | D11 | Preview engine | In-browser bundling (esbuild-wasm + esm.sh) | Cloud sandboxes (E2B), WebContainers |
 | D12 | Site hosting | One Cloudflare Worker + R2 + KV, Cloudflare for SaaS for custom domains | Workers for Platforms |
-| D13 | App hosting for our services | Render (web services, background worker, cron) | Fly.io, Vercel |
+| D13 | App hosting for our services | Our shared OVH server: Docker Compose behind the server's Traefik, deployed from GitHub Actions over SSH (same setup as RiseLocale) | Render, Fly.io, Vercel |
 | D14 | Payments | Stripe Billing + Checkout + Customer Portal | Paddle, Lemon Squeezy |
 | D15 | Email | Resend | Postmark |
 | D16 | Lint and format | Biome | ESLint + Prettier |
@@ -154,18 +154,18 @@ Free workspaces get a `monthly` bucket of 30 at signup and every 30 days after. 
 
 ```
                          ┌──────────────────────────────────────────────┐
- Browser (builder)       │ apps/web  (Next.js on Render)                │
+ Browser (builder)       │ apps/web  (Next.js on OVH)                   │
  ┌──────────────────┐    │  marketing, dashboard, editor, admin,        │
  │ editor UI        │───▶│  REST API routes, Stripe webhooks, auth      │
  │ bundler worker   │    └───────────────┬──────────────────────────────┘
  │ (esbuild-wasm)   │                    │ Postgres (Drizzle) / Redis
  │   │ postMessage  │    ┌───────────────▼──────────────────────────────┐
- │ ┌─▼────────────┐ │───▶│ apps/agent (Hono on Render)                  │──▶ Anthropic API
+ │ ┌─▼────────────┐ │───▶│ apps/agent (Hono on OVH)                     │──▶ Anthropic API
  │ │preview iframe│ │SSE │  agent runs, SSE event stream                │
  │ │preview.vbsite│ │    └───────────────┬──────────────────────────────┘
  │ └──────────────┘ │                    │ pg-boss jobs
  └──────────────────┘    ┌───────────────▼──────────────────────────────┐
-                         │ apps/worker (Node on Render, background)     │──▶ Cloudflare API (R2, KV,
+                         │ apps/worker (Node on OVH, background)        │──▶ Cloudflare API (R2, KV,
                          │  deploy builds, scans, credit grants, sleep, │     custom hostnames)
                          │  GitHub export, emails                       │──▶ GitHub API, Resend
                          └──────────────────────────────────────────────┘
@@ -175,7 +175,7 @@ Free workspaces get a `monthly` bucket of 30 at signup and every 30 days after. 
  │ custom domains   │    │  badge + CSP for free sites, visit counting  │
  └────────┬─────────┘    └──────────────────────────────────────────────┘
           │ @vb/sdk      ┌──────────────────────────────────────────────┐
-          └─────────────▶│ apps/data-api (Hono on Render)               │──▶ Postgres, R2, Anthropic, Resend
+          └─────────────▶│ apps/data-api (Hono on OVH)                  │──▶ Postgres, R2, Anthropic, Resend
                          │  app-user auth, entity records, files, AI    │
                          └──────────────────────────────────────────────┘
 ```
@@ -192,8 +192,19 @@ Free workspaces get a `monthly` bucket of 30 at signup and every 30 days after. 
 | `preview.vbsite.app` | Static preview frame page (served by `apps/site-router` from R2 key `_preview/frame.html`) |
 | `<sub>.vbsite.app` | Published sites via `apps/site-router` |
 | `cname.vbsite.app` | CNAME target for custom domains (Cloudflare for SaaS fallback origin) |
+| `app-origin.vbsite.app` | Origin for agency editor domains: proxied A record to the OVH server (Phase 9) |
 
 `vbsite.app` must be submitted to the Public Suffix List in Phase 3. This keeps cookies and browser safety ratings separate for each subdomain, so one bad site cannot get every site flagged.
+
+### 5.2 Hosting
+
+Our services run on the shared OVH server (149.56.19.140), the same way RiseLocale runs there:
+
+- One Docker Compose project `virtuosobuild` in `/docker/virtuosobuild`, from `deploy/ovh/` in the repo: `web`, `agent`, `worker`, `data-api` (Phase 4), `postgres` (17), `redis` (7, `noeviction`, append-only) and `backup` (daily `pg_dump`, kept 7 days).
+- Nothing publishes a host port, since other projects share the server. The server's shared Traefik (Let's Encrypt resolver `letsencrypt`, entrypoint `websecure`) routes each hostname to its container through Docker labels.
+- GitHub Actions builds one image per app, pushes it to GHCR and runs `deploy/ovh/deploy.sh` on the server over SSH (secret `OVH_SSH_KEY`). The script makes the database and Redis passwords once on the server (`secrets.env`), joins them with `settings.env` (non-secret) and `app.env` (API keys, filled by hand on the server) into `.env`, runs migrations, then starts the stack.
+- DNS for `virtuosobuild.com`, `agent.`, `data.` and `automations.` points at the server. The Cloudflare parts (site router, R2, KV, custom hostnames) are unchanged.
+- The automations fork (section 27) runs as its own Compose project `vb-automations` on the same server.
 
 ---
 
@@ -225,7 +236,7 @@ virtuoso-build/
 │   └── ui/                  shadcn/ui components for apps/web
 ├── docs/superpowers/{specs,plans}/
 ├── e2e/                     Playwright tests
-├── render.yaml              Render Blueprint
+├── deploy/ovh/              Docker Compose stack, settings and deploy script for the OVH server
 ├── turbo.json, pnpm-workspace.yaml, package.json, biome.json
 └── .github/workflows/ci.yml
 ```
@@ -757,7 +768,7 @@ Previews load the SDK from `https://cdn.virtuosobuild.com/sdk/v1/index.js` throu
 
 ## 17. Security rules
 
-- Secrets only in Render and Cloudflare environment settings. Nothing secret in the repo. `.env.example` lists names.
+- Secrets only on the OVH server (`secrets.env` and `app.env` in `/docker/virtuosobuild`) and in Cloudflare settings. Nothing secret in the repo. `.env.example` lists names.
 - `apps/web` sets a strict CSP and `frame-ancestors 'none'`.
 - The preview iframe and published sites live on `vbsite.app`, never on `virtuosobuild.com`.
 - `postMessage` handlers check `event.origin` on both sides.
@@ -846,7 +857,7 @@ export function seedRun(db: Db, opts: { workspaceId: string; tier: ModelTier; co
 
 | Phase | Plan file | Delivers | Rough size (2–3 devs) |
 |---|---|---|---|
-| P0 Foundation | `2026-12-13-p0-foundation.md` | Monorepo, CI, DB, auth, workspaces, app shell, Render blueprint | 1 week |
+| P0 Foundation | `2026-12-13-p0-foundation.md` | Monorepo, CI, DB, auth, workspaces, app shell, OVH deploy | 1 week |
 | P1 Builder core | `2026-12-13-p1-builder-core.md` | Projects, file versions, template, bundler, preview, agent loop, chat UI, version restore | 3 weeks |
 | P1.5 Design system and brand | `2026-12-13-p1-5-design-system-brand.md` | Style presets, brand tokens, section library, brand step at project start, Brand tab, workspace brands, `set_theme`, design checks, binary `public/` files | 1.5 weeks |
 | P2 Credits and billing | `2026-12-13-p2-credits-billing.md` | Plans, credit buckets, gating, Stripe, top-ups, code editor gating, usage + economics pages, spend alarm | 1.5 weeks |
@@ -983,7 +994,7 @@ The phase plans had to settle these points. They are part of the spec now.
 - Agency access to client workspaces (role `editor`) and designer access to a project (while a `finish_orders` row is `assigned`, `in_progress` or `review`) are computed by `@vb/agency` (`resolveWorkspaceRole`, `canAccessProject`). Neither writes `workspace_members` rows. `getProjectForUser` and the agent service use `canAccessProject`.
 - `requireWorkspace(user)` reads cookie `vb_ws` (set by `POST /api/workspaces/switch`) and falls back to the personal workspace when the user cannot open it.
 - White label: `resolveWhiteLabel` checks the request host (active agency domain only), then cookie `vb_wl` (set by `/a/<agency workspace slug>`), then the current workspace's `agency_id`. Branding applies only while the agency workspace is on the `agency` plan. `Mailer.send` takes optional `fromName`; `createMailer` takes an optional `fetchImpl`. `createAuth` takes optional `trustedOrigins`, fed with active agency domains (Redis cache `wl:origins`, 60 s).
-- New env var `RENDER_WEB_HOSTNAME` (the CNAME target shown for agency editor domains). Test-only flags `VB_FAKE_STRIPE` and `VB_FAKE_RENDER` are refused in production.
+- New env vars `AGENCY_DOMAIN_TARGET` (the CNAME target shown for agency editor domains, `cname.vbsite.app`) and `AGENCY_ORIGIN_HOST` (`app-origin.vbsite.app`). Test-only flags `VB_FAKE_STRIPE` and `VB_FAKE_AGENCY_DOMAINS` are refused in production.
 - When an agency's subscription is deleted, its client workspaces run `downgradeToFree` and lose `wholesale_plan`, but keep `agency_id` so the agency can still hand them over.
 - Seed helpers added to `@vb/db/testing`: `seedAgency`, `seedClientWorkspace`, `seedDesigner`, `seedFinishOrder`.
 
@@ -1026,7 +1037,7 @@ From Phase 6 on, VirtuosoBuild becomes a business in a box. A user gets a brand,
 | D26 | Dropshipping | CJdropshipping API (API key per workspace) | AliExpress DS |
 | D27 | Business formation partner | doola referral link with our partner code | Stripe Atlas, Northwest |
 | D28 | Money (business account, cards) | Stripe Financial Accounts + Stripe Issuing on the connected account, US only, behind `MONEY_ENABLED` | Unit, Column |
-| D29 | Agency custom editor domain | Render custom domains API on the `apps/web` service | Cloudflare for SaaS in front of Render |
+| D29 | Agency custom editor domain | Cloudflare for SaaS custom hostnames on `vbsite.app`, sent to the OVH server through `app-origin.vbsite.app` | Traefik with a Let's Encrypt certificate per domain |
 | D30 | Second engine for GEO checks | Gemini (`gemini-2.5-flash`) next to Claude Haiku 5.5 | OpenAI |
 | D31 | Stored third-party tokens | AES-256-GCM with `SECRETS_ENCRYPTION_KEY` in `@vb/secrets` | KMS |
 
@@ -1187,7 +1198,7 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 - `bookings`: `id`, `project_id`, `service_id`, `starts_at`, `ends_at`, `customer_email`, `customer_name`, `customer_phone null`, `notes null`, `status` (`'pending_payment' | 'confirmed' | 'canceled' | 'completed' | 'no_show'`), `stripe_checkout_session_id null`, `manage_token_hash`, `reminder_sent_at null`. Partial unique index on (`service_id`, `starts_at`) where `status in ('pending_payment', 'confirmed')`. Overlap is checked inside a transaction that locks the service row.
 
 `schema/agency.ts` (P9):
-- `agencies`: `id`, `workspace_id unique` (the agency's own workspace, plan `agency`), `brand_name`, `logo_r2_key null`, `primary_color`, `support_email`, `app_domain text unique null`, `app_domain_status` (`'none' | 'pending' | 'active' | 'failed'`), `render_domain_id null`, `stripe_account_id null` (for client billing).
+- `agencies`: `id`, `workspace_id unique` (the agency's own workspace, plan `agency`), `brand_name`, `logo_r2_key null`, `primary_color`, `support_email`, `app_domain text unique null`, `app_domain_status` (`'none' | 'pending' | 'active' | 'failed'`), `cf_hostname_id null`, `stripe_account_id null` (for client billing).
 - `client_billing`: `workspace_id primary key` (client workspace), `agency_id`, `retail_price_cents`, `interval` (`'month' | 'year'`), `stripe_subscription_id null` (on the agency's connected account), `status`.
 - `handovers`: `id`, `agency_id`, `workspace_id`, `client_email`, `mode` (`'transfer' | 'shared'`), `token_hash`, `status` (`'pending' | 'accepted' | 'canceled' | 'expired'`), `expires_at`.
 - `finish_orders`: `id`, `workspace_id`, `project_id`, `package` (`'polish' | 'full'`), `price_cents`, `brief text`, `stripe_checkout_session_id unique`, `status` (`'paid' | 'assigned' | 'in_progress' | 'review' | 'done' | 'refunded'`), `designer_user_id null`, `due_at`, `delivered_version_id null`.
@@ -1224,7 +1235,7 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 ### 25.10 Phase 9: agency, human finish, formation, money
 
 - **Agency plan and client workspaces.** An `agency` workspace gets an `agencies` row. Agencies create client workspaces (up to `clientWorkspaces`) from `/agency/clients`, each with `agency_id` set and a `wholesale_plan` (`starter`, `pro` or `business`). The client workspace gets that plan's limits. The agency pays wholesale at 50% of list monthly price: job `agency.billingSync` keeps one subscription item per wholesale plan on the agency's Stripe subscription with quantity = number of client workspaces on that plan. Agency members can open every client workspace.
-- **White label.** Agency settings: brand name, logo, color, support email, optional editor domain (`build.agency.com`, added through the Render custom domains API, polled until verified). On that domain, or on `virtuosobuild.com/a/<slug>`, `apps/web` resolves the agency (`resolveWhiteLabel(host)`) and swaps logo, name, colors and email sender name. Client sites never show our badge. Emails go from `EMAIL_FROM` with the agency name as display name.
+- **White label.** Agency settings: brand name, logo, color, support email, optional editor domain (`build.agency.com`, added as a Cloudflare for SaaS custom hostname that sends traffic to the OVH server, polled until active). On that domain, or on `virtuosobuild.com/a/<slug>`, `apps/web` resolves the agency (`resolveWhiteLabel(host)`) and swaps logo, name, colors and email sender name. Client sites never show our badge. Emails go from `EMAIL_FROM` with the agency name as display name.
 - **Client billing.** The agency connects Stripe (the same Express onboarding) and sets a retail price per client. We create the subscription on the agency's connected account with no platform fee. If the client stops paying, the agency is emailed; we never cut the client off on our side.
 - **Handover.** "Hand over to client" sends an invite link (7 days). `transfer` moves the workspace out of the agency (client picks their own plan at checkout; the agency loses access). `shared` keeps the agency as an editor and the client as owner.
 - **Human finish.** "Get a designer to polish this" on any paid plan: `polish` $149 (2 business days) or `full` $499 (5 business days), Stripe Checkout one-time. Paid orders appear in `/studio` for users with role `designer`. Claiming an order adds the designer as a temporary editor of the project until the order is done. The designer edits in the normal editor; "Deliver" creates a version with `source: 'designer'` and emails the owner. Cron `finish.sla` (hourly) alerts admins when an order is past `due_at`. Refunds are manual from admin.
@@ -1243,7 +1254,7 @@ Dependency direction stays the same: these packages depend on `@vb/shared`, `@vb
 | `CAPYBAROAR_API_URL`, `CAPYBAROAR_API_KEY` | web, worker |
 | `STRIPE_CONNECT_WEBHOOK_SECRET`, `STRIPE_COMMERCE_WEBHOOK_SECRET` | web |
 | `PRINTFUL_CLIENT_ID`, `PRINTFUL_CLIENT_SECRET`, `PRINTFUL_WEBHOOK_SECRET` | web, worker |
-| `RENDER_API_KEY`, `RENDER_WEB_SERVICE_ID`, `RENDER_WEB_HOSTNAME` | web, worker |
+| `AGENCY_DOMAIN_TARGET`, `AGENCY_ORIGIN_HOST` | web, worker |
 | `FAL_MODE` (`live` or `fake`, never `fake` in production) | worker, agent |
 | `FORMATION_PARTNER_URL`, `FORMATION_PARTNER_SECRET` | web |
 | `MONEY_ENABLED` (`true` / `false`) | web |
@@ -1414,7 +1425,7 @@ VirtuosoBuild tables (`schema/automations.ts`): `automation_usage`, `automation_
 
 ### 27.6 Hosting and settings
 
-Render: app (1 CPU / 2 GB), two workers (1 CPU / 2 GB, concurrency 2), Key Value 1 GB, Postgres. About $95–150 a month to start. Fork settings in every environment: `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`.
+Shared OVH server, Compose project `vb-automations` behind the server's Traefik (`deploy/ovh/` in the fork): app (1 CPU / 2 GB cap), two workers (1 CPU / 2 GB cap each, concurrency 2), Redis 1 GB, Postgres 16 with a daily `pg_dump` kept 7 days. `AP_NETWORK_MODE=STRICT`. Fork settings in every environment: `AP_EXECUTION_MODE=SANDBOX_CODE_ONLY`, `AP_TELEMETRY_ENABLED=false`, `AP_PIECES_SYNC_MODE=NONE`, `AP_CLOUD_AUTH_ENABLED=false`.
 
 New VirtuosoBuild env vars: `AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID` (web), `VB_INTERNAL_TOKEN` (web, agent), `AUTOMATIONS_URL` (web).
 

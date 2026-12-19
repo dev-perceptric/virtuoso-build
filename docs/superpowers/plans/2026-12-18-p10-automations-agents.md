@@ -87,7 +87,7 @@
 | `apps/worker/src/jobs/automation-deliver.ts` | signed event delivery with retries |
 | `apps/agent/src/automations/*` | agent runtime used by the fork |
 | `apps/web/src/app/(app)/automations/page.tsx` | dashboard entry that opens the fork |
-| `render.yaml` | (modify) automations token key and internal-token env vars |
+| `deploy/ovh/settings.env`, `deploy/ovh/docker-compose.yaml` | (modify) automations URL and token env names (secret values go in `app.env` on the server) |
 
 ---
 
@@ -220,7 +220,7 @@ VirtuosoBuild keeps Better Auth (spec D9). People sign in only on `virtuosobuild
 
 **Files:**
 - Create: `packages/auth/src/automations-token.ts`, `apps/web/src/app/api/automations/token/route.ts`, `apps/web/src/app/api/automations/jwks.json/route.ts`, `apps/web/src/app/api/automations/workspaces/route.ts`, tests
-- Modify: `apps/web/src/server/http.ts` (CORS helper for the automations origin), the login page (`next` may be an `AUTOMATIONS_URL` address), `.env.example`, `render.yaml`
+- Modify: `apps/web/src/server/http.ts` (CORS helper for the automations origin), the login page (`next` may be an `AUTOMATIONS_URL` address), `.env.example`, `deploy/ovh/settings.env`
 
 **Interfaces:**
 
@@ -258,7 +258,7 @@ Rules:
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages apps .env.example render.yaml
+git add packages apps .env.example deploy/ovh
 git commit -m "feat(auth): signed automations tokens and JWKS for the fork"
 ```
 
@@ -732,7 +732,7 @@ git commit -m "feat(vb): brand, licenses page, templates and dashboard entry"
 
 **Files:**
 - Fork: `deploy/ovh/` (Compose stack, settings, deploy script), `.github/workflows/vb-deploy-ovh.yml`, `docs/vb/runbook.md`, Sentry setup in api and worker
-- VirtuosoBuild: `render.yaml` (env), spec section 20 env table
+- VirtuosoBuild: `deploy/ovh/` (env names; values in `app.env` on the server), spec section 20 env table
 
 **OVH stack (shared OVH server, behind its Traefik, like RiseLocale):**
 

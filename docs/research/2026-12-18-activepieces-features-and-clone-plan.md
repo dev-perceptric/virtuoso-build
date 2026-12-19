@@ -68,9 +68,9 @@ We weighed three options. **Option A** forks the whole MIT app and edits it free
 | Integrations at launch | Only what the adapter supports | About 750, filtered by plan |
 | Time to launch | 6 to 8 weeks | 11 to 13 weeks |
 | Upkeep | Bump piece versions | 2 to 4 dev-days a month merging upstream |
-| Extra hosting on Render | About $0 to $25/mo | About $95 to $150/mo |
+| Extra hosting | About $0 (our OVH server) | About $0 (our OVH server; needs room for an app and two workers, about 3 CPU and 6 GB) |
 
-Option B looks cheaper, but pieces call back into many server services, such as storage, files, connections and resume links ([context/index.ts](https://github.com/activepieces/activepieces/blob/c90c4de2abc055fbf4549caf065205df629f1485/packages/pieces/framework/src/lib/context/index.ts)). So the adapter ends up rebuilding part of the Activepieces server anyway. Option A breaks down on upkeep. Upstream landed **552 commits in the 30 days** before December 18, 2026, so edits spread across the code would cause constant merge pain. Option C limits conflicts to a small set of seam files. The Render cost assumes one 1-CPU app server at $25, two workers at $25 each, a $20 Redis and a $55 database ([Render pricing](https://render.com/pricing)). The fork should run user code in the `SANDBOX_CODE_ONLY` mode, which needs no special container rights and is what Activepieces Cloud uses ([Sandboxing](https://www.activepieces.com/docs/install/architecture/sandboxing)). Whether Render supports this still has to be tested.
+Option B looks cheaper, but pieces call back into many server services, such as storage, files, connections and resume links ([context/index.ts](https://github.com/activepieces/activepieces/blob/c90c4de2abc055fbf4549caf065205df629f1485/packages/pieces/framework/src/lib/context/index.ts)). So the adapter ends up rebuilding part of the Activepieces server anyway. Option A breaks down on upkeep. Upstream landed **552 commits in the 30 days** before December 18, 2026, so edits spread across the code would cause constant merge pain. Option C limits conflicts to a small set of seam files. Hosting runs on our shared OVH server, so the cost is room on that server: one app capped at 1 CPU and 2 GB, two workers capped the same, plus Redis and Postgres containers. The fork should run user code in the `SANDBOX_CODE_ONLY` mode, which needs no special container rights and is what Activepieces Cloud uses ([Sandboxing](https://www.activepieces.com/docs/install/architecture/sandboxing)). It runs in a normal Docker container on the OVH server.
 
 Billing plugs into a slot that already exists. The free code calls `billingProvider.trackFeature` once for each production run, and it calls `shouldBlockOnCredits` at four points, including webhook intake, run creation and the worker ([billing-provider.ts](https://github.com/activepieces/activepieces/blob/c90c4de2abc055fbf4549caf065205df629f1485/packages/server/api/src/app/platform/billing-provider.ts); [flow-run-hooks.ts](https://github.com/activepieces/activepieces/blob/c90c4de2abc055fbf4549caf065205df629f1485/packages/server/api/src/app/flows/flow-run/flow-run-hooks.ts)). We write a "VB billing provider" that forwards these calls to VirtuosoBuild's credit system, so plan numbers live in one place. We also have to add checks the free edition lacks: active-flow limits, minimum schedule times, run history cleanup, a cap of 5 runs at once per workspace, and a per-plan piece list.
 
@@ -78,7 +78,7 @@ VirtuosoBuild's own triggers and actions become custom pieces built into the for
 
 | Phase | Weeks | Goal |
 |---|---|---|
-| C0 Test build | 1 | Strip paid code, stub the 43 imports, run one flow on Render. Go or no-go |
+| C0 Test build | 1 | Strip paid code, stub the 43 imports, run one flow on the OVH server. Go or no-go |
 | C1 Clean base | 1.5–2 | Fresh migration, telemetry off, 100–200 approved pieces |
 | C2 Clerk tenants | 2–2.5 | Clerk login, our permission check, sockets, two orgs fully isolated |
 | C3 Billing and limits | 1.5 | VB billing provider and plan limits |

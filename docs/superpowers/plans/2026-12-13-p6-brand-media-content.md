@@ -1158,7 +1158,7 @@ it('shrinks to 1600 on the long side and outputs webp', async () => {
 Run: `pnpm --filter @vb/media exec vitest run`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement.** `FakeFalClient.result` returns `{ images: [{ url: 'https://fake.fal/img.png', width: 1024, height: 1024 }] }` for image models and `{ video: { url: 'https://fake.fal/v.mp4' } }` for the video model. Add `@vb/media` to the worker and agent `package.json` files and to the Render build (sharp ships Linux prebuilds for Node 24).
+- [ ] **Step 3: Implement.** `FakeFalClient.result` returns `{ images: [{ url: 'https://fake.fal/img.png', width: 1024, height: 1024 }] }` for image models and `{ video: { url: 'https://fake.fal/v.mp4' } }` for the video model. Add `@vb/media` to the worker and agent `package.json` files and check that the worker and agent images for the OVH server install it (sharp ships Linux prebuilds for Node 24).
 
 - [ ] **Step 4: Run to verify they pass**
 
@@ -1400,7 +1400,7 @@ git commit -m "agent: generate_image tool"
 
 **Files:**
 - Create: `packages/design/src/fonts-cdn.ts`, `packages/design/scripts/mirror-fonts.ts`
-- Modify: `packages/design/src/index.ts`, `packages/design/src/fonts.ts` (`fontLinks`), `packages/design/src/apply.ts` (`applyBrand` option), `packages/agent-core/src/types.ts` (`RunInput.fontBaseUrl`), `packages/agent-core/src/tools/execute.ts` (`set_theme` passes it), `apps/agent/src/runs/run-manager.ts`, `apps/web/src/server/brand.ts` (Phase 1.5 file), `render.yaml` (`PUBLIC_CDN_URL` on `agent`)
+- Modify: `packages/design/src/index.ts`, `packages/design/src/fonts.ts` (`fontLinks`), `packages/design/src/apply.ts` (`applyBrand` option), `packages/agent-core/src/types.ts` (`RunInput.fontBaseUrl`), `packages/agent-core/src/tools/execute.ts` (`set_theme` passes it), `apps/agent/src/runs/run-manager.ts`, `apps/web/src/server/brand.ts` (Phase 1.5 file), `deploy/ovh/settings.env` (`PUBLIC_CDN_URL`, read by `agent`)
 - Test: `packages/design/src/fonts-cdn.test.ts`
 
 **Interfaces (spec 24 Phase 6):**
@@ -1465,7 +1465,7 @@ Expected: PASS, including every Phase 1.5 design and `set_theme` test.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add packages/design packages/agent-core apps/agent apps/web render.yaml
+git add packages/design packages/agent-core apps/agent apps/web deploy/ovh/settings.env
 git commit -m "design: serve brand fonts from our CDN"
 ```
 

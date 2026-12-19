@@ -1217,7 +1217,7 @@ git commit -m "templates: 12 official templates and seed script"
 - Create: `packages/bundler/src/prerender-entry.ts` (export `bundleForPrerender` from `index.ts`)
 - Modify: `packages/template/files/src/main.tsx` (hydrate when the root already has markup)
 - Create: `apps/worker/src/deploy/routes.ts`, `apps/worker/src/deploy/prerender.ts`
-- Modify: `apps/worker/package.json` (add `isolated-vm`; Render build installs it — it is a native module, Node 24 prebuilds)
+- Modify: `apps/worker/package.json` (add `isolated-vm`; the worker image built for the OVH server installs it — it is a native module, Node 24 prebuilds), `apps/worker/Dockerfile` if the build stage needs `python3`, `make` and `g++` for it
 - Test: `packages/bundler/src/prerender-entry.test.ts`, `apps/worker/src/deploy/prerender.test.ts`, `apps/worker/src/deploy/routes.test.ts`
 
 **Interfaces:**

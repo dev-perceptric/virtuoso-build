@@ -82,7 +82,7 @@ packages/template/files/src/lib/vb.ts
 packages/template/files/src/vb-env.d.ts
 packages/agent-core/src/tools/define-entity.ts
 packages/agent-core/src/prompt/app-mode.ts
-render.yaml                                   add data-api service
+deploy/ovh/docker-compose.yaml                add data-api service
 e2e/app-backend.spec.ts
 ```
 
@@ -1734,43 +1734,40 @@ git commit -m "agent: define_entity tool and app mode"
 ### Task 18: Deploy config and end-to-end app test
 
 **Files:**
-- Modify: `render.yaml` (add service `vb-data-api`)
+- Modify: `deploy/ovh/docker-compose.yaml` (add service `data-api`), `deploy/ovh/settings.env`, `.github/workflows/deploy-ovh.yml` (build and push the `data-api` image)
+- Create: `apps/data-api/Dockerfile`
 - Modify: `.env.example` (add `CF_R2_FILES_BUCKET`, `CF_R2_CDN_BUCKET`, `PUBLIC_FILES_URL`, `PUBLIC_CDN_URL`)
 - Modify: `apps/data-api/package.json` (scripts `build: tsc -p .`, `start: node dist/index.js`, `dev: tsx watch src/index.ts`, `test: vitest run`)
 - Create: `e2e/app-backend.spec.ts`
 
 **Interfaces:**
 - Consumes: everything above; P1 fake model fixtures; P3 local Wrangler site router.
-- Produces: Render web service:
+- Produces: Compose service on the OVH server:
 
 ```yaml
-  - type: web
-    name: vb-data-api
-    runtime: node
-    plan: starter
-    rootDir: .
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm turbo build --filter=@vb/data-api...
-    startCommand: node apps/data-api/dist/index.js
-    healthCheckPath: /health
-    envVars:
-      - fromGroup: vb-shared        # DATABASE_URL, REDIS_URL, INTERNAL_JWT_SECRET, IP_HASH_SALT, SENTRY_DSN_SERVER, PUBLIC_* URLs
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: RESEND_API_KEY
-        sync: false
-      - key: EMAIL_FROM
-        sync: false
-      - key: CF_ACCOUNT_ID
-        sync: false
-      - key: CF_R2_ACCESS_KEY_ID
-        sync: false
-      - key: CF_R2_SECRET_ACCESS_KEY
-        sync: false
-      - key: CF_R2_FILES_BUCKET
-        value: vb-app-files
+  data-api:
+    image: "ghcr.io/dev-perceptric/virtuoso-build-data-api:${VB_TAG}"
+    restart: unless-stopped
+    env_file: .env                  # DATABASE_URL, REDIS_URL, INTERNAL_JWT_SECRET, IP_HASH_SALT, SENTRY_DSN_SERVER, PUBLIC_* URLs,
+                                    # ANTHROPIC_API_KEY, RESEND_API_KEY, EMAIL_FROM, CF_ACCOUNT_ID, CF_R2_ACCESS_KEY_ID, CF_R2_SECRET_ACCESS_KEY
+    environment:
+      CF_R2_FILES_BUCKET: vb-app-files
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8082/health || exit 1"]
+    networks: [vb-network]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "virtuosobuild_vb-network"
+      traefik.http.services.vb-data-api.loadbalancer.server.port: "8082"
+      traefik.http.routers.vb-data-api.rule: "Host(`data.virtuosobuild.com`)"
+      traefik.http.routers.vb-data-api.entrypoints: "websecure"
+      traefik.http.routers.vb-data-api.tls.certresolver: "letsencrypt"
 ```
 
-Custom domain `data.virtuosobuild.com` attached to `vb-data-api` in Render.
+`apps/data-api/Dockerfile` builds with `pnpm turbo build --filter=@vb/data-api...` and starts `node apps/data-api/dist/index.js`. DNS: `data.virtuosobuild.com` A record to the OVH server.
 
 - [ ] **Step 1: Write the failing end-to-end test**
 
@@ -1802,7 +1799,7 @@ test('generated app logs a user in and saves a record on the published site', as
 Run: `pnpm e2e -- app-backend --trace off`
 Expected: FAIL — fixture `fixtures/todo-app` missing / data API not running.
 
-- [ ] **Step 3: Add the `todo-app` fake-model fixture, start `apps/data-api` in the e2e `webServer` list (port 8082, memory mailer), and add the Render service and env names**
+- [ ] **Step 3: Add the `todo-app` fake-model fixture, start `apps/data-api` in the e2e `webServer` list (port 8082, memory mailer), and add the Compose service and env names**
 
 - [ ] **Step 4: Run it to verify it passes**
 
@@ -1817,8 +1814,8 @@ Expected: all tasks succeed.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add render.yaml .env.example apps/data-api/package.json e2e
-git commit -m "data-api: Render service and end-to-end app test"
+git add deploy .github .env.example apps/data-api e2e
+git commit -m "data-api: OVH service and end-to-end app test"
 ```
 
 ---

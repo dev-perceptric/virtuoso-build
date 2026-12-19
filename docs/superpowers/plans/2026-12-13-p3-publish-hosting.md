@@ -386,8 +386,8 @@ git commit -m "feat(billing): sync site hosts on plan change"
 
 **Files:**
 - Create: `packages/bundler/src/production.ts`; Modify: `packages/bundler/src/index.ts`
-- Create: `packages/template/scripts/gen-build-deps.ts`, `apps/worker/build-deps/package.json` (generated), `apps/worker/Dockerfile`
-- Modify: `render.yaml` (worker uses `runtime: docker`, `dockerfilePath: apps/worker/Dockerfile`, env `VB_BUILD_DEPS_DIR=/opt/vb-build-deps/node_modules`)
+- Create: `packages/template/scripts/gen-build-deps.ts`, `apps/worker/build-deps/package.json` (generated)
+- Modify: `apps/worker/Dockerfile` (installs the build deps into `/opt/vb-build-deps`), `deploy/ovh/settings.env` (`VB_BUILD_DEPS_DIR=/opt/vb-build-deps/node_modules`)
 - Test: `packages/bundler/src/production.test.ts`, `packages/template/scripts/gen-build-deps.test.ts`
 
 **Interfaces:**
@@ -461,7 +461,7 @@ Expected: tests PASS. The image builds (skip the docker step when Docker is not 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add packages/bundler packages/template apps/worker/build-deps apps/worker/Dockerfile render.yaml
+git add packages/bundler packages/template apps/worker/build-deps apps/worker/Dockerfile deploy/ovh/settings.env
 git commit -m "feat(bundler): add production mode and worker build image with allowlisted deps"
 ```
 
@@ -1086,7 +1086,7 @@ Expected: FAIL (the config from Task 12 has test values or is missing routes).
 
 - [ ] **Step 3: Write the config, workflow and ops docs.**
   - The workflow runs on `push` to `main` with paths `apps/site-router/**` and the frame file. Steps: checkout → pnpm setup → `pnpm install --frozen-lockfile` → `pnpm --filter @vb/site-router test` → `cloudflare/wrangler-action@v3` with `workingDirectory: apps/site-router`, `command: deploy` → a second wrangler-action step with `command: r2 object put vb-sites/_preview/frame.html --file=../../apps/web/preview-frame/dist/frame.html --content-type=text/html --remote`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-  - `docs/ops/cloudflare-setup.md`: create zone `vbsite.app`, R2 buckets `vb-sites` and `vb-cdn` (public, custom domain `cdn.virtuosobuild.com`), KV namespace `vb-hosts`, R2 API token (Object Read & Write on `vb-sites` and `vb-cdn`), API token scopes (Zone:SSL and Certificates:Edit, Zone:Custom Hostnames:Edit, Account:Workers KV:Edit, Account:Analytics:Read), Cloudflare for SaaS on `vbsite.app` with fallback origin `cname.vbsite.app` (proxied AAAA `100::`), Turnstile widget for `virtuosobuild.com`, and where each value goes in Render env (spec section 20).
+  - `docs/ops/cloudflare-setup.md`: create zone `vbsite.app`, R2 buckets `vb-sites` and `vb-cdn` (public, custom domain `cdn.virtuosobuild.com`), KV namespace `vb-hosts`, R2 API token (Object Read & Write on `vb-sites` and `vb-cdn`), API token scopes (Zone:SSL and Certificates:Edit, Zone:Custom Hostnames:Edit, Account:Workers KV:Edit, Account:Analytics:Read), Cloudflare for SaaS on `vbsite.app` with fallback origin `cname.vbsite.app` (proxied AAAA `100::`), Turnstile widget for `virtuosobuild.com`, and where each value goes on the OVH server (`/docker/virtuosobuild/app.env`, spec section 20).
   - `docs/ops/public-suffix-list.md`, a checklist: (1) add TXT `_psl.vbsite.app` with the PR URL; (2) open a PR to `publicsuffix/list` adding `vbsite.app` to the PRIVATE section with the owner contact and reason; (3) keep the TXT record in place for as long as the entry exists; (4) after merge, confirm with `curl -s https://publicsuffix.org/list/public_suffix_list.dat | grep -x vbsite.app`; (5) note that browsers pick it up over several weeks, so submit at the start of Phase 3.
 
 - [ ] **Step 4: Run tests and a dry-run deploy**
