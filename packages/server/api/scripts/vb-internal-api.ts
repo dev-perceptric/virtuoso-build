@@ -167,6 +167,8 @@ const MAX_CONCURRENT_RUNS = 5
 const PATH_WITH_ID = 2
 const MONTH_PREFIX_LENGTH = 7
 const PLAN_ORDER: PlanId[] = ['free', 'starter', 'pro', 'business', 'agency']
+
+export const PLAN_IDS: readonly PlanId[] = PLAN_ORDER
 const PlanLimits = z.object({
     activeFlows: z.number(),
     runsPerMonth: z.number(),

@@ -3,6 +3,7 @@ import { ApEnvironment } from '@activepieces/shared'
 import { getApiUrl, getSocketUrl, system, WorkerSystemProp } from './config/configs'
 import { logger } from './config/logger'
 import { workerSystemSnapshot } from './utils/system-snapshot'
+import { vbErrorReporting } from './vb/error-reporting'
 import { worker } from './worker'
 
 const workerToken = system.getOrThrow(WorkerSystemProp.WORKER_TOKEN)
@@ -10,17 +11,19 @@ const LOG_FLUSH_TIMEOUT_MS = 3_000
 
 process.on('uncaughtException', (error) => {
     logger.error({ error }, 'Uncaught exception in worker')
+    vbErrorReporting.capture(error)
     flushLogsThenExit()
 })
 process.on('unhandledRejection', (reason) => {
     logger.error({ error: reason }, 'Unhandled rejection in worker')
+    vbErrorReporting.capture(reason)
     flushLogsThenExit()
 })
 
 function flushLogsThenExit(): void {
     worker.stopPolling()
     setTimeout(() => process.exit(1), LOG_FLUSH_TIMEOUT_MS)
-    Promise.all([evlogSetup.flush(), aiObservability.flush()]).catch(() => undefined).finally(() => process.exit(1))
+    Promise.all([evlogSetup.flush(), aiObservability.flush(), vbErrorReporting.flush()]).catch(() => undefined).finally(() => process.exit(1))
 }
 
 async function main(): Promise<void> {

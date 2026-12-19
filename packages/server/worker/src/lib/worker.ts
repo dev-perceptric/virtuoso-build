@@ -15,6 +15,7 @@ import { getHandler } from './execute/job-registry'
 import { JobContext, JobResult, JobResultKind } from './execute/types'
 import { sandboxConfig } from './runtime/sandbox-config'
 import { VERSION_MISMATCH_POLL_PAUSE_MS, versionChecker } from './utils/version-checker'
+import { vbErrorReporting } from './vb/error-reporting'
 
 
 let socket: Socket | null = null
@@ -498,6 +499,8 @@ function storeSettings(response: WorkerSettingsResponse): void {
         }
     }
     workerSettings.set(response)
+    // VB-SEAM: report worker errors to Sentry when the app sends a DSN
+    vbErrorReporting.init({ dsn: response.SENTRY_DSN, environment: response.ENVIRONMENT })
     aiObservability.init({ enabled: response.EDITION === ApEdition.CLOUD, projectToken: response.POSTHOG_PROJECT_TOKEN ?? null })
     logger.info({ environment: response.ENVIRONMENT, executionMode: response.EXECUTION_MODE, sandboxMemoryLimitKb: response.SANDBOX_MEMORY_LIMIT }, 'Worker settings loaded')
 }

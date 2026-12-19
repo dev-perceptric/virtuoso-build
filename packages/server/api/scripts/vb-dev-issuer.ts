@@ -3,7 +3,7 @@ import { createServer, IncomingMessage, ServerResponse } from 'http'
 import path from 'path'
 import { StatusCodes } from 'http-status-codes'
 import { exportJWK, generateKeyPair, importJWK, JWK, SignJWT } from 'jose'
-import { createVbInternalApi } from './vb-internal-api'
+import { createVbInternalApi, PLAN_IDS, PlanId } from './vb-internal-api'
 
 const PORT = Number(process.env.VB_DEV_ISSUER_PORT ?? '4300')
 const AUTOMATIONS_ORIGINS = (process.env.VB_DEV_AUTOMATIONS_ORIGINS ?? 'http://localhost:4200').split(',')
@@ -19,6 +19,7 @@ const WORKSPACE_COOKIE = 'vb_ws'
 const INTERNAL_API = createVbInternalApi({
     token: process.env.VB_DEV_INTERNAL_TOKEN ?? 'vb-dev-internal-token',
     plans: { ws_acme: 'pro', ws_northwind: 'free', ws_harbor: 'starter' },
+    defaultPlan: readDefaultPlan(),
 })
 
 const DEV_USERS: DevUser[] = [
@@ -41,6 +42,15 @@ const DEV_USERS: DevUser[] = [
         ],
     },
 ]
+
+function readDefaultPlan(): PlanId {
+    const value = process.env.VB_DEV_DEFAULT_PLAN ?? 'free'
+    const plan = PLAN_IDS.find((id) => id === value)
+    if (plan === undefined) {
+        throw new Error(`VB_DEV_DEFAULT_PLAN must be one of ${PLAN_IDS.join(', ')}`)
+    }
+    return plan
+}
 
 async function loadKeys(): Promise<{ privateJwk: JWK, publicJwk: JWK }> {
     if (existsSync(KEY_FILE)) {
@@ -249,7 +259,10 @@ function parseCookies(header: string | undefined): Record<string, string> {
 }
 
 async function readBody(req: IncomingMessage): Promise<string> {
-    const chunks = await Array.fromAsync(req, (chunk: unknown) => Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
+    const chunks: Buffer[] = []
+    for await (const chunk of req) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)))
+    }
     return Buffer.concat(chunks).toString('utf8')
 }
 

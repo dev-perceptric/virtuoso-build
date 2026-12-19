@@ -34,5 +34,9 @@ jobs:
         run: cd packages/web && npx vitest run test/vb
       - name: VirtuosoBuild script tests
         run: bun test scripts/vb
-      - name: Email brand tests
+      - name: Server unit tests (email brand, tokens, key rotation)
         run: cd packages/server/api && npx vitest run test/unit/vb
+      - name: Outbound network guard tests
+        run: cd packages/server/engine && npx vitest run test/vb test/network
+      - name: Worker error reporting tests
+        run: cd packages/server/worker && npx vitest run test/lib/vb

@@ -123,3 +123,6 @@ dump.rdb
 # VirtuosoBuild packed pieces (built in the image)
 vb/piece-bundles/
 packages/web/public/vb/third-party-licenses.json
+
+# VirtuosoBuild load test output
+vb-load-report.json

@@ -9,7 +9,9 @@ export function installSocketConnectGuard(policy: GuardPolicy): UninstallFn {
     Socket.prototype.connect = function guardedConnect(this: Socket, ...args: any[]): Socket {
         const target = readConnectTarget(args)
         if (isBlockedRawIpTarget({ target, policy })) {
-            this.destroy(buildBlockedError({ host: target!.host!, ip: target!.host! }))
+            const blocked = buildBlockedError({ host: target!.host!, ip: target!.host! })
+            // VB-SEAM: destroy after http and net attach their listeners so the block reaches the caller
+            process.nextTick(() => this.destroy(blocked))
             return this
         }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,6 +23,10 @@ export function installSocketConnectGuard(policy: GuardPolicy): UninstallFn {
 }
 
 function readConnectTarget(args: unknown[]): ConnectTarget | undefined {
+    // VB-SEAM: net.connect and http pass normalized args as an array whose first item holds host and port
+    if (Array.isArray(args[0])) {
+        return readConnectTarget(args[0])
+    }
     const first = args[0]
     if (typeof first === 'object' && first !== null && !Array.isArray(first)) {
         const opts = first as { host?: string, port?: number }

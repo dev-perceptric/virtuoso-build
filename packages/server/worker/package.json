@@ -24,6 +24,7 @@
     "@ai-sdk/openai-compatible": "3.0.18",
     "@ai-sdk/provider": "4.0.4",
     "@openrouter/ai-sdk-provider": "3.0.0",
+    "@sentry/node": "7.120.0",
     "ai": "7.0.44",
     "async-mutex": "0.4.0",
     "dayjs": "1.11.9",

@@ -221,6 +221,19 @@ Transcript entries: `{ type: 'text', text }` and `{ type: 'tool_call', tool, inp
 - Not done: the VirtuosoBuild side (dashboard "Automations" item, project "Automations" tab, "New automation" button). The VirtuosoBuild app is not in the repo yet. The brand review by hand at 1440 px and 390 px was not done here.
 - Checked: brand check passes, 5 script tests (`bun test scripts/vb`), 12 email brand tests, 14 template tests (each of the 10 imports with no validation errors; every step's piece is in the allowlist at the same version, the step exists, there are no unknown inputs, only workspace-picked props are left empty, and connection steps use `{{connections['…']}}`; listed as official; seeding twice keeps 10; categories), 18 web tests. 81 VB API tests pass in total.
 
+## Hosting, security and operations (2026-12-19, P10 Task 16, fork side)
+
+- `render.yaml`: app web service (`AP_CONTAINER_TYPE=APP`, `automations.virtuosobuild.com`), 2 background workers (`AP_CONTAINER_TYPE=WORKER`, 2 jobs each), Key Value and Postgres 16. One shared env group holds `AP_NETWORK_MODE=STRICT`, telemetry off, piece sync off, cloud auth off, `SANDBOX_CODE_ONLY` and the secrets (filled in Render, never in the file). `scripts/vb/render-blueprint.test.ts` keeps these settings from drifting.
+- Network guard fix: the engine's socket guard missed raw-IP connects from `http.get` and `net.connect`, so the cloud metadata address was reachable with STRICT on. Fixed with two `VB-SEAM` lines in `socket-connect-guard.ts`. 25 new tests in `packages/server/engine/test/vb/network-guard.test.ts`.
+- Worker errors go to Sentry when the app sends a DSN (`packages/server/worker/src/lib/vb/error-reporting.ts`).
+- Secrets audit test (`test/vb/secrets.test.ts`): a known secret stays out of API answers and logs, and only an engine token for the same project can read it.
+- Key rotation: `scripts/vb-rotate-encryption-key.ts` re-encrypts every encrypted column with a new `AP_ENCRYPTION_KEY` in one transaction, with a dry run first. Tested with PGlite and on a local Postgres.
+- Load test script: `scripts/vb-load-test.ts`. A local smoke run works end to end.
+- `docs/vb/runbook.md`: deploy, roll back, token and key rotation, upstream merge, alerts, and the results above.
+- The dev issuer takes `VB_DEV_DEFAULT_PLAN`. The api `scripts/` folder is now linted and type-checked with the spec config.
+- CI also runs the engine network tests and the worker tests.
+- Not done: the staging deploy on Render (costs money, waits for approval), and with it the isolation suite and the 50 × 5 × 10 minute load test against staging. The VirtuosoBuild side (`AUTOMATIONS_JWT_PRIVATE_KEY`, `AUTOMATIONS_JWT_KID`, `VB_INTERNAL_TOKEN`, `AUTOMATIONS_URL`) waits for the VirtuosoBuild app. Alerts are written down and not set up yet.
+
 ## Not done yet
 
 - The sign-in page background still shows a sample chat screen with "Acme Inc".

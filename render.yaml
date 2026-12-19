@@ -1,0 +1,100 @@
+previews:
+  generation: off
+
+envVarGroups:
+  - name: vb-automations-shared
+    envVars:
+      - key: AP_EDITION
+        value: ce
+      - key: AP_ENVIRONMENT
+        value: prod
+      - key: AP_FRONTEND_URL
+        value: https://automations.virtuosobuild.com
+      - key: AP_JWT_SECRET
+        generateValue: true
+      - key: AP_ENCRYPTION_KEY
+        sync: false
+      - key: AP_EXECUTION_MODE
+        value: SANDBOX_CODE_ONLY
+      - key: AP_NETWORK_MODE
+        value: STRICT
+      - key: AP_TELEMETRY_ENABLED
+        value: "false"
+      - key: AP_PIECES_SYNC_MODE
+        value: NONE
+      - key: AP_CLOUD_AUTH_ENABLED
+        value: "false"
+      - key: AP_SENTRY_DSN
+        sync: false
+
+services:
+  - type: web
+    name: vb-automations-app
+    runtime: docker
+    plan: standard
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    domains:
+      - automations.virtuosobuild.com
+    envVars:
+      - fromGroup: vb-automations-shared
+      - key: AP_CONTAINER_TYPE
+        value: APP
+      - key: AP_PORT
+        value: "80"
+      - key: AP_DB_TYPE
+        value: POSTGRES
+      - key: AP_POSTGRES_URL
+        fromDatabase:
+          name: vb-automations-db
+          property: connectionString
+      - key: AP_QUEUE_MODE
+        value: REDIS
+      - key: AP_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: vb-automations-kv
+          property: connectionString
+      - key: AP_VB_WEB_URL
+        value: https://app.virtuosobuild.com
+      - key: AP_VB_JWKS_URL
+        value: https://app.virtuosobuild.com/api/automations/jwks.json
+      - key: AP_VB_PLATFORM_ID
+        sync: false
+      - key: AP_VB_INTERNAL_TOKEN
+        sync: false
+      - key: AP_VB_AGENT_URL
+        sync: false
+
+  - type: worker
+    name: vb-automations-worker
+    runtime: docker
+    plan: standard
+    region: oregon
+    numInstances: 2
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - fromGroup: vb-automations-shared
+      - key: AP_CONTAINER_TYPE
+        value: WORKER
+      - key: AP_WORKER_CONCURRENCY
+        value: "2"
+
+  - type: keyvalue
+    name: vb-automations-kv
+    plan: standard
+    region: oregon
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: vb-automations-db
+    plan: basic-4gb
+    region: oregon
+    databaseName: vb_automations
+    user: vb_automations
+    postgresMajorVersion: "16"
+    ipAllowList: []

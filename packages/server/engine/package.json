@@ -31,6 +31,7 @@
   },
   "devDependencies": {
     "@types/node": "24.11.0",
+    "axios": "1.20.0",
     "deno": "2.9.3",
     "form-data": "4.0.6",
     "vitest": "5.0.5",

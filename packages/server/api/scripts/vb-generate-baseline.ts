@@ -16,6 +16,6 @@ async function main(): Promise<void> {
 }
 
 main().then(() => process.exit(0)).catch((error: unknown) => {
-    console.error(error)
+    process.stderr.write(`${String(error)}\n`)
     process.exit(1)
 })
