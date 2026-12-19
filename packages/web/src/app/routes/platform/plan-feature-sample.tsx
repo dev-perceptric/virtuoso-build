@@ -1,9 +1,7 @@
 import { PlatformWithoutSensitiveData } from '@activepieces/shared';
-import { t } from 'i18next';
 import React from 'react';
+import { Navigate } from 'react-router-dom';
 
-import { FeatureSample } from '@/app/components/feature-sample';
-import { LockedFeatureGuard } from '@/app/components/locked-feature-guard';
 import { FeatureKey } from '@/features/billing';
 import { platformHooks } from '@/hooks/platform-hooks';
 
@@ -12,41 +10,17 @@ export function PlanFeatureSample({
   children,
 }: PlanFeatureSampleProps) {
   const { platform } = platformHooks.useCurrentPlatform();
-  const { isLocked, teaser } = PLAN_FEATURE_SAMPLES[feature];
-
-  return (
-    <FeatureSample
-      locked={isLocked(platform.plan)}
-      title={teaser.title}
-      featureKey={teaser.featureKey}
-    >
-      {children}
-    </FeatureSample>
-  );
+  if (PLAN_FEATURE_SAMPLES[feature].isLocked(platform.plan)) {
+    return <Navigate to="/platform" replace />;
+  }
+  return children;
 }
 
 export function PlanFeatureGuard({
   feature,
   children,
 }: PlanFeatureSampleProps) {
-  const { platform } = platformHooks.useCurrentPlatform();
-  const { isLocked, teaser } = PLAN_FEATURE_SAMPLES[feature];
-
-  return (
-    <LockedFeatureGuard
-      locked={isLocked(platform.plan)}
-      featureKey={teaser.featureKey}
-      lockTitle={teaser.title}
-      lockDescription={teaser.description}
-      guide={
-        teaser.documentationUrl
-          ? { url: teaser.documentationUrl, label: t('Read the docs') }
-          : undefined
-      }
-    >
-      {children}
-    </LockedFeatureGuard>
-  );
+  return <PlanFeatureSample feature={feature}>{children}</PlanFeatureSample>;
 }
 
 const PLAN_FEATURE_SAMPLES: Record<PlanFeature, PlanFeatureSampleSpec> = {

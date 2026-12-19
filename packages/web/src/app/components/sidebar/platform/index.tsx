@@ -275,9 +275,13 @@ export function PlatformNav() {
     },
   ];
 
+  const visibleGroups = groups
+    .map((group) => ({ ...group, items: visibleItems(group.items) }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <>
-      {groups.map((group) => (
+      {visibleGroups.map((group) => (
         <SidebarGroup key={group.label} className="py-1">
           <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -300,6 +304,25 @@ export function PlatformNav() {
       ))}
     </>
   );
+}
+
+function visibleItems(items: PlatformNavItem[]): PlatformNavItem[] {
+  return items
+    .filter((item) => !item.locked)
+    .map((item) => {
+      const subItems = item.subItems?.filter((subItem) => !subItem.locked);
+      if (subItems === undefined) {
+        return item;
+      }
+      if (subItems.length === 0) {
+        return null;
+      }
+      if (subItems.length === 1) {
+        return { ...item, to: subItems[0].to, subItems: undefined };
+      }
+      return { ...item, subItems };
+    })
+    .filter((item): item is PlatformNavItem => item !== null);
 }
 
 type PlatformNavItem = Pick<

@@ -46,10 +46,16 @@ All new server code lives in `packages/server/api/src/app/vb/`.
 - "Activepieces" was replaced with "VirtuosoBuild" in UI text, every locale file, the page title, the API docs title and the default theme.
 - Screenshots are in `docs/vb/screens/`.
 
+## Paid pages hidden (2026-12-19)
+
+- The platform admin menu leaves out every item the plan locks: roles, global connections, piece sets, templates, SSO, secret managers, audit logs, event streaming, API keys, embedding, worker groups, billing and usage.
+- A direct link to a locked page sends the user to Projects.
+- Project settings hide the Pieces and Environment tabs. The flow menu hides Push to Git. The settings gear hides when no tab is left.
+- Screenshot: `docs/vb/screens/04-platform-admin.png`.
+
 ## Not done yet
 
 - Email logos use relative paths (`/vb/logo.svg`). Emails need full URLs.
-- Paid pages in the web app still show in menus and will error: alerts, API keys, git sync, releases, custom roles, SSO and audit log. Hide them next.
 - The sign-in page background still shows a sample chat screen with "Acme Inc".
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
 - P10 Tasks 4–14 are still open: VB token auth, plan limits and billing, piece allowlist, VB pieces and agents.

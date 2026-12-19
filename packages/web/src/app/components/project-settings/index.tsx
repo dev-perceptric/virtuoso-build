@@ -128,18 +128,20 @@ export function ProjectSettingsDialog({
       id: 'pieces' as TabId,
       label: t('Pieces'),
       icon: <Puzzle className="w-4 h-4" />,
-      disabled: false,
+      disabled: !platform.plan.managePiecesEnabled,
     },
     {
       id: 'environment' as TabId,
       label: t('Environment'),
       icon: <GitBranch className="w-4 h-4" />,
-      disabled: !checkAccess(Permission.READ_PROJECT_RELEASE),
+      disabled:
+        !checkAccess(Permission.READ_PROJECT_RELEASE) ||
+        !platform.plan.environmentsEnabled,
     },
   ].filter((tab) => !tab.disabled);
   const activeTab: TabId = tabs.some((tab) => tab.id === pickedTab)
     ? pickedTab
-    : tabs[0]?.id ?? 'pieces';
+    : tabs[0]?.id ?? 'general';
 
   const renderTabContent = () => {
     switch (activeTab) {

@@ -225,22 +225,26 @@ const FlowActionMenu: React.FC<FlowActionMenuProps> = ({
             </>
           )}
 
-          <PermissionNeededTooltip hasPermission={userHasPermissionToPushToGit}>
-            <PublishedNeededTooltip allowPush={allowPush}>
-              <PushToGitDialog type="flow" flows={[flow]}>
-                <DropdownMenuItem
-                  disabled={!userHasPermissionToPushToGit || !allowPush}
-                  onSelect={(e) => e.preventDefault()}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="flex cursor-pointer  flex-row gap-2 items-center">
-                    <UploadCloud className="h-4 w-4" />
-                    <span>{t('Push to Git')}</span>
-                  </div>
-                </DropdownMenuItem>
-              </PushToGitDialog>
-            </PublishedNeededTooltip>
-          </PermissionNeededTooltip>
+          {platform.plan.environmentsEnabled && (
+            <PermissionNeededTooltip
+              hasPermission={userHasPermissionToPushToGit}
+            >
+              <PublishedNeededTooltip allowPush={allowPush}>
+                <PushToGitDialog type="flow" flows={[flow]}>
+                  <DropdownMenuItem
+                    disabled={!userHasPermissionToPushToGit || !allowPush}
+                    onSelect={(e) => e.preventDefault()}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex cursor-pointer  flex-row gap-2 items-center">
+                      <UploadCloud className="h-4 w-4" />
+                      <span>{t('Push to Git')}</span>
+                    </div>
+                  </DropdownMenuItem>
+                </PushToGitDialog>
+              </PublishedNeededTooltip>
+            </PermissionNeededTooltip>
+          )}
 
           {!embedState.hideFolders && (
             <PermissionNeededTooltip

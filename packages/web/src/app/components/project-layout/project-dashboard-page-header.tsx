@@ -109,6 +109,14 @@ export const ProjectDashboardPageHeader = ({
     return 'pieces';
   };
 
+  const hasAnySettings =
+    hasGeneralSettings ||
+    (project.type === ProjectType.TEAM &&
+      showProjectMembersFlag &&
+      userHasPermissionToReadProjectMembers) ||
+    platform.plan.managePiecesEnabled ||
+    platform.plan.environmentsEnabled;
+
   const titleContent = (
     <div className="flex items-center gap-1 min-w-0">
       <ApProjectDisplay
@@ -172,19 +180,21 @@ export const ProjectDashboardPageHeader = ({
           </span>
         </AnimatedIconButton>
       )}
-      <AnimatedIconButton
-        icon={SettingsIcon}
-        iconSize={16}
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8"
-        aria-label={t('Project settings')}
-        data-testid="project-settings-button"
-        onClick={() => {
-          setSettingsInitialTab(getFirstAvailableTab());
-          setSettingsOpen(true);
-        }}
-      />
+      {hasAnySettings && (
+        <AnimatedIconButton
+          icon={SettingsIcon}
+          iconSize={16}
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          aria-label={t('Project settings')}
+          data-testid="project-settings-button"
+          onClick={() => {
+            setSettingsInitialTab(getFirstAvailableTab());
+            setSettingsOpen(true);
+          }}
+        />
+      )}
     </div>
   ) : (
     children
