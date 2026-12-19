@@ -76,6 +76,7 @@ describe('VirtuosoBuild piece allowlist', () => {
         expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(true)
         process.env.AP_VB_WEB_URL = ''
         expect(vbPieceAllowlist.isUsable({ pieceName: VB_ONLY_PIECE, planTier: null })).toBe(false)
+        expect(vbPieceAllowlist.isUsable({ pieceName: '@activepieces/piece-vb-ai', planTier: null })).toBe(true)
         expect(vbPieceAllowlist.isUsable({ pieceName: FREE_PIECE, planTier: null })).toBe(true)
         expect(vbPieceAllowlist.isUsable({ pieceName: UNLISTED_PIECE, planTier: null })).toBe(true)
         process.env.AP_VB_WEB_URL = connectedUrl

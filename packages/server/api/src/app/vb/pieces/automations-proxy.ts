@@ -6,7 +6,10 @@ import { z } from 'zod'
 import { securityAccess } from '../../core/security/authorization/fastify-security'
 import { flowRepo } from '../../flows/flow/flow.repo'
 import { domainHelper } from '../../helper/domain-helper'
+import { projectRepo } from '../../project/project-service'
+import { VB_LOCAL_AI_TASKS, vbLocalAi } from '../ai/local-ai'
 import { vbEntitlements } from '../billing/entitlements-client'
+import { vbPieceAllowlist } from './allowlist'
 
 export const vbAutomationsProxy: FastifyPluginAsyncZod = async (app) => {
     app.route({
@@ -38,6 +41,11 @@ export const vbAutomationsProxy: FastifyPluginAsyncZod = async (app) => {
 }
 
 async function forward({ log, projectId, method, segments, query, body }: ForwardRequest): Promise<{ status: number, data: unknown }> {
+    const localTask = VB_LOCAL_AI_TASKS.find((task) => method === 'POST' && segments.length === 2 && segments[0] === 'ai' && segments[1] === task)
+    if (!isNil(localTask) && !vbPieceAllowlist.appConnected()) {
+        const project = await projectRepo().findOneByOrFail({ id: projectId })
+        return vbLocalAi.run({ task: localTask, body, platformId: project.platformId, projectId, log })
+    }
     const entitlements = vbEntitlements(log)
     const workspaceId = await entitlements.workspaceOf(projectId)
     if (isNil(workspaceId)) {

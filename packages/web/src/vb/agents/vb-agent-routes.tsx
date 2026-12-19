@@ -7,14 +7,7 @@ import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { shellHandles } from '@/lib/shell-handle';
 
-import { vbAuth } from '../auth/use-vb-session';
-
-export function vbAgentRoutes<
-  T extends { path: string; element: ReactElement },
->(routes: T[]): AgentRoute[] | T[] {
-  if (!vbAuth.enabled()) {
-    return routes;
-  }
+export function vbAgentRoutes(): AgentRoute[] {
   return [
     route({
       path: '/agents',

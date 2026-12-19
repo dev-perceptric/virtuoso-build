@@ -269,8 +269,19 @@ The fork is now the whole VirtuosoBuild product. It runs on its own, with no sep
 - The VirtuosoBuild sign-in code stays in the fork. Setting `AP_VB_WEB_URL` turns it back on.
 - New end-to-end test `scripts/vb/e2e/standalone.e2e.ts`: sign-up gives a private project, VB-only pieces are hidden, and a published webhook flow answers its caller. 3/3 pass locally.
 
+## Agents engine (2026-12-19)
+
+- Our own agent loop runs inside the API (`packages/server/api/src/app/vb/agents/agent-loop.ts`). It uses the AI SDK and the platform's own AI provider and model tiers. It is used when `AP_VB_AGENT_URL` is empty.
+- An agent picks the platform's Fast tier for `fast`, and the default tier for `smart` or when there is no Fast tier.
+- The Agents page and nav item show in standalone for anyone with the read agent permission. The stock Activepieces agents page is no longer routed, because its backend is paid code.
+- The VirtuosoBuild AI piece (Write text, Pull out fields, Sort into a category, Run agent) shows in standalone. Its text steps run on the platform's AI provider through `vb/ai/local-ai.ts` when the VirtuosoBuild app is not connected.
+- Standalone now offers every piece for install, except the VirtuosoBuild-only ones.
+- Setup: a platform admin adds an AI provider and a model tier under Platform Admin, AI. Without one, a run fails with `no_ai_provider`.
+- Checked on 2026-12-19 with Gemini: the request reached Google, which refused it because the test key had no prepaid credits left.
+
 ## Not done yet
 
+- Company-wide Chat page on the agent engine.
 - Plans and billing for the standalone product. Activepieces' billing is paid-license code, so this needs our own.
 - Email (SMTP) for password reset and invitations is not set up on OVH.
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.

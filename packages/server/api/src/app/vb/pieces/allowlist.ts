@@ -26,12 +26,15 @@ export const vbPieceAllowlist = {
     rows(): AllowlistRow[] {
         return [...vbPieceAllowlist.load().values()]
     },
+    appConnected(): boolean {
+        return vbAppConnected()
+    },
     tierOf(pieceName: string): PieceTier | null {
         return vbPieceAllowlist.load().get(pieceName)?.tier ?? null
     },
     isUsable({ pieceName, planTier }: { pieceName: string, planTier: PieceTier | null }): boolean {
         if (!vbAppConnected()) {
-            return !pieceName.startsWith(VB_ONLY_PIECE_PREFIX)
+            return STANDALONE_VB_PIECES.includes(pieceName) || !pieceName.startsWith(VB_ONLY_PIECE_PREFIX)
         }
         const tier = vbPieceAllowlist.tierOf(pieceName)
         if (isNil(tier)) {
@@ -103,6 +106,7 @@ function ancestorsOf(start: string): string[] {
 }
 
 const VB_ONLY_PIECE_PREFIX = '@activepieces/piece-vb-'
+const STANDALONE_VB_PIECES = ['@activepieces/piece-vb-ai']
 
 const ALLOWLIST_RELATIVE_PATH = path.join('vb', 'pieces-allowlist.json')
 

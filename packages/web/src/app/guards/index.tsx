@@ -1,4 +1,3 @@
-import { Permission } from '@activepieces/core-utils';
 import { lazy, Suspense, useEffect } from 'react';
 import {
   Navigate,
@@ -30,9 +29,7 @@ import { AppShellRoute } from '../components/app-shell';
 import { AppToaster } from '../components/app-toaster';
 import { RouteErrorBoundary } from '../components/global-error-boundary';
 
-import { AgentsFlagGuard } from './agents-flag-guard';
 import { DefaultRoute } from './default-route';
-import { RoutePermissionGuard } from './permission-guard';
 import { TokenCheckerWrapper } from './project-route-wrapper';
 
 const chatElement = <PageTitle title="Chat">{null}</PageTitle>;
@@ -43,29 +40,6 @@ const chatRoutes = [
     path: '/chat/:conversationId',
     handle: shellHandles.chat,
     element: chatElement,
-  },
-];
-
-const AgentsPage = lazyWithRetry(
-  () => import('@/app/routes/agents').then((m) => ({ default: m.AgentsPage })),
-  'agents',
-);
-
-const agentRoutes = [
-  {
-    path: '/agents',
-    handle: shellHandles.project,
-    element: (
-      <AgentsFlagGuard>
-        <RoutePermissionGuard requiredPermissions={[Permission.READ_AGENT]}>
-          <PageTitle title="Agents">
-            <Suspense fallback={<RouteLoadingBar />}>
-              <AgentsPage />
-            </Suspense>
-          </PageTitle>
-        </RoutePermissionGuard>
-      </AgentsFlagGuard>
-    ),
   },
 ];
 
@@ -134,7 +108,7 @@ const devRoutes =
 
 const shellRoutes = [
   ...chatRoutes,
-  ...vbAgentRoutes(agentRoutes),
+  ...vbAgentRoutes(),
   ...accountRoutes,
   ...projectRoutes,
   ...platformRoutes,

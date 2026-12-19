@@ -56,8 +56,8 @@ export const pieceMetadataService = (log: FastifyBaseLogger) => {
                 release: params.release,
                 platformId: params.platformId,
             })
-            // VB-SEAM: only allowlisted pieces are offered for install
-            return registry.filter((piece) => !isNil(vbPieceAllowlist.tierOf(piece.name))).map((piece) => ({
+            // VB-SEAM: only pieces the allowlist lets through are offered for install
+            return registry.filter((piece) => vbPieceAllowlist.isUsable({ pieceName: piece.name, planTier: null })).map((piece) => ({
                 name: piece.name,
                 version: piece.version,
             }))

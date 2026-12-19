@@ -40,7 +40,6 @@ import {
   SidebarSeparator,
   useSidebar,
 } from '@/components/ui/sidebar-shadcn';
-import { useAgentsNavVisible } from '@/features/agents';
 import {
   CreateProjectButton,
   getProjectName,
@@ -69,11 +68,8 @@ import { sidebarStyles } from './sidebar-styles';
 
 export function AppNav() {
   const { data: currentUser } = userHooks.useCurrentUser();
-  const showApAgents = useAgentsNavVisible();
   const { checkAccess } = useAuthorization();
-  const showAgents = vbAuth.enabled()
-    ? checkAccess(Permission.READ_AGENT)
-    : showApAgents;
+  const showAgents = checkAccess(Permission.READ_AGENT);
 
   return (
     <>

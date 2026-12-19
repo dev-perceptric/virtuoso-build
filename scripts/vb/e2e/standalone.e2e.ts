@@ -12,13 +12,13 @@ test('a new user signs up and gets a private project', async ({ page, request })
     expect(crossRead.ok()).toBeFalsy()
 })
 
-test('pieces that need the VirtuosoBuild app are hidden', async ({ request }) => {
+test('pieces that need the VirtuosoBuild app are hidden, and the AI piece shows', async ({ request }) => {
     const user = await signUpByApi({ request, email: uniqueEmail('pia') })
     const response = await request.get(`${APP_URL}/api/v1/pieces?projectId=${user.projectId}`, { headers: { authorization: `Bearer ${user.token}` } })
     expect(response.ok()).toBeTruthy()
     const names: string[] = (await response.json()).map((piece: { name: string }) => piece.name)
     expect(names).toContain('@activepieces/piece-slack')
-    expect(names.filter((name) => name.startsWith('@activepieces/piece-vb-'))).toEqual([])
+    expect(names.filter((name) => name.startsWith('@activepieces/piece-vb-'))).toEqual(['@activepieces/piece-vb-ai'])
 })
 
 test('a published webhook flow answers its caller', async ({ page, request }) => {

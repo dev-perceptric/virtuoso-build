@@ -15,6 +15,7 @@ import { pieceMetadataService } from '../../pieces/metadata/piece-metadata-servi
 import { projectRepo } from '../../project/project-service'
 import { resumeService } from '../../waitpoints/resume-service'
 import { vbEntitlements, vbLimitError } from '../billing/entitlements-client'
+import { vbAgentLoop } from './agent-loop'
 import { agentTools } from './agent-tools'
 import { AgentInput, AgentRunSource, AgentServiceResult, AgentSummary, AgentTool, ToolSpec, VbAgent, VbAgentRun } from './agent-types'
 import { VbAgentEntity, VbAgentRunEntity } from './agent.entity'
@@ -36,7 +37,7 @@ export const vbAgentRuntime = {
 
 export const vbAgentService = (log: FastifyBaseLogger) => ({
     enabled(): boolean {
-        return !isNil(agentUrl()) && !isNil(internalToken())
+        return isNil(agentUrl()) || !isNil(internalToken())
     },
     async list({ projectId }: { projectId: string }): Promise<AgentSummary[]> {
         const agents = await agentRepo().find({ where: { projectId }, order: { created: 'DESC' } })
@@ -150,15 +151,27 @@ export const vbAgentCallback = {
 }
 
 async function dispatch({ agent, runId, prompt, log }: { agent: VbAgent, runId: string, prompt: string, log: FastifyBaseLogger }): Promise<void> {
-    const workspaceId = await vbEntitlements(log).workspaceOf(agent.projectId)
-    if (isNil(workspaceId) || isNil(agentUrl())) {
-        await finish({ runId, result: failed('vb_not_connected'), log })
-        return
-    }
     const platformId = await platformOf(agent.projectId)
     const { data: tools, error: toolsError } = await tryCatch(() => vbAgentService(log).toolSpecs({ agent, platformId }))
     if (!isNil(toolsError) || isNil(tools)) {
         await finish({ runId, result: failed('tool_not_found'), log })
+        return
+    }
+    if (isNil(agentUrl())) {
+        const result = await vbAgentLoop.run({
+            agent,
+            prompt,
+            tools,
+            platformId,
+            log,
+            callTool: ({ tool, input }) => vbAgentService(log).callTool({ runId, tool, input }),
+        })
+        await finish({ runId, result, log })
+        return
+    }
+    const workspaceId = await vbEntitlements(log).workspaceOf(agent.projectId)
+    if (isNil(workspaceId)) {
+        await finish({ runId, result: failed('vb_not_connected'), log })
         return
     }
     const request = {
