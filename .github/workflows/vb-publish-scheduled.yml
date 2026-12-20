@@ -1,0 +1,41 @@
+# Publishes VirtuosoBuild articles whose publish_date has arrived.
+# Scheduled workflows only run from the default branch, so this lives here and works on vb-automations-fork.
+# An article goes live at 9am US Eastern on its publish_date (see deploy/ovh/site-src/articles.py).
+# GitHub cron is UTC: 13:05 is 9:05 EDT in summer, 14:05 is 9:05 EST in winter. The extra run is a no-op.
+name: Publish scheduled articles
+
+on:
+  schedule:
+    - cron: '5 13 * * *'
+    - cron: '5 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: publish-scheduled-articles
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: vb-automations-fork
+      - name: Build the site
+        run: cd deploy/ovh/site-src && python3 build.py
+      - name: Commit and deploy anything that went live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain deploy/ovh/site)" ]; then
+            echo "Nothing due today."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/ovh/site
+          git commit -m "Publish scheduled articles"
+          git push origin HEAD:vb-automations-fork
+          gh workflow run vb-deploy-ovh.yml --ref vb-automations-fork
