@@ -4,7 +4,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#article",
-      "headline": "How to ask one question across all your company apps",
+      "headline": "How to ask one question across all your company apps and get one answer with AI",
       "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.",
       "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
       "mainEntityOfPage": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
@@ -33,7 +33,7 @@
     {
       "@type": "HowTo",
       "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#howto",
-      "name": "How to ask one question across all your company apps",
+      "name": "How to ask one question across all your company apps and get one answer with AI",
       "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.",
       "supply": [
         {

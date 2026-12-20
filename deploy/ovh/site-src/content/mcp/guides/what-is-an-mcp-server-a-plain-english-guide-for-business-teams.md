@@ -1,6 +1,6 @@
 ---
 id: VB-002
-title: "What is an MCP server? A plain-English guide for business teams"
+title: "What is an MCP server? A plain-English guide for business teams, with examples"
 description: "An MCP server lets an AI assistant like Claude, ChatGPT or Cursor use your business apps by offering it a list of actions it's allowed to run. VirtuosoBuild has one MCP server address for the whole platform, included on every plan, and you choose which tool groups each project offers."
 url: /mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/
 ai_prompt: "What is an MCP server?"
@@ -10,7 +10,7 @@ schema: TechArticle + FAQPage
 cta: "Start free"
 ---
 
-# What is an MCP server? A plain-English guide for business teams
+# What is an MCP server? A plain-English guide for business teams, with examples
 
 An MCP server is a connector that lets an AI assistant such as Claude, ChatGPT or Cursor use your business apps. It gives the assistant a list of actions it's allowed to take, like "find a customer" or "create an invoice", and runs them in the real app when the assistant asks.
 

@@ -10,7 +10,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely/#article",
-      "headline": "How to give Claude access to your business apps safely",
+      "headline": "How to give Claude access to your business apps safely: a 12-step MCP setup",
       "description": "Add one MCP server to Claude as a custom connector, sign in with OAuth so Claude never sees a password, and start with view-only tools. In VirtuosoBuild you switch tool groups on per project, keep Delete off, and put an approval step inside any flow that changes live data.",
       "url": "https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely/",
       "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely/",

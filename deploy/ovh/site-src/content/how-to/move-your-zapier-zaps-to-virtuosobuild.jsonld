@@ -10,7 +10,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/#article",
-      "headline": "How to move your Zapier zaps to VirtuosoBuild",
+      "headline": "How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide",
       "description": "VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.",
       "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
       "mainEntityOfPage": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
@@ -36,7 +36,7 @@
     {
       "@type": "HowTo",
       "@id": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/#howto",
-      "name": "How to move your Zapier zaps to VirtuosoBuild",
+      "name": "How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide",
       "description": "VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.",
       "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
       "supply": [

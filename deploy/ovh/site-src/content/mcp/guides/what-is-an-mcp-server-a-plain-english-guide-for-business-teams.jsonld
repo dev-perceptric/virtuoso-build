@@ -4,7 +4,7 @@
     {
       "@type": "TechArticle",
       "@id": "https://virtuosobuild.com/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/#article",
-      "headline": "What is an MCP server? A plain-English guide for business teams",
+      "headline": "What is an MCP server? A plain-English guide for business teams, with examples",
       "description": "An MCP server lets an AI assistant like Claude, ChatGPT or Cursor use your business apps by offering it a list of actions it's allowed to run. VirtuosoBuild has one MCP server address for the whole platform, included on every plan, and you choose which tool groups each project offers.",
       "url": "https://virtuosobuild.com/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/",
       "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/",

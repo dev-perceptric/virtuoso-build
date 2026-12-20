@@ -1,4 +1,4 @@
-# How to ask one question across all your company apps
+# How to ask one question across all your company apps and get one answer with AI
 
 URL: https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/
 Updated: 2026-12-20

@@ -1,4 +1,4 @@
-# How to move your Zapier zaps to VirtuosoBuild
+# How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide
 
 URL: https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/
 Updated: 2026-12-20

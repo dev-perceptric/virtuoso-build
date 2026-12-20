@@ -1,4 +1,4 @@
-# How to give Claude access to your business apps safely
+# How to give Claude access to your business apps safely: a 12-step MCP setup
 
 URL: https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely/
 Updated: 2026-12-20

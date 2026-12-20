@@ -1,4 +1,4 @@
-# Best Zapier alternatives for AI agents
+# 9 best Zapier alternatives for AI agents, compared: pricing, hosting and MCP
 
 URL: https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents/
 Updated: 2026-12-20

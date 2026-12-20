@@ -1,4 +1,4 @@
-# What is an MCP server? A plain-English guide for business teams
+# What is an MCP server? A plain-English guide for business teams, with examples
 
 URL: https://virtuosobuild.com/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/
 Updated: 2026-12-20

@@ -1,6 +1,6 @@
 ---
 id: VB-001
-title: "How to ask one question across all your company apps"
+title: "How to ask one question across all your company apps and get one answer with AI"
 description: "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply."
 url: /how-to/ask-one-question-across-all-your-company-apps/
 ai_prompt: "How do I ask one question across all my company apps?"
@@ -10,7 +10,7 @@ schema: TechArticle + HowTo + FAQPage
 cta: "Start free"
 ---
 
-# How to ask one question across all your company apps
+# How to ask one question across all your company apps and get one answer with AI
 
 To ask one question across all your company apps, connect each app once in VirtuosoBuild, then open **Chat** and type the question the way you'd ask a coworker. Chat looks the facts up in each connected app and puts them together into one answer, as long as a platform admin has added an AI model for it to run on.
 

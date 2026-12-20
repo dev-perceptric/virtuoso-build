@@ -1,6 +1,6 @@
 ---
 id: VB-005
-title: "How to give Claude access to your business apps safely"
+title: "How to give Claude access to your business apps safely: a 12-step MCP setup"
 description: "Add one MCP server to Claude as a custom connector, sign in with OAuth so Claude never sees a password, and start with view-only tools. In VirtuosoBuild you switch tool groups on per project, keep Delete off, and put an approval step inside any flow that changes live data."
 url: /mcp/guides/give-claude-access-to-your-business-apps-safely/
 ai_prompt: "How do I give Claude access to my business apps safely?"
@@ -10,7 +10,7 @@ schema: TechArticle + HowTo + FAQPage
 cta: "Start free"
 ---
 
-# How to give Claude access to your business apps safely
+# How to give Claude access to your business apps safely: a 12-step MCP setup
 
 The safest way to give Claude access to your business apps is through one MCP server you control, where you start Claude on view-only tools, connect only the apps you want it to reach, and keep anything that changes live data behind a person's approval. With VirtuosoBuild, you add one server address to Claude as a custom connector, sign in through your browser so Claude never sees a password, and choose which groups of tools Claude can use in each project.
 

@@ -1,6 +1,6 @@
 ---
 id: VB-004
-title: "How to move your Zapier zaps to VirtuosoBuild"
+title: "How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide"
 description: "VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off."
 url: /how-to/move-your-zapier-zaps-to-virtuosobuild/
 ai_prompt: "How do I move my Zapier zaps to VirtuosoBuild?"
@@ -10,7 +10,7 @@ schema: TechArticle + HowTo + FAQPage
 cta: "Start free"
 ---
 
-# How to move your Zapier zaps to VirtuosoBuild
+# How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide
 
 VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a VirtuosoBuild flow. List your zaps, match each zap's trigger and actions to the same app's trigger and actions in VirtuosoBuild, rebuild and test the flow, run it side by side with the zap for a few days, then turn the zap off.
 
