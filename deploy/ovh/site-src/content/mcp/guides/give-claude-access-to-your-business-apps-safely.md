@@ -18,7 +18,7 @@ This guide walks through both sides of the setup and notes which controls need t
 
 *Last updated 20 December 2026. VirtuosoBuild screens were checked in the live app on that date, and the Claude steps follow Anthropic's help pages as we read them the same day.*
 
-## The words you'll see
+## MCP, connectors and tools: the words you'll see
 
 - **MCP (Model Context Protocol)** is an open standard that lets an AI assistant use outside tools. An **MCP server** offers the assistant a list of tools it may call.
 - A **tool** is one thing the assistant can do, like "list my flows" or "run an action". Some tools only read data. Others write, which means they create, change or delete something.
@@ -27,20 +27,20 @@ This guide walks through both sides of the setup and notes which controls need t
 - A **flow** is an automation you build in VirtuosoBuild. It starts with a **trigger** (the event that starts it) and then runs **actions** (the steps that do the work) in your apps.
 - An **approval step** is an action that pauses a flow until a person says yes or no.
 
-## What you need
+## What you need to connect Claude to your business apps
 
 - A Claude plan that supports custom connectors. As of December 2026, Anthropic lists Free, Pro, Max, Ultra, Team and Enterprise, with Free limited to one custom connector ([Anthropic help center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), read 20 December 2026).
 - On Claude Team or Enterprise, an Owner to add the connector for your organization. Members then connect with their own accounts.
 - A VirtuosoBuild account. The free plan needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
 - A short list of the jobs you want Claude to do, split into "reads" and "writes". It only takes a few minutes, and it tells you which tool groups to switch on later.
 
-## Why "safely" needs a plan
+## Why giving Claude access to your business apps needs a safety plan
 
 Claude works from what it reads, and text it reads through a tool, like a customer email or a support ticket, can contain instructions. This is called prompt injection. Anthropic's help page warns that malicious servers can hide instructions meant to make Claude act in ways you didn't intend, and asks you to review tool inputs and outputs. So along with "who can use Claude?", it's worth asking "what's the worst a single tool call could do?"
 
 Each step below makes that worst case smaller. You start with tools that only read, limit which app sign-ins Claude can use, put a person in front of risky writes, and keep app passwords out of Claude.
 
-## Other ways to connect Claude, and what they do well
+## Other ways to connect Claude to your business apps, and what each does well
 
 | Approach | What it does well | What to watch |
 |---|---|---|
@@ -50,7 +50,7 @@ Each step below makes that worst case smaller. You start with tools that only re
 
 If Claude only needs one app and that app has a well-made connector, the maker's connector is a fine choice. The rest of this guide covers the third option, where you want one place to decide what Claude can do across many apps.
 
-## Step by step: connect Claude to VirtuosoBuild safely
+## How to give Claude access to your business apps safely, step by step
 
 1. **Pick the project Claude will work in.** There's one MCP server address for the whole platform, and the tools Claude can use are set per project. A new account starts with **Personal Project**, which is fine for a first test. For team use, it helps to keep a separate project just for Claude, so its tool settings and app sign-ins don't mix with the flows your team already runs. VirtuosoBuild checks the signed-in person's access to the project on every tool call, so Claude can't reach a project that person doesn't belong to.
 
@@ -101,7 +101,7 @@ The same server address and the same three steps work with 14 clients that have 
 
 ![Connect tab listing the 14 AI clients with step-by-step setup](/assets/img/guides/mcp-all-clients.webp)
 
-## Limits
+## Limits of connecting Claude to your apps through an MCP server
 
 - **Choosing apps is Enterprise-only.** On other plans, the project's connections and the Publish and run switch are your main limits on app actions.
 - **View is always on.** Claude can always view the project's flows, runs, tables, connections and pieces once someone signs in. If a project holds something Claude shouldn't see, keep that work in a different project.
@@ -112,7 +112,7 @@ The same server address and the same three steps work with 14 clients that have 
 - **Research mode can skip the ask.** Anthropic notes that during research, Claude can call connector tools without asking first, and suggests disabling tools that write to outside apps.
 - **Prompt injection is still possible.** Settings limit what a tool can do, but they can't stop Claude from reading a misleading instruction inside an email or ticket. Approval steps on writes are the backstop.
 
-## FAQ
+## FAQ: giving Claude access to your business apps
 
 ### Is it safe to connect Claude to our CRM or accounting app?
 
@@ -138,7 +138,7 @@ On the MCP page, open the **Tools** tab, pick the project and switch off Edit fl
 
 No. As of December 2026, the MCP server is included on every VirtuosoBuild plan.
 
-## Start with one project
+## Start small: connect Claude to one project first
 
 [Start free](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 

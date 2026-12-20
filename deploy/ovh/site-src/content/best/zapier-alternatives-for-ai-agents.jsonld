@@ -105,7 +105,7 @@
         },
         {
           "@type": "Question",
-          "name": "Does using an MCP server cost extra?",
+          "name": "Does using an MCP server cost extra on these platforms?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "It depends on the tool. As of December 2026, VirtuosoBuild includes the MCP server on every plan, and Activepieces says the same for its MCP server. Zapier counts MCP tool calls toward your task allowance from January 5, 2027. Other vendors count MCP use inside their credit or usage pricing, so check how each one meters it."

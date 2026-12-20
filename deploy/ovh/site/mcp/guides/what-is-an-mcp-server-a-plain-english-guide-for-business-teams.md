@@ -9,14 +9,14 @@ MCP stands for Model Context Protocol, an open standard for how AI apps and thes
 
 *Last updated 20 December 2026.*
 
-## What you need
+## What you need to start using an MCP server
 
 - An AI app that supports MCP. As of December 2026, VirtuosoBuild shows step-by-step setup for 14 of them, including Claude, ChatGPT, Cursor, VS Code and Claude Code. Any other MCP client can connect with the server address or a config file, so check your app's help pages if it isn't on the list.
 - A VirtuosoBuild account. The free plan needs no credit card, and the MCP server is included on every plan.
 - The apps you want the assistant to reach, such as HubSpot, Slack or Google Sheets, connected in your project. VirtuosoBuild connects to 750+ apps as of December 2026.
 - A short list of what the assistant should be allowed to do. It's worth writing this down first, because it makes choosing which tool groups to switch on much quicker.
 
-## How an MCP server works, in plain words
+## How does an MCP server work? A plain-English explanation
 
 Picture your AI assistant as a capable new colleague who has no logins to your systems yet. An MCP server is the desk you set up for them. It holds a list of jobs they're allowed to do and the access needed to do them, and nothing else.
 
@@ -31,7 +31,7 @@ Here's what happens when you ask your assistant something like "Which of our cus
 
 Your app logins stay in VirtuosoBuild, encrypted when stored. You sign your AI app in through your browser, so the assistant never sees a password or API key. It only sees the tools you've switched on and the results they return.
 
-## The words you'll hear
+## MCP terms explained in plain English
 
 | Term | What it means |
 |---|---|
@@ -44,7 +44,7 @@ Your app logins stay in VirtuosoBuild, encrypted when stored. You sign your AI a
 | Agent | An AI that works through a multi-step job on its own, choosing which tools to use as it goes. |
 | Approval step | A step in a flow that pauses it until a person says yes or no, such as Slack's **Request Approval in a Channel** or Gmail's **Request Approval in Email**. |
 
-## Where MCP came from
+## Where MCP came from: the Model Context Protocol, explained
 
 Anthropic, the company behind Claude, introduced MCP on 25 November 2024 as an open standard for connecting AI assistants to the systems where data lives. The launch included the specification, SDKs (code libraries for building servers) and a set of open-source example servers.
 
@@ -52,7 +52,7 @@ On 9 December 2025, Anthropic donated MCP to the Agentic AI Foundation, a fund u
 
 This matters to a business team because MCP is shared across AI companies, so the same server can work with whichever MCP-capable assistant your team uses.
 
-## What business teams use it for
+## What business teams use an MCP server for
 
 Once a server is connected, a request in your AI app can reach your real tools. Here are some first uses:
 
@@ -63,7 +63,7 @@ Once a server is connected, a request in your AI app can reach your real tools. 
 - Say "send this week's report" and your saved flow runs from start to finish.
 - If you're a developer, call the same tools from Cursor while you code.
 
-## How to set it up in VirtuosoBuild
+## How to set up an MCP server in VirtuosoBuild
 
 You don't need to write any code. If you can copy a link, you can set this up.
 
@@ -85,7 +85,7 @@ You don't need to write any code. If you can copy a link, you can set this up.
 7. Check it works. Ask "What VirtuosoBuild tools do you have?", then try something read-only, such as "Find the customer called Northaven in HubSpot." Turn on more groups only when you need them.
 8. Check who's connected. The **Connections** tab lists each client that has signed in, with what it can reach.
 
-## Other ways to get an MCP server
+## Other ways to get an MCP server for your business apps
 
 VirtuosoBuild is one way to give your assistant tools. Depending on what you need, one of these may suit you better.
 
@@ -97,7 +97,7 @@ VirtuosoBuild is one way to give your assistant tools. Depending on what you nee
 
 You can mix these. For example, you might use a vendor's server for one specialist app and a hub for everyday work.
 
-## Questions IT and leadership usually ask
+## MCP server security, access and cost: what IT and leadership ask
 
 Here's how VirtuosoBuild answers the common ones. For more detail, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 
@@ -107,7 +107,7 @@ Here's how VirtuosoBuild answers the common ones. For more detail, see [AI gover
 - **Where are app logins kept?** App logins and keys are encrypted when stored, and they never show in plain text.
 - **Who sees our data?** Whatever a tool returns goes to the AI app you're chatting in, so that app's data terms apply too. Check them before you switch on tools that return sensitive records.
 
-## Limits
+## Limits of MCP servers for business teams
 
 - Your AI app has to support MCP. Setup also differs a little between apps, so follow the steps shown for your client on the **Connect** tab.
 - The assistant can still get things wrong. It may pick the wrong tool or misread a request, like any new teammate. That's why it helps to start with only **View** on and to route important changes through a flow with an approval step.
@@ -115,7 +115,7 @@ Here's how VirtuosoBuild answers the common ones. For more detail, see [AI gover
 - Deletes are permanent. The **Delete** group can permanently delete flows, tables, fields and records, so it's worth leaving it off until you have a clear need.
 - Which AI apps support MCP, and how, changes quickly. The app list here is as of December 2026.
 
-## FAQ
+## MCP server FAQ for business teams
 
 ### Is an MCP server the same as an API?
 
@@ -137,7 +137,7 @@ No. As of December 2026, the MCP server is included on every plan, including the
 
 The MCP server supplies the tools, and an agent is an AI that uses tools to work through a job on its own. Claude or ChatGPT can act as the agent through your MCP server. VirtuosoBuild also has its own agents. When you create one under **Agents**, you pick the apps and the actions it may use.
 
-## Try it on your own apps
+## Try an MCP server on your own business apps for free
 
 A good way to understand MCP is to see it answer a real question from your own data. [Start free](https://automations.virtuosobuild.com/sign-up), leave only **View** on, add the server address to Claude or ChatGPT and ask it something you'd normally go digging for. You can read more about how it works on the [MCP server page](/product/mcp/).
 

@@ -61,21 +61,21 @@
         {
           "@type": "HowToStep",
           "position": 1,
-          "name": "List the zaps you want to move",
+          "name": "List the Zapier zaps you want to move",
           "text": "Save a record of every zap's steps, using Zapier's download option if your plan has it or noting the steps by hand. Note which app logins each zap uses, then write down each zap you want to keep: its name, trigger, actions in order, owner and whether it's on.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
         },
         {
           "@type": "HowToStep",
           "position": 2,
-          "name": "Match each step to VirtuosoBuild",
+          "name": "Map each Zapier trigger and action to VirtuosoBuild",
           "text": "Find the VirtuosoBuild trigger and action for each step, such as Typeform New Submission to Google Sheets Add Row, and match Zapier built-ins like Filter by Zapier to Router.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
         },
         {
           "@type": "HowToStep",
           "position": 3,
-          "name": "Connect your apps",
+          "name": "Connect the apps your zaps use",
           "text": "Open your project and choose Connections. Click New Connection, search for each app on your list and sign in. You only do this once per account.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
           "image": "https://virtuosobuild.com/assets/img/guides/connections-new-connection.webp"
@@ -83,7 +83,7 @@
         {
           "@type": "HowToStep",
           "position": 4,
-          "name": "Rebuild the zap as a flow",
+          "name": "Rebuild each zap as a VirtuosoBuild flow",
           "text": "Go to Automations, choose Build a Flow, then Start from scratch. Pick the trigger, add each action in the same order as the zap and map the fields. Or describe the zap in Chat, once a platform admin has added an AI model, and check the draft in the builder.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
           "image": "https://virtuosobuild.com/assets/img/guides/flow-builder-new.webp"
@@ -91,21 +91,21 @@
         {
           "@type": "HowToStep",
           "position": 5,
-          "name": "Test it",
+          "name": "Test the new flow with real data",
           "text": "Click Test Step on the trigger and on each action, pointing actions at a test channel or sheet, then click Test Flow.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
         },
         {
           "@type": "HowToStep",
           "position": 6,
-          "name": "Run both side by side",
+          "name": "Run the zap and the flow side by side",
           "text": "Click Publish to turn the flow on, leave the zap on for a few days and compare results in Runs and in the zap's history.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
         },
         {
           "@type": "HowToStep",
           "position": 7,
-          "name": "Switch over",
+          "name": "Turn off the zap and switch over",
           "text": "Change the flow's actions to the real destination, publish again, turn the zap off straight after, and update webhook senders with the flow's Catch Webhook address.",
           "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
         }

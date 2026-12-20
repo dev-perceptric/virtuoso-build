@@ -9,21 +9,21 @@ To ask one question across all your company apps, connect each app once in Virtu
 
 ![The VirtuosoBuild Chat home screen with the question "What can I help with?", a New chat button and suggested prompts](/assets/img/guides/chat-home.webp)
 
-## A few terms first
+## Chat, connections, actions and flows: key terms
 
 - **Chat** is the AI assistant inside VirtuosoBuild. Its home screen says it "looks things up and gets work done in the apps your team has connected."
 - **A connection** is your saved sign-in to an app, such as HubSpot or Gmail. You make it once, and everything in that project can use it.
 - **An action** is one thing an app can do, such as Find Deal in HubSpot. Read actions look things up. Write actions change data.
 - **A flow** is an automation that runs the same steps every time. It starts from a **trigger**, the event or schedule that kicks it off.
 
-## What you need
+## What you need to ask one question across all your company apps
 
 - A VirtuosoBuild account. You'll find **Chat** in the left sidebar, next to **MCP**, **Agents** and **Explore**.
 - An AI model set up by a platform admin. Chat can't answer anything until one is added. If it's missing, Chat replies "No AI model is set up yet. A platform admin can add one under Platform Admin, then AI." If you aren't an admin yourself, send that message to whoever runs your VirtuosoBuild account, since they're the only one who can add it.
 - A login for each app you want to ask about, with permission to see the data. Chat can only read what your login can read.
 - Access to the project that holds those connections. Chat only sees the apps connected in your projects and follows the access set for each one, so each team sees its own data.
 
-## Steps
+## How to ask one question across all your company apps, step by step
 
 1. Connect your apps. Open your project, go to **Connections** and click **New Connection**. A searchable list of every app opens, so type the app's name, pick it and sign in. Repeat this for each app the question touches. The Connections page then lists each one with its status and owner, which makes it easy to spot a missing app before you ask.
 
@@ -37,7 +37,7 @@ To ask one question across all your company apps, connect each app once in Virtu
 7. Take care before you ask Chat to act on the answer, such as "Email each owner a reminder." That uses write actions, which change live data. When a change needs someone's sign-off, it helps to put it in a flow with an approval step, such as Slack's **Request Approval in a Channel** or Gmail's **Request Approval in Email**. That way the flow waits until a person says yes.
 8. If you'll ask again, say so: "Send me this every Monday at 9:00." Chat builds a flow and shows it on a card. Click **Open in builder** to check each step, then **Turn on** when you're happy. Chat doesn't turn a flow on by itself, so nothing starts running until you say yes.
 
-## What Chat looks up for common questions
+## Example questions to ask across your CRM, inbox, help desk and accounting apps
 
 Chat picks the actions for each question as it goes. This table shows real read actions from each app's integration that fit a few questions teams ask on day one.
 
@@ -50,7 +50,7 @@ Chat picks the actions for each question as it goes. This table shows real read 
 
 There are 750+ apps ready to connect (as of December 2026). If yours isn't one of them, the HTTP step in a flow can reach almost any app that has an API.
 
-## Share the answer or keep it fresh
+## How to share the answer with your team or get it every week
 
 A Chat conversation is private to you. When other people need the same answer, or you need it every week, there are three ways to set that up:
 
@@ -58,7 +58,7 @@ A Chat conversation is private to you. When other people need the same answer, o
 - A table. Have the flow write each result to a [table](/product/tables/), so the whole project works from one list that your flows and agents can read and update.
 - A chat page. Publish a flow with a [chat page](/product/chat/) and share the link. People type their question, the flow runs, and the answer comes back in the same thread. Anyone with the link can open it, so treat the link like a key.
 
-## When not to do this
+## When asking AI across your company apps isn't the right tool
 
 Chat works best for questions you ask once or now and then. It's a weaker fit in a few cases:
 
@@ -67,7 +67,7 @@ Chat works best for questions you ask once or now and then. It's a weaker fit in
 - The data isn't in an app you can connect. If a spreadsheet on someone's laptop holds the truth, Chat can't see it. Add it to the message with **Attach files**, or move the list into a table first.
 - You'd have to paste passwords or keys into the message. Chat itself reminds you to avoid pasting API keys in chat. Add the app as a connection instead, since connection keys are stored encrypted.
 
-## Limits
+## Limits of asking one question across your company apps
 
 - Chat needs an AI model. Until a platform admin adds one under Platform Admin, then AI, Chat won't answer any question.
 - Chat sees only what's connected. An app you haven't connected, or data your login can't open, won't be in the answer.
@@ -76,7 +76,7 @@ Chat works best for questions you ask once or now and then. It's a weaker fit in
 - Model costs follow the AI provider your admin set up, and longer questions and answers usually cost more.
 - Broad questions make Chat pull long lists, which takes longer. "Everything about Acme" is slower than one customer, one time range and the few fields you need.
 
-## FAQ
+## FAQ: asking AI questions across your company apps
 
 ### Can Chat see everything in our apps?
 
@@ -98,6 +98,6 @@ Yes. VirtuosoBuild has an [MCP server](/product/mcp/) at one address for the who
 
 You can sign up for the free plan without a credit card (as of December 2026), and Chat is in the sidebar. Chat still needs a platform admin to add an AI model before it answers, and that model's costs come from its provider. See [pricing](/pricing/) for what each plan includes.
 
-## Try it with two apps
+## Try it free with two of your company apps
 
 [Start free](https://automations.virtuosobuild.com/sign-up), connect the two apps you switch between most, and once your admin has added an AI model, ask Chat something you'd normally open both of them to answer. Happy asking!

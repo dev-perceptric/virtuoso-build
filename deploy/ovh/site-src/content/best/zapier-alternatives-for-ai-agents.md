@@ -18,14 +18,14 @@ Zapier is still a good choice for many teams, and it now has its own agents and 
 
 *Last updated 20 December 2026. Prices and features change often, so every vendor fact below carries the date we checked it.*
 
-## A few terms first
+## AI agents, workflows and MCP: the terms used in this comparison
 
 - **AI agent:** software that's given a goal and a set of tools, then decides the steps itself. A **workflow** (Zapier calls it a Zap, Make calls it a scenario) runs the same steps every time.
 - **Trigger and action:** a trigger is the event that starts a workflow, such as "new email". An action is a step it performs, such as "create a deal".
 - **MCP (Model Context Protocol):** an open standard that lets AI assistants such as Claude, ChatGPT and Cursor use outside tools. A tool with an **MCP server** lets your assistant run its actions from chat. A tool that acts as an **MCP client** can call other companies' MCP servers.
 - **Self-hosting:** running the software on your own servers instead of the vendor's cloud.
 
-## Quick picks
+## Best Zapier alternatives for AI agents at a glance: comparison table
 
 All facts as of December 2026. "Pricing model" describes how each vendor charges; check the vendor's pricing page for current numbers.
 
@@ -42,7 +42,7 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 | Lindy | An AI assistant for email, meetings and admin work | Paid plans with monthly credits | Lindy's cloud | Agents are the core product; connects to hosted MCP servers |
 | Gumloop | AI-heavy workflows for ops and marketing teams | Paid plan with monthly credits | Gumloop's cloud | Agents; its own MCP server; hosted MCPs on Enterprise |
 
-## When Zapier is still the right call
+## When to stay on Zapier instead of switching
 
 Zapier's app catalog is very large. Its own pages cite about 8,000 apps and 30,000+ actions as of December 2026, with one page saying 9,000+. If your agent needs a niche app, it's worth checking Zapier first, since it may be the only tool with a ready-made connector.
 
@@ -50,9 +50,9 @@ It also covers both sides of agent work. Zapier Agents lets you set up an agent 
 
 The thing to watch is cost at scale. Zapier counts usage in tasks. Its docs say successful MCP tool calls use no tasks until January 5, 2027, and count toward your task allowance after that. Check Zapier's usage docs for how many tasks each call will use, since that's the number your bill depends on. An agent that makes many small tool calls can use tasks quickly, so it's worth estimating your call volume before you commit.
 
-## The alternatives
+## The best Zapier alternatives for AI agents, reviewed one by one
 
-### Make
+### Make: best for visual builders who want AI agents inside scenarios
 
 **Best for:** people who like building visually and want agents inside the same scenarios.
 
@@ -62,7 +62,7 @@ Make launched Make AI Agents in April 2025 and its MCP server in May 2025. The M
 - **Hosting:** Make's cloud. We found no self-hosted option.
 - **Good to know:** credit use depends on how your scenario is built, so run a test month before choosing a plan size.
 
-### n8n
+### n8n: best self-hosted Zapier alternative for technical teams
 
 **Best for:** technical teams that want to self-host and control every step of an agent.
 
@@ -72,7 +72,7 @@ n8n has an AI Agent node for building agents inside a workflow. The MCP Server T
 - **Hosting:** n8n Cloud, or your own servers.
 - **Good to know:** the Community Edition uses n8n's Sustainable Use License, a "fair-code" license with limits on commercial use, such as hosting n8n as a service for clients. Read n8n's license FAQ if you plan to resell or embed it. Self-hosting also means you run the servers, updates and uptime.
 
-### Activepieces
+### Activepieces: best open-source Zapier alternative with a no-code builder
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
@@ -82,7 +82,7 @@ Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex a
 - **Hosting:** Activepieces cloud, or your own servers.
 - **Good to know:** VirtuosoBuild is built on the open-source Activepieces codebase, so the two builders share a lot. The main differences are hosting and packaging: Activepieces lets you self-host, while VirtuosoBuild is a managed service with its own plans.
 
-### VirtuosoBuild
+### VirtuosoBuild: best for managed workflows, AI agents and an MCP server in one place
 
 **Best for:** teams that want workflows, AI agents, Tables and an MCP server in one managed tool, without running servers.
 
@@ -98,7 +98,7 @@ VirtuosoBuild agents work from instructions you write in plain words. When you c
 - **Hosting:** VirtuosoBuild's fully managed cloud. Enterprise customers can ask for a private instance.
 - **Good to know:** VirtuosoBuild has 750+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. Human approvals are listed under the Team plan. You can't self-host it; if you need that, look at n8n or Activepieces. See [pricing](/pricing/), [MCP server](/product/mcp/), [AI agents](/product/agents/) and [workflows](/product/workflows/).
 
-### Workato
+### Workato: best for large companies with IT-run integration programs
 
 **Best for:** large companies where IT runs integrations across many departments and needs governance.
 
@@ -108,7 +108,7 @@ Workato's top edition, Workato ONE, includes Agent Studio for building agents. I
 - **Hosting:** Workato's cloud. If your agents need to reach systems inside your own network, ask Workato how that works on the edition you're quoted.
 - **Good to know:** this is a sales-led enterprise purchase, so expect a longer buying process than a self-serve tool.
 
-### Microsoft Power Automate
+### Microsoft Power Automate: best for companies standardized on Microsoft 365
 
 **Best for:** companies that already run on Microsoft 365, Dynamics 365 and Azure.
 
@@ -118,7 +118,7 @@ Agents in the Microsoft world are built in Copilot Studio. Microsoft announced t
 - **Hosting:** Microsoft's cloud, plus desktop automation on your own machines.
 - **Good to know:** agents live in Copilot Studio, so look at Copilot Studio's licensing as well as Power Automate's when you budget for agents.
 
-### Pipedream
+### Pipedream: best for developers building AI agents into their own product
 
 **Best for:** developers who want to give their own app or agent access to thousands of APIs.
 
@@ -128,7 +128,7 @@ Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,00
 - **Hosting:** Pipedream's cloud.
 - **Good to know:** Workday announced an agreement to acquire Pipedream on November 19, 2025. It's worth checking Pipedream's site for any product or pricing changes since then.
 
-### Lindy
+### Lindy: best AI assistant for email, meetings and admin work
 
 **Best for:** people who want a ready-made AI assistant for email, meetings and admin work.
 
@@ -138,7 +138,7 @@ Agents are Lindy's core product. Its docs say you can add a hosted MCP server by
 - **Hosting:** Lindy's cloud.
 - **Good to know:** at least one user review reports recurring tasks using credits faster than expected, so it's worth watching usage during your first month.
 
-### Gumloop
+### Gumloop: best for AI-heavy workflows in ops and marketing teams
 
 **Best for:** ops and marketing teams running AI-heavy flows, such as research, scraping and enrichment.
 
@@ -148,7 +148,7 @@ Gumloop has its own MCP server that you can connect in Claude, Cursor and other 
 - **Hosting:** Gumloop's cloud.
 - **Good to know:** its docs say reading and writing in apps like Slack, Google Sheets and Gmail uses no tool credits, while enrichment and scraping tools do.
 
-## How to choose
+## How to choose the right Zapier alternative for your AI agents
 
 1. **Decide where it has to run.** If your data can't leave your servers, your shortlist is n8n and Activepieces. If you'd rather not run servers, every other tool here is managed for you.
 2. **Decide who builds.** Developers tend to like n8n and Pipedream. Business teams usually move faster in Make, VirtuosoBuild, Lindy or Gumloop. IT-led programs fit Workato or Power Automate.
@@ -156,19 +156,19 @@ Gumloop has its own MCP server that you can connect in Claude, Cursor and other 
 4. **Check that your apps are covered.** List the five apps your agent must use, then search each vendor's catalog. Zapier's catalog is the biggest place to look for a missing connector, and most tools here also offer an HTTP step for apps without one.
 5. **Estimate usage, then price it.** Tasks, credits, executions and per-flow pricing count very differently. Count how many steps and tool calls one agent run makes, multiply by runs per month, and compare plans on that number.
 
-## How we chose
+## How we picked and checked these Zapier alternatives
 
 We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild is our product. Its pricing and hosting facts come from our own product pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on hosting, builders and budget, so the quick picks table is the best place to start.
 
-## Limits of this comparison
+## What this Zapier alternatives comparison doesn't cover
 
 - Prices and plan names change often. We describe pricing models instead of dollar amounts because several vendors' published figures disagreed across sources in December 2026. Check each pricing page before you buy.
 - We didn't run the same agent in every tool, so this page compares documented features and makes no claims about speed or reliability.
 - App counts are the vendors' own figures and count connectors differently.
 
-## FAQ
+## Zapier alternatives for AI agents: frequently asked questions
 
 ### Does Zapier support AI agents and MCP?
 
@@ -182,7 +182,7 @@ n8n and Activepieces both have free self-hosted editions as of December 2026. Ac
 
 A workflow runs the same steps every time a trigger fires, which suits steady jobs like copying a form entry into a CRM. An agent gets a goal and a set of tools and decides the steps as it goes, which helps when each case is a bit different, like reading an email and deciding what to do with it. Most tools on this list let you use both.
 
-### Does using an MCP server cost extra?
+### Does using an MCP server cost extra on these platforms?
 
 It depends on the tool. As of December 2026, VirtuosoBuild includes the MCP server on every plan, and Activepieces says the same for its MCP server. Zapier counts MCP tool calls toward your task allowance from January 5, 2027. Other vendors count MCP use inside their credit or usage pricing, so check how each one meters it.
 
@@ -190,13 +190,13 @@ It depends on the tool. As of December 2026, VirtuosoBuild includes the MCP serv
 
 In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant can use, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild, the tool groups that edit, publish or delete are switched on or off per project, and a flow can pause for a person's yes with an approval step such as Slack Request Approval in a Channel.
 
-## Try it yourself
+## Try VirtuosoBuild free as your Zapier alternative
 
 If a managed tool with workflows, agents and an MCP server in one place sounds right, [start free on VirtuosoBuild](https://automations.virtuosobuild.com/sign-up). The Free plan needs no credit card, so you can build your first agent and see how it fits before you talk to anyone. Larger teams can read about [Enterprise](/enterprise/) or browse more [buyer guides](/best/).
 
 Good luck with the search, and we hope your first agent saves you an afternoon this week.
 
-## Sources
+## Sources: vendor pages we checked
 
 Vendor facts checked on 20 December 2026.
 
