@@ -30,7 +30,8 @@ When two of these disagree, the higher one wins.
 3. The article's row in `docs/marketing/bofu-500/articles.csv`: title, URL, `ai_prompt`, apps, `facts_to_include`, `schema`, `internal_links`, `word_target` and `cta`.
 4. The product itself:
    - App triggers and actions: `packages/pieces/community/<app>/src`. Grep for `displayName:` next to `createAction(` or `createTrigger(`.
-   - Product claims (MCP server, agents, workflows, tables, approvals, pricing, hosting): `deploy/ovh/site-src/pages.py`.
+   - Product claims about what the app does and what its screens say: `docs/marketing/bofu-500/PRODUCT_FACTS.md`, checked in the live app. It wins over `pages.py` wherever they differ, and it lists the screenshots you can use from `/assets/img/guides/`.
+   - Pricing, plans, hosting and positioning: `deploy/ovh/site-src/pages.py`.
 5. The writing skills below.
 
 Never state a feature, number, customer, quote, price or limit that you can't point to in one of these sources or in a dated public source you fetched. If you can't verify something, leave it out or mark it `[verify: …]` for a human.
@@ -58,7 +59,7 @@ Some imported SEO skills mention a `<suite-root>`, `${CLAUDE_PLUGIN_ROOT}`, `seo
 ## Workflow for one article
 
 1. **Load the row.** Find it by id, title or URL in `articles.csv`. Read `docs/marketing/bofu-500/VOICE.md` and the README section for its `format`. For a template to copy, read an existing article of the same format in `deploy/ovh/site-src/content/`.
-2. **Check the facts before writing.** Confirm every tool, trigger and action name in `facts_to_include` exists in `packages/pieces/community/<app>/src`. Read the relevant product page in `pages.py`. For competitor facts, fetch the competitor's own page and note the date you read it.
+2. **Check the facts before writing.** Confirm every tool, trigger and action name in `facts_to_include` exists in `packages/pieces/community/<app>/src`. Read `PRODUCT_FACTS.md`, then the relevant product page in `pages.py`. For competitor facts, fetch the competitor's own page and note the date you read it.
 3. **Write the brief.** Use `content-brief`: reader, the question in `ai_prompt`, the direct answer, follow-up questions for the FAQ, and the sections from the format's template.
 4. **Draft.** Follow the README page shape:
    - Answer the question in the first two sentences.
@@ -100,7 +101,7 @@ Some imported SEO skills mention a `<suite-root>`, `${CLAUDE_PLUGIN_ROOT}`, `seo
 
 - Write for a smart beginner. Explain MCP, trigger, action, webhook and agent the first time each appears.
 - Keep tool, trigger and action names exactly as the product spells them, including capitals. Strip suffixes like "(Agent)" or "(AI)", since the product UI doesn't show them.
-- Mark screenshots you couldn't take as `[screenshot: what it should show]`. Never describe a screen you haven't confirmed in `pages.py` or the product.
+- Mark screenshots you couldn't take as `[screenshot: what it should show]`. Use a screenshot from `PRODUCT_FACTS.md` when one fits, as `![alt text that says what it shows](/assets/img/guides/<name>.webp)`. Never describe a screen you haven't confirmed in `PRODUCT_FACTS.md` or the product.
 - Date anything that changes: "as of March 2027" for prices, plans, app counts and competitor features.
 - In best-of and alternatives lists, include real competitors with an honest "best for" line each. Put VirtuosoBuild where it fits for that use case, which won't always be first.
 - No near-copies. If a draft shares most of its wording with another article in `deploy/ovh/site-src/content/`, rewrite it around this app's own tools, examples and limits.
