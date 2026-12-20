@@ -27,7 +27,7 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 | n8n | Technical teams that want to self-host | Cloud plans by monthly executions; free self-hosted Community Edition | n8n cloud or self-hosted | AI Agent node; MCP Server Trigger and MCP Client Tool nodes |
 | Activepieces | Open-source self-hosting with a no-code builder | Free self-hosted edition, plus cloud plans | Activepieces cloud or self-hosted | Built-in agents; MCP server on every plan, per Activepieces |
 | VirtuosoBuild | Managed workflows, agents and an MCP server in one place | Free plan, Team plan (ask for pricing), Enterprise | VirtuosoBuild's managed cloud; private instance on Enterprise | AI agents; approval steps in flows; one MCP server address for the platform, included on every plan |
-| Workato | Large companies with IT-run integration programs | Platform edition fee plus usage fee | Workato's cloud | Agent Studio; Enterprise MCP edition with pre-built MCP servers |
+| Workato | Large companies with IT-run integration programs | Platform edition fee plus usage fee | Workato's cloud | Agent Studio; pre-built MCP servers from the Business MCP edition up |
 | Power Automate | Companies standardized on Microsoft 365 | Per-user and per-bot licenses | Microsoft's cloud, plus desktop automation | Agents in Copilot Studio, which supports MCP |
 | Pipedream | Developers building agents into their own product | Credit-based, charged on compute | Pipedream's cloud | MCP server for 3,000+ apps through Pipedream Connect |
 | Lindy | An AI assistant for email, meetings and admin work | Paid plans with monthly credits | Lindy's cloud | Agents are the core product; connects to hosted MCP servers |
@@ -35,7 +35,7 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 
 ## When to stay on Zapier instead of switching
 
-Zapier's app catalog is very large. Its own pages cite about 8,000 apps and 30,000+ actions as of December 2026, with one page saying 9,000+. If your agent needs a niche app, it's worth checking Zapier first, since it may be the only tool with a ready-made connector.
+Zapier's app catalog is very large. Its own pages cite 10,000+ apps and 90,000+ triggers and actions as of December 2026. If your agent needs a niche app, it's worth checking Zapier first, since it may be the only tool with a ready-made connector.
 
 It also covers both sides of agent work. Zapier Agents lets you set up an agent without code, and Zapier MCP lets Claude, ChatGPT, Cursor and other assistants run actions in your connected apps. You choose which apps and actions the assistant can use.
 
@@ -93,7 +93,7 @@ VirtuosoBuild agents work from instructions you write in plain words. When you c
 
 **Best for:** large companies where IT runs integrations across many departments and needs governance.
 
-Workato's top edition, Workato ONE, includes Agent Studio for building agents. Its Enterprise MCP edition lists pre-built MCP servers and an AI/MCP gateway. Pre-packaged agents, which Workato calls Genies, are an add-on.
+Workato's top edition, Workato ONE, includes Agent Studio for building agents. Its Business MCP edition and above list pre-built MCP servers and an AI/MCP gateway. Pre-packaged agents, which Workato calls Genies, are an add-on.
 
 - **Pricing model (as of December 2026):** a platform edition fee plus a usage fee that scales with volume. Workato says plan details can vary by contract, and customers who joined before February 2024 are on a separate pricing model.
 - **Hosting:** Workato's cloud. If your agents need to reach systems inside your own network, ask Workato how that works on the edition you're quoted.

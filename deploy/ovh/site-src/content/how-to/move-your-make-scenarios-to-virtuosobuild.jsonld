@@ -1,0 +1,163 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://virtuosobuild.com/#organization",
+      "name": "VirtuosoBuild",
+      "url": "https://virtuosobuild.com/"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/#article",
+      "headline": "How to move your Make scenarios to VirtuosoBuild: a 7-step guide for routers, iterators and data stores",
+      "description": "VirtuosoBuild can't import a Make blueprint, so you move each scenario by rebuilding it as a flow. Export the blueprint as your checklist, map each module, router, filter and iterator to a VirtuosoBuild step, move data stores into tables, rebuild and test, run both side by side, then switch the scenario off.",
+      "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "about": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "VirtuosoBuild"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Make"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/#howto",
+      "name": "How to move your Make scenarios to VirtuosoBuild: a 7-step guide for routers, iterators and data stores",
+      "description": "VirtuosoBuild can't import a Make blueprint, so you move each scenario by rebuilding it as a flow. Export the blueprint as your checklist, map each module, router, filter and iterator to a VirtuosoBuild step, move data stores into tables, rebuild and test, run both side by side, then switch the scenario off.",
+      "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A VirtuosoBuild account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "Access to your Make account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A login for every app your scenarios use"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A test channel, sheet or inbox"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Export your Make scenario blueprints and list them",
+          "text": "In Make, open each scenario, click the three dots in the Scenario Builder and choose Export blueprint. List each scenario's modules, routers, filters, iterators, aggregators and data stores, and note the operations and credits a typical run uses in its History tab.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Map Make modules, routers and iterators to VirtuosoBuild steps",
+          "text": "Find the VirtuosoBuild trigger or step for each module, such as Google Sheets New Row Added and Slack Send Message To A Channel. Match a Make router to a Router with an Otherwise branch, an Iterator to Loop on Items, and Data Store modules to Tables steps.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Connect the apps your Make scenarios use",
+          "text": "Open your project and choose Connections. Click New Connection, search for each app on your list and sign in.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/",
+          "image": "https://virtuosobuild.com/assets/img/guides/connections-new-connection.webp"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Move your Make data stores into VirtuosoBuild tables",
+          "text": "Create a table from scratch with the same columns as the data store, get the records out of Make as a CSV file, then choose Import in the table and pick the file.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Rebuild each Make scenario as a VirtuosoBuild flow",
+          "text": "Go to Automations, choose Build a Flow, then Start from scratch. Pick the trigger, add each step in the scenario's order, map the fields using the blueprint, and set Retry on Failure or Add Error Handler where the scenario had error handlers. Or describe the scenario in Chat, once a platform admin has added an AI model.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/",
+          "image": "https://virtuosobuild.com/assets/img/guides/flow-builder-new.webp"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Test the VirtuosoBuild flow and run it side by side with the Make scenario",
+          "text": "Click Test Step on the trigger and each step, then Test Flow. Click Publish, leave the Make scenario on for a few days and compare Runs with the scenario's History tab.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "name": "Switch off the Make scenario and go live on VirtuosoBuild",
+          "text": "Point the flow's steps at the real destination and publish again, switch the scenario off with its ON/OFF button, and give webhook senders the flow's Catch Webhook address.",
+          "url": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/"
+        }
+      ],
+      "dateModified": "2026-12-20"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can VirtuosoBuild import a Make blueprint?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. As of December 2026, the Import option under Build a Flow only reads flows exported from VirtuosoBuild. Use the blueprint as your checklist and rebuild each scenario as a flow."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What replaces a Make router in VirtuosoBuild?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The Router step. Set Execute to Only the first (left) matching branch or All matching paths from left to right, and use the Otherwise branch the way you'd use Make's fallback route."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What replaces Make's Iterator and Array aggregator?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Loop on Items replaces the Iterator: it runs the steps inside it once for each item in a list. There's no aggregator step, so use an action that takes a whole list, such as Google Sheets Add Multiple Rows, or a Code step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Where do my Make data stores go?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Into VirtuosoBuild tables. Create a table with the same columns, import the records from a CSV file, and use the Tables steps, such as Find Records and Create Record(s), in place of the Data Store modules."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will my Make scenarios keep running while I rebuild?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nothing changes in Make until you switch a scenario off, so you can rebuild and test at your own pace."
+          }
+        }
+      ],
+      "dateModified": "2026-12-20"
+    }
+  ]
+}

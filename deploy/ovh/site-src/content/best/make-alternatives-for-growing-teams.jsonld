@@ -1,0 +1,113 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/make-alternatives-for-growing-teams/#list",
+      "name": "8 best Make alternatives for growing teams, compared: pricing, team features and AI",
+      "url": "https://virtuosobuild.com/best/make-alternatives-for-growing-teams/",
+      "description": "The strongest Make alternatives for growing teams, as of December 2026, are Zapier, n8n, Activepieces, VirtuosoBuild, Workato, Power Automate, Gumloop and Lindy. Pick by how your team shares work, how each tool counts usage as you grow and how much control you need over AI agents.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 8,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Zapier",
+          "description": "Best for: Teams that need a very large app catalog"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "n8n",
+          "description": "Best for: Technical teams that want to self-host"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Activepieces",
+          "description": "Best for: Open-source self-hosting with a no-code builder"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "VirtuosoBuild",
+          "description": "Best for: Managed workflows, agents and MCP with team roles and approvals"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Workato",
+          "description": "Best for: Large companies with IT-run integration programs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Power Automate",
+          "description": "Best for: Companies standardized on Microsoft 365"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Gumloop",
+          "description": "Best for: AI-heavy agent work in ops and marketing"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "Lindy",
+          "description": "Best for: An AI teammate for inbox, meetings and admin"
+        }
+      ],
+      "dateModified": "2026-12-20"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/make-alternatives-for-growing-teams/#faq",
+      "url": "https://virtuosobuild.com/best/make-alternatives-for-growing-teams/",
+      "dateModified": "2026-12-20",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Make have team features like roles and shared workspaces?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. As of December 2026, Make's Teams plan lets you create several teams in an organization and give each person a team role, from Team Admin to read-only Team Monitoring. On lower plans you get one team and can't manage roles. Custom roles are only on Enterprise."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Make alternatives can I self-host?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "n8n and Activepieces both let you self-host as of December 2026. Activepieces' core is MIT-licensed. n8n's Community Edition uses its Sustainable Use License, which limits some commercial uses."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Make alternative is cheapest as usage grows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on how your workflows are built. n8n executions and Activepieces credits count a whole run once, however many steps it has, so long workflows cost the same as short ones there. Zapier tasks and Make credits count each step, so short workflows use fewer units. Count steps and runs for your busiest workflows and price each tool on that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I control what AI agents do in a team?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In most of these tools, yes. n8n includes human approval for tool calls, Lindy waits for approval before actions with outside impact, and Power Automate has built-in approvals. In VirtuosoBuild, a flow can pause for a person's yes with an approval step such as Slack Request Approval in a Channel, and the tool groups that edit, publish or delete are switched on or off per project."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Make alternatives support MCP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most do as of December 2026. Zapier, n8n, Activepieces, VirtuosoBuild and Gumloop have their own MCP servers, Workato offers pre-built MCP servers from its Business MCP edition, and Copilot Studio and Lindy can connect to MCP servers. Make has its own MCP server and MCP toolboxes too."
+          }
+        }
+      ]
+    }
+  ]
+}

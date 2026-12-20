@@ -853,6 +853,8 @@ section.points-sec{padding:48px 0 64px}
 .post a:hover{text-decoration-thickness:2px}
 .post strong{font-weight:600}
 .post code{font:14px/1.4 var(--mono);background:var(--sunken);border-radius:3px;padding:2px 5px;overflow-wrap:anywhere}
+.post pre{margin:8px 0 28px;padding:18px 20px;background:var(--raised);border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+.post pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:normal}
 .post figure{margin:28px 0 32px}
 .post li>figure{margin:18px 0 24px}.post li>p{margin:12px 0 0}
 .post figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--raised);box-shadow:var(--shadow-pop)}

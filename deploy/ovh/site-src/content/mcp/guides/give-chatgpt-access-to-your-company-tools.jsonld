@@ -1,0 +1,101 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://virtuosobuild.com/#organization",
+      "name": "VirtuosoBuild",
+      "url": "https://virtuosobuild.com/"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/give-chatgpt-access-to-your-company-tools/#article",
+      "headline": "How to give ChatGPT access to your company tools safely: an 11-step MCP setup",
+      "description": "Add one MCP server to ChatGPT as a custom plugin, sign in with OAuth so ChatGPT never sees a password, and start with view-only tools. As of December 2026, OpenAI lists custom MCP servers for ChatGPT Business and Enterprise/Edu on the web, and in VirtuosoBuild you choose tool groups per project and put approval steps in flows that change live data.",
+      "url": "https://virtuosobuild.com/mcp/guides/give-chatgpt-access-to-your-company-tools/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/give-chatgpt-access-to-your-company-tools/",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Model Context Protocol"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "ChatGPT"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "VirtuosoBuild"
+        }
+      ],
+      "citation": [
+        "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+        "https://help.openai.com/en/articles/11509118-admin-controls-security-and-compliance-for-plugins-and-apps",
+        "https://help.openai.com/en/articles/11487775-connected-apps-in-chatgpt",
+        "https://help.openai.com/en/articles/20001495",
+        "https://zapier.com/mcp"
+      ],
+      "image": [
+        "https://virtuosobuild.com/assets/img/guides/mcp-chatgpt-setup.webp",
+        "https://virtuosobuild.com/assets/img/guides/mcp-tools-built-in.webp",
+        "https://virtuosobuild.com/assets/img/guides/mcp-tools-pieces.webp"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/give-chatgpt-access-to-your-company-tools/#faq",
+      "url": "https://virtuosobuild.com/mcp/guides/give-chatgpt-access-to-your-company-tools/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which ChatGPT plans can connect a custom MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "As of December 2026, OpenAI's help center lists ChatGPT Business and Enterprise/Edu, on ChatGPT web. On Business, admins and owners add and publish custom MCP servers. On Enterprise/Edu, admins can also let selected members create them through role-based access control."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can ChatGPT see our passwords or API keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You sign in to VirtuosoBuild through your browser with OAuth, so ChatGPT never sees a password or API key. App logins are stored encrypted in the project's connections and never shown in plain text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I limit ChatGPT to certain apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, in two places. In VirtuosoBuild, choosing which pieces connected clients can reach is part of the Enterprise plan as of December 2026. On other plans, ChatGPT can only run app actions through the connections in the project, so connect only the apps you want there. In ChatGPT Enterprise/Edu, admins can also use Configure tools to choose which tools the published app can use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the difference between ChatGPT's \"Always ask\" and a VirtuosoBuild approval step?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Always ask makes ChatGPT check with the person in the chat before it reads or changes anything through the app. A VirtuosoBuild approval step pauses a flow and asks a chosen approver, such as a manager in a Slack channel, before the write happens. For money and customer-facing changes, it's worth using both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does OpenAI train its models on data ChatGPT reads from our apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For ChatGPT Business, Enterprise and Edu, OpenAI says it doesn't use information accessed through apps to train its models by default, as of December 2026. For Free, Plus, Go and Pro, OpenAI says it may, if the \"Improve the model for everyone\" setting is on."
+          }
+        }
+      ]
+    }
+  ]
+}

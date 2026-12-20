@@ -38,7 +38,7 @@ def load():
         for name in sorted(files):
             if name.endswith('.md'):
                 found.append(read_article(os.path.join(base, name)))
-    return sorted(found, key=lambda a: a['id'])
+    return sorted([a for a in found if a.get('status', 'published') != 'draft'], key=lambda a: a['id'])
 
 
 def hub_of(url):
@@ -218,6 +218,17 @@ class Converter:
             line = lines[i]
             if not line.strip():
                 i += 1
+                continue
+            fence = re.match(r'\s*```(\w*)\s*$', line)
+            if fence:
+                code = []
+                i += 1
+                while i < len(lines) and not re.match(r'\s*```\s*$', lines[i]):
+                    code.append(lines[i])
+                    i += 1
+                i += 1
+                lang = f' class="language-{fence.group(1)}"' if fence.group(1) else ''
+                out.append(f'<pre><code{lang}>' + html.escape('\n'.join(code), quote=False) + '</code></pre>')
                 continue
             h = re.match(r'(#{2,4}) (.*)', line)
             if h:

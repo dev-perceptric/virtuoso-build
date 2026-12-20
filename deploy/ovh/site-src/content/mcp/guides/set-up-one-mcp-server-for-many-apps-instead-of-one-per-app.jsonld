@@ -1,0 +1,88 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/#article",
+      "headline": "How to set up one MCP server for many apps instead of one per app: setup and trade-offs",
+      "description": "Add one MCP server that reaches all your apps to each AI client, connect each app once behind it, and set permissions in one place. In VirtuosoBuild that's one address, https://automations.virtuosobuild.com/mcp/platform, reaching 750+ apps, with tool groups set per project. A vendor's own server can still be the better pick for one app you use deeply.",
+      "url": "https://virtuosobuild.com/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "about": [
+        {
+          "@type": "Thing",
+          "name": "Model Context Protocol"
+        },
+        {
+          "@type": "Thing",
+          "name": "MCP server"
+        }
+      ],
+      "proficiencyLevel": "Beginner",
+      "image": [
+        "https://virtuosobuild.com/assets/img/guides/mcp-tools-pieces.webp",
+        "https://virtuosobuild.com/assets/img/guides/mcp-all-clients.webp",
+        "https://virtuosobuild.com/assets/img/guides/mcp-any-client-setup.webp"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/#faq",
+      "url": "https://virtuosobuild.com/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is one MCP server for many apps less secure than one per app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It doesn't have to be. One server means one place to set rules, but it also reaches more, so start small. In VirtuosoBuild you sign in through OAuth, app logins stay encrypted on the platform, tool groups are set per project, and risky writes can go through a flow with an approval step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I still need to connect each app separately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, once. You add each app as a connection in your VirtuosoBuild project, and every AI client that signs in to the server can then use it in that project. You don't repeat the app sign-in per client."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will one MCP server with 750+ apps overload my AI client with tools?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not in VirtuosoBuild. The server offers 46 built-in tools in four groups, and the assistant finds app actions by searching for them, so the 752 apps don't each add their own tools to the list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use one MCP server for many apps alongside a vendor's own server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Many clients let you add several servers. It's best to avoid covering the same app twice, so the assistant doesn't have to choose between two similar tools."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the multi-app MCP server cost extra in VirtuosoBuild?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. As of December 2026, the MCP server is included on every plan, including the free plan. Choosing which apps a client can reach is part of the Enterprise plan."
+          }
+        }
+      ]
+    }
+  ]
+}

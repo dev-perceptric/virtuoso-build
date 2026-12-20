@@ -1,0 +1,246 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/#article",
+      "headline": "How to build an AI agent that triages your Gmail inbox: instructions, tools and approvals",
+      "description": "Create an agent in VirtuosoBuild with plain-words instructions and read-only Gmail tools, then run it from a flow that starts on each new Gmail email. The flow adds the label the agent picks, pings Slack for urgent mail and archives only after someone approves in Slack.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "VirtuosoBuild AI agents",
+        "applicationCategory": "BusinessApplication",
+        "url": "https://virtuosobuild.com/product/agents/"
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/agent-new.webp"
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/#howto",
+      "name": "How to build an AI agent that triages your Gmail inbox: instructions, tools and approvals",
+      "description": "Create an agent in VirtuosoBuild with plain-words instructions and read-only Gmail tools, then run it from a flow that starts on each new Gmail email. The flow adds the label the agent picks, pings Slack for urgent mail and archives only after someone approves in Slack.",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A VirtuosoBuild account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "An AI model added by a platform admin under Platform Admin, then AI"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A Gmail connection in your project"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A Slack connection and a channel for alerts and approvals"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "Triage labels created in Gmail"
+        }
+      ],
+      "tool": [
+        {
+          "@type": "HowToTool",
+          "name": "Gmail New Email trigger"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "VirtuosoBuild AI Run Agent"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Gmail Get Email"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Gmail Find Email"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Gmail Add Label to Email"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Slack Send Message To A Channel"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Slack Request Approval in a Channel"
+        },
+        {
+          "@type": "HowToTool",
+          "name": "Gmail Archive Email"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Open New agent",
+          "text": "Click Agents in the left sidebar, then New agent."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Name and describe the agent",
+          "text": "Fill in Name, such as \"Gmail triage\", and a Description your teammates will understand, such as \"Sorts each new email into one of five labels.\""
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Paste the instructions",
+          "text": "Paste the instructions above into Instructions."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Choose the model",
+          "text": "Leave Model on Fast. Sorting email is a short, well-defined job, and the editor notes that Smart needs a paid plan, so runs with Smart are refused on Free."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Add read-only Gmail tools",
+          "text": "Under Tools, pick Gmail, then add Get Email and Find Email. Pick your Gmail connection on each one."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Add output fields",
+          "text": "Under Output fields, add category and reason as Text fields, with the descriptions from the table above."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "name": "Set Max steps",
+          "text": "Set Max steps to about 5. Each tool call the agent makes counts as a step, and this job needs two or three at most, so a low limit stops a confused run early. The default is 15 and the most you can set is 25."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "name": "Save the agent",
+          "text": "Click Save agent."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 9,
+          "name": "Start a new flow",
+          "text": "In your project, open Automations and choose Build a Flow, then Start from scratch. The builder opens an \"Untitled\" draft."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 10,
+          "name": "Add the Gmail New Email trigger",
+          "text": "Set the trigger to Gmail New Email and pick your Gmail connection. You can narrow it with From, Subject or Label. While you're testing, try a Subject filter such as \"triage test\", so only your test emails start the flow."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 11,
+          "name": "Add the Run Agent step",
+          "text": "Add the VirtuosoBuild AI Run Agent action. In Agent, pick \"Gmail triage\". In Task, insert the trigger's Message ID, From, Subject and Body (Text) with labels in front of each, such as \"Message ID:\" and \"From:\". The agent reads that text as its task."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 12,
+          "name": "Add a Router by category",
+          "text": "Add a Router after Run Agent with one branch per category. Set each branch's condition to check the agent's category output, and keep Otherwise as a catch-all in case the agent returns something unexpected."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 13,
+          "name": "Add the Gmail label in each branch",
+          "text": "In each branch, add Gmail Add Label to Email. Map Message to the trigger's Message ID and pick the matching Label: Urgent, Needs reply, FYI, Newsletters or Receipts. In the Otherwise branch, it helps to use Needs reply, so an odd result still lands in front of you."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 14,
+          "name": "Alert Slack for urgent email",
+          "text": "In the urgent branch, add Slack Send Message To A Channel. Include the subject, the sender and the agent's reason, so whoever reads it can decide without opening Gmail."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 15,
+          "name": "Ask for approval in Slack",
+          "text": "In the newsletter and receipt branches, add Slack Request Approval in a Channel. A message such as \"Archive '[subject]' from [sender]? Agent's reason: [reason]\" gives the approver what they need in one line."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 16,
+          "name": "Archive only after approval",
+          "text": "After the approval step, add a Router with a branch that checks the approval's Approved output is true. Inside it, add Gmail Archive Email and map Message to the trigger's Message ID. If someone clicks Disapprove, the email stays in your inbox with its label."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 17,
+          "name": "Publish and test the flow",
+          "text": "Publish the flow, then send yourself a test email for each category and check the labels in Gmail. Once each one lands where you expect, remove the test filter so the flow runs on all new mail."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can the Gmail triage agent archive or delete emails on its own?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not with the setup in this guide. The agent only has Get Email and Find Email, which read. Archiving happens in the flow, and only after someone clicks Approve in Slack. The agent form has no approval setting, so if you want sign-off before a change, keep that action out of the agent's tools and put it in the flow behind an approval step."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need an agent, or is a single AI step enough to sort Gmail?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If you only need a label from the email's text, the VirtuosoBuild AI action Sort into a category may be enough. It picks the best category for some text and uses 1 AI credit. An agent helps when sorting needs a little digging, such as reading the full email or checking whether you've heard from the sender before."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI model does the Gmail triage agent use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The agent form has a Model setting with Fast and Smart, and Fast is the default. Smart needs a paid plan. Both run on the AI model a platform admin adds under Platform Admin, then AI."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I approve archiving by email instead of Slack?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Gmail has its own approval step, Request Approval in Email. Use it in place of Slack's Request Approval in a Channel, and the flow waits for the answer the same way."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use the same triage agent in more than one flow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A saved agent appears in the Agent list of any Run Agent step in the same project. When you change its instructions, every flow that uses it picks up the change."
+          }
+        }
+      ]
+    }
+  ]
+}
