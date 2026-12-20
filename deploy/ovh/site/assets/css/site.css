@@ -86,9 +86,9 @@ footer .wordmark{color:var(--night-ink)}
 footer .wordmark b,.brand-xl b{background-image:linear-gradient(90deg,#9db5ff,#5f87ff)}
 
 /* reveal */
-.reveal{animation:up .7s var(--ease) backwards}
-.reveal.d1{animation-delay:.08s}.reveal.d2{animation-delay:.2s}.reveal.d3{animation-delay:.32s}.reveal.d4{animation-delay:.46s}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.reveal{animation:up .76s var(--ease) .3s backwards}
+.reveal.d1{animation-delay:.39s}.reveal.d2{animation-delay:.48s}.reveal.d3{animation-delay:.57s}.reveal.d4{animation-delay:.66s}
+@keyframes up{from{opacity:0;filter:blur(5px);transform:translateY(14px)}}
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 
@@ -441,7 +441,7 @@ footer .wordmark b,.brand-xl b{background-image:linear-gradient(90deg,#9db5ff,#5
 
 /* integrations */
 .apps-grid{margin-top:var(--gap);display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
-.app{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:14px;font-weight:500;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .5s var(--ease),border-color .15s}
+.app{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:14px;font-weight:500;opacity:0;transform:scale(.72);transition:opacity .35s,transform .55s cubic-bezier(.34,1.56,.64,1),border-color .15s}
 .in .app,.no-js .app{opacity:1;transform:none}
 .app:hover{border-color:var(--strong)}
 .app img{width:30px;height:30px;padding:4px;border-radius:4px;background:var(--paper);flex:none}
@@ -697,3 +697,32 @@ footer{border-top:1px solid #000}
 .use h3 a{color:inherit;text-decoration:none}
 .use h3 a::after{content:" \2192";color:var(--brand)}
 .use h3 a:hover{color:var(--brand)}
+
+/* motion v2 */
+.bar{transition:background .2s,box-shadow .2s,border-color .2s}
+.js .top .bar{animation:nav-in .42s var(--ease) 80ms both}
+@keyframes nav-in{from{opacity:0;translate:0 -8px}}
+.top.island{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.top.island .bar{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 2px rgba(20,22,30,.06),0 8px 24px -10px rgba(20,22,30,.12);padding:0 10px 0 16px;max-width:min(1240px,calc(100% - 32px));animation:island-in .3s var(--ease) both}
+@keyframes island-in{from{opacity:0;transform:translateY(-110%)}to{opacity:1;transform:translateY(10px)}}
+.top.island.open .bar{animation:none;transform:none;border-radius:0;box-shadow:none;border-color:transparent}
+.app-win{animation:plate .82s var(--ease) .55s both}
+@keyframes plate{from{opacity:0}}
+.drift-mask{overflow:hidden;max-width:min(640px,100%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.strip.drifting{flex-wrap:nowrap;width:max-content;animation:drift 38s linear infinite}
+.drift-mask:hover .strip.drifting{animation-play-state:paused}
+@keyframes drift{to{transform:translateX(-50%)}}
+.click-ring{position:absolute;top:0;left:0;pointer-events:none;z-index:5}
+.click-ring i{display:block;width:19px;height:19px;margin:-3px 0 0 -4px;border:1.5px solid var(--brand);border-radius:50%;animation:ring .48s ease-out forwards}
+@keyframes ring{from{opacity:.6;transform:scale(.35)}to{opacity:0;transform:scale(1.9)}}
+.eco-lines{clip-path:inset(0 50% 0 50%);transition:clip-path 1.3s var(--ease) .15s}
+.story[data-phase="3"] .eco-lines{clip-path:inset(0 0 0 0)}
+.story[data-phase="3"] .eco-lines path{animation:march 1.4s linear infinite}
+@keyframes march{to{stroke-dashoffset:-12}}
+.story[data-phase="2"] .win{transform:translateY(calc(var(--p,0) * var(--k,-60px)))}
+.w1{--k:-140px}.w2{--k:-60px}.w3{--k:-110px}.w4{--k:-40px}.w5{--k:-90px}
+@media (prefers-reduced-motion:reduce){
+  .js .top .bar,.top.island .bar,.app-win,.strip.drifting,.click-ring i,.story .eco-lines path{animation:none}
+  .top.island .bar{transform:translateY(10px)}
+  .eco-lines{clip-path:none;transition:none}
+}

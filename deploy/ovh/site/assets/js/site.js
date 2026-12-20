@@ -5,6 +5,35 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   var hdr = document.getElementById('top');
+  function island() {
+    var y = window.scrollY;
+    if (y > 120) hdr.classList.add('island');
+    else if (y < 60) hdr.classList.remove('island');
+  }
+  window.addEventListener('scroll', island, { passive: true });
+  island();
+
+  var strip = document.querySelector('.works .strip');
+  if (strip && !reduce) {
+    var more = strip.querySelector('.more');
+    var mask = document.createElement('div');
+    mask.className = 'drift-mask';
+    strip.parentNode.insertBefore(mask, strip);
+    mask.appendChild(strip);
+    if (more) {
+      var tail = document.createElement('ul');
+      tail.className = 'strip';
+      tail.appendChild(more);
+      mask.parentNode.insertBefore(tail, mask.nextSibling);
+    }
+    Array.prototype.slice.call(strip.children).forEach(function (li) {
+      var c = li.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('img').forEach(function (im) { im.alt = ''; });
+      strip.appendChild(c);
+    });
+    strip.classList.add('drifting');
+  }
   var dds = Array.prototype.slice.call(document.querySelectorAll('.dd'));
   function closeDDs(except) {
     dds.forEach(function (d) {
@@ -114,6 +143,7 @@
     var total = r.height - window.innerHeight;
     var p = Math.min(1, Math.max(0, -r.top / total));
     story.dataset.phase = p < 0.22 ? '1' : p < 0.5 ? '2' : '3';
+    story.style.setProperty('--p', ((p - 0.22) / 0.28).toFixed(3));
   }
   if (story) {
     window.addEventListener('scroll', storyPhase, { passive: true });
@@ -221,6 +251,14 @@
       cursor.style.transform = 'translate(' + ((b.left - a.left) / s + dx) + 'px,' + ((b.top - a.top) / s + dy) + 'px)';
     };
     var pick = function (i) { models.forEach(function (m, k) { m.classList.toggle('sel', k === i); }); };
+    var ring = function () {
+      var r = document.createElement('span');
+      r.className = 'click-ring';
+      r.style.transform = cursor.style.transform;
+      r.appendChild(document.createElement('i'));
+      flowUI.appendChild(r);
+      setTimeout(function () { r.remove(); }, 520);
+    };
     if (reduce) {
       node.classList.add('is-ok');
       cursor.style.display = 'none';
@@ -239,19 +277,23 @@
           await wait(1100);
           at(node, 120, 34);
           await wait(1000);
+          ring();
           node.classList.add('is-sel');
           cfg.classList.add('open');
           await wait(900);
           at(models[0], 22, 14);
           await wait(1000);
+          ring();
           pick(0);
           await wait(700);
           at(models[1], 26, 14);
           await wait(900);
+          ring();
           pick(1);
           await wait(600);
           at(promptBox, 150, 16);
           await wait(900);
+          ring();
           promptBox.classList.add('typing');
           await typeInto(ftyped, PROMPT, 40, alive);
           await wait(1200);
