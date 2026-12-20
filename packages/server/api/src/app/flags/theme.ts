@@ -74,7 +74,7 @@ export function generateTheme({
 }
 
 export const defaultTheme = generateTheme({
-    primaryColor: '#006399',
+    primaryColor: '#1348dc',
     websiteName: 'VirtuosoBuild',
     ...DEFAULT_BRAND_LOGOS,
 })

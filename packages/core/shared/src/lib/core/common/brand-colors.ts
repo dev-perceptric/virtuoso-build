@@ -1,6 +1,6 @@
 const ACHROMATIC_CHROMA = 0.02
 const MAX_CHROMA_RATIO = 1.25
-const DEFAULT_ACCENT_SOLID = '#006399'
+const DEFAULT_ACCENT_SOLID = '#1348dc'
 const WHITE = '#ffffff'
 const BLACK = '#000000'
 const TEXT_CONTRAST = 4.5
