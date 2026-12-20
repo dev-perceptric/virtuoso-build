@@ -8,7 +8,7 @@ primary_keyword: "make alternative"
 updated: 2026-12-20
 schema: ItemList + FAQPage
 cta: "Start free"
-status: draft
+publish_date: 2026-12-22
 ---
 
 # 8 best Make alternatives for growing teams, compared: pricing, team features and AI

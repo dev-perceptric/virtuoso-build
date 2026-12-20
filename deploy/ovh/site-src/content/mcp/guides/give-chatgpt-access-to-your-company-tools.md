@@ -8,7 +8,7 @@ primary_keyword: "how to give chatgpt access to your company tools"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
 cta: "Start free"
-status: draft
+publish_date: 2026-12-23
 ---
 
 # How to give ChatGPT access to your company tools safely: an 11-step MCP setup

@@ -8,7 +8,7 @@ primary_keyword: "ai agent that triages your gmail inbox"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free"
-status: draft
+publish_date: 2026-12-28
 ---
 
 # How to build an AI agent that triages your Gmail inbox: instructions, tools and approvals

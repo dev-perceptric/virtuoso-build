@@ -324,6 +324,8 @@ def main():
     for aid, d in dropped:
         print('unlinked (page not live yet):', aid, d)
     print(len(urls), 'pages,', len(posts), 'articles')
+    for a in articles.scheduled():
+        print('scheduled:', a['publish_date'], a['id'], a['url'])
 
 if __name__ == '__main__':
     main()

@@ -8,7 +8,7 @@ primary_keyword: "move your make scenarios to virtuosobuild"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free"
-status: draft
+publish_date: 2026-12-21
 ---
 
 # How to move your Make scenarios to VirtuosoBuild: a 7-step guide for routers, iterators and data stores

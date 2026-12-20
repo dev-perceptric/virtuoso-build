@@ -3,9 +3,13 @@ import json
 import os
 import re
 import struct
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content')
 SITE_URL = 'https://virtuosobuild.com'
+PUBLISH_ZONE = ZoneInfo('America/New_York')
+PUBLISH_HOUR = 9
 
 HUBS = {
     '/how-to/': {
@@ -38,7 +42,31 @@ def load():
         for name in sorted(files):
             if name.endswith('.md'):
                 found.append(read_article(os.path.join(base, name)))
-    return sorted([a for a in found if a.get('status', 'published') != 'draft'], key=lambda a: a['id'])
+    return sorted([a for a in found if is_live(a)], key=lambda a: a['id'])
+
+
+def build_now():
+    override = os.environ.get('BUILD_NOW')
+    return datetime.fromisoformat(override) if override else datetime.now(PUBLISH_ZONE)
+
+
+def is_live(a, now=None):
+    if a.get('status', 'published') == 'draft':
+        return False
+    if not a.get('publish_date'):
+        return True
+    now = now or build_now()
+    due = datetime.fromisoformat(a['publish_date']).replace(hour=PUBLISH_HOUR, tzinfo=PUBLISH_ZONE)
+    return now.astimezone(PUBLISH_ZONE) >= due
+
+
+def scheduled():
+    found = []
+    for base, _, files in os.walk(CONTENT):
+        for name in sorted(files):
+            if name.endswith('.md'):
+                found.append(read_article(os.path.join(base, name)))
+    return sorted([a for a in found if a.get('status') != 'draft' and not is_live(a)], key=lambda a: a['publish_date'])
 
 
 def hub_of(url):

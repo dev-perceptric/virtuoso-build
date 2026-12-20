@@ -8,7 +8,7 @@ primary_keyword: "how to set up one mcp server for many apps instead of one per 
 updated: 2026-12-20
 schema: TechArticle + FAQPage
 cta: "Start free"
-status: draft
+publish_date: 2026-12-29
 ---
 
 # How to set up one MCP server for many apps instead of one per app: setup and trade-offs
