@@ -91,6 +91,8 @@ Some imported SEO skills mention a `<suite-root>`, `${CLAUDE_PLUGIN_ROOT}`, `seo
    ```
 
    Put the JSON-LD in a sibling file with the same name and a `.jsonld` extension.
+
+   Two optional fields control when it goes live. Add `status: draft` to keep it off the site. Add `publish_date: YYYY-MM-DD` to release it at 9am US Eastern that day: the daily "Publish scheduled articles" job on the default branch builds and deploys it then. With neither field, the next build publishes it. Leave both alone unless you're told what to do with them.
 10. **Report back.** Give:
     - the file paths,
     - the word count,
