@@ -70,7 +70,8 @@
           "name": "Gumloop",
           "description": "Best for: AI-heavy workflows for ops and marketing teams"
         }
-      ]
+      ],
+      "dateModified": "2026-12-20"
     },
     {
       "@type": "FAQPage",
@@ -115,7 +116,7 @@
           "name": "Can I control what an AI agent is allowed to do?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant sees, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild you can also lock inputs and require a person to approve steps that change live data."
+            "text": "In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant can use, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild, the tool groups that edit, publish or delete are switched on or off per project, and a flow can pause for a person's yes with an approval step such as Slack Request Approval in a Channel."
           }
         }
       ]

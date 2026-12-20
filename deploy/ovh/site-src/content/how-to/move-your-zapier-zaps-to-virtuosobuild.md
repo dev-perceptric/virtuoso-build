@@ -23,16 +23,15 @@ A few words you'll see below. A **zap** is an automation in Zapier, and a **flow
 - **A VirtuosoBuild account.** The free plan lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
 - **Access to your Zapier account,** so you can list your zaps and read each step.
 - **A login for every app your zaps use.** You'll sign in to each app once in VirtuosoBuild.
-- **About 15 to 30 minutes per simple zap** for rebuilding and testing. [verify: time estimate after one test migration]
 - **A test channel, sheet or inbox** for the side-by-side run, so you don't get double messages in the real one.
 
 ## Step 1: List the zaps you want to move
 
-1. In Zapier, export your zaps so you have a record of every step. Zapier's help pages describe a **Download my Zaps** setting under **Settings > Security and data > Data management**, which saves your zaps as a JSON file. Account owners on team plans also see **Download private and shared Zaps**. The label has changed over time, so yours may read differently. [verify: Zapier labels and path, checked against Zapier's help center on December 20, 2026]
-2. Zapier's same Data management section has a **Download all app connections** option that emails you a CSV of connected apps. It's a quick way to see which logins you'll need. [verify: still available as of December 2026]
+1. In Zapier, save a record of every zap's steps. Zapier's help center explains how to download your zaps on your plan, and the setting's name has changed over time, so it's worth looking it up there. If you can't download them, open each zap and note its steps by hand.
+2. Note which app logins each zap uses. That gives you the list of connections you'll set up in Step 3.
 3. Write down each zap you want to keep: its name, its trigger, its actions in order, who owns it, and whether it's still on. Skip zaps that are off or no longer needed, since moving them only adds work.
 
-It helps to keep this list in a VirtuosoBuild [table](/product/tables/). Tables can import a CSV, and a status column (To do, Rebuilt, Testing, Done) shows you where every zap stands.
+It helps to keep this list in a VirtuosoBuild [table](/product/tables/). On the Automations home, **Create a Table** lets you start from scratch or import one, and a status column (To do, Rebuilt, Testing, Done) shows you where every zap stands.
 
 ## Step 2: Match each step to VirtuosoBuild
 
@@ -57,14 +56,16 @@ Zapier's built-in tools, such as Filter and Delay, have their own matches:
 | Formatter by Zapier | **Text Helper** (for example **Replace**, **Split**) and **Date Helper** (for example **Format Date**) |
 | Code by Zapier | A **Code** step, written in TypeScript |
 
-If a zap repeats a step for every item in a list, use **Loop on Items**. If an app you use isn't among the 600+ apps, the HTTP step can reach most apps that have an API.
+If a zap repeats a step for every item in a list, use **Loop on Items**. If an app you use isn't among the 750+ apps, the HTTP step can reach most apps that have an API.
 
 ## Step 3: Connect your apps
 
-1. Open **Connections** in your project. [verify: Connections sits in the project header]
-2. Add a connection for each app on your list and sign in. You only do this once per account, and every flow in the project can use it.
+1. Open your project and choose **Connections**. It sits next to **Automations**, **Runs** and **Variables**.
+2. Click **New Connection**, search for the app and sign in. Repeat for each app on your list. You only do this once per account, and every flow in the project can use it.
 
-[screenshot: the Connections page with Gmail, Slack and Google Sheets connected]
+![The Connections page in a VirtuosoBuild project, with the New Connection list of apps open](/assets/img/guides/connections-new-connection.webp)
+
+The page shows each connection's status and which flows use it, which helps you spot a login that still needs fixing before you test.
 
 ## Step 4: Rebuild the zap as a flow
 
@@ -72,15 +73,15 @@ You can build each flow by hand or ask Chat to draft it.
 
 **In the builder:**
 
-1. Go to **Automations** and choose **New Flow**, then **Start from scratch**. [verify: menu labels on the Automations page]
+1. Go to **Automations**, choose **Build a Flow**, then **Start from scratch**. (**Use Templates** is there too, which can save time if a template already matches your zap.)
 2. Pick the trigger from your mapping, such as Typeform **New Submission**, and choose the connection.
 3. Add each action in the same order as the zap.
 4. Map the fields. Click into each field and pick the matching value from the trigger's output. Field names can differ from Zapier's, so check each one against your zap instead of going by position.
 5. Give the flow the zap's name. That way your list and your flows line up.
 
-[screenshot: a rebuilt flow in the builder with a Typeform trigger and a Google Sheets Add Row step]
+![A new Untitled flow in the VirtuosoBuild flow builder, marked Not published, ready for its first trigger](/assets/img/guides/flow-builder-new.webp)
 
-**With Chat:** describe the zap in plain words, such as "When a Typeform entry comes in, add a row to the Leads sheet." Chat builds the flow from the apps already connected in your project. Open it in the builder afterwards to check each field, since you know the details of your zap better than a one-line description does. See [Chat](/product/chat/) for more.
+**With Chat:** describe the zap in plain words, such as "When a Typeform entry comes in, add a row to the Leads sheet." Chat builds the flow from the apps already connected in your project. Open it in the builder afterwards to check each field, since you know the details of your zap better than a one-line description does. Chat needs an AI model before it can answer, and a platform admin adds one under **Platform Admin**, then **AI**. If nobody has done that yet, use the builder for now. See [Chat](/product/chat/) for more.
 
 ## Step 5: Test it
 
@@ -115,15 +116,15 @@ Keep the zap switched off for a while before you delete it. If something was mis
 
 ## Limits
 
-- **No automatic import.** The **Import Flow** option accepts flow files exported from VirtuosoBuild (JSON or ZIP). It doesn't read Zapier's JSON export, so each zap is rebuilt by hand or with Chat.
+- **No automatic import.** The **Import** option under **Build a Flow** is for flow files exported from VirtuosoBuild. It doesn't read Zapier's export, so each zap is rebuilt by hand or with Chat.
 - **Field mapping is manual.** Fields in the same app can have different names here, so map and test each one.
 - **Webhook addresses change.** Every system that calls a Zapier webhook needs the new address.
-- **History stays in Zapier.** Past zap runs don't move across. Zapier's help pages say you can export up to 5,000 runs at a time as CSV or JSON if you need a record. [verify: Zapier run export limit, as of December 2026]
+- **History stays in Zapier.** Past zap runs don't move across. If you need a record, check Zapier's help center for how to export your zap history before you close the account.
 
 ## FAQ
 
-**Can VirtuosoBuild import my Zapier JSON file?**
-No. As of December 2026, the Import Flow option only reads flows exported from VirtuosoBuild. Use the Zapier export as your checklist and rebuild each zap as a flow.
+**Can VirtuosoBuild import my Zapier export?**
+No. As of December 2026, the Import option under Build a Flow only reads flows exported from VirtuosoBuild. Use the Zapier export as your checklist and rebuild each zap as a flow.
 
 **Will my zaps keep running while I rebuild?**
 Yes. Nothing changes in Zapier until you turn a zap off, so you can rebuild and test at your own pace.
@@ -132,10 +133,10 @@ Yes. Nothing changes in Zapier until you turn a zap off, so you can rebuild and 
 No. Most flows are built by picking a trigger and adding steps. Code steps are there for the rare step that needs them, such as a Code by Zapier step you're moving across.
 
 **Can Chat build the flow for me?**
-Yes. Describe the zap in plain words and Chat builds a flow from the apps connected in your project. It's worth opening it in the builder to check the field mapping before you publish.
+Yes, once a platform admin has added an AI model under Platform Admin, then AI. Describe the zap in plain words and Chat builds a flow from the apps connected in your project. It's worth opening it in the builder to check the field mapping before you publish.
 
 **What happens if a step fails after I switch?**
-Failed steps try again on their own. If the run still fails, you get an alert and can open the run to see which step broke, then retry it from that step. More on this in [Workflows](/product/workflows/).
+Failed steps try again on their own. If the run still fails, you get an alert and can open the run in **Runs** to see which step broke and why. More on this in [Workflows](/product/workflows/).
 
 ## Next step
 

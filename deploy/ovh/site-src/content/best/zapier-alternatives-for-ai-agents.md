@@ -34,9 +34,9 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 | Zapier | Teams that need a very large app catalog | Free plan, then paid plans by monthly tasks | Zapier's cloud | Zapier Agents; Zapier MCP server |
 | Make | Visual builders who want agents inside scenarios | Free plan, then paid plans by monthly credits | Make's cloud | Make AI Agents; Make MCP server and MCP client |
 | n8n | Technical teams that want to self-host | Cloud plans by monthly executions; free self-hosted Community Edition | n8n cloud or self-hosted | AI Agent node; MCP Server Trigger and MCP Client Tool nodes |
-| Activepieces | Open-source self-hosting with a no-code builder | Free self-hosted edition; cloud plans [verify: current cloud pricing model] | Activepieces cloud or self-hosted | Built-in agents; MCP server on every plan, per Activepieces |
-| VirtuosoBuild | Managed workflows, agents and an MCP server in one place | Free plan, Team plan (ask for pricing), Enterprise | VirtuosoBuild's managed cloud; private instance on Enterprise | AI agents with approvals; MCP server per project on every plan |
-| Workato | Large companies with IT-run integration programs | Platform edition fee plus usage fee | Workato's cloud, with on-premises agents | Agent Studio; Enterprise MCP edition with pre-built MCP servers |
+| Activepieces | Open-source self-hosting with a no-code builder | Free self-hosted edition, plus cloud plans | Activepieces cloud or self-hosted | Built-in agents; MCP server on every plan, per Activepieces |
+| VirtuosoBuild | Managed workflows, agents and an MCP server in one place | Free plan, Team plan (ask for pricing), Enterprise | VirtuosoBuild's managed cloud; private instance on Enterprise | AI agents; approval steps in flows; one MCP server address for the platform, included on every plan |
+| Workato | Large companies with IT-run integration programs | Platform edition fee plus usage fee | Workato's cloud | Agent Studio; Enterprise MCP edition with pre-built MCP servers |
 | Power Automate | Companies standardized on Microsoft 365 | Per-user and per-bot licenses | Microsoft's cloud, plus desktop automation | Agents in Copilot Studio, which supports MCP |
 | Pipedream | Developers building agents into their own product | Credit-based, charged on compute | Pipedream's cloud | MCP server for 3,000+ apps through Pipedream Connect |
 | Lindy | An AI assistant for email, meetings and admin work | Paid plans with monthly credits | Lindy's cloud | Agents are the core product; connects to hosted MCP servers |
@@ -48,7 +48,7 @@ Zapier's app catalog is very large. Its own pages cite about 8,000 apps and 30,0
 
 It also covers both sides of agent work. Zapier Agents lets you set up an agent without code, and Zapier MCP lets Claude, ChatGPT, Cursor and other assistants run actions in your connected apps. You choose which apps and actions the assistant can use.
 
-The thing to watch is cost at scale. Zapier counts usage in tasks. Its docs say successful MCP tool calls use no tasks until January 5, 2027, and count toward your task allowance after that [verify: tasks per tool call after January 5, 2027; Zapier's own pages say 1 in one place and 2 in another]. An agent that makes many small tool calls can use tasks quickly, so it's worth estimating your call volume before you commit.
+The thing to watch is cost at scale. Zapier counts usage in tasks. Its docs say successful MCP tool calls use no tasks until January 5, 2027, and count toward your task allowance after that. Check Zapier's usage docs for how many tasks each call will use, since that's the number your bill depends on. An agent that makes many small tool calls can use tasks quickly, so it's worth estimating your call volume before you commit.
 
 ## The alternatives
 
@@ -78,7 +78,7 @@ n8n has an AI Agent node for building agents inside a workflow. The MCP Server T
 
 Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex and other MCP clients, and that it's free on every plan, cloud or self-hosted. Its integrations, called pieces, become tools an assistant can use, and it has built-in AI agents.
 
-- **Pricing model (as of December 2026):** a free self-hosted Community Edition under the MIT license, plus cloud plans. Third-party write-ups disagree on whether cloud plans are priced per active flow or by credits, so check the live pricing page [verify: current Activepieces cloud pricing model].
+- **Pricing model (as of December 2026):** a free self-hosted Community Edition under the MIT license, plus cloud plans. We couldn't confirm how cloud use is metered on the date we checked, so look at Activepieces' pricing page before you compare it with the others.
 - **Hosting:** Activepieces cloud, or your own servers.
 - **Good to know:** VirtuosoBuild is built on the open-source Activepieces codebase, so the two builders share a lot. The main differences are hosting and packaging: Activepieces lets you self-host, while VirtuosoBuild is a managed service with its own plans.
 
@@ -86,13 +86,17 @@ Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex a
 
 **Best for:** teams that want workflows, AI agents, Tables and an MCP server in one managed tool, without running servers.
 
-Every VirtuosoBuild project has its own MCP server, included on every plan. Paste the project's MCP link into Claude, ChatGPT, Cursor or another MCP app, and it can run the tools and flows you allow. You can switch the server off at any time.
+VirtuosoBuild has one MCP server address for the whole platform, and it's included on every plan. You copy that address from the MCP page into Claude, ChatGPT, Cursor or another MCP client, and the assistant can then work with your apps, flows and tables. Fourteen clients have step-by-step setup, including Claude Code, Codex, Gemini CLI, VS Code and Zed, and any other MCP client can connect with the URL or a config file. You sign in through your browser, so the assistant never sees a password or API key.
 
-VirtuosoBuild agents work from a goal you describe in plain words. You choose which app actions, flows, files and outside MCP servers each agent can use, and you can lock inputs it isn't allowed to change, such as the currency on an invoice. Steps that change live data can wait for a person to approve them, and every tool call goes into a run log you can read. You add your own keys for OpenAI, Anthropic or Gemini, so model costs go straight to your provider.
+You decide what a connected assistant can do in each project. On the MCP page's **Tools** tab, viewing is always on, and you switch the **Edit flows**, **Publish and run** and **Delete** tool groups on or off per project. Choosing which apps an assistant can reach is an Enterprise feature.
 
-- **Pricing model (as of December 2026):** a Free plan with flows, agents, Chat and 600+ apps, no credit card needed. The Team plan adds shared projects, roles, human approvals and more runs; ask for pricing. Enterprise adds a private instance, rollout help and priority support.
+![The MCP page's Connect tab in VirtuosoBuild, with setup options for Claude, ChatGPT and other MCP clients](/assets/img/guides/mcp-connect-tab.webp)
+
+VirtuosoBuild agents work from instructions you write in plain words. When you create one, you pick the apps and the actions it may use, and you can add output fields for it to fill in when it finishes. The agent form has no approval setting. When a person should say yes first, you add an approval step to a flow, such as Slack **Request Approval in a Channel** or Gmail **Request Approval in Email**. You bring your own AI keys, so model costs go straight to your provider. A platform admin adds the AI model before Chat can answer, so plan that step into your first day.
+
+- **Pricing model (as of December 2026):** a Free plan with flows, agents, Chat and 750+ apps, no credit card needed. The Team plan adds roles, shared projects, human approvals and more runs; ask for pricing. Enterprise adds a private instance, rollout help and priority support.
 - **Hosting:** VirtuosoBuild's fully managed cloud. Enterprise customers can ask for a private instance.
-- **Good to know:** VirtuosoBuild has 600+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. Human approvals are listed under the Team plan. You can't self-host it; if you need that, look at n8n or Activepieces. See [pricing](/pricing/), [AI agents](/product/agents/) and [workflows](/product/workflows/).
+- **Good to know:** VirtuosoBuild has 750+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. Human approvals are listed under the Team plan. You can't self-host it; if you need that, look at n8n or Activepieces. See [pricing](/pricing/), [MCP server](/product/mcp/), [AI agents](/product/agents/) and [workflows](/product/workflows/).
 
 ### Workato
 
@@ -101,7 +105,7 @@ VirtuosoBuild agents work from a goal you describe in plain words. You choose wh
 Workato's top edition, Workato ONE, includes Agent Studio for building agents. Its Enterprise MCP edition lists pre-built MCP servers and an AI/MCP gateway. Pre-packaged agents, which Workato calls Genies, are an add-on.
 
 - **Pricing model (as of December 2026):** a platform edition fee plus a usage fee that scales with volume. Workato says plan details can vary by contract, and customers who joined before February 2024 are on a separate pricing model.
-- **Hosting:** Workato's cloud, with on-premises agents for reaching systems inside your network [verify: on-premises agent availability by edition].
+- **Hosting:** Workato's cloud. If your agents need to reach systems inside your own network, ask Workato how that works on the edition you're quoted.
 - **Good to know:** this is a sales-led enterprise purchase, so expect a longer buying process than a self-serve tool.
 
 ### Microsoft Power Automate
@@ -112,7 +116,7 @@ Agents in the Microsoft world are built in Copilot Studio. Microsoft announced t
 
 - **Pricing model (as of December 2026):** per-user and per-bot licenses. Microsoft 365 plans include Power Automate with standard connectors only; premium connectors need a paid plan.
 - **Hosting:** Microsoft's cloud, plus desktop automation on your own machines.
-- **Good to know:** Copilot Studio is licensed separately from Power Automate, so check both when you budget for agents [verify: current Copilot Studio licensing for MCP use].
+- **Good to know:** agents live in Copilot Studio, so look at Copilot Studio's licensing as well as Power Automate's when you budget for agents.
 
 ### Pipedream
 
@@ -122,7 +126,7 @@ Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,00
 
 - **Pricing model (as of December 2026):** credit-based, with credits charged on compute time. Its docs say management calls such as listing apps don't use credits.
 - **Hosting:** Pipedream's cloud.
-- **Good to know:** Workday announced an agreement to acquire Pipedream on November 19, 2025 [verify: whether the acquisition has closed and any product or pricing changes since].
+- **Good to know:** Workday announced an agreement to acquire Pipedream on November 19, 2025. It's worth checking Pipedream's site for any product or pricing changes since then.
 
 ### Lindy
 
@@ -140,7 +144,7 @@ Agents are Lindy's core product. Its docs say you can add a hosted MCP server by
 
 Gumloop has its own MCP server that you can connect in Claude, Cursor and other clients. On Enterprise, you can deploy your own MCP servers from GitHub (hosted MCPs) or connect third-party servers through Gumloop's proxy.
 
-- **Pricing model (as of December 2026):** a Pro plan with monthly credits, with pay-as-you-go overage, and custom Enterprise pricing [verify: Pro plan price, credit amount and the reported orchestration fee].
+- **Pricing model (as of December 2026):** paid plans with monthly credits, and custom Enterprise pricing. Check Gumloop's pricing page for the current credit amounts.
 - **Hosting:** Gumloop's cloud.
 - **Good to know:** its docs say reading and writing in apps like Slack, Google Sheets and Gmail uses no tool credits, while enrichment and scraping tools do.
 
@@ -154,7 +158,7 @@ Gumloop has its own MCP server that you can connect in Claude, Cursor and other 
 
 ## How we chose
 
-We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild is our product, and its facts come from our own product pages.
+We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild is our product. Its pricing and hosting facts come from our own product pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on hosting, builders and budget, so the quick picks table is the best place to start.
 
@@ -184,7 +188,7 @@ It depends on the tool. As of December 2026, VirtuosoBuild includes the MCP serv
 
 ### Can I control what an AI agent is allowed to do?
 
-In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant sees, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild you can also lock inputs and require a person to approve steps that change live data.
+In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant can use, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild, the tool groups that edit, publish or delete are switched on or off per project, and a flow can pause for a person's yes with an approval step such as Slack Request Approval in a Channel.
 
 ## Try it yourself
 

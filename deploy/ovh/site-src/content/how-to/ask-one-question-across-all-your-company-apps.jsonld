@@ -5,7 +5,7 @@
       "@type": "TechArticle",
       "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#article",
       "headline": "How to ask one question across all your company apps",
-      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app with read actions and gives you one answer, and it can turn that answer into a flow if you need it again.",
+      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.",
       "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
       "mainEntityOfPage": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
       "dateModified": "2026-12-20",
@@ -27,13 +27,14 @@
         "name": "VirtuosoBuild Chat",
         "applicationCategory": "BusinessApplication",
         "url": "https://virtuosobuild.com/product/chat/"
-      }
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/chat-home.webp"
     },
     {
       "@type": "HowTo",
       "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#howto",
       "name": "How to ask one question across all your company apps",
-      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app with read actions and gives you one answer, and it can turn that answer into a flow if you need it again.",
+      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.",
       "supply": [
         {
           "@type": "HowToSupply",
@@ -41,7 +42,7 @@
         },
         {
           "@type": "HowToSupply",
-          "name": "An AI provider key, such as OpenAI or Anthropic"
+          "name": "An AI model added by a platform admin under Platform Admin, then AI"
         },
         {
           "@type": "HowToSupply",
@@ -53,15 +54,17 @@
           "@type": "HowToStep",
           "position": 1,
           "name": "Connect your apps",
-          "text": "Open your project, go to the Connections tab and click New Connection. Pick the app and sign in, then repeat for each app the question touches.",
-          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+          "text": "Open your project, go to Connections and click New Connection. A searchable list of every app opens. Pick the app and sign in, then repeat for each app the question touches.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps",
+          "image": "https://virtuosobuild.com/assets/img/guides/connections-new-connection.webp"
         },
         {
           "@type": "HowToStep",
           "position": 2,
           "name": "Open a new chat",
           "text": "Click Chat in the left sidebar, then New chat.",
-          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps",
+          "image": "https://virtuosobuild.com/assets/img/guides/chat-home.webp"
         },
         {
           "@type": "HowToStep",
@@ -94,8 +97,8 @@
         {
           "@type": "HowToStep",
           "position": 7,
-          "name": "Approve any changes",
-          "text": "If you ask Chat to act on the answer, steps that change live data can stop and show you a card first. Click Run to go ahead or Cancel to stop.",
+          "name": "Take care with changes",
+          "text": "Asking Chat to act on the answer uses write actions, which change live data. When a change needs someone's sign-off, put it in a flow with an approval step, such as Slack's Request Approval in a Channel or Gmail's Request Approval in Email, so the flow waits until a person says yes.",
           "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
         },
         {
@@ -105,7 +108,8 @@
           "text": "Ask Chat to repeat it on a schedule. Chat builds a flow and shows it on a card. Click Open in builder to check each step, then Turn on when you're happy.",
           "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
         }
-      ]
+      ],
+      "image": "https://virtuosobuild.com/assets/img/guides/chat-home.webp"
     },
     {
       "@type": "FAQPage",
@@ -124,7 +128,7 @@
           "name": "Will asking a question change anything in my apps?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Looking things up uses read actions, so a question on its own doesn't change data. If you ask Chat to do something, such as send an email or update a record, steps that change live data can ask for your approval first."
+            "text": "Looking things up uses read actions, so a question on its own doesn't change data. If you ask Chat to do something, such as send an email or update a record, it uses write actions that do change data. For changes that need a person's sign-off, use a flow with an approval step."
           }
         },
         {
@@ -132,7 +136,7 @@
           "name": "Which AI model does Chat use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "You choose. Add your own key for OpenAI, Anthropic or another provider and pick the model that fits your budget."
+            "text": "Chat uses the AI model a platform admin adds under Platform Admin, then AI. Until one is added, Chat replies that no AI model is set up yet."
           }
         },
         {
@@ -140,7 +144,7 @@
           "name": "Can I ask the same question from Claude or ChatGPT instead?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Every VirtuosoBuild project has its own MCP server. MCP is a shared standard that lets AI assistants use outside tools. Connect it to Claude, ChatGPT or Cursor, turn on the tools you want, and ask there."
+            "text": "Yes. VirtuosoBuild has an MCP server at one address for the whole platform, https://automations.virtuosobuild.com/mcp/platform. MCP is a shared standard that lets AI assistants use outside tools. The MCP page walks you through setup for 14 clients, including Claude, ChatGPT and Cursor, and any other MCP client can use the address too. You sign in through your browser, choose the tools for each project on the Tools tab, and ask there."
           }
         },
         {
@@ -148,7 +152,7 @@
           "name": "Is Chat free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The free plan lets you build flows and agents and use Chat without a credit card (as of December 2026). See pricing for what each plan includes."
+            "text": "You can sign up for the free plan without a credit card (as of December 2026), and Chat is in the sidebar. Chat still needs a platform admin to add an AI model before it answers, and that model's costs come from its provider. See pricing for what each plan includes."
           }
         }
       ]
