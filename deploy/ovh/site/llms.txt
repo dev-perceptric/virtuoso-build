@@ -1,0 +1,44 @@
+# VirtuosoBuild
+
+> VirtuosoBuild connects the apps a business runs on to AI. Chat answers questions across connected apps, AI agents do multi-step work, flows automate repeat tasks, and a built-in MCP server lets Claude, ChatGPT, Cursor and other AI apps use the same tools.
+
+Every guide below links to a plain Markdown copy of the page. The HTML version is at the same address without `.md`.
+
+## Product
+
+- [Chat](https://virtuosobuild.com/product/chat/): Give your automation a chat page. People ask in their own words and the answer comes back in the same thread.
+- [MCP server](https://virtuosobuild.com/product/mcp/): One MCP server for all of VirtuosoBuild. Connect Claude, ChatGPT, Cursor or 11 other AI apps and run your tools and flows from there.
+- [AI agents](https://virtuosobuild.com/product/agents/): Let your AI agent work in your apps. You set the goal and pick the tools. It decides the steps and asks before anything important.
+- [Workflows](https://virtuosobuild.com/product/workflows/): Build automations without writing code. Pick a trigger, add the apps and steps you need, and publish.
+- [Tables](https://virtuosobuild.com/product/tables/): Store your data with no database to set up. Flows create, find and update rows, and agents read the same data.
+- [Integrations](https://virtuosobuild.com/integrations/): Automate the apps you already use. Move data, send messages and update records across 750+ apps without glue code.
+- [Solutions](https://virtuosobuild.com/solutions/): See how marketing, sales, support, operations, finance, HR, engineering and IT teams use VirtuosoBuild.
+- [Marketing teams](https://virtuosobuild.com/solutions/marketing/): Connect your CRM, email tool, ads and content stack from 750+ apps. AI drafts copy and scores leads, and each lead goes to the right list and owner based on where it came from.
+- [Sales teams](https://virtuosobuild.com/solutions/sales/): Connect the CRM your reps already use. Leads are scored and assigned by territory or deal size, follow-ups are drafted for a rep to send, and discounts above your limit go to a manager for approval.
+- [Customer support teams](https://virtuosobuild.com/solutions/support/): Connect your help desk and every ticket is read and routed when it arrives. A chat page handles questions with a known answer, and refunds or exceptions go to a person to decide.
+- [Operations teams](https://virtuosobuild.com/solutions/operations/): Route each record to the right place and work through lists on a schedule. Build a set of steps once, and reuse it in every flow that needs it.
+- [Finance teams](https://virtuosobuild.com/solutions/finance/): Connect your accounting and payment tools to match transactions against the ledger. Payments go out only after the approver you choose signs off, and every run records what moved and who approved it.
+- [HR teams](https://virtuosobuild.com/solutions/hr/): A form collects the new hire's details, then each account, introduction and check-in happens on its scheduled date. Offboarding runs the same steps in reverse, and both keep a record.
+- [Engineering teams](https://virtuosobuild.com/solutions/engineering/): Use a TypeScript step for anything the integrations don't cover. Publish flows as MCP tools your agents and editor can call, and use the HTTP step to reach any API.
+- [IT teams](https://virtuosobuild.com/solutions/it/): Give and remove access the same way every time. Scope who can build and run by role and project, keep app logins encrypted, and keep a record of every change.
+- [Internal tools teams](https://virtuosobuild.com/solutions/internal-tools/): A form or chat page gives you the interface, tables hold the data, and a code step covers logic that's specific to you. Publish it and your team gets a link, and your agents get an MCP tool.
+- [Enterprise](https://virtuosobuild.com/enterprise/): Roll VirtuosoBuild out to the whole company with projects, roles, encrypted connections and run history.
+- [Security](https://virtuosobuild.com/enterprise/security/): An agent can work in your apps without ever holding a login. App keys are encrypted, runs are recorded, and teams stay separate.
+- [Hosting](https://virtuosobuild.com/enterprise/hosting/): VirtuosoBuild runs in a fully managed cloud, with a private instance for larger teams.
+- [Pricing](https://virtuosobuild.com/pricing/): Start free with flows, agents and Chat. Upgrade for shared projects, more runs and enterprise support.
+- [Talk to sales](https://virtuosobuild.com/contact/): Book a 30-minute demo of VirtuosoBuild with our team.
+- [AI governance](https://virtuosobuild.com/enterprise/ai-governance/): Decide who can build, what AI can reach, and what needs a yes. Every action is recorded.
+
+## How-to guides
+
+- [How to ask one question across all your company apps](https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps.md): Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.
+- [How to move your Zapier zaps to VirtuosoBuild](https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild.md): VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.
+
+## Best tools, compared
+
+- [Best Zapier alternatives for AI agents](https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents.md): The strongest Zapier alternatives for AI agents, as of December 2026, are Make, n8n, Activepieces, VirtuosoBuild, Workato, Power Automate, Pipedream, Lindy and Gumloop. Pick by where it must run, who builds and how much control you need over what an agent can do.
+
+## MCP guides
+
+- [What is an MCP server? A plain-English guide for business teams](https://virtuosobuild.com/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams.md): An MCP server lets an AI assistant like Claude, ChatGPT or Cursor use your business apps by offering it a list of actions it's allowed to run. VirtuosoBuild has one MCP server address for the whole platform, included on every plan, and you choose which tool groups each project offers.
+- [How to give Claude access to your business apps safely](https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely.md): Add one MCP server to Claude as a custom connector, sign in with OAuth so Claude never sees a password, and start with view-only tools. In VirtuosoBuild you switch tool groups on per project, keep Delete off, and put an approval step inside any flow that changes live data.

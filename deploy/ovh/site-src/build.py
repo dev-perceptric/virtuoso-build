@@ -3,6 +3,7 @@ import os
 import re
 import sys
 
+import articles
 from mocks import mock
 from pages import PAGES
 
@@ -251,33 +252,78 @@ RENDER = {'show': lambda b, n, src: show(b), 'points': lambda b, n, src: points(
           'contact': lambda b, n, src: contact_block(b, n)}
 
 
-def page_head(head, title, desc):
+def page_head(head, title, desc, extras=''):
     head = re.sub(r'<title>.*?</title>', f'<title>{html.escape(title)}</title>', head)
     head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{html.escape(desc)}">', head)
-    return head
+    return head.replace('</head>', extras + '</head>', 1)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf-8').write(text)
 
 
 def main():
     index_path = os.path.join(ROOT, 'index.html')
     src = open(index_path).read()
+    src = re.sub(r'<link rel="canonical".*?(?=</head>)', '', src, flags=re.S)
     head, body, foot = split_index(src)
     head = absolute_assets(relink(head))
     foot = absolute_assets(relink(foot))
-    open(index_path, 'w').write(head + absolute_assets(body) + foot)
-    urls = ['/']
+    home_head = page_head(head, re.search(r'<title>(.*?)</title>', head).group(1),
+                          html.unescape(re.search(r'<meta name="description" content="([^"]*)">', head).group(1)),
+                          articles.head_extras('/', 'VirtuosoBuild', 'Put AI to work across your whole business.'))
+    open(index_path, 'w').write(home_head + absolute_assets(body) + foot)
+    urls = [('/', None)]
     for path, page in PAGES.items():
         blocks = ''.join('\n\n' + RENDER[b['type']](b, n, src) for n, b in enumerate(page['blocks']))
-        out = page_head(head, page['title'] + ' | VirtuosoBuild', page['desc']) + '<main id="main">' + blocks + '\n\n' + foot
-        dest = os.path.join(ROOT, path.strip('/'), 'index.html')
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        open(dest, 'w').write(out)
-        urls.append(path)
-    sitemap = ''.join(f'<url><loc>https://virtuosobuild.com{u}</loc></url>' for u in urls)
+        title = page['title'] + ' | VirtuosoBuild'
+        out = page_head(head, title, page['desc'], articles.head_extras(path, title, page['desc'])) + '<main id="main">' + blocks + '\n\n' + foot
+        write(os.path.join(ROOT, path.strip('/'), 'index.html'), out)
+        urls.append((path, None))
+
+    posts = articles.load()
+    hubs = {h: [a for a in posts if articles.hub_of(a['url']) == h] for h in articles.HUBS}
+    known = set(PAGES) | {'/'} | {a['url'] for a in posts} | {h for h, items in hubs.items() if items}
+    known |= {a['md_url'] for a in posts}
+    cta_block = cta({'h2': 'Try it on your own apps.', 'lede': 'Connect a couple of apps and ask a real question. It takes a few minutes.'}, 'end')
+    dropped = []
+    for a in posts:
+        conv = articles.Converter(known, ROOT)
+        body_html = conv.convert(a['body'])
+        dropped += [(a['id'], d) for d in conv.dropped]
+        hub = articles.hub_of(a['url'])
+        crumbs = [('Home', '/'), (articles.HUBS[hub]['title'], hub), (a['title'], a['url'])]
+        extras = articles.head_extras(a['url'], a['title'], a['description'], a['jsonld'], a['md_url'], 'article', crumbs)
+        out = (page_head(head, a['title'] + ' | VirtuosoBuild', a['description'], extras) + '<main id="main">'
+               + articles.article_page(a, body_html, posts) + '\n\n' + cta_block + '\n\n' + foot)
+        write(os.path.join(ROOT, a['url'].strip('/'), 'index.html'), out)
+        write(os.path.join(ROOT, a['md_url'].lstrip('/')), articles.markdown_twin(a))
+        urls.append((a['url'], a.get('updated')))
+    for hub, items in hubs.items():
+        if not items:
+            continue
+        h = articles.HUBS[hub]
+        title = h['title'] + ' | VirtuosoBuild'
+        crumbs = [('Home', '/'), (h['title'], hub)]
+        out = (page_head(head, title, h['desc'], articles.head_extras(hub, title, h['desc'], crumbs=crumbs))
+               + '<main id="main">' + articles.hub_page(hub, items) + '\n\n' + cta_block + '\n\n' + foot)
+        write(os.path.join(ROOT, hub.strip('/'), 'index.html'), out)
+        urls.append((hub, max(a.get('updated', '') for a in items) or None))
+    if any(articles.hub_of(a['url']) == '/mcp/' and a['url'].startswith('/mcp/guides/') for a in posts):
+        write(os.path.join(ROOT, 'mcp/guides/index.html'), open(os.path.join(ROOT, 'mcp/index.html')).read().replace(
+            '<link rel="canonical" href="https://virtuosobuild.com/mcp/">', '<link rel="canonical" href="https://virtuosobuild.com/mcp/">\n<meta name="robots" content="noindex, follow">'))
+    nf = page_head(head, 'Page not found | VirtuosoBuild', "We couldn't find that page.", '<meta name="robots" content="noindex">\n')
+    write(os.path.join(ROOT, '404.html'), nf + '<main id="main">' + articles.not_found_page() + '\n\n' + foot)
+    write(os.path.join(ROOT, 'llms.txt'), articles.llms_txt(list(PAGES.items()), posts))
+
+    sitemap = ''.join(f'<url><loc>https://virtuosobuild.com{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in urls)
     open(os.path.join(ROOT, 'sitemap.xml'), 'w').write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>\n')
     open(os.path.join(ROOT, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\nSitemap: https://virtuosobuild.com/sitemap.xml\n')
-    print(len(urls), 'pages')
-
+    for aid, d in dropped:
+        print('unlinked (page not live yet):', aid, d)
+    print(len(urls), 'pages,', len(posts), 'articles')
 
 if __name__ == '__main__':
     main()
