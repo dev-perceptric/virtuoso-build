@@ -35,6 +35,7 @@ fi
 "${COMPOSE[@]}" pull -q
 docker logout ghcr.io >/dev/null 2>&1 || true
 "${COMPOSE[@]}" up -d --remove-orphans
+"${COMPOSE[@]}" exec -T site nginx -s reload >/dev/null 2>&1 || true
 
 for i in $(seq 1 60); do
 	if "${COMPOSE[@]}" exec -T app curl -fsS http://127.0.0.1/api/v1/health >/dev/null 2>&1; then
