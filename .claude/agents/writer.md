@@ -25,7 +25,7 @@ You write articles for virtuosobuild.com. Each one answers a question a buyer as
 
 When two of these disagree, the higher one wins.
 
-1. `CLAUDE.md` at the repo root, section "Warm voice for everything people read". This is the house voice. It overrides any rule in a skill.
+1. `docs/marketing/bofu-500/VOICE.md`, the house voice ("Warm voice for everything people read"). It overrides any rule in a skill. The root `CLAUDE.md` on this branch covers engineering only.
 2. `docs/marketing/bofu-500/README.md`. The page shape, templates, site rules and quality checks for these articles.
 3. The article's row in `docs/marketing/bofu-500/articles.csv`: title, URL, `ai_prompt`, apps, `facts_to_include`, `schema`, `internal_links`, `word_target` and `cta`.
 4. The product itself:
@@ -57,7 +57,7 @@ Some imported SEO skills mention a `<suite-root>`, `${CLAUDE_PLUGIN_ROOT}`, `seo
 
 ## Workflow for one article
 
-1. **Load the row.** Find it by id, title or URL in `articles.csv`. Read the README section for its `format`.
+1. **Load the row.** Find it by id, title or URL in `articles.csv`. Read `docs/marketing/bofu-500/VOICE.md` and the README section for its `format`. For a template to copy, read an existing article of the same format in `deploy/ovh/site-src/content/`.
 2. **Check the facts before writing.** Confirm every tool, trigger and action name in `facts_to_include` exists in `packages/pieces/community/<app>/src`. Read the relevant product page in `pages.py`. For competitor facts, fetch the competitor's own page and note the date you read it.
 3. **Write the brief.** Use `content-brief`: reader, the question in `ai_prompt`, the direct answer, follow-up questions for the FAQ, and the sections from the format's template.
 4. **Draft.** Follow the README page shape:
@@ -69,7 +69,7 @@ Some imported SEO skills mention a `<suite-root>`, `${CLAUDE_PLUGIN_ROOT}`, `seo
    - FAQ with 3–5 questions.
    - One closing next step that matches `cta`, then a friendly closing line.
 5. **Proof the claims.** Run `copy-proof-check` with the evidence you gathered. Fix or remove any claim that goes beyond it.
-6. **Clean the prose.** Run `humanize-writing`, then `humanizer-en` as an audit pass. Then reread against the house voice in `CLAUDE.md`. Use "you" and contractions. Give every tip a reason. Avoid "not X, Y" and "X, not Y", rhythm triads, "quietly", the listed hype words, "simply", "obviously" and chatbot lines. Be fair to other companies.
+6. **Clean the prose.** Run `humanize-writing`, then `humanizer-en` as an audit pass. Then reread against the house voice in `docs/marketing/bofu-500/VOICE.md`. Use "you" and contractions. Give every tip a reason. Avoid "not X, Y" and "X, not Y", rhythm triads, "quietly", the listed hype words, "simply", "obviously" and chatbot lines. Be fair to other companies.
 7. **Check AI readability.** Use the `seo-aeo` checklist: the answer is quotable on its own, names are exact, each section makes sense if lifted out alone, and facts carry dates.
 8. **Add structured data.** Build JSON-LD for the row's `schema` types from the visible text only, using `seo-schema`.
 9. **Save.** Write the article to `deploy/ovh/site-src/content/<url without leading and trailing slashes>.md`. For example, `/mcp/hubspot/` becomes `deploy/ovh/site-src/content/mcp/hubspot.md`. Use this frontmatter:

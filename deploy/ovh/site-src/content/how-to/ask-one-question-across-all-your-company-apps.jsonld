@@ -1,0 +1,157 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#article",
+      "headline": "How to ask one question across all your company apps",
+      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app with read actions and gives you one answer, and it can turn that answer into a flow if you need it again.",
+      "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "about": {
+        "@type": "SoftwareApplication",
+        "name": "VirtuosoBuild Chat",
+        "applicationCategory": "BusinessApplication",
+        "url": "https://virtuosobuild.com/product/chat/"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#howto",
+      "name": "How to ask one question across all your company apps",
+      "description": "Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app with read actions and gives you one answer, and it can turn that answer into a flow if you need it again.",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A VirtuosoBuild account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "An AI provider key, such as OpenAI or Anthropic"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A login for each app you want to ask about"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "Connect your apps",
+          "text": "Open your project, go to the Connections tab and click New Connection. Pick the app and sign in, then repeat for each app the question touches.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Open a new chat",
+          "text": "Click Chat in the left sidebar, then New chat.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Ask in plain words",
+          "text": "Type the question in plain words, with the apps and a time range if you know them.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Pick the account or project",
+          "text": "If Chat shows a card with your accounts, click Use this account on the right one. If it asks Which project?, click Use this project next to the project that holds the data.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Check the answer",
+          "text": "Read the answer. While it's only looking things up, Chat uses read actions, so nothing changes in your apps. For a number that matters, open the record in the app itself and compare.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Ask follow-ups",
+          "text": "Ask follow-ups in the same thread, such as \"Only the ones in EMEA\" or \"Who owns each of those?\".",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "name": "Approve any changes",
+          "text": "If you ask Chat to act on the answer, steps that change live data can stop and show you a card first. Click Run to go ahead or Cancel to stop.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "name": "Make it a flow",
+          "text": "Ask Chat to repeat it on a schedule. Chat builds a flow and shows it on a card. Click Open in builder to check each step, then Turn on when you're happy.",
+          "url": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#steps"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can Chat see everything in our apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Chat only sees the apps you've connected, and it follows the access you set for each project. That way each team sees its own data."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will asking a question change anything in my apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Looking things up uses read actions, so a question on its own doesn't change data. If you ask Chat to do something, such as send an email or update a record, steps that change live data can ask for your approval first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI model does Chat use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You choose. Add your own key for OpenAI, Anthropic or another provider and pick the model that fits your budget."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I ask the same question from Claude or ChatGPT instead?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every VirtuosoBuild project has its own MCP server. MCP is a shared standard that lets AI assistants use outside tools. Connect it to Claude, ChatGPT or Cursor, turn on the tools you want, and ask there."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Chat free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The free plan lets you build flows and agents and use Chat without a credit card (as of December 2026). See pricing for what each plan includes."
+          }
+        }
+      ]
+    }
+  ]
+}

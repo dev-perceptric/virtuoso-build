@@ -1,0 +1,124 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents/#list",
+      "name": "Best Zapier alternatives for AI agents",
+      "url": "https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents/",
+      "description": "The strongest Zapier alternatives for AI agents, as of December 2026, are Make, n8n, Activepieces, VirtuosoBuild, Workato, Power Automate, Pipedream, Lindy and Gumloop. Pick by where it must run, who builds and how much control you need over what an agent can do.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 10,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Zapier",
+          "description": "Best for: Teams that need a very large app catalog"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Make",
+          "description": "Best for: Visual builders who want agents inside scenarios"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "n8n",
+          "description": "Best for: Technical teams that want to self-host"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Activepieces",
+          "description": "Best for: Open-source self-hosting with a no-code builder"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "VirtuosoBuild",
+          "description": "Best for: Managed workflows, agents and an MCP server in one place"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Workato",
+          "description": "Best for: Large companies with IT-run integration programs"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Power Automate",
+          "description": "Best for: Companies standardized on Microsoft 365"
+        },
+        {
+          "@type": "ListItem",
+          "position": 8,
+          "name": "Pipedream",
+          "description": "Best for: Developers building agents into their own product"
+        },
+        {
+          "@type": "ListItem",
+          "position": 9,
+          "name": "Lindy",
+          "description": "Best for: An AI assistant for email, meetings and admin work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 10,
+          "name": "Gumloop",
+          "description": "Best for: AI-heavy workflows for ops and marketing teams"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents/#faq",
+      "url": "https://virtuosobuild.com/best/zapier-alternatives-for-ai-agents/",
+      "dateModified": "2026-12-20",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Zapier support AI agents and MCP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. As of December 2026, Zapier offers Zapier Agents for building agents without code and Zapier MCP for letting Claude, ChatGPT, Cursor and other assistants use its app actions. Its docs say successful MCP tool calls use no tasks until January 5, 2027, and count toward your task allowance after that."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Zapier alternatives can I self-host?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "n8n and Activepieces both have free self-hosted editions as of December 2026. Activepieces' Community Edition uses the MIT license. n8n's Community Edition uses its Sustainable Use License, which limits some commercial uses such as hosting n8n as a service for clients."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the difference between an AI agent and a workflow?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A workflow runs the same steps every time a trigger fires, which suits steady jobs like copying a form entry into a CRM. An agent gets a goal and a set of tools and decides the steps as it goes, which helps when each case is a bit different, like reading an email and deciding what to do with it. Most tools on this list let you use both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does using an MCP server cost extra?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the tool. As of December 2026, VirtuosoBuild includes the MCP server on every plan, and Activepieces says the same for its MCP server. Zapier counts MCP tool calls toward your task allowance from January 5, 2027. Other vendors count MCP use inside their credit or usage pricing, so check how each one meters it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I control what an AI agent is allowed to do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit which actions or tools an assistant sees, and Lindy has guardrails that ask before using an MCP server's tools. In VirtuosoBuild you can also lock inputs and require a person to approve steps that change live data."
+          }
+        }
+      ]
+    }
+  ]
+}

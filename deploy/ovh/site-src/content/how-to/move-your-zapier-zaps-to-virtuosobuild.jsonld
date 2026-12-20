@@ -1,0 +1,159 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://virtuosobuild.com/#organization",
+      "name": "VirtuosoBuild",
+      "url": "https://virtuosobuild.com/"
+    },
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/#article",
+      "headline": "How to move your Zapier zaps to VirtuosoBuild",
+      "description": "VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.",
+      "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
+      "dateModified": "2026-12-20",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "publisher": {
+        "@id": "https://virtuosobuild.com/#organization"
+      },
+      "about": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "VirtuosoBuild"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "Zapier"
+        }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/#howto",
+      "name": "How to move your Zapier zaps to VirtuosoBuild",
+      "description": "VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.",
+      "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/",
+      "supply": [
+        {
+          "@type": "HowToSupply",
+          "name": "A VirtuosoBuild account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "Access to your Zapier account"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A login for every app your zaps use"
+        },
+        {
+          "@type": "HowToSupply",
+          "name": "A test channel, sheet or inbox"
+        }
+      ],
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "name": "List the zaps you want to move",
+          "text": "Export your zaps from Zapier so you have a record of every step, then write down each zap you want to keep: its name, trigger, actions in order, owner and whether it's on.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "name": "Match each step to VirtuosoBuild",
+          "text": "Find the VirtuosoBuild trigger and action for each step, such as Typeform New Submission to Google Sheets Add Row, and match Zapier built-ins like Filter by Zapier to Router.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "name": "Connect your apps",
+          "text": "Open Connections in your project and add a connection for each app on your list. You only do this once per account.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "name": "Rebuild the zap as a flow",
+          "text": "Go to Automations, choose New Flow, then Start from scratch. Pick the trigger, add each action in the same order as the zap and map the fields. Or describe the zap in Chat and check the draft in the builder.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "name": "Test it",
+          "text": "Click Test Step on the trigger and on each action, pointing actions at a test channel or sheet, then click Test Flow.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "name": "Run both side by side",
+          "text": "Click Publish to turn the flow on, leave the zap on for a few days and compare results in Runs and in the zap's history.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "name": "Switch over",
+          "text": "Change the flow's actions to the real destination, publish again, turn the zap off straight after, and update webhook senders with the flow's Catch Webhook address.",
+          "url": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can VirtuosoBuild import my Zapier JSON file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. As of December 2026, the Import Flow option only reads flows exported from VirtuosoBuild. Use the Zapier export as your checklist and rebuild each zap as a flow."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will my zaps keep running while I rebuild?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Nothing changes in Zapier until you turn a zap off, so you can rebuild and test at your own pace."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to know how to code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Most flows are built by picking a trigger and adding steps. Code steps are there for the rare step that needs them, such as a Code by Zapier step you're moving across."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Chat build the flow for me?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Describe the zap in plain words and Chat builds a flow from the apps connected in your project. It's worth opening it in the builder to check the field mapping before you publish."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if a step fails after I switch?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Failed steps try again on their own. If the run still fails, you get an alert and can open the run to see which step broke, then retry it from that step."
+          }
+        }
+      ]
+    }
+  ]
+}
