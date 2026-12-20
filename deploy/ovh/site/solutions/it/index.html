@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IT teams | VirtuosoBuild</title>
-<meta name="description" content="Access requests are simple but constant, and a missed one is a real risk. VirtuosoBuild runs each request the same way, with approvals and a record of every step.">
+<meta name="description" content="Give and remove access the same way every time. Scope who can build and run by role and project, keep app logins encrypted, and keep a record of every change.">
 <meta name="theme-color" content="#f6f6f5">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=7">
+<link rel="stylesheet" href="/assets/css/site.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,36 +29,17 @@
       <ul class="nav-list">
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-product">Product <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-product">
-            <a href="/product/chat/"><b>Chat</b><span>One place to ask about anything</span></a>
-            <a href="/product/mcp/"><b>MCP server</b><span>Use your tools in Claude or ChatGPT</span></a>
-            <a href="/product/agents/"><b>AI agents</b><span>Hand off a job, start to finish</span></a>
-            <a href="/product/workflows/"><b>Workflows</b><span>Repeat work, done on schedule</span></a>
-            <a href="/product/tables/"><b>Tables</b><span>Shared records without a database</span></a>
-            <a href="/integrations/"><b>Integrations</b><span>600+ apps, ready to plug in</span></a>
+          <div class="dd-panel mega" id="dd-product"><div class="grp"><p>Use VirtuosoBuild with</p><a href="/product/chat/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H9l-4 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Chat</b><span>One chat box for everything</span></span></a><a href="/product/mcp/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>MCP server</b><span>Use VirtuosoBuild in Claude or ChatGPT</span></span></a></div><div class="grp"><p>Building blocks</p><a href="/integrations/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor"/></svg></i><span><b>Integrations</b><span>600+ apps out of the box</span></span></a><a href="/product/agents/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.5" cy="13.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1.2" fill="currentColor"/></svg></i><span><b>AI agents</b><span>Do the work in your apps</span></span></a><a href="/product/tables/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Tables</b><span>Records without a database</span></span></a><a href="/product/workflows/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="15" y="15" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 6h6a3 3 0 0 1 3 3v6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Workflows</b><span>Repeat work on a schedule</span></span></a></div>
           </div>
         </li>
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-sol">Solutions <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-sol">
-            <a href="/solutions/marketing/"><b>Marketing</b><span>Launch campaigns without waiting on eng</span></a>
-            <a href="/solutions/sales/"><b>Sales</b><span>Every lead followed up the same day</span></a>
-            <a href="/solutions/support/"><b>Customer support</b><span>Faster replies with the full story</span></a>
-            <a href="/solutions/operations/"><b>Operations</b><span>Weekly busywork off your plate</span></a>
-            <a href="/solutions/finance/"><b>Finance</b><span>Approvals out of the spreadsheet</span></a>
-            <a href="/solutions/hr/"><b>HR</b><span>Onboarding that runs itself</span></a>
-            <a href="/solutions/engineering/"><b>Engineering</b><span>No more glue code to babysit</span></a>
-            <a href="/solutions/it/"><b>IT</b><span>Access granted and removed on time</span></a>
-            <a href="/solutions/internal-tools/"><b>Internal tools</b><span>Ship the tool without a team</span></a>
+          <div class="dd-panel mega" id="dd-sol"><div class="grp"><p>Business teams</p><a href="/solutions/marketing/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Marketing</b><span>Ship campaigns without eng</span></span></a><a href="/solutions/sales/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Sales</b><span>Follow up the same day</span></span></a><a href="/solutions/support/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14v-2a7 7 0 0 1 14 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Customer support</b><span>Answer faster, with context</span></span></a><a href="/solutions/operations/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Operations</b><span>Recurring work, off your plate</span></span></a><a href="/solutions/finance/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Finance</b><span>Approvals off the spreadsheet</span></span></a><a href="/solutions/hr/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 14a5 5 0 0 1 5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>HR</b><span>Onboarding that finishes</span></span></a></div><div class="grp"><p>Technical teams</p><a href="/solutions/engineering/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l3 2-3 2M12 15h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Engineering</b><span>Skip the glue service</span></span></a><a href="/solutions/it/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 12l8-8M16 7l2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>IT</b><span>Access on and off, on time</span></span></a><a href="/solutions/internal-tools/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M7 7h.01M10 7h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Internal tools</b><span>Ship it without a team</span></span></a></div>
           </div>
         </li>
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-ent">Enterprise <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-ent">
-            <a href="/enterprise/security/"><b>Roles and access</b><span>Set who builds, runs and views</span></a>
-            <a href="/enterprise/security/"><b>Connections</b><span>Every key locked and encrypted</span></a>
-            <a href="/enterprise/hosting/"><b>Hosting</b><span>Fully managed, nothing to run</span></a>
-            <a href="/contact/"><b>Talk to sales</b><span>Plan your rollout with our team</span></a>
+          <div class="dd-panel mega" id="dd-ent"><div class="grp"><p>Enterprise</p><a href="/enterprise/ai-governance/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>AI governance</b><span>Approve every AI action</span></span></a><a href="/enterprise/security/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Security</b><span>Answers for your security review</span></span></a><a href="/enterprise/hosting/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.3 3.3 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Hosting</b><span>Fully managed, nothing to run</span></span></a><a href="/contact/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Talk to sales</b><span>Thirty minutes, straight answers</span></span></a></div>
           </div>
         </li>
         <li><a class="nav-link" href="/pricing/">Pricing</a></li>
@@ -98,10 +79,10 @@
     <div class="hero-grid">
       <div>
         <p class="eye reveal">For IT teams</p>
-        <h1 id="hero-title" class="reveal d1">Give and remove access on time.</h1>
+        <h1 id="hero-title" class="reveal d1">Access on and off, on time.</h1>
       </div>
       <div class="hero-side">
-        <p class="lede reveal d2">Access requests are simple but constant, and a missed one is a real risk. VirtuosoBuild runs each request the same way, with approvals and a record of every step.</p>
+        <p class="lede reveal d2">Give and remove access the same way every time. Scope who can build and run by role and project, keep app logins encrypted, and keep a record of every change.</p>
         <div class="btns reveal d3">
           <a class="btn btn-brand btn-lg" href="https://automations.virtuosobuild.com/sign-up">Start for free</a>
           <a class="btn btn-sec btn-lg" href="/contact/">Talk to sales</a>
@@ -112,46 +93,51 @@
   </div>
 </section>
 
-<section class="how" aria-labelledby="s1-title">
+<section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="split">
-      <div class="rv"><p class="eye">Where the time goes</p><h2 id="s1-title">The work that keeps piling up.</h2></div>
-      <div class="r rv"><p class="lede">Most teams lose hours each week to the same few jobs. Here's where VirtuosoBuild helps first.</p></div>
+    <div class="show-band art art--hero reveal d4">
+      <div class="wash"></div><div class="paint"></div>
+      <div class="mini show-win"><p class="person"><span class="av av5">SO</span><span><b>Sam Okafor</b><small>sam@example.com</small></span></p><ul class="radios"><li class="on"><i></i><span><b>Admin</b><small>Everything, including billing</small></span></li><li><i></i><span><b>Editor</b><small>Build and publish flows</small></span></li><li><i></i><span><b>Viewer</b><small>Read only</small></span></li></ul></div>
     </div>
-    <ol class="three"><li class="rv"><span class="num">01</span><h3>Access requests</h3><p>People wait for tools while requests sit in a queue.</p></li><li class="rv"><span class="num">02</span><h3>Missed removals</h3><p>Old accounts stay open after people change roles or leave.</p></li><li class="rv"><span class="num">03</span><h3>Repeat questions</h3><p>The same how-to questions come in every day.</p></li></ol>
   </div>
 </section>
 
-<section class="sunk" aria-labelledby="s2-title">
+<section class="points-sec" aria-label="Highlights">
+  <div class="wrap"><ul class="pts"><li class="rv"><h3>Roles and projects</h3><p>Admin, Editor and Viewer, scoped to each project.</p></li><li class="rv"><h3>Encrypted logins</h3><p>App keys are encrypted and never shown in plain text.</p></li><li class="rv"><h3>A record of every run</h3><p>Each step's input and output is saved so you can check it later.</p></li></ul></div>
+</section>
+
+<section class="" aria-labelledby="s3-title">
   <div class="wrap">
-    <div class="split">
-      <div class="rv"><p class="eye">Ready to set up</p><h2 id="s2-title">Jobs you can hand off this week.</h2></div>
-      <div class="r rv"><p class="lede">Each one is a flow or an agent. Start from the idea, ask Chat to build it, and change anything you like.</p></div>
-    </div>
-    <ul class="depts"><li class="use rv"><h3>Account setup</h3><p>Create the right accounts for each new role, with manager approval.</p><p class="try"><b>Access</b><span class="ulogos"><img src="/assets/img/logos/microsoft-teams.png" alt="Microsoft Teams" width="20" height="20" loading="lazy"><img src="/assets/img/logos/google-drive.png" alt="Google Drive" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Access removal</h3><p>Close accounts the day someone leaves and log each step.</p><p class="try"><b>Offboarding</b><span class="ulogos"><img src="/assets/img/logos/slack.png" alt="Slack" width="20" height="20" loading="lazy"><img src="/assets/img/logos/jira.png" alt="Jira" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Device requests</h3><p>Collect requests in a form and track them to done.</p><p class="try"><b>Requests</b><span class="ulogos"><img src="/assets/img/logos/typeform.png" alt="Typeform" width="20" height="20" loading="lazy"><img src="/assets/img/logos/jira.png" alt="Jira" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Access reviews</h3><p>Send each manager a list of their team's access to confirm.</p><p class="try"><b>Reviews</b><span class="ulogos"><img src="/assets/img/logos/microsoft-excel-365.png" alt="Excel" width="20" height="20" loading="lazy"><img src="/assets/img/logos/gmail.png" alt="Gmail" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Help desk answers</h3><p>Answer common questions from your docs in Chat.</p><p class="try"><b>Chat</b><span class="ulogos"><img src="/assets/img/logos/notion.png" alt="Notion" width="20" height="20" loading="lazy"><img src="/assets/img/logos/microsoft-teams.png" alt="Microsoft Teams" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>License tracking</h3><p>Track seats in a table and flag ones no one uses.</p><p class="try"><b>Licenses</b><span class="ulogos"><img src="/assets/img/logos/airtable.png" alt="Airtable" width="20" height="20" loading="lazy"><img src="/assets/img/logos/slack.png" alt="Slack" width="20" height="20" loading="lazy"></span></p></li></ul>
+    <h2 id="s3-title" class="rv bento-h">What you control, and how.</h2>
+    <div class="cards bento"><article class="card rv"><header><h3>Roles and projects</h3><p>Admin, Editor and Viewer, scoped to each project.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Projects</b><span>5 projects</span></p><ul class="rows"><li><span class="av av1">S</span><span><b>Sales</b><small>12 members</small></span><em>48 flows</em></li><li><span class="av av2">F</span><span><b>Finance</b><small>6 members</small></span><em>31 flows</em></li><li><span class="av av3">I</span><span><b>IT</b><small>4 members</small></span><em>19 flows</em></li></ul></div></div></article><article class="card rv"><header><h3>Access requests</h3><p>Each request goes to the right approver before anything changes.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Waiting for you</b><span>1 open</span></p><div class="ask"><p><img src="/assets/img/logos/microsoft-teams.png" alt="" width="18" height="18" loading="lazy"><b>Give Sam access to the Finance project?</b></p><small>Requested by Sam · approved by manager</small><p class="ask-btns"><span class="ui-btn ui-brand ui-xs">Approve</span><span class="ui-btn ui-line ui-xs">Reject</span></p></div></div></div></article><article class="card rv"><header><h3>Access removal</h3><p>Accounts close on the day someone leaves, with each step logged.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Offboarding: Ari Bloom</b><span>Done</span></p><ul class="steps"><li><img src="/assets/img/logos/google-drive.png" alt="" width="18" height="18" loading="lazy">Suspend account<i class="ck"></i><em>0.40s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Deactivate user<i class="ck"></i><em>0.22s</em></li><li><img src="/assets/img/logos/jira.png" alt="" width="18" height="18" loading="lazy">Reassign tickets<i class="ck"></i><em>0.61s</em></li></ul></div></div></article><article class="card rv"><header><h3>Encrypted connections</h3><p>App logins are encrypted when stored and never shown back.</p></header><div class="card-art"><div class="mini mini-code"><p class="mini-h"><b>Connection</b><span class="live"><i class="dot"></i>Encrypted</span></p><pre class="code">{
+  &quot;app&quot;: &quot;salesforce&quot;,
+  &quot;name&quot;: &quot;Salesforce prod&quot;,
+  &quot;status&quot;: &quot;ACTIVE&quot;,
+  &quot;value&quot;: &quot;[encrypted]&quot;
+}</pre></div></div></article><article class="card rv"><header><h3>Run history</h3><p>See every run, step by step, with what went in and came out.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Run #48,213</b><span>2.44s</span></p><ul class="steps"><li><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy">Charge in Stripe<i class="ck"></i><em>1.20s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send the receipt<i class="ck"></i><em>0.38s</em></li><li class="mid">Picked up from the last finished step</li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="18" height="18" loading="lazy">Add to revenue sheet<i class="ck"></i><em>0.21s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Tell the account owner<i class="ck"></i><em>0.12s</em></li></ul></div></div></article><article class="card rv"><header><h3>Fully managed</h3><p>We run it, so there are no servers for your team to patch.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Hosting</b><span>Fully managed</span></p><ul class="rows"><li><span><b>VirtuosoBuild Cloud</b><small>Updates and backups handled</small></span><em>On</em></li><li><span><b>Private instance</b><small>Your own setup, on request</small></span><em>Ask</em></li></ul></div></div></article></div>
   </div>
 </section>
 
-<section aria-labelledby="s3-title">
+<section aria-labelledby="s4-title">
   <div class="wrap faq">
     <div class="faq-side">
       <p class="eye rv">Questions</p>
-      <h2 id="s3-title" class="rv">Good questions.</h2>
+      <h2 id="s4-title" class="rv">Common questions.</h2>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
         <a class="btn btn-brand" href="/contact/">Book a demo</a>
       </div>
     </div>
-    <div class="faq-list rv"><details open><summary>Is there a record of what each flow did?<i aria-hidden="true"></i></summary><p>Yes. Every run is saved with each step's input and output, so you can check what happened and when.</p></details><details><summary>Do we need someone who codes?<i aria-hidden="true"></i></summary><p>No. You can describe what you want in Chat and it builds the flow for you. If you ever want more control, the builder lets you change every step.</p></details><details><summary>Will it work with our apps?<i aria-hidden="true"></i></summary><p>Most likely. There are 600+ apps ready to connect, and the HTTP step can reach almost any app that has an API.</p></details></div>
+    <div class="faq-list rv"><details open><summary>Where do app logins live?<i aria-hidden="true"></i></summary><p>They're encrypted when stored and only used inside the step that needs them. They're never shown in the interface or returned by the API.</p></details><details><summary>Can we keep teams apart?<i aria-hidden="true"></i></summary><p>Yes. Each team works in its own project, and roles decide who can build, run or only view.</p></details><details><summary>Do we need to run servers?<i aria-hidden="true"></i></summary><p>No. VirtuosoBuild is fully managed. Larger teams can ask about a private instance.</p></details><details><summary>Will it work with our apps?<i aria-hidden="true"></i></summary><p>Most likely. There are 600+ apps ready to connect, and the HTTP step can reach almost any app that has an API.</p></details></div>
   </div>
 </section>
 
-<section class="cta" aria-labelledby="s4-title">
+<section class="cta" aria-labelledby="s5-title">
   <div class="wrap">
     <div class="cta-band art art--cta">
       <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
-      <h2 id="s4-title" class="rv">Clear the request queue.</h2>
+      <h2 id="s5-title" class="rv">Clear the request queue.</h2>
       <p class="lede rv">Pick the one task your team repeats every week. It's usually the best place to start, since you'll feel the time come back right away.</p>
       <div class="btns rv">
         <a class="btn btn-brand btn-lg" href="https://automations.virtuosobuild.com/sign-up">Start building</a>
@@ -192,6 +178,6 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=5" defer></script>
+<script src="/assets/js/site.js?v=6" defer></script>
 </body>
 </html>

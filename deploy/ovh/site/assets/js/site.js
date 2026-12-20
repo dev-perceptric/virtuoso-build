@@ -321,7 +321,8 @@
       toast.hidden = false;
       var onScrollToast = function () {
         var past = window.scrollY > window.innerHeight * 0.8;
-        var nearEnd = document.getElementById('contact').getBoundingClientRect().top < window.innerHeight;
+        var endEl = document.getElementById('contact') || document.querySelector('footer');
+        var nearEnd = endEl ? endEl.getBoundingClientRect().top < window.innerHeight : false;
         toast.classList.toggle('show', past && !nearEnd);
       };
       window.addEventListener('scroll', onScrollToast, { passive: true });

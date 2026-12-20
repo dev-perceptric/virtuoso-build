@@ -3,6 +3,7 @@ import os
 import re
 import sys
 
+from mocks import mock
 from pages import PAGES
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
@@ -213,7 +214,39 @@ def contact_block(b, n):
 </section>'''
 
 
-RENDER = {'hero': lambda b, n, src: hero(b), 'steps': lambda b, n, src: steps(b, n), 'cards': lambda b, n, src: cards(b, n),
+def show(b):
+    return f'''<section class="show-sec" aria-hidden="true">
+  <div class="wrap">
+    <div class="show-band art art--hero reveal d4">
+      <div class="wash"></div><div class="paint"></div>
+      {mock(b["mock"], "show-win")}
+    </div>
+  </div>
+</section>'''
+
+
+def points(b):
+    items = ''.join(f'<li class="rv"><h3>{t}</h3><p>{p}</p></li>' for t, p in b['items'])
+    return f'''<section class="points-sec" aria-label="Highlights">
+  <div class="wrap"><ul class="pts">{items}</ul></div>
+</section>'''
+
+
+def bento(b, n):
+    sid = f's{n}-title'
+    cards = ''.join(
+        f'<article class="card rv{" wide" if c.get("wide") else ""}"><header><h3>{c["h3"]}</h3><p>{c["p"]}</p></header>'
+        f'<div class="card-art">{mock(c["mock"])}</div></article>'
+        for c in b['items'])
+    return f'''<section class="{"sunk" if b.get("sunk") else ""}" aria-labelledby="{sid}">
+  <div class="wrap">
+    <h2 id="{sid}" class="rv bento-h">{b["h2"]}</h2>
+    <div class="cards bento">{cards}</div>
+  </div>
+</section>'''
+
+
+RENDER = {'show': lambda b, n, src: show(b), 'points': lambda b, n, src: points(b), 'bento': lambda b, n, src: bento(b, n), 'hero': lambda b, n, src: hero(b), 'steps': lambda b, n, src: steps(b, n), 'cards': lambda b, n, src: cards(b, n),
           'faq': lambda b, n, src: faq(b, n), 'cta': lambda b, n, src: cta(b, n), 'reuse': lambda b, n, src: section(src, b['id']),
           'contact': lambda b, n, src: contact_block(b, n)}
 

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tables | VirtuosoBuild</title>
-<meta name="description" content="Keep shared records that your flows and agents can read and write, without setting up a database.">
+<meta name="description" content="Store your data with no database to set up. Flows create, find and update rows, and agents read the same data.">
 <meta name="theme-color" content="#f6f6f5">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=7">
+<link rel="stylesheet" href="/assets/css/site.css?v=9">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,36 +29,17 @@
       <ul class="nav-list">
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-product">Product <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-product">
-            <a href="/product/chat/"><b>Chat</b><span>One place to ask about anything</span></a>
-            <a href="/product/mcp/"><b>MCP server</b><span>Use your tools in Claude or ChatGPT</span></a>
-            <a href="/product/agents/"><b>AI agents</b><span>Hand off a job, start to finish</span></a>
-            <a href="/product/workflows/"><b>Workflows</b><span>Repeat work, done on schedule</span></a>
-            <a href="/product/tables/"><b>Tables</b><span>Shared records without a database</span></a>
-            <a href="/integrations/"><b>Integrations</b><span>600+ apps, ready to plug in</span></a>
+          <div class="dd-panel mega" id="dd-product"><div class="grp"><p>Use VirtuosoBuild with</p><a href="/product/chat/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H9l-4 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Chat</b><span>One chat box for everything</span></span></a><a href="/product/mcp/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>MCP server</b><span>Use VirtuosoBuild in Claude or ChatGPT</span></span></a></div><div class="grp"><p>Building blocks</p><a href="/integrations/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="4" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="4" y="13" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="13" y="13" width="7" height="7" rx="1.5" fill="currentColor"/></svg></i><span><b>Integrations</b><span>600+ apps out of the box</span></span></a><a href="/product/agents/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="9.5" cy="13.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1.2" fill="currentColor"/></svg></i><span><b>AI agents</b><span>Do the work in your apps</span></span></a><a href="/product/tables/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Tables</b><span>Records without a database</span></span></a><a href="/product/workflows/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="15" y="15" width="6" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 6h6a3 3 0 0 1 3 3v6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Workflows</b><span>Repeat work on a schedule</span></span></a></div>
           </div>
         </li>
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-sol">Solutions <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-sol">
-            <a href="/solutions/marketing/"><b>Marketing</b><span>Launch campaigns without waiting on eng</span></a>
-            <a href="/solutions/sales/"><b>Sales</b><span>Every lead followed up the same day</span></a>
-            <a href="/solutions/support/"><b>Customer support</b><span>Faster replies with the full story</span></a>
-            <a href="/solutions/operations/"><b>Operations</b><span>Weekly busywork off your plate</span></a>
-            <a href="/solutions/finance/"><b>Finance</b><span>Approvals out of the spreadsheet</span></a>
-            <a href="/solutions/hr/"><b>HR</b><span>Onboarding that runs itself</span></a>
-            <a href="/solutions/engineering/"><b>Engineering</b><span>No more glue code to babysit</span></a>
-            <a href="/solutions/it/"><b>IT</b><span>Access granted and removed on time</span></a>
-            <a href="/solutions/internal-tools/"><b>Internal tools</b><span>Ship the tool without a team</span></a>
+          <div class="dd-panel mega" id="dd-sol"><div class="grp"><p>Business teams</p><a href="/solutions/marketing/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M17 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Marketing</b><span>Ship campaigns without eng</span></span></a><a href="/solutions/sales/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Sales</b><span>Follow up the same day</span></span></a><a href="/solutions/support/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14v-2a7 7 0 0 1 14 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="16" y="13" width="4" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>Customer support</b><span>Answer faster, with context</span></span></a><a href="/solutions/operations/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span><b>Operations</b><span>Recurring work, off your plate</span></span></a><a href="/solutions/finance/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Finance</b><span>Approvals off the spreadsheet</span></span></a><a href="/solutions/hr/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 19a6 6 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 14a5 5 0 0 1 5 5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></i><span><b>HR</b><span>Onboarding that finishes</span></span></a></div><div class="grp"><p>Technical teams</p><a href="/solutions/engineering/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 10l3 2-3 2M12 15h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Engineering</b><span>Skip the glue service</span></span></a><a href="/solutions/it/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M11 12l8-8M16 7l2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>IT</b><span>Access on and off, on time</span></span></a><a href="/solutions/internal-tools/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3 9h18M7 7h.01M10 7h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Internal tools</b><span>Ship it without a team</span></span></a></div>
           </div>
         </li>
         <li class="dd">
           <button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-ent">Enterprise <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
-          <div class="dd-panel" id="dd-ent">
-            <a href="/enterprise/security/"><b>Roles and access</b><span>Set who builds, runs and views</span></a>
-            <a href="/enterprise/security/"><b>Connections</b><span>Every key locked and encrypted</span></a>
-            <a href="/enterprise/hosting/"><b>Hosting</b><span>Fully managed, nothing to run</span></a>
-            <a href="/contact/"><b>Talk to sales</b><span>Plan your rollout with our team</span></a>
+          <div class="dd-panel mega" id="dd-ent"><div class="grp"><p>Enterprise</p><a href="/enterprise/ai-governance/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>AI governance</b><span>Approve every AI action</span></span></a><a href="/enterprise/security/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></i><span><b>Security</b><span>Answers for your security review</span></span></a><a href="/enterprise/hosting/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.3 3.3 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Hosting</b><span>Fully managed, nothing to run</span></span></a><a href="/contact/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3l2 5-2 1a11 11 0 0 0 5 5l1-2 5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></i><span><b>Talk to sales</b><span>Thirty minutes, straight answers</span></span></a></div>
           </div>
         </li>
         <li><a class="nav-link" href="/pricing/">Pricing</a></li>
@@ -98,10 +79,10 @@
     <div class="hero-grid">
       <div>
         <p class="eye reveal">Tables</p>
-        <h1 id="hero-title" class="reveal d1">Shared records without a database.</h1>
+        <h1 id="hero-title" class="reveal d1">Store your data, no database needed.</h1>
       </div>
       <div class="hero-side">
-        <p class="lede reveal d2">Tables give your team a simple place to keep lists, requests and records. Your flows and agents can read and update them, so the data stays fresh without anyone copying it around.</p>
+        <p class="lede reveal d2">Tables give your team a simple place to keep records. Your flows create, find and update rows, a change can start a run, and your agents can read the same data.</p>
         <div class="btns reveal d3">
           <a class="btn btn-brand btn-lg" href="https://automations.virtuosobuild.com/sign-up">Start for free</a>
           <a class="btn btn-sec btn-lg" href="/contact/">Talk to sales</a>
@@ -112,88 +93,23 @@
   </div>
 </section>
 
-<section class="how" aria-labelledby="s1-title">
+<section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="split">
-      <div class="rv"><p class="eye">How it works</p><h2 id="s1-title">Like a spreadsheet that works with your flows.</h2></div>
-      <div class="r rv"><p class="lede">If you've used a spreadsheet, you already know how to use Tables.</p></div>
-    </div>
-    <ol class="three"><li class="rv"><span class="num">01</span><h3>Make a table</h3><p>Add the columns you need, or import a CSV to start fast.</p><b class="big">1</b><small>minute to set up</small></li><li class="rv"><span class="num">02</span><h3>Connect your flows</h3><p>Flows and agents can add rows, update them, and look things up.</p><b class="big">2-way</b><small>read and write</small></li><li class="rv"><span class="num">03</span><h3>Share it</h3><p>Your whole project can see the table, so everyone works from the same list.</p><b class="big">1</b><small>source of truth</small></li></ol>
-  </div>
-</section>
-
-<section class="sunk" id="workspace" aria-labelledby="ws-title">
-  <div class="wrap">
-    <div class="center">
-      <p class="eye rv">One workspace</p>
-      <h2 id="ws-title" class="rv">People and agents, working side by side.</h2>
-      <p class="lede rv">Chat, the MCP server, tables and approvals live next to your flows. They all share the same apps and the same data.</p>
-    </div>
-    <div class="cards cards-2">
-<article class="card rv">
-        <header><h3>Chat</h3><p>Ask about anything in your apps, or describe what you want built.</p></header>
-        <div class="card-art"><div class="mini mini-tall">
-          <p class="chat-me">When a deal closes in HubSpot, add a row to Revenue and post it in #wins</p>
-          <p class="chat-ai">Here is the flow I built.</p>
-          <ul class="built">
-            <li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20">Deal closed in HubSpot</li>
-            <li><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Add a row to Revenue</li>
-            <li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20">Post to #wins in Slack</li>
-            <li><img src="/assets/img/logos/gmail.png" alt="" width="20" height="20">Email the account owner</li>
-          </ul>
-        </div></div>
-      </article>
-<article class="card rv">
-        <header><h3>MCP server</h3><p>Run your flows and tools from Claude, ChatGPT or Cursor.</p></header>
-        <div class="card-art"><div class="mini">
-          <p class="mini-h"><b>MCP server</b><span class="live"><i class="dot"></i>Live</span></p>
-          <p class="url mono"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>automations.virtuosobuild.com<br>/mcp/your-project</p>
-          <ul class="rows mono-rows">
-            <li><img src="/assets/img/logos/stripe.png" alt="" width="20" height="20"><span class="mono">create_invoice</span></li>
-            <li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20"><span class="mono">find_customer</span></li>
-            <li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20"><span class="mono">post_message</span></li>
-          </ul>
-        </div></div>
-      </article>
-<article class="card rv">
-        <header><h3>Tables</h3><p>Shared records that flows and agents keep up to date.</p></header>
-        <div class="card-art"><div class="mini">
-          <p class="mini-h"><b>Customers</b><span>1,284 rows</span></p>
-          <ul class="rows tbl">
-            <li><span><b>Verano Coffee</b></span><span class="st ok">Active</span><em>$6,400</em></li>
-            <li><span><b>Piera</b></span><span class="st tr">Trial</span><em>$2,800</em></li>
-            <li><span><b>Wren Labs</b></span><span class="st ok">Active</span><em>$5,100</em></li>
-            <li><span><b>Northaven</b></span><span class="st ok">Active</span><em>$9,750</em></li>
-            <li><span><b>Halcyon Press</b></span><span class="st tr">Trial</span><em>$1,900</em></li>
-          </ul>
-        </div></div>
-      </article>
-<article class="card rv">
-        <header><h3>Human approvals</h3><p>A flow can pause until the right person signs off.</p></header>
-        <div class="card-art"><div class="mini">
-          <p class="mini-h"><b>Waiting for you</b><span>2 open</span></p>
-          <div class="ask">
-            <p><img src="/assets/img/logos/slack.png" alt="" width="18" height="18"><b>Refund $180 to Wren Labs?</b></p>
-            <small>Asked by the Support triage agent · 2 min ago</small>
-            <p class="ask-btns"><span class="ui-btn ui-brand ui-xs">Approve</span><span class="ui-btn ui-line ui-xs">Reject</span></p>
-          </div>
-          <div class="ask ask-dim">
-            <p><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18"><b>Send the Q3 report to the board?</b></p>
-            <small>Asked by the Weekly report agent · 1 hr ago</small>
-          </div>
-        </div></div>
-      </article>
+    <div class="show-band art art--hero reveal d4">
+      <div class="wash"></div><div class="paint"></div>
+      <div class="mini show-win"><p class="mini-h"><b>Customers</b><span>1,284 rows</span></p><ul class="rows tbl"><li><span><b>Verano Coffee</b></span><span class="st ok">Active</span><em>$6,400</em></li><li><span><b>Piera</b></span><span class="st tr">Trial</span><em>$2,800</em></li><li><span><b>Wren Labs</b></span><span class="st ok">Active</span><em>$5,100</em></li><li><span><b>Northaven</b></span><span class="st ok">Active</span><em>$9,750</em></li><li><span><b>Halcyon Press</b></span><span class="st tr">Trial</span><em>$1,900</em></li><li><span><b>Maple Studio</b></span><span class="st ok">Active</span><em>$4,200</em></li></ul></div>
     </div>
   </div>
 </section>
 
-<section class="sunk" aria-labelledby="s3-title">
+<section class="points-sec" aria-label="Highlights">
+  <div class="wrap"><ul class="pts"><li class="rv"><h3>Typed fields</h3><p>Text, number, date and single-select, added like a spreadsheet column.</p></li><li class="rv"><h3>Every operation</h3><p>Create, find, update and delete rows from any step in a flow.</p></li><li class="rv"><h3>Changes start flows</h3><p>A new, edited or deleted row can start a flow right away.</p></li></ul></div>
+</section>
+
+<section class="" aria-labelledby="s3-title">
   <div class="wrap">
-    <div class="split">
-      <div class="rv"><p class="eye">Ideas</p><h2 id="s3-title">What teams keep in Tables.</h2></div>
-      <div class="r rv"><p class="lede">A good rule is to use a table for any list that more than one flow needs to see.</p></div>
-    </div>
-    <ul class="depts"><li class="use rv"><h3>Lead list</h3><p>New leads land here with a score, so sales always knows who to call next.</p><p class="try"><b>Sales</b><span class="ulogos"><img src="/assets/img/logos/hubspot.png" alt="HubSpot" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Request queue</h3><p>Collect requests from a form and track each one until it is done.</p><p class="try"><b>Operations</b><span class="ulogos"><img src="/assets/img/logos/typeform.png" alt="Typeform" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Order log</h3><p>Every new order gets a row, ready for reports and follow-ups.</p><p class="try"><b>E-commerce</b><span class="ulogos"><img src="/assets/img/logos/shopify.png" alt="Shopify" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Content calendar</h3><p>Plan posts, and let a flow publish them when the date comes.</p><p class="try"><b>Marketing</b><span class="ulogos"><img src="/assets/img/logos/wordpress.png" alt="WordPress" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Onboarding tracker</h3><p>See which new hires have their accounts, training and check-ins.</p><p class="try"><b>HR</b><span class="ulogos"><img src="/assets/img/logos/google-calendar.png" alt="Google Calendar" width="20" height="20" loading="lazy"></span></p></li><li class="use rv"><h3>Vendor list</h3><p>Keep contacts, contract dates and renewal reminders in one place.</p><p class="try"><b>Finance</b><span class="ulogos"><img src="/assets/img/logos/gmail.png" alt="Gmail" width="20" height="20" loading="lazy"></span></p></li></ul>
+    <h2 id="s3-title" class="rv bento-h">What you can do with a table.</h2>
+    <div class="cards bento"><article class="card rv"><header><h3>Typed fields</h3><p>Text, number, date and single-select. Nothing to migrate or connect.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Fields</b><span>4 fields</span></p><ul class="rows"><li><span><b>Company</b><small>Text</small></span></li><li><span><b>Status</b><small>Single-select</small></span></li><li><span><b>MRR</b><small>Number</small></span></li><li><span><b>Renews on</b><small>Date</small></span></li></ul></div></div></article><article class="card rv"><header><h3>Edit rows in place</h3><p>Whoever owns the data can fix a row right in the table.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Requests</b><span>86 rows</span></p><ul class="rows tbl"><li><span><b>New laptop for Sam</b></span><span class="st ok">Done</span><em>IT</em></li><li><span><b>Access to Stripe</b></span><span class="st tr">Open</span><em>Finance</em></li><li><span><b>Desk move</b></span><span class="st tr">Open</span><em>Ops</em></li></ul></div></div></article><article class="card rv"><header><h3>Change triggers</h3><p>A new, edited or deleted row starts a flow the moment it happens.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Row added</b><span class="live"><i class="dot"></i>Live</span></p><ul class="steps"><li><img src="/assets/img/logos/airtable.png" alt="" width="18" height="18" loading="lazy">New row in Customers<i class="ck"></i><em>0.05s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Post in #new-customers<i class="ck"></i><em>0.31s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send welcome email<i class="ck"></i><em>0.44s</em></li></ul></div></div></article><article class="card rv"><header><h3>A history of every write</h3><p>Each write is a step in a run you can read back.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Run #48,213</b><span>2.44s</span></p><ul class="steps"><li><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy">Charge in Stripe<i class="ck"></i><em>1.20s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send the receipt<i class="ck"></i><em>0.38s</em></li><li class="mid">Picked up from the last finished step</li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="18" height="18" loading="lazy">Add to revenue sheet<i class="ck"></i><em>0.21s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Tell the account owner<i class="ck"></i><em>0.12s</em></li></ul></div></div></article><article class="card rv"><header><h3>Agents can read it</h3><p>Your agents read and write the same tables through MCP.</p></header><div class="card-art"><div class="mini mini-tall"><p class="chat-me">Which trial customers renew this month?</p><p class="chat-ai">Two of them: Piera on the 18th and Halcyon Press on the 27th.</p><p class="chat-input"><span>Ask for something else</span><i></i></p></div></div></article><article class="card rv"><header><h3>Access by project</h3><p>Projects and roles decide who can edit a table, the same as a flow.</p></header><div class="card-art"><div class="mini"><p class="person"><span class="av av5">MJ</span><span><b>Maya Jones</b><small>maya@example.com</small></span></p><ul class="radios"><li class="on"><i></i><span><b>Admin</b><small>Everything, including billing</small></span></li><li><i></i><span><b>Editor</b><small>Build and publish flows</small></span></li><li><i></i><span><b>Viewer</b><small>Read only</small></span></li></ul></div></div></article></div>
   </div>
 </section>
 
@@ -201,14 +117,14 @@
   <div class="wrap faq">
     <div class="faq-side">
       <p class="eye rv">Questions</p>
-      <h2 id="s4-title" class="rv">Good questions.</h2>
+      <h2 id="s4-title" class="rv">Common questions.</h2>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
         <a class="btn btn-brand" href="/contact/">Book a demo</a>
       </div>
     </div>
-    <div class="faq-list rv"><details open><summary>Do I need to know databases?<i aria-hidden="true"></i></summary><p>No. Tables work like a simple spreadsheet. You add columns and rows, and that's it.</p></details><details><summary>Can I import data I already have?<i aria-hidden="true"></i></summary><p>Yes. You can bring in a CSV file to fill a table in one step.</p></details><details><summary>When should I use a table instead of Google Sheets?<i aria-hidden="true"></i></summary><p>Google Sheets is great when people edit by hand a lot. Tables shine when flows and agents do most of the reading and writing, since they're built right into VirtuosoBuild.</p></details></div>
+    <div class="faq-list rv"><details open><summary>What can a flow do with a table?<i aria-hidden="true"></i></summary><p>Create, find, update and delete rows, filtered by any field. A new, edited or deleted row can also start a flow the moment it happens.</p></details><details><summary>Can we keep each team's data separate?<i aria-hidden="true"></i></summary><p>Yes. Projects are the boundary, so someone in one project can't see another project's tables.</p></details><details><summary>Can I import data I already have?<i aria-hidden="true"></i></summary><p>Yes. You can bring in a CSV file to fill a table in one step.</p></details><details><summary>When should I use a table instead of Google Sheets?<i aria-hidden="true"></i></summary><p>Google Sheets is great when people edit by hand a lot. Tables shine when flows and agents do most of the reading and writing.</p></details></div>
   </div>
 </section>
 
@@ -217,7 +133,7 @@
     <div class="cta-band art art--cta">
       <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
       <h2 id="s5-title" class="rv">Start your first table.</h2>
-      <p class="lede rv">Try moving one shared list into Tables and connect a flow to it. You will see the updates happen on their own.</p>
+      <p class="lede rv">Move one shared list into Tables and connect a flow to it. You will see the updates happen on their own.</p>
       <div class="btns rv">
         <a class="btn btn-brand btn-lg" href="https://automations.virtuosobuild.com/sign-up">Start building</a>
         <a class="btn btn-sec btn-lg" href="/contact/">Talk to sales</a>
@@ -257,6 +173,6 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=5" defer></script>
+<script src="/assets/js/site.js?v=6" defer></script>
 </body>
 </html>

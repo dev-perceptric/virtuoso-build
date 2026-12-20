@@ -107,7 +107,6 @@ footer .wordmark b,.brand-xl b{background-image:linear-gradient(90deg,#9db5ff,#5
 .dd-panel a:hover{background:var(--sunken)}
 .dd-panel b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
 .dd-panel span{display:block;font-size:13px;color:var(--ink2)}
-#dd-sol{width:580px;display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
 .acct{margin-left:auto;display:flex;align-items:center;gap:6px}
 .acct .btn{padding:7px 14px;font-size:14px;min-height:38px}
 .menu-btn{display:none;margin-left:4px;width:44px;height:44px;border-radius:4px;border:1px solid var(--line);background:var(--raised);align-items:center;justify-content:center}
@@ -726,3 +725,43 @@ footer{border-top:1px solid #000}
   .top.island .bar{transform:translateY(10px)}
   .eco-lines{clip-path:none;transition:none}
 }
+/* product pages v2 */
+.page-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.page-hero h1{max-width:900px}
+.page-hero .hero-side{display:flex;flex-direction:column;gap:0}
+.page-hero .hero-side .lede{max-width:720px}
+.show-sec{padding:0}
+.show-band{border-radius:6px;padding:64px 24px 0;display:flex;justify-content:center;min-height:420px}
+.show-band .show-win{max-width:600px;min-height:360px;font-size:14px}
+section.points-sec{padding:48px 0 64px}
+.pts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.pts li{border-left:1px solid var(--line);padding-left:20px}
+.pts h3{font-size:15px;font-weight:600;color:var(--ink)}
+.pts p{color:var(--ink2);font-size:14.5px;margin-top:6px}
+.bento-h{max-width:760px}
+.bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bento .card.wide{grid-column:span 2}
+.bento .card header h3{font-size:17px;font-weight:600;color:var(--ink)}
+.bento .card-art{min-height:270px}
+.chat-meta{font-size:11.5px;color:var(--ink3);margin:10px 0 -4px}
+.chat-file{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;font-size:12.5px;color:var(--ink2)}
+.chat-input{display:flex;align-items:center;justify-content:space-between;margin-top:16px;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--ink3)}
+.chat-input i{width:22px;height:22px;border-radius:5px;background:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:6px}
+.tile{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--paper);opacity:0;transform:scale(.72);transition:opacity .35s,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.in .tile{opacity:1;transform:none}
+.tile:nth-child(2){transition-delay:.04s}.tile:nth-child(3){transition-delay:.08s}.tile:nth-child(4){transition-delay:.12s}.tile:nth-child(5){transition-delay:.16s}.tile:nth-child(6){transition-delay:.2s}.tile:nth-child(n+7){transition-delay:.26s}.tile:nth-child(n+13){transition-delay:.34s}
+.fld{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+.fld small{font-size:11.5px;color:var(--ink2)}
+.fld span{border:1px solid var(--line);border-radius:4px;padding:7px 10px;font-size:13px;background:var(--paper)}
+.dd-panel.mega{display:grid;grid-auto-flow:column;gap:0 8px;width:auto;padding:14px}
+.dd-panel.mega .grp{display:flex;flex-direction:column;min-width:260px}
+.dd-panel.mega .grp>p{font-size:12px;color:var(--ink2);padding:4px 12px 8px;font-weight:500}
+.dd-panel.mega a{display:flex;gap:12px;align-items:flex-start}
+.dd-panel.mega a>i{width:34px;height:34px;border-radius:6px;background:var(--sunken);display:grid;place-items:center;flex:none;color:var(--ink2)}
+.dd-panel.mega a>i svg{width:17px;height:17px}
+.dd-panel.mega a:hover>i{background:var(--brand-tint);color:var(--brand)}
+.dd-panel.mega a>span{display:flex;flex-direction:column}
+#dd-sol.mega{display:grid;grid-template-columns:none}
+@media(max-width:900px){.pts{grid-template-columns:1fr}.bento{grid-template-columns:minmax(0,1fr)}.bento .card.wide{grid-column:auto}.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.tile{opacity:1;transform:none}}
