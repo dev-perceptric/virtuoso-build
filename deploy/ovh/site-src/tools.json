@@ -1,0 +1,60 @@
+{
+  "activepieces": {
+    "name": "Activepieces",
+    "url": "https://www.activepieces.com/",
+    "captured": "2026-12-21",
+    "headline": "AI Agents with enterprise control"
+  },
+  "gumloop": {
+    "name": "Gumloop",
+    "url": "https://www.gumloop.com/",
+    "captured": "2026-12-21",
+    "headline": "Build, share, optimize & control agents"
+  },
+  "lindy": {
+    "name": "Lindy",
+    "url": "https://www.lindy.ai/",
+    "captured": "2026-12-21",
+    "headline": "Hire Lindy, get it done."
+  },
+  "make": {
+    "name": "Make",
+    "url": "https://www.make.com/en"
+  },
+  "n8n": {
+    "name": "n8n",
+    "url": "https://n8n.io/",
+    "captured": "2026-12-21",
+    "headline": "Build the agent. Understand its workflow."
+  },
+  "pipedream": {
+    "name": "Pipedream",
+    "url": "https://pipedream.com/",
+    "captured": "2026-12-21",
+    "headline": "The integration layer for AI agents"
+  },
+  "power-automate": {
+    "name": "Microsoft Power Automate",
+    "url": "https://powerautomate.microsoft.com/",
+    "captured": "2026-12-21",
+    "headline": "Power Automate"
+  },
+  "virtuosobuild": {
+    "name": "VirtuosoBuild",
+    "url": "https://virtuosobuild.com/",
+    "captured": "2026-12-21",
+    "headline": "Put AI to work across your whole business"
+  },
+  "workato": {
+    "name": "Workato",
+    "url": "https://www.workato.com/",
+    "captured": "2026-12-21",
+    "headline": "The Platform to Govern & Scale Enterprise AI"
+  },
+  "zapier": {
+    "name": "Zapier",
+    "url": "https://zapier.com/",
+    "captured": "2026-12-21",
+    "headline": "Build automations with your AI agent. Run them on Zapier."
+  }
+}

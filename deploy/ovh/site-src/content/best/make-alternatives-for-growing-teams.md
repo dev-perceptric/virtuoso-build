@@ -58,6 +58,8 @@ The thing to watch is cost as usage grows. Make bills in credits. Most non-AI mo
 
 **Best for:** teams whose workflows touch many apps, including niche ones.
 
+{{homepage: zapier}}
+
 Zapier says it connects to 10,000+ apps as of December 2026, so it's a good place to look when a workflow needs a niche app. The Team plan is built for people who build together: it includes 25 users, shared Zaps and folders, shared app connections and SAML single sign-on (SSO), which lets people log in with your company account. Enterprise adds unlimited users and advanced admin and app controls. For AI work, Zapier offers Zapier Agents, and Zapier MCP lets assistants like Claude and ChatGPT run actions in your apps.
 
 - **Pricing (as of December 2026):** a Free plan with 100 tasks a month. Team starts at $69 a month billed annually for 2,000 tasks. Zaps, AI steps, MCP and code all draw from one shared task pool. Successful MCP tool calls use no tasks until January 5, 2027, then 1 task each.
@@ -67,6 +69,8 @@ Zapier says it connects to 10,000+ apps as of December 2026, so it's a good plac
 ### n8n: best self-hosted Make alternative for technical teams
 
 **Best for:** technical teams that want to self-host or pay per workflow run.
+
+{{homepage: n8n}}
 
 n8n charges by execution, which is one complete run of a workflow, however many steps it has. That can be easier to forecast than per-step billing when your workflows are long. Every cloud plan includes unlimited users, and shared projects grow with the plan: 1 on Starter, 3 on Pro and unlimited on Enterprise. Pro adds admin roles and workflow history. Enterprise adds project viewers, custom roles, SSO, audit logging, and separate environments with version control in Git. For agents, n8n has an AI Agent node, an MCP Server Trigger, an MCP Client and human approval for tool calls on every plan.
 
@@ -78,6 +82,8 @@ n8n charges by execution, which is one complete run of a workflow, however many 
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
+{{homepage: activepieces}}
+
 Activepieces counts one credit per flow run, however many steps it has, and AI steps cost extra on top. Its Team plan is aimed at growing teams, with 25 users, unlimited projects, SSO and standard roles, plus global connections. Ultimate adds SCIM, custom roles, audit logs and Git Sync for releases. Its MCP server is included on every plan, cloud or self-hosted, and it has built-in AI agents.
 
 - **Pricing (as of December 2026):** Free with 1,000 credits a month for up to 5 users. Plus is $20 a month with 10,000 credits. Team is $200 a month with 50,000 credits. Extra credits on Plus and Team are $0.007 each. Each agent tool call uses 1 credit.
@@ -87,6 +93,8 @@ Activepieces counts one credit per flow run, however many steps it has, and AI s
 ### VirtuosoBuild: best Make alternative for managed workflows, AI agents and MCP with team approvals
 
 **Best for:** growing teams that want flows, AI agents, Tables and an MCP server in one managed tool, with roles and human approvals.
+
+{{homepage: virtuosobuild}}
 
 VirtuosoBuild organizes work into projects. Each project has its own **Automations**, **Runs**, **Connections** and **Variables**, so a team's flows and app logins stay together. The Team plan adds roles and shared projects, so you can decide who builds and who only views. It also adds human approvals. When a person should say yes before a step runs, you add an approval step to the flow, such as Slack **Request Approval in a Channel**, Gmail **Request Approval in Email** or Microsoft Teams **Request Approval in Channel**.
 
@@ -102,6 +110,8 @@ For AI, agents work from instructions you write in plain words, and you pick the
 
 **Best for:** larger companies where IT runs integrations for many departments and needs governance.
 
+{{homepage: workato}}
+
 Every Workato edition includes unlimited workspaces and users. The Standard edition already has development, test and production environments, SAML SSO and role-based access control, which matters once several teams change the same automations. Business MCP adds pre-built MCP servers and an AI and MCP gateway. Workato ONE adds Agent Studio for building agents. Workato lists 1,200+ pre-built connectors.
 
 - **Pricing (as of December 2026):** a platform edition plus a usage component. Workato says plan details can vary with your contract and when you joined.
@@ -111,6 +121,8 @@ Every Workato edition includes unlimited workspaces and users. The Standard edit
 ### Microsoft Power Automate: best Make alternative for companies on Microsoft 365
 
 **Best for:** companies that already run on Microsoft 365 and Dynamics 365.
+
+{{homepage: power-automate}}
 
 Power Automate has approvals built in, so a flow can ask a manager to sign off on an expense or a document and wait for the answer. Agents are built in Copilot Studio, which can connect to MCP servers and use their tools once generative orchestration is turned on. Power Automate also handles desktop automation for older apps.
 
@@ -122,6 +134,8 @@ Power Automate has approvals built in, so a flow can ask a manager to sign off o
 
 **Best for:** ops and marketing teams whose automations are mostly AI work, such as research and enrichment.
 
+{{homepage: gumloop}}
+
 Gumloop puts agents at the center, and its older flow builder is now listed as Workflows (Legacy). Its pricing page lists unlimited seats and teams with shared credentials, and its admin and security list includes role-based access control, SCIM and SAML support and audit logs, so check which plan includes the ones you need. Gumloop has its own MCP server that Claude, Cursor and other clients can connect to.
 
 - **Pricing (as of December 2026):** Pro is $37 a month with 20,000 credits and lets you bring your own API keys. Enterprise is custom.
@@ -131,6 +145,8 @@ Gumloop puts agents at the center, and its older flow builder is now listed as W
 ### Lindy: best Make alternative for teams that want an AI teammate
 
 **Best for:** teams that want an AI assistant to handle inbox, meetings and admin work, more than a workflow builder.
+
+{{homepage: lindy}}
 
 Lindy is built as an AI teammate that works in Slack threads and your inbox. Its pricing page says anything with outside impact, such as sending an email or updating a ticket, waits for approval. Lindy can connect to hosted MCP servers and turns their tools into actions you can switch off.
 

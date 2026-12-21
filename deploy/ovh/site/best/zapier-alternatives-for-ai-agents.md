@@ -37,6 +37,8 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 
 Zapier's app catalog is very large. Its own pages cite 10,000+ apps and 90,000+ triggers and actions as of December 2026. If your agent needs a niche app, it's worth checking Zapier first, since it may be the only tool with a ready-made connector.
 
+![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp "Zapier's homepage, captured 21 December 2026.")
+
 It also covers both sides of agent work. Zapier Agents lets you set up an agent without code, and Zapier MCP lets Claude, ChatGPT, Cursor and other assistants run actions in your connected apps. You choose which apps and actions the assistant can use.
 
 The thing to watch is cost at scale. Zapier counts usage in tasks. Its docs say successful MCP tool calls use no tasks until January 5, 2027, and count toward your task allowance after that. Check Zapier's usage docs for how many tasks each call will use, since that's the number your bill depends on. An agent that makes many small tool calls can use tasks quickly, so it's worth estimating your call volume before you commit.
@@ -57,6 +59,8 @@ Make launched Make AI Agents in April 2025 and its MCP server in May 2025. The M
 
 **Best for:** technical teams that want to self-host and control every step of an agent.
 
+![n8n homepage with the headline "Build the agent. Understand its workflow."](/assets/img/tools/n8n.webp "n8n's homepage, captured 21 December 2026.")
+
 n8n has an AI Agent node for building agents inside a workflow. The MCP Server Trigger node exposes n8n workflows as tools for outside assistants, and the MCP Client Tool node lets an n8n agent use tools from other MCP servers. You can limit which tools an agent sees.
 
 - **Pricing model (as of December 2026):** n8n Cloud plans are priced by monthly workflow executions and include unlimited users and workflows. The self-hosted Community Edition is free.
@@ -67,6 +71,8 @@ n8n has an AI Agent node for building agents inside a workflow. The MCP Server T
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
+![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp "Activepieces's homepage, captured 21 December 2026.")
+
 Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex and other MCP clients, and that it's free on every plan, cloud or self-hosted. Its integrations, called pieces, become tools an assistant can use, and it has built-in AI agents.
 
 - **Pricing model (as of December 2026):** a free self-hosted Community Edition under the MIT license, plus cloud plans. We couldn't confirm how cloud use is metered on the date we checked, so look at Activepieces' pricing page before you compare it with the others.
@@ -76,6 +82,8 @@ Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex a
 ### VirtuosoBuild: best for managed workflows, AI agents and an MCP server in one place
 
 **Best for:** teams that want workflows, AI agents, Tables and an MCP server in one managed tool, without running servers.
+
+![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp "VirtuosoBuild's homepage, captured 21 December 2026.")
 
 VirtuosoBuild has one MCP server address for the whole platform, and it's included on every plan. You copy that address from the MCP page into Claude, ChatGPT, Cursor or another MCP client, and the assistant can then work with your apps, flows and tables. Fourteen clients have step-by-step setup, including Claude Code, Codex, Gemini CLI, VS Code and Zed, and any other MCP client can connect with the URL or a config file. You sign in through your browser, so the assistant never sees a password or API key.
 
@@ -93,6 +101,8 @@ VirtuosoBuild agents work from instructions you write in plain words. When you c
 
 **Best for:** large companies where IT runs integrations across many departments and needs governance.
 
+![Workato homepage with the headline "The Platform to Govern & Scale Enterprise AI"](/assets/img/tools/workato.webp "Workato's homepage, captured 21 December 2026.")
+
 Workato's top edition, Workato ONE, includes Agent Studio for building agents. Its Business MCP edition and above list pre-built MCP servers and an AI/MCP gateway. Pre-packaged agents, which Workato calls Genies, are an add-on.
 
 - **Pricing model (as of December 2026):** a platform edition fee plus a usage fee that scales with volume. Workato says plan details can vary by contract, and customers who joined before February 2024 are on a separate pricing model.
@@ -102,6 +112,8 @@ Workato's top edition, Workato ONE, includes Agent Studio for building agents. I
 ### Microsoft Power Automate: best for companies standardized on Microsoft 365
 
 **Best for:** companies that already run on Microsoft 365, Dynamics 365 and Azure.
+
+![Microsoft Power Automate homepage with the headline "Power Automate"](/assets/img/tools/power-automate.webp "Microsoft Power Automate's homepage, captured 21 December 2026.")
 
 Agents in the Microsoft world are built in Copilot Studio. Microsoft announced that MCP is generally available in Copilot Studio, so a Copilot Studio agent can connect to MCP servers through Microsoft's connector setup. Power Automate handles the workflows, including desktop automation for older apps.
 
@@ -113,6 +125,8 @@ Agents in the Microsoft world are built in Copilot Studio. Microsoft announced t
 
 **Best for:** developers who want to give their own app or agent access to thousands of APIs.
 
+![Pipedream homepage with the headline "The integration layer for AI agents"](/assets/img/tools/pipedream.webp "Pipedream's homepage, captured 21 December 2026.")
+
 Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,000+ apps and APIs and 10,000+ pre-built tools, according to its docs. It's aimed at developers who write code.
 
 - **Pricing model (as of December 2026):** credit-based, with credits charged on compute time. Its docs say management calls such as listing apps don't use credits.
@@ -123,6 +137,8 @@ Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,00
 
 **Best for:** people who want a ready-made AI assistant for email, meetings and admin work.
 
+![Lindy homepage with the headline "Hire Lindy, get it done."](/assets/img/tools/lindy.webp "Lindy's homepage, captured 21 December 2026.")
+
 Agents are Lindy's core product. Its docs say you can add a hosted MCP server by URL and Lindy turns that server's tools into actions. You can set guardrails so Lindy asks for approval before it uses a server's tools. Lindy doesn't directly support MCP servers that only run on your own computer.
 
 - **Pricing model (as of December 2026):** paid plans with a monthly credit allowance, with more credits available to buy.
@@ -132,6 +148,8 @@ Agents are Lindy's core product. Its docs say you can add a hosted MCP server by
 ### Gumloop: best for AI-heavy workflows in ops and marketing teams
 
 **Best for:** ops and marketing teams running AI-heavy flows, such as research, scraping and enrichment.
+
+![Gumloop homepage with the headline "Build, share, optimize & control agents"](/assets/img/tools/gumloop.webp "Gumloop's homepage, captured 21 December 2026.")
 
 Gumloop has its own MCP server that you can connect in Claude, Cursor and other clients. On Enterprise, you can deploy your own MCP servers from GitHub (hosted MCPs) or connect third-party servers through Gumloop's proxy.
 

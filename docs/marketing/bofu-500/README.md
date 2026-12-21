@@ -71,6 +71,8 @@ The plan runs 20 weeks at 25 articles a week, so 500 total. `wave` (1–5) group
 
 Ordering is by `tier`. Tier 1 covers the most-searched apps (HubSpot, Salesforce, Slack, Gmail, Stripe, Shopify, QuickBooks and so on) plus all buyer guides and comparisons. Tier 2 covers well-known apps. Tier 3 is the long tail. Inside each tier the clusters are spread out, so every week has a mix of MCP, Best and How-to pages. That way the hubs fill out evenly and internal links work from the first week.
 
+Every tool featured in an article gets a screenshot of its homepage, captured with `deploy/ovh/site-src/shoot_homepages.js` and placed with a `{{homepage: <slug>}}` line. `.claude/agents/writer.md` has the details.
+
 Releasing is automatic. Give an article a `publish_date` in its frontmatter, and it goes live at 9am US Eastern that day. The site build leaves it out until then, and the "Publish scheduled articles" GitHub workflow (on the default branch) rebuilds and deploys every morning. `status: draft` keeps an article off the site with no date. Running `python3 deploy/ovh/site-src/build.py` lists everything still waiting under `scheduled:`. As of December 2026 the release pace is one article per weekday.
 
 A good rhythm is to publish wave 1 and then check results before speeding up. If one format is getting cited much more than the others, move more of it into the next waves.

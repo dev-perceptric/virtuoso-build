@@ -1,6 +1,7 @@
 import html
 import os
 import re
+import shutil
 import sys
 
 import articles
@@ -283,6 +284,11 @@ def main():
         urls.append((path, None))
 
     posts = articles.load()
+    for a in articles.hidden():
+        shutil.rmtree(os.path.join(ROOT, a['url'].strip('/')), ignore_errors=True)
+        twin = os.path.join(ROOT, a['md_url'].lstrip('/'))
+        if os.path.exists(twin):
+            os.remove(twin)
     hubs = {h: [a for a in posts if articles.hub_of(a['url']) == h] for h in articles.HUBS}
     known = set(PAGES) | {'/'} | {a['url'] for a in posts} | {h for h, items in hubs.items() if items}
     known |= {a['md_url'] for a in posts}

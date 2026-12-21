@@ -858,6 +858,7 @@ section.points-sec{padding:48px 0 64px}
 .post figure{margin:28px 0 32px}
 .post li>figure{margin:18px 0 24px}.post li>p{margin:12px 0 0}
 .post figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--raised);box-shadow:var(--shadow-pop)}
+.post figcaption{margin-top:10px;font-size:14px;line-height:1.5;color:var(--ink3)}
 .table-wrap{overflow-x:auto;margin:8px 0 28px;border:1px solid var(--line);border-radius:6px;background:var(--raised)}
 .post table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
 .post th,.post td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}

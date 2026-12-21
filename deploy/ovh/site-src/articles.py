@@ -7,6 +7,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content')
+TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools.json')
 SITE_URL = 'https://virtuosobuild.com'
 PUBLISH_ZONE = ZoneInfo('America/New_York')
 PUBLISH_HOUR = 9
@@ -58,6 +59,15 @@ def is_live(a, now=None):
     now = now or build_now()
     due = datetime.fromisoformat(a['publish_date']).replace(hour=PUBLISH_HOUR, tzinfo=PUBLISH_ZONE)
     return now.astimezone(PUBLISH_ZONE) >= due
+
+
+def hidden():
+    found = []
+    for base, _, files in os.walk(CONTENT):
+        for name in sorted(files):
+            if name.endswith('.md'):
+                found.append(read_article(os.path.join(base, name)))
+    return [a for a in found if not is_live(a)]
 
 
 def scheduled():
@@ -194,13 +204,29 @@ def read_article(path):
         if len(v) >= 2 and v[0] == v[-1] == '"':
             v = v[1:-1].replace('\\"', '"')
         meta[k.strip()] = v
-    body = re.sub(r'\A\s*# [^\n]*\n', '', m.group(2))
+    body = expand_homepages(re.sub(r'\A\s*# [^\n]*\n', '', m.group(2)), path)
     jsonld_path = path[:-3] + '.jsonld'
     jsonld = None
     if os.path.exists(jsonld_path):
         jsonld = json.dumps(json.load(open(jsonld_path, encoding='utf-8')), ensure_ascii=False, separators=(',', ':'))
     url = meta['url']
     return {**meta, 'body': body, 'jsonld': jsonld, 'source': path, 'md_url': url.rstrip('/') + '.md'}
+
+
+def expand_homepages(body, source):
+    tools = json.load(open(TOOLS, encoding='utf-8'))
+
+    def shot(m):
+        indent, slug = m.group(1), m.group(2)
+        tool = tools.get(slug)
+        if not tool or not tool.get('captured'):
+            raise SystemExit(f'{source}: no homepage screenshot for "{slug}". Add it to tools.json and run node shoot_homepages.js {slug}')
+        day = datetime.fromisoformat(tool['captured'])
+        alt = f'{tool["name"]} homepage' + (f' with the headline "{tool["headline"]}"' if tool.get('headline') else '')
+        caption = f'{tool["name"]}\'s homepage, captured {day.day} {day.strftime("%B %Y")}.'
+        return f'{indent}![{alt}](/assets/img/tools/{slug}.webp "{caption}")'
+
+    return re.sub(r'(?m)^([ \t]*)\{\{homepage:\s*([a-z0-9-]+)\s*\}\}[ \t]*$', shot, body)
 
 
 def breadcrumb_ld(crumbs):
@@ -265,9 +291,9 @@ class Converter:
                 out.append(f'<h{level} id="{slug(inner)}">{inner}</h{level}>')
                 i += 1
                 continue
-            img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', line.strip())
+            img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)', line.strip())
             if img:
-                out.append(self.figure(img.group(1), img.group(2)))
+                out.append(self.figure(img.group(1), img.group(2), img.group(3)))
                 i += 1
                 continue
             if line.lstrip().startswith('|'):
@@ -306,7 +332,7 @@ class Converter:
             out.append('<p>' + self.inline(' '.join(block)) + '</p>')
         return '\n'.join(out)
 
-    def figure(self, alt, src):
+    def figure(self, alt, src, caption=None):
         size = ''
         if src.startswith('/'):
             path = os.path.join(self.root, src.lstrip('/'))
@@ -315,8 +341,9 @@ class Converter:
             dims = webp_size(path) if src.endswith('.webp') else None
             if dims:
                 size = f' width="{dims[0]}" height="{dims[1]}"'
+        cap = f'<figcaption>{self.inline(caption)}</figcaption>' if caption else ''
         return (f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async">'
-                f'</figure>')
+                f'{cap}</figure>')
 
     def table(self, block):
         rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in block]
@@ -333,7 +360,7 @@ class Converter:
                 gap = True
                 continue
             m = re.match(r'(\s*)([-*]|\d+\.) (.*)', line)
-            img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', line.strip())
+            img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)', line.strip())
             if line.strip().startswith('|') and items:
                 last = items[-1]['parts'][-1]
                 if last[0] == 'table' and not gap:
@@ -343,7 +370,7 @@ class Converter:
             elif m and len(m.group(1)) < 2:
                 items.append({'ordered': m.group(2)[0].isdigit(), 'parts': [['p', m.group(3)]]})
             elif img:
-                items[-1]['parts'].append(['fig', img.group(1), img.group(2)])
+                items[-1]['parts'].append(['fig', img.group(1), img.group(2), img.group(3)])
             elif m:
                 last = items[-1]['parts'][-1]
                 if last[0] == 'sub' and not gap:
@@ -372,7 +399,7 @@ class Converter:
                     text = self.inline(part[1])
                     html_parts.append(text if n == 0 else f'<p>{text}</p>')
                 elif part[0] == 'fig':
-                    html_parts.append(self.figure(part[1], part[2]))
+                    html_parts.append(self.figure(part[1], part[2], part[3]))
                 elif part[0] == 'table':
                     html_parts.append(self.table(part[1]))
                 else:

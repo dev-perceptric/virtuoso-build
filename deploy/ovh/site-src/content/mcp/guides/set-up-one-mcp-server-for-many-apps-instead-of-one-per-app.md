@@ -119,7 +119,13 @@ You can mix the two, for example one specialist app on its own server and everyt
 VirtuosoBuild isn't the only way to put many apps behind one server. Here's what two others say about themselves, as of 20 December 2026.
 
 - **Zapier MCP** reaches 10,000+ apps and 90,000+ triggers and actions, according to [Zapier's MCP docs](https://docs.zapier.com/mcp/home). Zapier says it handles OAuth, credentials and rate limiting, uses the same access controls and audit history as the rest of Zapier, and lets several clients connect to the same server. Its app catalog is much larger than VirtuosoBuild's, so it's a strong pick if you rely on less common apps.
+
+  {{homepage: zapier}}
+
 - **Pipedream** offers MCP access to 3,000+ apps and over 10,000 pre-built tools, with managed OAuth, according to [Pipedream's MCP docs](https://pipedream.com/docs/connect/mcp). Each app gets its own dedicated MCP server there, and the docs speak to developers adding tools to their own AI app or agent on behalf of their users. That makes it a good fit if you're building your own AI product.
+
+  {{homepage: pipedream}}
+
 
 VirtuosoBuild fits best when you want the server, your flows, tables and approval steps in one place, with tool groups set per project.
 
