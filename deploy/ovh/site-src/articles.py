@@ -223,7 +223,8 @@ def expand_homepages(body, source):
             raise SystemExit(f'{source}: no homepage screenshot for "{slug}". Add it to tools.json and run node shoot_homepages.js {slug}')
         day = datetime.fromisoformat(tool['captured'])
         alt = f'{tool["name"]} homepage' + (f' with the headline "{tool["headline"]}"' if tool.get('headline') else '')
-        caption = f'{tool["name"]}\'s homepage, captured {day.day} {day.strftime("%B %Y")}.'
+        owner = tool["name"] + ("'" if tool["name"].endswith('s') else "'s")
+        caption = f'{owner} homepage, captured {day.day} {day.strftime("%B %Y")}.'
         return f'{indent}![{alt}](/assets/img/tools/{slug}.webp "{caption}")'
 
     return re.sub(r'(?m)^([ \t]*)\{\{homepage:\s*([a-z0-9-]+)\s*\}\}[ \t]*$', shot, body)

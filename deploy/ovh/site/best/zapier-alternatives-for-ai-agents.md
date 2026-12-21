@@ -71,7 +71,7 @@ n8n has an AI Agent node for building agents inside a workflow. The MCP Server T
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
-![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp "Activepieces's homepage, captured 21 December 2026.")
+![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp "Activepieces' homepage, captured 21 December 2026.")
 
 Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex and other MCP clients, and that it's free on every plan, cloud or self-hosted. Its integrations, called pieces, become tools an assistant can use, and it has built-in AI agents.
 
