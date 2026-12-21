@@ -1,13 +1,13 @@
 # Publishes VirtuosoBuild articles whose publish_date has arrived.
 # Scheduled workflows only run from the default branch, so this lives here and works on vb-automations-fork.
 # An article goes live at 9am US Eastern on its publish_date (see deploy/ovh/site-src/articles.py).
-# GitHub cron is UTC: 13:05 is 9:05 EDT in summer, 14:05 is 9:05 EST in winter. The extra run is a no-op.
+# GitHub cron is UTC and sometimes drops scheduled runs, so this runs hourly from 13:05 to 23:05 UTC.
+# That covers 9am US Eastern in summer and winter, and a later run catches up after a dropped one. Runs with nothing due change nothing.
 name: Publish scheduled articles
 
 on:
   schedule:
-    - cron: '5 13 * * *'
-    - cron: '5 14 * * *'
+    - cron: '5 13-23 * * *'
   workflow_dispatch:
 
 permissions:
