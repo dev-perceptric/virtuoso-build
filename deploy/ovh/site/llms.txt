@@ -33,6 +33,7 @@ Every guide below links to a plain Markdown copy of the page. The HTML version i
 
 - [How to ask one question across all your company apps and get one answer with AI](https://virtuosobuild.com/how-to/ask-one-question-across-all-your-company-apps.md): Connect each app once in VirtuosoBuild, open Chat and ask your question in plain words. Chat looks the facts up in every connected app and gives you one answer. A platform admin has to add an AI model before Chat can reply.
 - [How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide](https://virtuosobuild.com/how-to/move-your-zapier-zaps-to-virtuosobuild.md): VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a flow. List your zaps, match each trigger and action to its VirtuosoBuild version, rebuild and test, run both side by side, then turn the zap off.
+- [How to move your Make scenarios to VirtuosoBuild: a 7-step guide for routers, iterators and data stores](https://virtuosobuild.com/how-to/move-your-make-scenarios-to-virtuosobuild.md): VirtuosoBuild can't import a Make blueprint, so you move each scenario by rebuilding it as a flow. Export the blueprint as your checklist, map each module, router, filter and iterator to a VirtuosoBuild step, move data stores into tables, rebuild and test, run both side by side, then switch the scenario off.
 
 ## Best tools, compared
 
