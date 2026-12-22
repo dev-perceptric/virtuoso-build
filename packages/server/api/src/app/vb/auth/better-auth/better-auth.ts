@@ -26,6 +26,7 @@ const BASE_PATH = '/api/v1/vb/auth'
 const CLIENT_IP_HEADER = 'x-vb-client-ip'
 const PASSWORD_PROVIDER = 'credential'
 const SESSION_SECONDS = 7 * 24 * 60 * 60
+const RESET_LINK_SECONDS = 10 * 60
 const NO_PROVIDER_TOKENS = { accessToken: null, refreshToken: null, idToken: null }
 const MIN_PASSWORD_LENGTH = 8
 const MAX_PASSWORD_LENGTH = 64
@@ -120,6 +121,7 @@ function buildServer({ secret, log }: { secret: string, log: FastifyBaseLogger }
             minPasswordLength: MIN_PASSWORD_LENGTH,
             maxPasswordLength: MAX_PASSWORD_LENGTH,
             revokeSessionsOnPasswordReset: true,
+            resetPasswordTokenExpiresIn: RESET_LINK_SECONDS,
             password: {
                 hash: passwordHasher.hash,
                 verify: ({ hash, password }) => passwordHasher.compare(password, hash),

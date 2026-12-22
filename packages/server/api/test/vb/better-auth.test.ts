@@ -78,6 +78,22 @@ describe('sign-in with Better Auth', () => {
         expect((await browser.post('/token')).statusCode).toBe(StatusCodes.FORBIDDEN)
     })
 
+    it('refuses a reset link after the 10 minutes the email promises', async () => {
+        await signUp('late@globex.test')
+        sendOtp.mockClear()
+        await newBrowser().post('/request-password-reset', { email: 'late@globex.test' })
+        await vi.waitFor(() => expect(sendOtp).toHaveBeenCalledTimes(1))
+        const { otp } = sendOtp.mock.calls[0][0]
+        sendOtp.mockClear()
+        const now = Date.now()
+        const [link] = await databaseConnection().query('SELECT "expiresAt" FROM "vb_auth_verification" WHERE "identifier" = $1', [`reset-password:${otp}`])
+        const secondsLeft = (new Date(link.expiresAt).getTime() - now) / 1000
+        expect(secondsLeft).toBeGreaterThan(9 * 60)
+        expect(secondsLeft).toBeLessThanOrEqual(10 * 60)
+        await databaseConnection().query('UPDATE "vb_auth_verification" SET "expiresAt" = $2 WHERE "identifier" = $1', [`reset-password:${otp}`, new Date(now - 1000)])
+        expect((await newBrowser().post('/reset-password', { token: otp, newPassword: NEW_PASSWORD })).statusCode).toBe(StatusCodes.BAD_REQUEST)
+    })
+
     it('resets a password by email and ends every open session', async () => {
         const grace = await signUp('grace@globex.test')
         const browser = newBrowser()
