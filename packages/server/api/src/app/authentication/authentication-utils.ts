@@ -1,5 +1,5 @@
 import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil } from '@activepieces/core-utils'
-import { ApEdition, ApEnvironment, AuthenticationResponse, EndpointScope, pickTelemetryPii, Platform, PlatformRole, PlatformWithoutSensitiveData, PrincipalType, Project, ProjectType, TelemetryEventName, User, UserIdentity, UserIdentityProvider, UserStatus } from '@activepieces/shared'
+import { ApEdition, AuthenticationResponse, EndpointScope, pickTelemetryPii, Platform, PlatformRole, PlatformWithoutSensitiveData, PrincipalType, Project, ProjectType, TelemetryEventName, User, UserIdentity, UserIdentityProvider, UserStatus } from '@activepieces/shared'
 import { FastifyBaseLogger, FastifyRequest } from 'fastify'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
@@ -237,28 +237,6 @@ export const authenticationUtils = (log: FastifyBaseLogger) => ({
         }
     },
 
-    async saveNewsLetterSubscriber(identity: UserIdentity): Promise<void> {
-        const environment = system.get(AppSystemProp.ENVIRONMENT)
-        if (environment !== ApEnvironment.PRODUCTION) {
-            return
-        }
-        try {
-            const response = await fetch(
-                'https://us-central1-activepieces-b3803.cloudfunctions.net/addContact',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email: identity.email }),
-                },
-            )
-            await response.json()
-        }
-        catch (error) {
-            log.warn({ error }, '[authenticationUtils#saveNewsLetterSubscriber] Failed to save newsletter subscriber')
-        }
-    },
     async extractUserIdFromRequest(request: FastifyRequest): Promise<string> {
         if (request.principal.type === PrincipalType.USER) {
             return request.principal.id

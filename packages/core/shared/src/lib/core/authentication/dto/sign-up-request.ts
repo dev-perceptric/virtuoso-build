@@ -13,6 +13,7 @@ export const SignUpRequest = z.object({
     newsLetter: z.boolean(),
     captchaToken: CaptchaToken,
     attribution: AttributionParams.optional(),
+    invitationToken: z.string().optional(),
 })
 
 export type SignUpRequest = z.infer<typeof SignUpRequest>

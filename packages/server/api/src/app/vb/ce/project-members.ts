@@ -1,9 +1,10 @@
 import { ActivepiecesError, apId, Cursor, ErrorCode, isNil, ProjectRole, SeekPage } from '@activepieces/core-utils'
 import { DefaultProjectRole, Permission, ProjectMember, ProjectMemberWithUser } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
-import { In } from 'typeorm'
+import { In, IsNull } from 'typeorm'
 import { userIdentityRepository } from '../../authentication/user-identity/user-identity-service'
 import { repoFactory } from '../../core/db/repo-factory'
+import { mcpGrantRevocation } from '../../mcp/oauth/token/mcp-grant-revocation'
 import { projectService } from '../../project/project-service'
 import { userRepo, userService } from '../../user/user-service'
 import { ProjectMemberEntity, ProjectRoleEntity } from './project-members.entity'
@@ -16,7 +17,7 @@ export const projectRoleService = {
         const role = await projectRoleRepo().findOne({
             where: [
                 { name, platformId },
-                { name, platformId: undefined },
+                { name, platformId: IsNull() },
             ],
         })
         if (isNil(role)) {
@@ -30,6 +31,13 @@ export const projectRoleService = {
             throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { message: `project_role_not_found id=${id}` } })
         }
         return role
+    },
+    async list({ platformId }: { platformId: string }): Promise<SeekPage<ProjectRole>> {
+        const roles = await projectRoleRepo().find({
+            where: [{ platformId }, { platformId: IsNull() }],
+            order: { name: 'ASC' },
+        })
+        return { data: roles, next: null, previous: null }
     },
 }
 
@@ -47,6 +55,17 @@ export const projectMemberService = (log: FastifyBaseLogger) => ({
         }
         await projectMemberRepo().upsert(member, ['projectId', 'userId'])
         return projectMemberRepo().findOneByOrFail({ projectId, userId })
+    },
+    async updateRole({ id, platformId, roleName }: { id: string, platformId: string, roleName: string }): Promise<ProjectMember> {
+        const member = await getMemberOrThrow({ id, platformId })
+        const updated = await this.upsert({ projectId: member.projectId, userId: member.userId, projectRoleName: roleName })
+        await mcpGrantRevocation.revokeActiveGrants({ scope: { userId: member.userId, platformId }, log })
+        return updated
+    },
+    async delete({ id, platformId }: { id: string, platformId: string }): Promise<void> {
+        const member = await getMemberOrThrow({ id, platformId })
+        await projectMemberRepo().delete({ id: member.id, platformId })
+        await mcpGrantRevocation.revokeActiveGrants({ scope: { userId: member.userId, platformId }, log })
     },
     async getRole({ projectId, userId }: { projectId: string, userId: string }): Promise<ProjectRole | null> {
         const project = await projectService(log).getOne(projectId)
@@ -125,3 +144,11 @@ export const projectMemberService = (log: FastifyBaseLogger) => ({
         return { data, next: null, previous: null }
     },
 })
+
+async function getMemberOrThrow({ id, platformId }: { id: string, platformId: string }): Promise<ProjectMember> {
+    const member = await projectMemberRepo().findOneBy({ id, platformId })
+    if (isNil(member)) {
+        throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { entityType: 'project_member', entityId: id } })
+    }
+    return member
+}

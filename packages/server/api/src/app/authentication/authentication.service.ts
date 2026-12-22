@@ -1,4 +1,4 @@
-import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil, SignInMethod } from '@activepieces/core-utils'
+import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil, omit, SignInMethod } from '@activepieces/core-utils'
 import { cryptoUtils } from '@activepieces/server-utils'
 import { ApEdition, ApEnvironment, ApFlagId, AuthenticationResponse, OtpType, PlatformWithoutSensitiveData, User, UserIdentity, UserIdentityProvider } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
@@ -9,6 +9,8 @@ import { AppSystemProp } from '../helper/system/system-props'
 import { platformService } from '../platform/platform.service'
 import { userService } from '../user/user-service'
 import { userInvitationsService } from '../user-invitations/user-invitation.service'
+import { companyInvitations } from '../vb/companies/company-invitations'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { AuthenticationResult, authenticationUtils } from './authentication-utils'
 import { zerobounce } from './lib/zerobounce'
 import { otpService } from './otp/otp-service'
@@ -50,7 +52,7 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
                 })
             }
             const userIdentity = await userIdentityService(log).create({
-                ...params,
+                ...omit(params, ['invitationToken']),
                 verified: true,
             })
             const { user } = await userService(log).getOrCreateWithProject({
@@ -68,15 +70,20 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
             return { response, signedUp: true }
         }
 
+        // VB-SEAM: signing up from an invitation link joins that company
+        const invitation = await companyInvitations(log).getForSignUp({ invitationToken: params.invitationToken, email: params.email })
         const hasInvitations = await userInvitationsService(log).hasAnyAcceptedInvitationsForEmail({ email: params.email })
+        await companyInvitations(log).assertSignUpIsOpen({ email: params.email, isInvited: hasInvitations || !isNil(invitation) })
         const isFederatedProvider = params.provider === UserIdentityProvider.GOOGLE || params.provider === UserIdentityProvider.JWT || params.provider === UserIdentityProvider.SAML
         const userIdentity = await userIdentityService(log).create({
-            ...params,
+            ...omit(params, ['invitationToken']),
             verified: hasInvitations || isFederatedProvider,
         })
         await sendVerificationOrAutoVerify(userIdentity, log)
         await flagService(log).save({ id: ApFlagId.USER_CREATED, value: true })
-        await authenticationUtils(log).saveNewsLetterSubscriber(userIdentity)
+        if (!isNil(invitation)) {
+            await userInvitationsService(log).accept({ invitationId: invitation.id, platformId: invitation.platformId })
+        }
         await userInvitationsService(log).provisionUserInvitation({ email: params.email })
 
         const preferredPlatformId = await authenticationService(log).selectCloudSignInPlatformId({ identityId: userIdentity.id })
@@ -140,7 +147,8 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
         return { response, signedUp: false }
     },
     async selectCloudSignInPlatformId({ identityId }: SelectCloudSignInPlatformIdParams): Promise<string | null> {
-        if (system.getEdition() !== ApEdition.CLOUD) {
+        // VB-SEAM: company spaces choose the company at sign-in the way cloud does
+        if (system.getEdition() !== ApEdition.CLOUD && !companySpaces.isEnabled()) {
             return null
         }
         const memberships = await platformService(log).listPlatformMembershipsForIdentity({ identityId })
@@ -379,6 +387,7 @@ type SignUpParams = {
     newsLetter: boolean
     provider: UserIdentityProvider
     imageUrl?: string
+    invitationToken?: string
 }
 
 type SignInWithPasswordParams = {

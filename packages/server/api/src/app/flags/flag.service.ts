@@ -14,6 +14,7 @@ import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
 import { knowledgeBaseSchema } from '../knowledge-base/knowledge-base-schema'
 import { isToolSearchEnabled } from '../tool-search/tool-search-flag'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { FlagEntity } from './flag.entity'
 import { defaultTheme } from './theme'
 import { webhookSecretsUtils } from './webhook-secrets-util'
@@ -52,6 +53,7 @@ export const flagService = (log: FastifyBaseLogger) => ({
                 ApFlagId.TERMS_OF_SERVICE_URL,
                 ApFlagId.THEME,
                 ApFlagId.VB_WEB_URL,
+                ApFlagId.VB_COMPANY_SPACES,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDER_REDIRECT_URL,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDERS_TO_SHOW_MAP,
                 ApFlagId.SAML_AUTH_ACS_URL,
@@ -102,7 +104,7 @@ export const flagService = (log: FastifyBaseLogger) => ({
             },
             {
                 id: ApFlagId.SHOW_PROJECT_MEMBERS,
-                value: system.getEdition() !== ApEdition.COMMUNITY,
+                value: system.getEdition() !== ApEdition.COMMUNITY || companySpaces.isEnabled(),
                 created,
                 updated,
             },
@@ -145,6 +147,12 @@ export const flagService = (log: FastifyBaseLogger) => ({
             {
                 id: ApFlagId.CLOUD_AUTH_ENABLED,
                 value: system.getBoolean(AppSystemProp.CLOUD_AUTH_ENABLED) ?? true,
+                created,
+                updated,
+            },
+            {
+                id: ApFlagId.VB_COMPANY_SPACES,
+                value: companySpaces.isEnabled(),
                 created,
                 updated,
             },

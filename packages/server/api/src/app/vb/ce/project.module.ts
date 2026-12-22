@@ -1,5 +1,5 @@
 import { ActivepiecesError, ApId, ErrorCode, isNil, Permission, ProjectRole, SeekPage } from '@activepieces/core-utils'
-import { CreatePlatformProjectRequest, GetCurrentProjectMemberRoleQuery, ListProjectMembersRequestQuery, ListProjectRequestForPlatformQueryParams, PrincipalType, ProjectMemberWithUser, ProjectType, ProjectWithLimits, UpdateProjectPlatformRequest } from '@activepieces/shared'
+import { CreatePlatformProjectRequest, GetCurrentProjectMemberRoleQuery, ListProjectMembersRequestQuery, ListProjectRequestForPlatformQueryParams, PrincipalType, ProjectMember, ProjectMemberWithUser, ProjectType, ProjectWithLimits, UpdateProjectMemberRoleRequestBody, UpdateProjectPlatformRequest } from '@activepieces/shared'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
@@ -10,11 +10,13 @@ import { userService } from '../../user/user-service'
 import { vbPermissions } from '../auth/vb-permissions'
 import { personalProjectsService } from './personal-projects'
 import { platformProjectService } from './platform-project-service'
-import { projectMemberService } from './project-members'
+import { projectMemberService, projectRoleService } from './project-members'
+import { ProjectMemberEntity } from './project-members.entity'
 
 export const platformProjectModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(projectController, { prefix: '/v1/projects' })
     await app.register(projectMemberRoleController, { prefix: '/v1/project-members' })
+    await app.register(projectRolesController, { prefix: '/v1/project-roles' })
     await app.register(personalProjectsController, { prefix: '/v1/personal-projects' })
 }
 
@@ -97,6 +99,21 @@ const projectMemberRoleController: FastifyPluginAsyncZod = async (app) => {
 
     app.get('/role', RoleRequest, async (req) => {
         return projectMemberService(req.log).getRole({ projectId: req.query.projectId, userId: req.principal.id })
+    })
+
+    app.post('/:id', UpdateMemberRequest, async (req) => {
+        return projectMemberService(req.log).updateRole({ id: req.params.id, platformId: req.principal.platform.id, roleName: req.body.role })
+    })
+
+    app.delete('/:id', DeleteMemberRequest, async (req, reply) => {
+        await projectMemberService(req.log).delete({ id: req.params.id, platformId: req.principal.platform.id })
+        return reply.status(StatusCodes.NO_CONTENT).send()
+    })
+}
+
+const projectRolesController: FastifyPluginAsyncZod = async (app) => {
+    app.get('/', ListRolesRequest, async (req) => {
+        return projectRoleService.list({ platformId: req.principal.platform.id })
     })
 }
 
@@ -200,6 +217,44 @@ const RoleRequest = {
         querystring: GetCurrentProjectMemberRoleQuery,
         response: {
             [StatusCodes.OK]: z.nullable(ProjectRole),
+        },
+    },
+}
+
+const memberSecurity = securityAccess.project([PrincipalType.USER, PrincipalType.SERVICE], Permission.WRITE_PROJECT_MEMBER, {
+    type: ProjectResourceType.TABLE,
+    tableName: ProjectMemberEntity,
+})
+
+const UpdateMemberRequest = {
+    config: {
+        security: memberSecurity,
+    },
+    schema: {
+        params: z.object({ id: ApId }),
+        body: UpdateProjectMemberRoleRequestBody,
+        response: {
+            [StatusCodes.OK]: ProjectMember,
+        },
+    },
+}
+
+const DeleteMemberRequest = {
+    config: {
+        security: memberSecurity,
+    },
+    schema: {
+        params: z.object({ id: ApId }),
+    },
+}
+
+const ListRolesRequest = {
+    config: {
+        security: securityAccess.publicPlatform([PrincipalType.USER, PrincipalType.SERVICE]),
+    },
+    schema: {
+        response: {
+            [StatusCodes.OK]: SeekPage(ProjectRole),
         },
     },
 }

@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { securityAccess } from '../../core/security/authorization/fastify-security'
 import { system } from '../../helper/system/system'
 import { platformAdminApi } from '../../mcp/platform-admin/platform-admin-api'
+import { companySpaces } from '../../vb/companies/company-spaces'
 import { userService } from '../user-service'
 import { platformUserListService } from './platform-user-list.service'
 
@@ -63,7 +64,8 @@ export const platformUserController: FastifyPluginAsyncZod = async (app) => {
         }
 
         const edition = system.getEdition()
-        if (edition === ApEdition.CLOUD) {
+        // VB-SEAM: with company spaces on, leaving a company must not delete the person's login
+        if (edition === ApEdition.CLOUD || companySpaces.isEnabled()) {
             await userService(req.log).removeFromPlatform({
                 id: req.params.id,
                 platformId,

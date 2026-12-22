@@ -4,6 +4,7 @@ import { FastifyRequest } from 'fastify'
 import { databaseConnection } from '../database/database-connection'
 import { networkUtils } from '../helper/network-utils'
 import { system } from '../helper/system/system'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { platformService } from './platform.service'
 
 export const platformUtils = {
@@ -16,7 +17,8 @@ export const platformUtils = {
         ) {
             return req.principal.platform.id
         }
-        if (system.getEdition() === ApEdition.CLOUD) {
+        // VB-SEAM: with company spaces on, a signed-out request belongs to no company yet
+        if (system.getEdition() === ApEdition.CLOUD || companySpaces.isEnabled()) {
             return null
         }
         const oldestPlatform = await platformService(req.log).getOldestPlatform()

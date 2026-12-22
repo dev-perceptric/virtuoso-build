@@ -6,10 +6,12 @@ import { securityAccess } from '../core/security/authorization/fastify-security'
 import { vbAgentController } from './agents/agent.controller'
 import { vbPermissions } from './auth/vb-permissions'
 import { vbChatController } from './chat/chat.controller'
+import { companyController } from './companies/company.controller'
 import { vbAutomationsProxy } from './pieces/automations-proxy'
 
 export const vbModule: FastifyPluginAsyncZod = async (app) => {
     app.log.info({ vb: { edition: 'virtuosobuild' } }, 'VirtuosoBuild module loaded')
+    await app.register(companyController, { prefix: '/v1/platforms' })
     await app.register(vbSessionController, { prefix: '/v1/vb' })
     await app.register(vbAutomationsProxy, { prefix: '/v1/vb/automations' })
     await app.register(vbAgentController, { prefix: '/v1/vb/agents' })

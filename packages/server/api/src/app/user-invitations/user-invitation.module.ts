@@ -22,6 +22,8 @@ import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { telemetry } from '../helper/telemetry.utils'
 import { projectService } from '../project/project-service'
 import { userService } from '../user/user-service'
+import { companyInvitations, InvitationHolder } from '../vb/companies/company-invitations'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { userInvitationsService } from './user-invitation.service'
 
 export const invitationModule: FastifyPluginAsyncZod = async (app) => {
@@ -127,6 +129,13 @@ const invitationController: FastifyPluginAsyncZod = async (app) => {
     app.post('/accept', AcceptUserInvitationRequestParams, async (request, reply) => {
         await turnstile.assertSolved({ token: request.body.captchaToken, remoteIp: networkUtils.clientIp(request), log: request.log })
         const invitation = await userInvitationsService(request.log).getOneByInvitationTokenOrThrow(request.body.invitationToken)
+        // VB-SEAM: the inviter also holds this link, so only the invited person, signed in, can use it to join
+        if (companySpaces.isEnabled()) {
+            const holder = await companyInvitations(request.log).whoMustAccept({ invitation, authorization: request.headers.authorization ?? null })
+            if (holder !== InvitationHolder.SIGNED_IN) {
+                return reply.status(StatusCodes.OK).send({ ...invitation, registered: holder === InvitationHolder.SIGNED_OUT, joined: false })
+            }
+        }
         const { registered, firstAcceptance } = await userInvitationsService(request.log).accept({
             invitationId: invitation.id,
             platformId: invitation.platformId,
@@ -138,7 +147,7 @@ const invitationController: FastifyPluginAsyncZod = async (app) => {
             })
         }
         await landNextSignInOnInvitedPlatform({ email: invitation.email, platformId: invitation.platformId, log: request.log })
-        await reply.status(StatusCodes.OK).send({ ...invitation, registered })
+        return reply.status(StatusCodes.OK).send({ ...invitation, registered, joined: registered })
     })
 
     app.post('/:id/remove-project', RemoveProjectFromInvitationRequestParams, async (request, reply) => {
