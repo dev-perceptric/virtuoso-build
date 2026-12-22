@@ -50,6 +50,19 @@ The GitHub repo needs one secret, `OVH_SSH_KEY`: the same deploy key RiseLocale 
 
 Pieces that sign in with OAuth need our own OAuth app for each one (client ID and secret entered when a user makes a connection, with `AP_CLOUD_AUTH_ENABLED=false`). Any piece on the allowlist that has no OAuth app yet should come off the list before launch.
 
+## Turn on email
+
+Password reset and invitation emails start once these are in `/docker/vb-automations/vb.env` and the deploy has run again. Until then the "Forgot your password?" link stays hidden, and invitations show a link to copy.
+
+| Key | Notes |
+|---|---|
+| `AP_SMTP_HOST`, `AP_SMTP_PORT` | The email provider's SMTP server. TLS is required: use port 465, or 587 with STARTTLS. |
+| `AP_SMTP_USERNAME`, `AP_SMTP_PASSWORD` | The provider's SMTP login. |
+| `AP_SMTP_SENDER_EMAIL` | The address people see. Its domain must be verified with the provider first, so the emails don't land in spam. |
+| `AP_SMTP_SENDER_NAME` | Optional. `VirtuosoBuild` by default. |
+
+To check it, ask for a password reset for your own account. If nothing arrives, look for `rejectedPromiseHandler` in the app's logs. Each address gets at most 5 emails of one kind an hour.
+
 ## Before the first deploy
 
 1. Point `automations.virtuosobuild.com` (A record) at 149.56.19.140.
