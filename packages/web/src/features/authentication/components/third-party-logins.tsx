@@ -7,6 +7,7 @@ import {
 } from '@activepieces/shared';
 import { t } from 'i18next';
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { authenticationApi } from '@/api/authentication-api';
 import GoogleIcon from '@/assets/img/custom/auth/google-icon.svg';
@@ -16,6 +17,11 @@ import { Button } from '@/components/ui/button';
 import { internalErrorToast } from '@/components/ui/sonner';
 import { oauth2Utils } from '@/features/connections/utils/oauth2-utils';
 import { flagsHooks } from '@/hooks/flags-hooks';
+import {
+  betterAuthApi,
+  useBetterAuthEnabled,
+} from '@/vb/auth/better-auth/better-auth-api';
+import { googleReturn } from '@/vb/auth/better-auth/google-return';
 
 import { useStartSamlLogin } from '../hooks/use-start-saml-login';
 
@@ -68,6 +74,8 @@ const ThirdPartyLogin = React.memo(
     const startSamlLogin = useStartSamlLogin();
     const { capture } = useTelemetry();
     const availability = useThirdPartyAvailability();
+    const betterAuthEnabled = useBetterAuthEnabled();
+    const [searchParams] = useSearchParams();
     const showProviders =
       availability.google || (!hideSaml && availability.saml);
 
@@ -86,6 +94,20 @@ const ThirdPartyLogin = React.memo(
               : 'saml',
         },
       });
+      // VB-SEAM: Better Auth sends the browser to Google and back
+      if (
+        betterAuthEnabled &&
+        providerName === ThirdPartyAuthnProviderEnum.GOOGLE
+      ) {
+        await betterAuthApi
+          .googleUrl({
+            purpose: 'sign-in',
+            ...googleReturn.signInPaths(searchParams),
+          })
+          .then((url) => window.location.assign(url))
+          .catch(() => internalErrorToast());
+        return;
+      }
       const { loginUrl } = await authenticationApi.getFederatedAuthLoginUrl(
         providerName,
       );

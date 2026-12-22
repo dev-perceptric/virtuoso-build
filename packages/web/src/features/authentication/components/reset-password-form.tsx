@@ -1,13 +1,11 @@
 import { CreateOtpRequestBody, OtpType } from '@activepieces/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
-import { authenticationApi } from '@/api/authentication-api';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -21,8 +19,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { internalErrorToast } from '@/components/ui/sonner';
 import { CheckEmailNote } from '@/features/authentication/components/check-email-note';
-import { HttpError } from '@/lib/api';
 
+import { authMutations } from '../hooks/auth-hooks';
 import { captchaUtils } from '../utils/captcha-utils';
 
 import { TurnstileWidget } from './auth-landing/turnstile-widget';
@@ -45,12 +43,7 @@ const ResetPasswordForm = () => {
     },
   });
 
-  const { mutate, isPending } = useMutation<
-    void,
-    HttpError,
-    CreateOtpRequestBody
-  >({
-    mutationFn: authenticationApi.sendOtpEmail,
+  const { mutate, isPending } = authMutations.useSendOtpEmail({
     onSuccess: () => setIsSent(true),
     onError: (error) => {
       if (captchaUtils.isRejection(error)) {

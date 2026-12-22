@@ -3,6 +3,7 @@ import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { platformAdminApi } from '../mcp/platform-admin/platform-admin-api'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { healthMetricsService } from './health-metrics.service'
 import { healthStatusService } from './health.service'
 
@@ -29,6 +30,7 @@ const healthController: FastifyPluginAsyncZod = async (app) => {
         },
     ),
     app.get('/system', GetSystemHealthChecks, async (request, reply) => {
+        await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
         await reply.status(StatusCodes.OK).send(await healthStatusService(app.log).getSystemHealthChecks(request.principal.platform.id))
     })
 
@@ -50,6 +52,7 @@ const healthController: FastifyPluginAsyncZod = async (app) => {
     })
 
     app.get('/diagnostics', GetDiagnosticsRequest, async (request) => {
+        await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
         return healthStatusService(app.log).getDiagnostics(request.principal.platform.id)
     })
 }

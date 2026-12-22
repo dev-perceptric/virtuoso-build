@@ -8,6 +8,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import {
   AcceptInvitationRequest,
+  AcceptInvitationResponse,
   userInvitationApi,
 } from '../api/user-invitation';
 
@@ -72,14 +73,12 @@ export const userInvitationMutations = {
     onSuccess,
     onError,
   }: {
-    onSuccess: (registered: boolean) => void;
+    onSuccess: (response: AcceptInvitationResponse) => void;
     onError: (error: unknown) => void;
   }) => {
     return useMutation({
-      mutationFn: async (request: AcceptInvitationRequest) => {
-        const { registered } = await userInvitationApi.accept(request);
-        return registered;
-      },
+      mutationFn: (request: AcceptInvitationRequest) =>
+        userInvitationApi.accept(request),
       onSuccess,
       onError,
     });

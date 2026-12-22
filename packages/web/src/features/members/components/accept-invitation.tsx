@@ -1,4 +1,4 @@
-import { ErrorCode, isNil } from '@activepieces/core-utils';
+import { ErrorCode, isNil, tryCatch } from '@activepieces/core-utils';
 import { InvitationStatus, UserInvitationPreview } from '@activepieces/shared';
 import { t } from 'i18next';
 import { Link2OffIcon, Users } from 'lucide-react';
@@ -14,18 +14,22 @@ import { internalErrorToast } from '@/components/ui/sonner';
 import { TurnstileWidget } from '@/features/authentication/components/auth-landing/turnstile-widget';
 import { useCaptcha } from '@/features/authentication/components/auth-landing/use-captcha';
 import { captchaUtils } from '@/features/authentication/utils/captcha-utils';
+import { companyHooks } from '@/hooks/company-hooks';
 import { api } from '@/lib/api';
+import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
 
 import {
   userInvitationMutations,
   userInvitationsHooks,
 } from '../hooks/user-invitations-hooks';
+import { invitationUtils } from '../utils/invitation-utils';
 
 const AcceptInvitation = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token') ?? '';
+  const companySpacesEnabled = companyHooks.useCompanySpacesEnabled();
   const captcha = useCaptcha({ surface: 'invitation-accept' });
   const {
     data: invitation,
@@ -34,12 +38,32 @@ const AcceptInvitation = () => {
     refetch,
   } = userInvitationsHooks.useInvitationPreview(token);
   const { mutate, isPending } = userInvitationMutations.useAcceptInvitation({
-    onSuccess: (registered) => {
-      if (registered) {
-        navigate('/sign-in');
+    onSuccess: async ({ registered, joined, platformId }) => {
+      const isAlreadyHere =
+        authenticationSession.getPlatformId() === platformId;
+      if (companySpacesEnabled && joined && isAlreadyHere) {
+        navigate('/');
         return;
       }
-      navigate(`/sign-up?email=${encodeURIComponent(invitation?.email ?? '')}`);
+      if (companySpacesEnabled && joined) {
+        const { error: switchError } = await tryCatch(() =>
+          authenticationSession.switchToPlatform(platformId),
+        );
+        if (!isNil(switchError)) {
+          internalErrorToast();
+        }
+        return;
+      }
+      if (companySpacesEnabled) {
+        authenticationSession.clearSession();
+      }
+      const search = invitationUtils.nextStepSearch({
+        registered,
+        companySpacesEnabled,
+        token,
+        email: invitation?.email ?? '',
+      });
+      navigate({ pathname: registered ? '/sign-in' : '/sign-up', search });
     },
     onError: (acceptError) => {
       if (api.isApError(acceptError, ErrorCode.ENTITY_NOT_FOUND)) {

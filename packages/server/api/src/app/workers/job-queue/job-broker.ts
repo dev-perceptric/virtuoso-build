@@ -6,6 +6,7 @@ import { Socket } from 'socket.io'
 import { accessTokenManager } from '../../authentication/lib/access-token-manager'
 import { redisConnections, redisHelper } from '../../database/redis-connections'
 import { vbConcurrencyInterceptor } from '../../vb/billing/concurrency'
+import { companySpaces } from '../../vb/companies/company-spaces'
 import { engineResponseWatcher } from '../engine-response-watcher'
 import { QueueName } from '../job'
 import { jobMigrations } from '../migrations/job-data-migrations'
@@ -118,10 +119,12 @@ async function tryDequeue(worker: BullMQWorker, queueName: string, log: FastifyB
     log.info({ queueName, job: { id: job.id, pickupWaitMs: (job.processedOn ?? Date.now()) - job.timestamp - (job.opts.delay ?? 0) }, jobName: job.name }, '[jobBroker#tryDequeue] Dequeued job')
 
     const originalSchemaVersion = (job.data as Record<string, unknown>).schemaVersion
-    const migratedData = await jobMigrations(log).apply(job.data)
+    const jobInCurrentSchema = await jobMigrations(log).apply(job.data)
+    // VB-SEAM: a project can move to its own company while its jobs wait in the queue
+    const migratedData = await companySpaces.withCurrentCompany({ jobData: jobInCurrentSchema, log })
     const jobId = job.id ?? job.name
 
-    if (migratedData.schemaVersion !== originalSchemaVersion) {
+    if (migratedData.schemaVersion !== originalSchemaVersion || migratedData !== jobInCurrentSchema) {
         await job.updateData(migratedData)
     }
 

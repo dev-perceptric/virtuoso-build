@@ -30,7 +30,7 @@ const vbUserController: FastifyPluginAsyncZod = async (app) => {
     })
 
     app.get('/:id', GetUserRequest, async (req) => {
-        const user = await userService(req.log).getOneOrFail({ id: req.params.id })
+        const user = await userService(req.log).getOneByIdAndPlatformIdOrThrow({ id: req.params.id, platformId: req.principal.platform.id })
         return userService(req.log).getMetaInformation({ id: user.id })
     })
 }

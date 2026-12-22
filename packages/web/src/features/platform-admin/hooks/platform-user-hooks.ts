@@ -4,6 +4,7 @@ import {
   InvitationType,
   PlatformUserListItem,
   PlatformUserListStatus,
+  ProjectType,
   UpdateUserRequestBody,
   User,
   UserInvitation,
@@ -15,7 +16,12 @@ import { t } from 'i18next';
 
 import { platformUserApi } from '@/api/platform-user-api';
 import { userInvitationApi } from '@/features/members/api/user-invitation';
-import { useAuthorization } from '@/hooks/authorization-hooks';
+import { projectCollectionUtils } from '@/features/projects/stores/project-collection';
+import {
+  useAuthorization,
+  useIsPlatformAdmin,
+} from '@/hooks/authorization-hooks';
+import { companyHooks } from '@/hooks/company-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { vbAuth } from '@/vb/auth/use-vb-session';
 
@@ -189,10 +195,19 @@ function useCanListUsers(): boolean {
   const { data: currentUser } = userHooks.useCurrentUser();
   const { checkAccess, isFetchingProjectRole } = useAuthorization();
   const hasInvitePermission = checkAccess(Permission.WRITE_INVITATION);
+  const isPlatformAdmin = useIsPlatformAdmin();
+  const companySpacesEnabled = companyHooks.useCompanySpacesEnabled();
+  const { project } = projectCollectionUtils.useCurrentProjectOrNull();
+  // VB-SEAM: running your own private project does not open the company's user list
+  const isOwnPrivateProject =
+    companySpacesEnabled &&
+    !isPlatformAdmin &&
+    project?.type === ProjectType.PERSONAL;
   return (
     !vbAuth.enabled() &&
     !isNil(currentUser) &&
     hasInvitePermission &&
+    !isOwnPrivateProject &&
     !isFetchingProjectRole
   );
 }

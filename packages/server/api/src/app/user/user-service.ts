@@ -16,6 +16,7 @@ import { system } from '../helper/system/system'
 import { mcpGrantRevocation } from '../mcp/oauth/token/mcp-grant-revocation'
 import { platformService } from '../platform/platform.service'
 import { projectService } from '../project/project-service'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { UserEntity, UserSchema } from './user-entity'
 import { userHooks } from './user-hooks'
 
@@ -386,7 +387,8 @@ async function deleteIdentityIfOrphaned({ identityId, entityManager }: { identit
 async function getUsersForProject(platformId: PlatformId, projectId: string): Promise<UserId[]> {
     const platformAdmins = await userRepo().find({ where: { platformId, platformRole: PlatformRole.ADMIN } }).then((users) => users.map((user) => user.id))
     const edition = system.getEdition()
-    if (edition === ApEdition.COMMUNITY) {
+    // VB-SEAM: with company spaces on, projects have members in this edition too
+    if (edition === ApEdition.COMMUNITY && !companySpaces.isEnabled()) {
         return platformAdmins
     }
     const projectMembers = await projectMemberRepo().find({ where: { projectId, platformId } }).then((members) => members.map((member) => member.userId))

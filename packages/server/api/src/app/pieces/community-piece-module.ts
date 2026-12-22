@@ -5,6 +5,7 @@ import { StatusCodes } from 'http-status-codes'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { attachMultipartFieldsToBody } from '../helper/multipart-body'
 import { platformAdminApi } from '../mcp/platform-admin/platform-admin-api'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { pieceInstallService } from './piece-install-service'
 
 export const communityPiecesModule: FastifyPluginAsyncZod = async (app) => {
@@ -27,6 +28,8 @@ const communityPiecesController: FastifyPluginAsyncZod = async (app) => {
         },
         async (req, res): Promise<PieceMetadataModel> => {
             const platformId = req.principal.platform.id
+            // VB-SEAM: apps run in the shared worker, so only the server operator may upload code to it
+            await companySpaces.assertServerOperator({ platformId })
             const pieceMetadata = await pieceInstallService(req.log).installPiece(
                 platformId,
                 req.body,

@@ -21,6 +21,7 @@ export const UserIdentity = z.object({
     provider: z.nativeEnum(UserIdentityProvider),
     imageUrl: Nullable(z.string()),
     lastLoggedInPlatformId: Nullable(z.string()),
+    twoFactorEnabled: Nullable(z.boolean()),
 })
 
 export type UserIdentity = z.infer<typeof UserIdentity>

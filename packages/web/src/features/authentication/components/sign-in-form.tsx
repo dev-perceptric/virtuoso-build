@@ -31,6 +31,11 @@ import {
   pendingRedirect,
   useRedirectAfterLogin,
 } from '@/lib/navigation-utils';
+import {
+  betterAuthApi,
+  useBetterAuthEnabled,
+} from '@/vb/auth/better-auth/better-auth-api';
+import { TwoStepSignIn } from '@/vb/auth/better-auth/two-step-sign-in';
 
 import { captchaUtils } from '../utils/captcha-utils';
 
@@ -67,26 +72,46 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
   const { capture } = useTelemetry();
   const captcha = useCaptcha({ surface: 'password-sign-in' });
 
+  const betterAuthEnabled = useBetterAuthEnabled();
+  const [needsCode, setNeedsCode] = useState(false);
+
+  const openApp = (data: AuthenticationResponse) => {
+    authenticationSession.saveResponse(data, false);
+
+    if (isNil(data.platformId)) {
+      navigate('/create-platform');
+      return;
+    }
+    redirectAfterLogin();
+  };
+
   const { mutate, isPending } = useMutation<
-    AuthenticationResponse,
+    AuthenticationResponse | null,
     HttpError,
     SignInRequest
   >({
-    mutationFn: authenticationApi.signIn,
+    // VB-SEAM: Better Auth may ask for a second step before it opens the app
+    mutationFn: async (request) => {
+      if (!betterAuthEnabled) {
+        return authenticationApi.signIn(request);
+      }
+      const { needsCode } = await betterAuthApi.signIn({
+        email: request.email,
+        password: request.password,
+        captchaToken: request.captchaToken,
+      });
+      return needsCode ? null : betterAuthApi.openApp();
+    },
     onSuccess: (data) => {
-      authenticationSession.saveResponse(data, false);
-
-      if (isNil(data.platformId)) {
-        navigate('/create-platform');
+      if (isNil(data)) {
+        setNeedsCode(true);
         return;
       }
-      redirectAfterLogin();
+      openApp(data);
     },
     onError: (error) => {
       if (api.isError(error)) {
-        const errorCode: ErrorCode | undefined = (
-          error.response?.data as { code: ErrorCode }
-        )?.code;
+        const errorCode = betterAuthApi.errorCode(error);
         capture({
           name: TelemetryEventName.SIGN_IN_FAILED,
           payload: { errorCode: errorCode ?? 'UNKNOWN' },
@@ -173,6 +198,12 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
       attribution: acquisitionUtils.getAcquisitionParams(),
     });
   };
+
+  if (needsCode) {
+    return (
+      <TwoStepSignIn onBack={() => setNeedsCode(false)} onSignedIn={openApp} />
+    );
+  }
 
   return (
     <>

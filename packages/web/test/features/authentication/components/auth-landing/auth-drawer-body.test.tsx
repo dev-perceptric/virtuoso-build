@@ -69,6 +69,8 @@ vi.mock('@/lib/authentication-session', () => ({
 }));
 
 vi.mock('@/lib/navigation-utils', () => ({
+  FROM_QUERY_PARAM: 'from',
+  INVITATION_TOKEN_QUERY_PARAM: 'invitationToken',
   useRedirectAfterLogin: () => vi.fn(),
 }));
 

@@ -17,6 +17,11 @@ describe('ovh deploy', () => {
         expect(settings.get('AP_WORKER_CONCURRENCY')).toBe('2')
     })
 
+    test('company spaces and Better Auth reach the app and stay off until set', () => {
+        expect(compose.services.app.environment.AP_VB_COMPANY_SPACES).toBe('${AP_VB_COMPANY_SPACES:-false}')
+        expect(compose.services.app.environment.AP_VB_BETTER_AUTH).toBe('${AP_VB_BETTER_AUTH:-false}')
+    })
+
     test('no secret is written in the settings file', () => {
         expect(SECRET_KEYS.filter((key) => settings.has(key))).toEqual([])
     })
@@ -65,5 +70,5 @@ function isCompose(value: unknown): value is Compose {
 type Service = { environment: Record<string, string>, ports?: string[], labels?: Record<string, string>, deploy?: { replicas?: number } }
 type Compose = { services: Record<string, Service> & { app: Service, worker: Service } }
 
-const SECRET_KEYS = ['AP_ENCRYPTION_KEY', 'AP_JWT_SECRET', 'POSTGRES_PASSWORD', 'REDIS_PASSWORD', 'AP_VB_INTERNAL_TOKEN', 'AP_SENTRY_DSN']
+const SECRET_KEYS = ['AP_ENCRYPTION_KEY', 'AP_JWT_SECRET', 'POSTGRES_PASSWORD', 'REDIS_PASSWORD', 'AP_VB_INTERNAL_TOKEN', 'AP_SENTRY_DSN', 'AP_GOOGLE_CLIENT_SECRET']
 const WORKER_REPLICAS = 2

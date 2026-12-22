@@ -104,6 +104,41 @@ cd /docker/vb-automations && docker compose -p vb-automations logs --tail 100 ap
 
 4. Queued jobs stay in Redis and run once the workers are back.
 
+## Turn on company spaces
+
+Today everyone shares one company. With `AP_VB_COMPANY_SPACES=true`, each sign-up gets a private company, and people can invite coworkers to shared projects. Move the existing users first, so nobody keeps seeing the shared company.
+
+1. Deploy this version with the setting left out, which means off. Then make a fresh database backup: `docker compose -p vb-automations exec -T postgres pg_dump -U vb_automations -Fc vb_automations > /docker/vb-automations/backups/vb-automations-before-move.dump`.
+2. Stop app and workers, so nothing changes during the move: `docker compose -p vb-automations stop app worker`.
+3. Do a dry run from a machine with the repo that can reach the database (for example through an SSH tunnel to the `postgres` container). It changes nothing:
+
+   ```bash
+   AP_POSTGRES_URL=<db url> npx tsx packages/server/api/scripts/vb-move-users.ts
+   ```
+
+   It prints who moves and who is skipped, with the reason. `aiCallsOnOperatorKey` counts how often a person used the shared AI key. After the move they need to add their own key under Platform Admin, AI Center.
+4. Run it for real by adding `VB_MOVE_DRY_RUN=false`. Each person moves in one transaction with their project, flows, runs and connections. Running it again is safe.
+5. Add `AP_VB_COMPANY_SPACES=true` to `/docker/vb-automations/vb.env` on the server and deploy again to start app and workers. People who moved sign in once more.
+6. Sign in as a moved user. Open a flow, run it, and check that Platform Admin, Users lists only that person.
+
+The oldest company is the server operator. Only its admins see worker, queue and system health pages, or upload custom apps.
+
+To go back, set `AP_VB_COMPANY_SPACES=false`. People who already moved keep their own companies.
+
+## Turn on Better Auth sign-in
+
+With `AP_VB_BETTER_AUTH=true`, Better Auth checks passwords, two-step codes, Google sign-in and password reset links. Current passwords keep working, and everyone stays signed in.
+
+1. Google (optional): in Google Cloud, make an OAuth client of type "Web application" with this redirect address: `https://automations.virtuosobuild.com/api/v1/vb/auth/callback/google`. Put `AP_GOOGLE_CLIENT_ID` and `AP_GOOGLE_CLIENT_SECRET` in `/docker/vb-automations/vb.env`.
+2. Add `AP_VB_BETTER_AUTH=true` to `/docker/vb-automations/vb.env` and deploy.
+3. Sign in, open Account Settings, and turn on two-step login for the operator account.
+
+"Forgot your password?" shows only when email (SMTP) is set up.
+
+To go back, set it to `false` and deploy. While it is off, two-step login is not asked for, and people who only used Google cannot sign in.
+
+A person who lost their phone and their backup codes needs a reset by hand. Check who they are first, then run: `UPDATE "user_identity" SET "twoFactorEnabled" = false WHERE "email" = '<email>'; DELETE FROM "vb_auth_two_factor" WHERE "userId" = (SELECT "id" FROM "user_identity" WHERE "email" = '<email>');`
+
 ## Rotate `VB_INTERNAL_TOKEN`
 
 The fork reads this token from its own env and sends it on every internal call to VirtuosoBuild. Pieces never see it.
@@ -116,7 +151,7 @@ The fork reads this token from its own env and sends it on every internal call t
 
 ## Rotate `AP_ENCRYPTION_KEY`
 
-Saved connections, variables, AI provider keys, event destination headers and the OIDC signing key are encrypted with this key. The script `packages/server/api/scripts/vb-rotate-encryption-key.ts` decrypts every one with the old key and encrypts it again with the new key, in one transaction. It reads every row before it writes any, so a wrong old key stops it with no changes.
+Saved connections, variables, AI provider keys, event destination headers, two-step login secrets and the OIDC signing key are encrypted with this key. The script `packages/server/api/scripts/vb-rotate-encryption-key.ts` decrypts every one with the old key and encrypts it again with the new key, in one transaction. It reads every row before it writes any, so a wrong old key stops it with no changes.
 
 1. Make the new key: `openssl rand -hex 16`.
 2. Stop app and workers so nothing writes new secrets during the swap: `docker compose -p vb-automations stop app worker`.
@@ -130,6 +165,8 @@ Saved connections, variables, AI provider keys, event destination headers and th
 4. Run it for real by adding `VB_ROTATE_DRY_RUN=false`.
 5. Put the new key in `/docker/vb-automations/secrets.env` and run the deploy again to start app and workers.
 6. Open one saved connection in the web app to confirm it still works.
+
+With Better Auth on, the key also signs the sign-in cookie, so people sign in to Better Auth again the next time they need it.
 
 One-time sign-in codes are hashed with the key, so any code sent in the last few minutes stops working. Users just ask for a new one.
 

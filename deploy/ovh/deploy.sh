@@ -18,6 +18,8 @@ if [ ! -f secrets.env ]; then
 fi
 # vb.env is filled by hand and only lives on the server:
 # AP_VB_INTERNAL_TOKEN=..., AP_VB_AGENT_URL=..., AP_SENTRY_DSN=..., AP_VB_PLATFORM_ID=... (optional)
+# AP_GOOGLE_CLIENT_ID=..., AP_GOOGLE_CLIENT_SECRET=... (Google sign-in)
+# AP_VB_COMPANY_SPACES=true, AP_VB_BETTER_AUTH=true (both off when missing, see docs/vb/runbook.md first)
 # AP_SMTP_HOST=..., AP_SMTP_PORT=..., AP_SMTP_USERNAME=..., AP_SMTP_PASSWORD=..., AP_SMTP_SENDER_EMAIL=... (email)
 [ -f vb.env ] || touch vb.env
 mkdir -p backups

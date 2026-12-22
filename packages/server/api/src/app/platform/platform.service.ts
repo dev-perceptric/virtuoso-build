@@ -1,5 +1,5 @@
 import { ActivepiecesError, apId, ErrorCode, isNil, omit, partition, PlatformId, spreadIfDefined, spreadIfNotUndefined, tryCatch, UserId } from '@activepieces/core-utils'
-import { ApEdition, AUDIT_LOG_RETENTION_MAX_DAYS, AUDIT_LOG_RETENTION_MIN_DAYS, AuthenticationResponse, OPEN_SOURCE_PLAN, Platform, PlatformPlanLimits, PlatformResponse, PlatformRole, PlatformUsage, PlatformWithoutFederatedAuth, PlatformWithoutSensitiveData, ProjectType, UpdatePlatformRequestBody, User, UserStatus } from '@activepieces/shared'
+import { ApEdition, AUDIT_LOG_RETENTION_MAX_DAYS, AUDIT_LOG_RETENTION_MIN_DAYS, AuthenticationResponse, Platform, PlatformPlanLimits, PlatformResponse, PlatformRole, PlatformUsage, PlatformWithoutFederatedAuth, PlatformWithoutSensitiveData, ProjectType, UpdatePlatformRequestBody, User, UserStatus } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { nanoid } from 'nanoid'
 import { EntityManager, IsNull } from 'typeorm'
@@ -22,6 +22,7 @@ import { ProjectEntity } from '../project/project-entity'
 import { projectRepo } from '../project/project-repo'
 import { projectService } from '../project/project-service'
 import { userService } from '../user/user-service'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { authenticationAuditEvents } from './authentication-audit-events'
 import { billingProvider } from './billing-provider'
 import { platformSideEffects } from './platform-side-effects'
@@ -565,9 +566,8 @@ function assertLeavesAWorkingSignInMethod({ log, before, after, hasVerifiedDomai
 async function getPlan(log: FastifyBaseLogger, platform: PlatformWithoutFederatedAuth): Promise<PlatformPlanLimits> {
     const edition = system.getEdition()
     if (edition === ApEdition.COMMUNITY) {
-        return {
-            ...OPEN_SOURCE_PLAN,
-        }
+        // VB-SEAM: company spaces turn on team projects and roles
+        return companySpaces.planFor({ platformId: platform.id })
     }
     return platformPlanService(log).getOrCreateForPlatform(platform.id)
 }

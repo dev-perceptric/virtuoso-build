@@ -20,6 +20,7 @@ import { systemJobsSchedule } from '../helper/system-jobs/system-job'
 import { userIdentityHelper } from '../helper/user-identity-helper'
 import { platformAdminApi } from '../mcp/platform-admin/platform-admin-api'
 import { userService } from '../user/user-service'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { billingProvider } from './billing-provider'
 import { platformService } from './platform.service'
 
@@ -28,7 +29,8 @@ export const platformController: FastifyPluginAsyncZod = async (app) => {
     app.addHook('onRoute', platformAdminApi.page('admin-guide/guides/general'))
     app.post('/', CreatePlatformEndpoint, async (req) => {
         const isOnboarding = req.principal.type === PrincipalType.ONBOARDING
-        if (!isOnboarding && edition !== ApEdition.CLOUD) {
+        // VB-SEAM: with company spaces on, someone who only joined other companies can start their own
+        if (!isOnboarding && edition !== ApEdition.CLOUD && !companySpaces.isEnabled()) {
             // only first ee/ce user will be able to have onboarding token. which means any other principal type should not be able to create platform
             throw new ActivepiecesError({
                 code: ErrorCode.AUTHORIZATION,

@@ -43,6 +43,7 @@ import { PlatformSwitcher } from '@/features/projects';
 import { useRailOpenState } from '@/features/workspace/lib/rail-collapsed';
 import { useChatEnabled } from '@/features/workspace/lib/use-chat-on';
 import { useAuthorization } from '@/hooks/authorization-hooks';
+import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { determineDefaultRoute } from '@/lib/route-utils';
@@ -116,7 +117,11 @@ function AppHeader() {
   };
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { platform: currentPlatform } = platformHooks.useCurrentPlatform();
-  const showSwitcher = edition === ApEdition.CLOUD && !embedState.isEmbedded;
+  const companySpacesEnabled = companyHooks.useCompanySpacesEnabled();
+  // VB-SEAM: company spaces show the company switcher in this edition too
+  const showSwitcher =
+    (edition === ApEdition.CLOUD || companySpacesEnabled) &&
+    !embedState.isEmbedded;
 
   const logo = (
     <img

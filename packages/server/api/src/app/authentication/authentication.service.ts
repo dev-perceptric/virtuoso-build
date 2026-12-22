@@ -1,4 +1,4 @@
-import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil, SignInMethod } from '@activepieces/core-utils'
+import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil, omit, SignInMethod } from '@activepieces/core-utils'
 import { cryptoUtils } from '@activepieces/server-utils'
 import { ApEdition, ApEnvironment, ApFlagId, AuthenticationResponse, OtpType, PlatformWithoutSensitiveData, User, UserIdentity, UserIdentityProvider } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
@@ -9,6 +9,9 @@ import { AppSystemProp } from '../helper/system/system-props'
 import { platformService } from '../platform/platform.service'
 import { userService } from '../user/user-service'
 import { userInvitationsService } from '../user-invitations/user-invitation.service'
+import { twoStepLogin } from '../vb/auth/better-auth/two-step-login'
+import { companyInvitations } from '../vb/companies/company-invitations'
+import { companySpaces } from '../vb/companies/company-spaces'
 import { AuthenticationResult, authenticationUtils } from './authentication-utils'
 import { zerobounce } from './lib/zerobounce'
 import { otpService } from './otp/otp-service'
@@ -50,7 +53,7 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
                 })
             }
             const userIdentity = await userIdentityService(log).create({
-                ...params,
+                ...omit(params, ['invitationToken']),
                 verified: true,
             })
             const { user } = await userService(log).getOrCreateWithProject({
@@ -68,15 +71,20 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
             return { response, signedUp: true }
         }
 
+        // VB-SEAM: signing up from an invitation link joins that company
+        const invitation = await companyInvitations(log).getForSignUp({ invitationToken: params.invitationToken, email: params.email })
         const hasInvitations = await userInvitationsService(log).hasAnyAcceptedInvitationsForEmail({ email: params.email })
+        await companyInvitations(log).assertSignUpIsOpen({ email: params.email, invitation })
         const isFederatedProvider = params.provider === UserIdentityProvider.GOOGLE || params.provider === UserIdentityProvider.JWT || params.provider === UserIdentityProvider.SAML
         const userIdentity = await userIdentityService(log).create({
-            ...params,
+            ...omit(params, ['invitationToken']),
             verified: hasInvitations || isFederatedProvider,
         })
         await sendVerificationOrAutoVerify(userIdentity, log)
         await flagService(log).save({ id: ApFlagId.USER_CREATED, value: true })
-        await authenticationUtils(log).saveNewsLetterSubscriber(userIdentity)
+        if (!isNil(invitation)) {
+            await userInvitationsService(log).accept({ invitationId: invitation.id, platformId: invitation.platformId })
+        }
         await userInvitationsService(log).provisionUserInvitation({ email: params.email })
 
         const preferredPlatformId = await authenticationService(log).selectCloudSignInPlatformId({ identityId: userIdentity.id })
@@ -101,13 +109,34 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
     async signInWithPassword(params: SignInWithPasswordParams): Promise<AuthenticationResult> {
         const identity = await userIdentityService(log).verifyIdentityPassword(params)
         await authenticationService(log).assertSignInMethodIsAllowed({ email: identity.email, provider: UserIdentityProvider.EMAIL, emailIsProven: true })
-        const platformId = isNil(params.predefinedPlatformId) ? await authenticationService(log).selectCloudSignInPlatformId({ identityId: identity.id }) : params.predefinedPlatformId
+        return authenticationService(log).signInToPlatform({ identity, predefinedPlatformId: params.predefinedPlatformId })
+    },
+    // VB-SEAM: Better Auth already checked the password, Google account and second step
+    async signInWithProvenIdentity({ identity, predefinedPlatformId }: SignInToPlatformParams): Promise<AuthenticationResult> {
+        const people = await userService(log).getByIdentityId({ identityId: identity.id })
+        if (people.length > 0 || identity.provider !== UserIdentityProvider.GOOGLE) {
+            return authenticationService(log).signInToPlatform({ identity, predefinedPlatformId })
+        }
+        await flagService(log).save({ id: ApFlagId.USER_CREATED, value: true })
+        return authenticationService(log).federatedAuthn({
+            email: identity.email,
+            firstName: identity.firstName,
+            lastName: identity.lastName,
+            newsLetter: false,
+            trackEvents: false,
+            provider: UserIdentityProvider.GOOGLE,
+            predefinedPlatformId,
+        })
+    },
+    async signInToPlatform({ identity, predefinedPlatformId }: SignInToPlatformParams): Promise<AuthenticationResult> {
+        const { email } = identity
+        const platformId = isNil(predefinedPlatformId) ? await authenticationService(log).selectCloudSignInPlatformId({ identityId: identity.id }) : predefinedPlatformId
 
         if (isNil(platformId)) { // always cloud
             // A Cloud password sign-up is created unverified and only gets its
             // platform here, on the first sign-in after the verification email.
             // `signedUp` carries that moment out so the controller can stamp it.
-            log.info({ email: params.email }, 'User signed in without an active platform on cloud')
+            log.info({ email }, 'User signed in without an active platform on cloud')
             return authenticationUtils(log).provisionOrOnboard({ identityId: identity.id })
         }
 
@@ -116,7 +145,7 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
             provider: UserIdentityProvider.EMAIL,
         })
         await authenticationUtils(log).assertDomainIsAllowed({
-            email: params.email,
+            email,
             platformId,
         })
         const user = await userService(log).getOneByIdentityAndPlatform({
@@ -131,7 +160,7 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
                 },
             })
         }
-        log.info({ email: params.email, platform: { id: platformId } }, 'User signed in with password')
+        log.info({ email, platform: { id: platformId } }, 'User signed in')
         const response = await authenticationUtils(log).getProjectAndToken({
             userId: user.id,
             platformId,
@@ -140,7 +169,8 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
         return { response, signedUp: false }
     },
     async selectCloudSignInPlatformId({ identityId }: SelectCloudSignInPlatformIdParams): Promise<string | null> {
-        if (system.getEdition() !== ApEdition.CLOUD) {
+        // VB-SEAM: company spaces choose the company at sign-in the way cloud does
+        if (system.getEdition() !== ApEdition.CLOUD && !companySpaces.isEnabled()) {
             return null
         }
         const memberships = await platformService(log).listPlatformMembershipsForIdentity({ identityId })
@@ -236,6 +266,8 @@ export const authenticationService = (log: FastifyBaseLogger) => ({
         if (provider === UserIdentityProvider.JWT) {
             return
         }
+        // VB-SEAM: only Better Auth asks for the second step
+        await twoStepLogin.assertNotRequired({ email })
         const governingPlatform = await authenticationService(log).findGoverningPlatform({ email })
         if (isNil(governingPlatform)) {
             return
@@ -379,6 +411,12 @@ type SignUpParams = {
     newsLetter: boolean
     provider: UserIdentityProvider
     imageUrl?: string
+    invitationToken?: string
+}
+
+type SignInToPlatformParams = {
+    identity: UserIdentity
+    predefinedPlatformId: string | null
 }
 
 type SignInWithPasswordParams = {

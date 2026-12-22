@@ -12,6 +12,7 @@ import { foldersApi } from '@/features/folders';
 import { projectCollectionUtils, getProjectName } from '@/features/projects';
 import { tablesApi } from '@/features/tables';
 import { useIsPlatformAdmin } from '@/hooks/authorization-hooks';
+import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 
@@ -44,6 +45,7 @@ function getTimePeriod(
 export function useGlobalSearchResults(query: string, open: boolean) {
   const projectId = authenticationSession.getProjectId() ?? '';
   const isPlatformAdmin = useIsPlatformAdmin();
+  const isServerOperator = companyHooks.useIsServerOperator();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const { embedState } = useEmbedding();
   const hideTables = embedState.hideTables;
@@ -60,6 +62,7 @@ export function useGlobalSearchResults(query: string, open: boolean) {
       staticPageUtils.isVisibleInHistory({
         entry: h,
         isPlatformAdmin,
+        isServerOperator,
         edition,
       }),
   );
@@ -112,7 +115,12 @@ export function useGlobalSearchResults(query: string, open: boolean) {
 
   const matchedPages = STATIC_PAGES.filter(
     (p) =>
-      staticPageUtils.isVisible({ page: p, isPlatformAdmin, edition }) &&
+      staticPageUtils.isVisible({
+        page: p,
+        isPlatformAdmin,
+        isServerOperator,
+        edition,
+      }) &&
       (!hasQuery || p.label.toLowerCase().includes(query.toLowerCase())),
   ).slice(0, SEARCH_LIMIT);
 

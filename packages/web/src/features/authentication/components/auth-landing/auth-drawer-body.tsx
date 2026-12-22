@@ -1,13 +1,11 @@
 import { ErrorCode, isNil } from '@activepieces/core-utils';
 import {
   ApFlagId,
-  CreateOtpRequestBody,
   MAX_FULL_NAME_LENGTH,
   OtpType,
   TelemetryEventName,
 } from '@activepieces/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { HttpStatusCode } from 'axios';
 import { t } from 'i18next';
 import {
@@ -32,7 +30,6 @@ import { SubmitHandler, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 
-import { authenticationApi } from '@/api/authentication-api';
 import { FullLogo } from '@/components/custom/full-logo';
 import { useTelemetry } from '@/components/providers/telemetry-provider';
 import { Button } from '@/components/ui/button';
@@ -52,8 +49,12 @@ import { acquisitionUtils } from '@/lib/acquisition-utils';
 import { HttpError, api } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
 import { formatUtils } from '@/lib/format-utils';
-import { useRedirectAfterLogin } from '@/lib/navigation-utils';
+import {
+  INVITATION_TOKEN_QUERY_PARAM,
+  useRedirectAfterLogin,
+} from '@/lib/navigation-utils';
 import { cn } from '@/lib/utils';
+import { GoogleReturnNotice } from '@/vb/auth/better-auth/google-return-notice';
 
 import { useStartSamlLogin } from '../../hooks/use-start-saml-login';
 import { CheckEmailNote } from '../check-email-note';
@@ -89,14 +90,21 @@ export function AuthDrawerBody({ initialMode }: AuthDrawerBodyProps) {
   // captured on the way to the code screen.
   // A stored onboarding token means the member verified their email but never
   // gave us a name, so resume there wherever they re-enter the app.
-  const [step, setStep] = useState<Step>(
-    authenticationSession.isOnboarding() ? 'name' : 'method',
-  );
+  const [searchParams] = useSearchParams();
+  const [step, setStep] = useState<Step>(() => {
+    if (authenticationSession.isOnboarding()) {
+      return 'name';
+    }
+    // VB-SEAM: only the password form carries the invitation into the sign-up
+    return searchParams.has(INVITATION_TOKEN_QUERY_PARAM)
+      ? 'password'
+      : 'method';
+  });
   const [samlOpen, setSamlOpen] = useState(false);
   // An invitation arrives as /sign-up?email=…, which that route forwards here
   // with the search intact. The address is the invitee's, and they have no
   // account yet, so the card opens on sign-up with the field already filled.
-  const invitedEmail = useSearchParams()[0].get('email') ?? '';
+  const invitedEmail = searchParams.get('email') ?? '';
   const [mode, setMode] = useState<AuthMode>(
     invitedEmail.length > 0 ? 'signup' : initialMode,
   );
@@ -131,6 +139,7 @@ export function AuthDrawerBody({ initialMode }: AuthDrawerBodyProps) {
 
   return (
     <AutoHeight>
+      <GoogleReturnNotice />
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={samlOpen ? 'saml' : step}
@@ -623,12 +632,7 @@ function ResetStep() {
     mode: 'onChange',
   });
 
-  const { mutate, isPending } = useMutation<
-    void,
-    HttpError,
-    CreateOtpRequestBody
-  >({
-    mutationFn: authenticationApi.sendOtpEmail,
+  const { mutate, isPending } = authMutations.useSendOtpEmail({
     onSuccess: () => setSentTo(form.getValues().email.trim().toLowerCase()),
     onError: (error) => {
       if (captchaUtils.isRejection(error)) {

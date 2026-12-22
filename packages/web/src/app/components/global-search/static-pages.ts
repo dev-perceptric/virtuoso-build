@@ -31,6 +31,7 @@ export type StaticPage = {
   icon: ComponentType<{ className?: string; size?: number }>;
   requiresPlatformAdmin?: boolean;
   hiddenOnEdition?: ApEdition;
+  requiresServerOperator?: boolean;
 };
 
 export const STATIC_PAGES: StaticPage[] = [
@@ -208,6 +209,7 @@ export const STATIC_PAGES: StaticPage[] = [
     href: '/platform/workers',
     icon: ServerIcon,
     requiresPlatformAdmin: true,
+    requiresServerOperator: true,
   },
   {
     id: 'page-platform-worker-groups',
@@ -215,6 +217,7 @@ export const STATIC_PAGES: StaticPage[] = [
     href: '/platform/workers/groups',
     icon: ServerIcon,
     requiresPlatformAdmin: true,
+    requiresServerOperator: true,
   },
   {
     id: 'page-platform-health',
@@ -222,6 +225,7 @@ export const STATIC_PAGES: StaticPage[] = [
     href: '/platform/health',
     icon: FileHeartIcon,
     requiresPlatformAdmin: true,
+    requiresServerOperator: true,
   },
   {
     id: 'page-platform-health-runs',
@@ -236,6 +240,7 @@ export const STATIC_PAGES: StaticPage[] = [
     href: '/platform/health/queue',
     icon: FileHeartIcon,
     requiresPlatformAdmin: true,
+    requiresServerOperator: true,
   },
   {
     id: 'page-platform-triggers',
@@ -263,14 +268,17 @@ export const STATIC_PAGES: StaticPage[] = [
 function isVisible({
   page,
   isPlatformAdmin,
+  isServerOperator,
   edition,
 }: {
   page: StaticPage;
   isPlatformAdmin: boolean;
+  isServerOperator: boolean;
   edition: ApEdition | null;
 }): boolean {
   return (
     (!page.requiresPlatformAdmin || isPlatformAdmin) &&
+    (!page.requiresServerOperator || isServerOperator) &&
     page.hiddenOnEdition !== edition
   );
 }
@@ -278,17 +286,22 @@ function isVisible({
 function isVisibleInHistory({
   entry,
   isPlatformAdmin,
+  isServerOperator,
   edition,
 }: {
   entry: { id: string; type: string };
   isPlatformAdmin: boolean;
+  isServerOperator: boolean;
   edition: ApEdition | null;
 }): boolean {
   if (entry.type !== 'page') {
     return true;
   }
   const page = STATIC_PAGES.find((candidate) => candidate.id === entry.id);
-  return page !== undefined && isVisible({ page, isPlatformAdmin, edition });
+  return (
+    page !== undefined &&
+    isVisible({ page, isPlatformAdmin, isServerOperator, edition })
+  );
 }
 
 export const staticPageUtils = { isVisible, isVisibleInHistory };

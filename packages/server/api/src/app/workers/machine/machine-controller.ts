@@ -8,6 +8,7 @@ import { securityAccess } from '../../core/security/authorization/fastify-securi
 import { websocketService } from '../../core/websockets.service'
 import { system } from '../../helper/system/system'
 import { platformAdminApi } from '../../mcp/platform-admin/platform-admin-api'
+import { companySpaces } from '../../vb/companies/company-spaces'
 import { QueueName } from '../job'
 import { jobBroker } from '../job-queue/job-broker'
 import { jobQueue } from '../job-queue/job-queue'
@@ -61,10 +62,12 @@ export const workerMachineController: FastifyPluginAsyncZod = async (app) => {
     })
 
     app.get('/', ListWorkersParams, async (request) => {
+        await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
         return machineService(app.log).list(request.principal.platform.id)
     })
 
-    app.get('/queue-metrics', QueueMetricsParams, async () => {
+    app.get('/queue-metrics', QueueMetricsParams, async (request) => {
+        await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
         const allQueues = jobQueue(app.log).getAllQueues()
         const counts = await Promise.all(
             allQueues.map(async (queue) => {
@@ -77,6 +80,7 @@ export const workerMachineController: FastifyPluginAsyncZod = async (app) => {
 
     if (system.getEdition() !== ApEdition.CLOUD) {
         app.get('/queue-metrics/prometheus/:queueName?', PrometheusQueueMetricsParams, async (request, reply) => {
+            await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
             const queue = jobQueue(app.log).getAllQueues().find((q) => q.name === request.params.queueName)
             if (isNil(queue)) {
                 return reply.status(StatusCodes.NOT_FOUND).send({ message: 'Queue not found' })
@@ -85,6 +89,7 @@ export const workerMachineController: FastifyPluginAsyncZod = async (app) => {
         })
 
         app.get('/sandbox-metrics/prometheus', PrometheusSandboxMetricsParams, async (request, reply) => {
+            await companySpaces.assertServerOperator({ platformId: request.principal.platform.id })
             const workers = await machineService(app.log).list(request.principal.platform.id)
             return reply.type('text/plain').send(sandboxPrometheusMetrics.format({ workers }))
         })

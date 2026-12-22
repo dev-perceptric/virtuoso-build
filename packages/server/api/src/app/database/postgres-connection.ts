@@ -10,6 +10,7 @@ import { Migration } from './migration'
 import { VbBaseline1900000000000 } from './migration/postgres/vb/1900000000000-VbBaseline'
 import { VbAgents1900000000001 } from './migration/postgres/vb/1900000000001-VbAgents'
 import { VbChat1900000000002 } from './migration/postgres/vb/1900000000002-VbChat'
+import { VbAuth1900000000003 } from './migration/postgres/vb/1900000000003-VbAuth'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -30,6 +31,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         VbBaseline1900000000000,
         VbAgents1900000000001,
         VbChat1900000000002,
+        VbAuth1900000000003,
     ]
 }
 

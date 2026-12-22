@@ -28,6 +28,11 @@ export const API_URL = `${API_BASE_URL}/api`;
 const disallowedRoutes = [
   '/v1/managed-authn/external-token',
   '/v1/authentication/sign-in',
+  '/v1/vb/auth/sign-in',
+  '/v1/vb/auth/token',
+  '/v1/vb/auth/two-factor',
+  '/v1/vb/auth/request-password-reset',
+  '/v1/vb/auth/reset-password',
   '/v1/authentication/sign-up',
   '/v1/authentication/otp/request',
   '/v1/authentication/otp/verify',
