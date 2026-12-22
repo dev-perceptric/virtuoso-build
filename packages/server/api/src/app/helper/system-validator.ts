@@ -171,7 +171,7 @@ function collectConfigurationWarnings(): string[] {
             reason: 'because AP_LOKI_URL is not set',
         }),
         ...partlySetWarning({
-            props: [AppSystemProp.SMTP_HOST, AppSystemProp.SMTP_PORT, AppSystemProp.SMTP_USERNAME, AppSystemProp.SMTP_PASSWORD],
+            props: [AppSystemProp.SMTP_HOST, AppSystemProp.SMTP_PORT, AppSystemProp.SMTP_USERNAME, AppSystemProp.SMTP_PASSWORD, AppSystemProp.SMTP_SENDER_EMAIL],
             effect: 'emails are not sent',
         }),
         ...partlySetWarning({

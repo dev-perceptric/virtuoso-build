@@ -1,7 +1,6 @@
 import { ErrorCode, isNil } from '@activepieces/core-utils';
 import {
   OtpType,
-  ApEdition,
   ApFlagId,
   AuthenticationResponse,
   SignInRequest,
@@ -58,7 +57,9 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
     mode: 'onChange',
   });
 
-  const { data: edition } = flagsHooks.useFlag(ApFlagId.EDITION);
+  const { data: isSmtpConfigured } = flagsHooks.useFlag<boolean>(
+    ApFlagId.SMTP_CONFIGURED,
+  );
 
   const redirectAfterLogin = useRedirectAfterLogin();
   const [searchParams] = useSearchParams();
@@ -207,7 +208,7 @@ const SignInForm = ({ onForgotPassword }: SignInFormProps) => {
               <FormItem className="grid space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">{t('Password')}</Label>
-                  {edition !== ApEdition.COMMUNITY &&
+                  {isSmtpConfigured &&
                     // Inside the auth card the reset flow is another step, not
                     // another page — the caller hands us a handler for it.
                     (onForgotPassword ? (

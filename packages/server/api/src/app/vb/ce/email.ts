@@ -1,22 +1,213 @@
+import { isNil } from '@activepieces/core-utils'
+import { OtpType, UserIdentity, UserInvitation } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import nodemailer from 'nodemailer'
+import { distributedStore } from '../../database/redis-connections'
+import { domainHelper } from '../../helper/domain-helper'
+import { rejectedPromiseHandler } from '../../helper/promise-handler'
+import { system } from '../../helper/system/system'
+import { AppSystemProp } from '../../helper/system/system-props'
+import { projectService } from '../../project/project-service'
+import { vbEmailBrand } from '../brand/email-brand'
+import { projectRoleService } from './project-members'
 
 export const emailService = (log: FastifyBaseLogger) => ({
-    async sendInvitation(params: Record<string, unknown>): Promise<void> {
-        log.info({ email: { kind: 'invitation', keys: Object.keys(params) } }, 'Email delivery is not configured')
+    async sendInvitation({ userInvitation, invitationLink }: SendInvitationParams): Promise<void> {
+        const invitedTo = await invitedToName({ userInvitation, log })
+        await deliver({
+            to: userInvitation.email,
+            subject: `You're invited to ${invitedTo}`,
+            template: 'invitation-email',
+            values: { projectName: invitedTo, setupLink: invitationLink },
+            log,
+        })
     },
-    async sendOtp(params: Record<string, unknown>): Promise<void> {
-        log.info({ email: { kind: 'otp', keys: Object.keys(params) } }, 'Email delivery is not configured')
+    async sendOtp({ userIdentity, otp, type }: SendOtpParams): Promise<void> {
+        if (type === OtpType.EMAIL_VERIFICATION && userIdentity.verified) {
+            return
+        }
+        const { subject, template, linkPath } = OTP_EMAILS[type]
+        const setupLink = isNil(linkPath) ? '' : await domainHelper.getPublicUrl({
+            path: `${linkPath}?${new URLSearchParams({ otpcode: otp, identityId: userIdentity.id })}`,
+        })
+        rejectedPromiseHandler(deliver({
+            to: userIdentity.email,
+            subject,
+            template,
+            values: { code: otp, setupLink },
+            log,
+        }), log)
     },
-    async sendPlatformDeleted(params: Record<string, unknown>): Promise<void> {
-        log.info({ email: { kind: 'platform-deleted', keys: Object.keys(params) } }, 'Email delivery is not configured')
+    async sendPlatformDeleted({ email, purgeDate }: SendPlatformDeletedParams): Promise<void> {
+        await deliver({
+            to: email,
+            subject: 'Your platform has been deleted',
+            template: 'platform-deleted',
+            values: { purgeDate },
+            log,
+        })
     },
-    async sendProjectMemberAdded(params: Record<string, unknown>): Promise<void> {
-        log.info({ email: { kind: 'member-added', keys: Object.keys(params) } }, 'Email delivery is not configured')
+    async sendProjectMemberAdded({ userInvitation }: SendProjectMemberAddedParams): Promise<void> {
+        const projectName = await invitedToName({ userInvitation, log })
+        const loginLink = await domainHelper.getPublicUrl({
+            path: isNil(userInvitation.projectId) ? '' : `projects/${userInvitation.projectId}`,
+        })
+        rejectedPromiseHandler(deliver({
+            to: userInvitation.email,
+            subject: `You've been added to ${projectName}`,
+            template: 'project-member-added',
+            values: { projectName, loginLink, role: await roleName(userInvitation) },
+            log,
+        }), log)
     },
 })
 
 export const smtpEmailSender = (_log: FastifyBaseLogger) => ({
     isSmtpConfigured(): boolean {
-        return false
+        return !isNil(readSmtpSettings())
     },
 })
+
+function readSmtpSettings(): SmtpSettings | null {
+    const host = system.get(AppSystemProp.SMTP_HOST)
+    const port = system.getNumber(AppSystemProp.SMTP_PORT)
+    const username = system.get(AppSystemProp.SMTP_USERNAME)
+    const password = system.get(AppSystemProp.SMTP_PASSWORD)
+    const senderEmail = system.get(AppSystemProp.SMTP_SENDER_EMAIL)
+    if (!host || !port || !username || !password || !senderEmail) {
+        return null
+    }
+    return {
+        host,
+        port,
+        username,
+        password,
+        senderEmail,
+        senderName: system.get(AppSystemProp.SMTP_SENDER_NAME) || null,
+        verifiesCertificate: system.get(AppSystemProp.SMTP_TLS_REJECT_UNAUTHORIZED) !== 'false',
+    }
+}
+
+async function deliver({ to, subject, template, values, log }: DeliverParams): Promise<void> {
+    const settings = readSmtpSettings()
+    if (isNil(settings)) {
+        log.info({ email: { template } }, 'Email delivery is not configured')
+        return
+    }
+    if (!await claimSendSlot({ to, template })) {
+        throw new Error(`Email limit reached: ${MAX_EMAILS_PER_WINDOW} "${template}" emails an hour to one address`)
+    }
+    const publicUrl = domainHelper.getConfiguredPublicUrl()
+    const html = await vbEmailBrand.render({ template, publicUrl, values })
+    const usesImplicitTls = settings.port === IMPLICIT_TLS_PORT
+    const transport = nodemailer.createTransport({
+        host: settings.host,
+        port: settings.port,
+        secure: usesImplicitTls,
+        requireTLS: !usesImplicitTls && settings.verifiesCertificate,
+        auth: { user: settings.username, pass: settings.password },
+        tls: { rejectUnauthorized: settings.verifiesCertificate },
+        connectionTimeout: SMTP_TIMEOUT_MS,
+        greetingTimeout: SMTP_TIMEOUT_MS,
+        socketTimeout: SMTP_TIMEOUT_MS,
+    })
+    await transport.sendMail({
+        from: {
+            name: settings.senderName ?? vbEmailBrand.vars({ publicUrl }).platformName,
+            address: settings.senderEmail,
+        },
+        to: { name: '', address: to },
+        subject,
+        html,
+    })
+    log.info({ email: { template } }, 'Email sent')
+}
+
+async function claimSendSlot({ to, template }: ClaimSendSlotParams): Promise<boolean> {
+    for (let slot = 0; slot < MAX_EMAILS_PER_WINDOW; slot++) {
+        const claimed = await distributedStore.putIfAbsent(`vb-email-sent:${template}:${to.toLowerCase()}:${slot}`, true, SEND_WINDOW_SECONDS)
+        if (claimed) {
+            return true
+        }
+    }
+    return false
+}
+
+async function invitedToName({ userInvitation, log }: InvitedToNameParams): Promise<string> {
+    const project = isNil(userInvitation.projectId) ? null : await projectService(log).getOne(userInvitation.projectId)
+    return project?.displayName ?? vbEmailBrand.vars({ publicUrl: domainHelper.getConfiguredPublicUrl() }).platformName
+}
+
+async function roleName({ projectRole, projectRoleId, platformRole }: UserInvitation): Promise<string> {
+    const name = projectRole?.name
+        ?? (isNil(projectRoleId) ? platformRole : (await projectRoleService.getOneOrThrowById({ id: projectRoleId })).name)
+        ?? DEFAULT_ROLE_NAME
+    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase()
+}
+
+const IMPLICIT_TLS_PORT = 465
+const SMTP_TIMEOUT_MS = 10_000
+const MAX_EMAILS_PER_WINDOW = 5
+const SEND_WINDOW_SECONDS = 60 * 60
+const DEFAULT_ROLE_NAME = 'Member'
+
+const OTP_EMAILS: Record<OtpType, OtpEmail> = {
+    [OtpType.EMAIL_VERIFICATION]: { subject: 'Verify your email address', template: 'verify-email', linkPath: 'verify-email' },
+    [OtpType.PASSWORD_RESET]: { subject: 'Reset your password', template: 'reset-password', linkPath: 'reset-password' },
+    [OtpType.EMAIL_LOGIN]: { subject: 'Your sign-in code', template: 'login-code', linkPath: null },
+    [OtpType.EMAIL_CHANGE]: { subject: 'Confirm your new email address', template: 'email-change-code', linkPath: null },
+}
+
+type OtpEmail = {
+    subject: string
+    template: string
+    linkPath: string | null
+}
+
+type SmtpSettings = {
+    host: string
+    port: number
+    username: string
+    password: string
+    senderEmail: string
+    senderName: string | null
+    verifiesCertificate: boolean
+}
+
+type SendInvitationParams = {
+    userInvitation: UserInvitation
+    invitationLink: string
+}
+
+type SendOtpParams = {
+    platformId: string | null
+    userIdentity: UserIdentity
+    otp: string
+    type: OtpType
+}
+
+type SendPlatformDeletedParams = {
+    platformId: string
+    email: string
+    purgeDate: string
+}
+
+type SendProjectMemberAddedParams = {
+    userInvitation: UserInvitation
+}
+
+type InvitedToNameParams = {
+    userInvitation: UserInvitation
+    log: FastifyBaseLogger
+}
+
+type ClaimSendSlotParams = {
+    to: string
+    template: string
+}
+
+type DeliverParams = ClaimSendSlotParams & {
+    subject: string
+    values: Record<string, string>
+    log: FastifyBaseLogger
+}
