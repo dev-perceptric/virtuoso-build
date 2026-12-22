@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { vbAgentController } from './agents/agent.controller'
 import { betterAuthController } from './auth/better-auth/better-auth.controller'
+import { vbPasswordResetController } from './auth/password-reset'
 import { vbPermissions } from './auth/vb-permissions'
 import { vbChatController } from './chat/chat.controller'
 import { companyController } from './companies/company.controller'
@@ -15,6 +16,7 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(betterAuthController, { prefix: '/v1/vb/auth' })
     await app.register(companyController, { prefix: '/v1/platforms' })
     await app.register(vbSessionController, { prefix: '/v1/vb' })
+    await app.register(vbPasswordResetController, { prefix: '/v1/authn/local' })
     await app.register(vbAutomationsProxy, { prefix: '/v1/vb/automations' })
     await app.register(vbAgentController, { prefix: '/v1/vb/agents' })
     await app.register(vbChatController, { prefix: '/v1/vb/chat' })

@@ -624,10 +624,17 @@ const enrichWithInvitationLink = async (userInvitation: UserInvitation, expireyI
             link: invitationLink,
         }
     }
-    await emailService(log).sendInvitation({
+    const { error } = await tryCatch(() => emailService(log).sendInvitation({
         userInvitation,
         invitationLink,
-    })
+    }))
+    if (!isNil(error)) {
+        log.error({ error, invitation: { id: userInvitation.id } }, 'Invitation email failed, returning the link to share instead')
+        return {
+            ...userInvitation,
+            link: invitationLink,
+        }
+    }
     return userInvitation
 }
 type ReplacedPlatformInvite = {

@@ -23,7 +23,7 @@ export const vbEmailBrand = {
     },
 }
 
-const EMAIL_DIR = path.resolve(__dirname, '../../../assets/emails')
+const EMAIL_DIR = path.resolve('packages/server/api/src/assets/emails')
 const TRAILING_SLASHES = /\/+$/
 const VB_PRODUCT_NAME = 'VirtuosoBuild'
 const VB_PRIMARY_COLOR = '#111315'

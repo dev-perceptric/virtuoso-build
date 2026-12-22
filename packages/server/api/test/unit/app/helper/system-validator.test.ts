@@ -118,12 +118,13 @@ describe('validateEnvPropsOnStartup with invalid values', () => {
             [AppSystemProp.SMTP_PORT]: undefined,
             [AppSystemProp.SMTP_USERNAME]: undefined,
             [AppSystemProp.SMTP_PASSWORD]: undefined,
+            [AppSystemProp.SMTP_SENDER_EMAIL]: undefined,
         })
         const warn = vi.spyOn(log, 'warn')
 
         await expect(validateEnvPropsOnStartup(log)).resolves.toBeUndefined()
 
-        expect(JSON.stringify(warn.mock.calls)).toContain('AP_SMTP_PORT, AP_SMTP_USERNAME, AP_SMTP_PASSWORD is not set, so emails are not sent')
+        expect(JSON.stringify(warn.mock.calls)).toContain('AP_SMTP_PORT, AP_SMTP_USERNAME, AP_SMTP_PASSWORD, AP_SMTP_SENDER_EMAIL is not set, so emails are not sent')
     })
 
     it.each([

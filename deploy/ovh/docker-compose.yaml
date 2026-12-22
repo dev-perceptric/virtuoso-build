@@ -37,6 +37,12 @@ services:
       AP_POSTGRES_URL: "postgres://vb_automations:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}@postgres:5432/vb_automations"
       AP_QUEUE_MODE: REDIS
       AP_REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD missing}@redis:6379"
+      AP_SMTP_HOST: "${AP_SMTP_HOST:-}"
+      AP_SMTP_PORT: "${AP_SMTP_PORT:-}"
+      AP_SMTP_USERNAME: "${AP_SMTP_USERNAME:-}"
+      AP_SMTP_PASSWORD: "${AP_SMTP_PASSWORD:-}"
+      AP_SMTP_SENDER_EMAIL: "${AP_SMTP_SENDER_EMAIL:-}"
+      AP_SMTP_SENDER_NAME: "${AP_SMTP_SENDER_NAME:-VirtuosoBuild}"
       AP_ALLOW_OPEN_SIGN_UP: "${AP_ALLOW_OPEN_SIGN_UP:-false}"
       AP_VB_COMPANY_SPACES: "${AP_VB_COMPANY_SPACES:-false}"
       AP_VB_BETTER_AUTH: "${AP_VB_BETTER_AUTH:-false}"
