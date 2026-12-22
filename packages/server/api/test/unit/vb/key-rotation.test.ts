@@ -1,5 +1,7 @@
 import { PGlite } from '@electric-sql/pglite'
+import { symmetricDecrypt, symmetricEncrypt } from 'better-auth/crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { betterAuthSecret } from '../../../src/app/vb/auth/better-auth/better-auth-secret'
 import { QueryFn, ROTATION_TARGETS, vbKeyRotation } from '../../../scripts/vb-key-rotation'
 
 const OLD_KEY = '0123456789abcdef0123456789abcdef'
@@ -10,7 +12,10 @@ const query: QueryFn = async ({ sql, params }) => (await db.query<Record<string,
 
 describe('encryption key rotation', () => {
     beforeAll(async () => {
-        await db.exec(ROTATION_TARGETS.map((target) => `CREATE TABLE IF NOT EXISTS "${target.table}" ("id" text PRIMARY KEY, "${target.column}" jsonb);`).join('\n'))
+        await db.exec(ROTATION_TARGETS.filter((target) => target.shape !== 'better-auth').map((target) => `CREATE TABLE IF NOT EXISTS "${target.table}" ("id" text PRIMARY KEY, "${target.column}" jsonb);`).join('\n'))
+        await db.exec('CREATE TABLE "vb_auth_two_factor" ("id" text PRIMARY KEY, "secret" text, "backupCodes" text)')
+        const key = betterAuthSecret.derive(OLD_KEY)
+        await query({ sql: 'INSERT INTO "vb_auth_two_factor" VALUES ($1, $2, $3)', params: ['t1', await symmetricEncrypt({ key, data: 'totp-secret' }), await symmetricEncrypt({ key, data: '["code-1"]' })] })
         await insert({ table: 'app_connection', column: 'value', id: 'c1', payload: sealed({ secret_text: 'conn-secret' }) })
         await insert({ table: 'variable', column: 'value', id: 'v1', payload: sealed({ secret_text: 'var-secret' }) })
         await insert({ table: 'ai_provider', column: 'auth', id: 'a1', payload: sealed({ apiKey: 'sk-test' }) })
@@ -41,6 +46,9 @@ describe('encryption key rotation', () => {
         expect(await openWith({ table: 'variable', column: 'value', id: 'v1', key: NEW_KEY })).toContain('var-secret')
         expect(await openWith({ table: 'ai_provider', column: 'auth', id: 'a1', key: NEW_KEY })).toContain('sk-test')
         expect(await openWith({ table: 'flag', column: 'value', id: 'OIDC_RSA_PRIVATE_KEY', key: NEW_KEY })).toBe('pem-body')
+        const [twoStep] = await query({ sql: 'SELECT * FROM "vb_auth_two_factor"', params: [] })
+        expect(await symmetricDecrypt({ key: betterAuthSecret.derive(NEW_KEY), data: String(twoStep.secret) })).toBe('totp-secret')
+        expect(await symmetricDecrypt({ key: betterAuthSecret.derive(NEW_KEY), data: String(twoStep.backupCodes) })).toBe('["code-1"]')
         const headers = (await query({ sql: 'SELECT "headers" FROM "event_destination" WHERE "id" = $1', params: ['e1'] }))[0].headers
         expect(JSON.stringify(headers)).not.toContain('Bearer')
         expect(vbKeyRotation.decrypt({ encrypted: readHeader(headers), key: NEW_KEY })).toBe('Bearer x')

@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/sidebar-shadcn';
 import { PLATFORM_FEATURES } from '@/features/billing';
 import { workerGroupsLock } from '@/features/platform-admin';
+import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 
@@ -36,6 +37,7 @@ import { ApSidebarItem, SidebarItemType } from '../ap-sidebar-item';
 export function PlatformNav() {
   const { platform } = platformHooks.useCurrentPlatform();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
+  const isServerOperator = companyHooks.useIsServerOperator();
 
   const groups: { label: string; items: PlatformNavItem[] }[] = [
     {
@@ -200,6 +202,7 @@ export function PlatformNav() {
           to: '/platform/workers',
           label: t('Workers'),
           icon: ServerIcon,
+          locked: !isServerOperator,
           subItems: [
             {
               to: '/platform/workers',
@@ -224,6 +227,7 @@ export function PlatformNav() {
               to: '/platform/health',
               label: t('System Health'),
               end: true,
+              locked: !isServerOperator,
             },
             {
               to: '/platform/health/runs',
@@ -232,6 +236,7 @@ export function PlatformNav() {
             {
               to: '/platform/health/queue',
               label: t('Queue Health'),
+              locked: !isServerOperator,
             },
           ],
         },
@@ -262,7 +267,7 @@ export function PlatformNav() {
           icon: GaugeIcon,
           locked: edition === ApEdition.COMMUNITY,
         },
-        ...(edition === ApEdition.CLOUD
+        ...(edition === ApEdition.CLOUD || !isServerOperator
           ? []
           : [
               {

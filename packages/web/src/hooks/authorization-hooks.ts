@@ -4,12 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 
 import { authenticationApi } from '@/api/authentication-api';
 import { platformApi } from '@/api/platforms-api';
+import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 
 export const useAuthorization = (projectId?: string) => {
   const { data: edition } = flagsHooks.useFlag(ApFlagId.EDITION);
+
+  const companySpacesEnabled = companyHooks.useCompanySpacesEnabled();
+  // VB-SEAM: with company spaces on, projects have roles in this edition too
+  const rolesApply = edition !== ApEdition.COMMUNITY || companySpacesEnabled;
 
   const platformId = authenticationSession.getPlatformId();
   const scopedProjectId = projectId ?? authenticationSession.getProjectId();
@@ -26,12 +31,11 @@ export const useAuthorization = (projectId?: string) => {
       return null;
     },
     retry: false,
-    enabled:
-      !isNil(edition) && edition !== ApEdition.COMMUNITY && !isNil(platformId),
+    enabled: !isNil(edition) && rolesApply && !isNil(platformId),
   });
 
   const checkAccess = (permission: Permission) => {
-    if (isLoading || edition === ApEdition.COMMUNITY) {
+    if (isLoading || !rolesApply) {
       return true;
     }
 

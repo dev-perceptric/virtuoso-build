@@ -47,6 +47,12 @@ export const UserIdentityEntity = new EntitySchema<UserIdentity>({
             type: String,
             nullable: true,
         },
+        // VB-SEAM: Better Auth marks accounts that use two-step login
+        twoFactorEnabled: {
+            type: Boolean,
+            nullable: true,
+            default: false,
+        },
         lastLoggedInPlatformId: {
             ...ApIdSchema,
             nullable: true,

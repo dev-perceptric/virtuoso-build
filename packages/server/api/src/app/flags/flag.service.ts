@@ -6,14 +6,15 @@ import { FastifyBaseLogger } from 'fastify'
 import { In } from 'typeorm'
 import { turnstile } from '../authentication/lib/turnstile'
 import { repoFactory } from '../core/db/repo-factory'
-import { federatedAuthnService } from '../vb/ce/misc'
-import { smtpEmailSender } from '../vb/ce/email'
 import { domainHelper } from '../helper/domain-helper'
 import { auditLogRetentionCeiling } from '../helper/retention/audit-log-retention-ceiling'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
 import { knowledgeBaseSchema } from '../knowledge-base/knowledge-base-schema'
 import { isToolSearchEnabled } from '../tool-search/tool-search-flag'
+import { betterAuthServer } from '../vb/auth/better-auth/better-auth'
+import { smtpEmailSender } from '../vb/ce/email'
+import { federatedAuthnService } from '../vb/ce/misc'
 import { companySpaces } from '../vb/companies/company-spaces'
 import { FlagEntity } from './flag.entity'
 import { defaultTheme } from './theme'
@@ -53,6 +54,7 @@ export const flagService = (log: FastifyBaseLogger) => ({
                 ApFlagId.TERMS_OF_SERVICE_URL,
                 ApFlagId.THEME,
                 ApFlagId.VB_WEB_URL,
+                ApFlagId.VB_BETTER_AUTH,
                 ApFlagId.VB_COMPANY_SPACES,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDER_REDIRECT_URL,
                 ApFlagId.THIRD_PARTY_AUTH_PROVIDERS_TO_SHOW_MAP,
@@ -151,6 +153,12 @@ export const flagService = (log: FastifyBaseLogger) => ({
                 updated,
             },
             {
+                id: ApFlagId.VB_BETTER_AUTH,
+                value: betterAuthServer.isEnabled(),
+                created,
+                updated,
+            },
+            {
                 id: ApFlagId.VB_COMPANY_SPACES,
                 value: companySpaces.isEnabled(),
                 created,
@@ -170,7 +178,7 @@ export const flagService = (log: FastifyBaseLogger) => ({
             },
             {
                 id: ApFlagId.THIRD_PARTY_AUTH_PROVIDERS_TO_SHOW_MAP,
-                value: {},
+                value: { google: betterAuthServer.isGoogleConfigured() },
                 created,
                 updated,
             },

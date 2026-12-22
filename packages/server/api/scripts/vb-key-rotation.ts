@@ -1,4 +1,6 @@
 import * as crypto from 'node:crypto'
+import { symmetricDecrypt, symmetricEncrypt } from 'better-auth/crypto'
+import { betterAuthSecret } from '../src/app/vb/auth/better-auth/better-auth-secret'
 
 export const vbKeyRotation = {
     decrypt,
@@ -8,7 +10,7 @@ export const vbKeyRotation = {
         assertKey(newKey)
         const targets = await Promise.all(ROTATION_TARGETS.map(async (target) => {
             const rows = await query({ sql: `SELECT "id", "${target.column}" AS "payload" FROM "${target.table}" WHERE "${target.column}" IS NOT NULL${target.where ?? ''}`, params: [] })
-            const updates = rows.map((row) => ({ id: String(row.id), payload: target.shape === 'single' ? rotateSingle({ payload: row.payload, oldKey, newKey }) : rotateHeaders({ payload: row.payload, oldKey, newKey }) }))
+            const updates = await Promise.all(rows.map(async (row) => ({ id: String(row.id), value: await rotateValue({ shape: target.shape, payload: row.payload, oldKey, newKey }) })))
             return { target, updates }
         }))
         if (!dryRun) {
@@ -16,12 +18,28 @@ export const vbKeyRotation = {
                 await previous
                 await updates.reduce(async (prior, update) => {
                     await prior
-                    await query({ sql: `UPDATE "${target.table}" SET "${target.column}" = $1 WHERE "id" = $2`, params: [JSON.stringify(update.payload), update.id] })
+                    await query({ sql: `UPDATE "${target.table}" SET "${target.column}" = $1 WHERE "id" = $2`, params: [update.value, update.id] })
                 }, Promise.resolve())
             }, Promise.resolve())
         }
         return Object.fromEntries(targets.map(({ target, updates }) => [`${target.table}.${target.column}`, updates.length]))
     },
+}
+
+async function rotateValue({ shape, ...keys }: PayloadKeys & { shape: RotationTarget['shape'] }): Promise<string> {
+    switch (shape) {
+        case 'single':
+            return JSON.stringify(rotateSingle(keys))
+        case 'headers':
+            return JSON.stringify(rotateHeaders(keys))
+        case 'better-auth':
+            return rotateBetterAuth(keys)
+    }
+}
+
+async function rotateBetterAuth({ payload, oldKey, newKey }: PayloadKeys): Promise<string> {
+    const plain = await symmetricDecrypt({ key: betterAuthSecret.derive(oldKey), data: String(payload) })
+    return symmetricEncrypt({ key: betterAuthSecret.derive(newKey), data: plain })
 }
 
 function rotateSingle({ payload, oldKey, newKey }: PayloadKeys): EncryptedObject {
@@ -80,11 +98,13 @@ export const ROTATION_TARGETS: readonly RotationTarget[] = [
     { table: 'variable', column: 'value', shape: 'single' },
     { table: 'flag', column: 'value', shape: 'single', where: ' AND "id" = \'OIDC_RSA_PRIVATE_KEY\'' },
     { table: 'event_destination', column: 'headers', shape: 'headers' },
+    { table: 'vb_auth_two_factor', column: 'secret', shape: 'better-auth' },
+    { table: 'vb_auth_two_factor', column: 'backupCodes', shape: 'better-auth' },
 ]
 
 export type EncryptedObject = { iv: string, data: string }
 export type QueryFn = (params: { sql: string, params: unknown[] }) => Promise<Record<string, unknown>[]>
 export type RotationReport = Record<string, number>
-type RotationTarget = { table: string, column: string, shape: 'single' | 'headers', where?: string }
+type RotationTarget = { table: string, column: string, shape: 'single' | 'headers' | 'better-auth', where?: string }
 type RotateParams = { query: QueryFn, oldKey: string, newKey: string, dryRun: boolean }
 type PayloadKeys = { payload: unknown, oldKey: string, newKey: string }

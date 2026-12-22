@@ -37,8 +37,8 @@ export const userInvitationApi = {
   accept({
     invitationToken,
     captchaToken,
-  }: AcceptInvitationRequest): Promise<{ registered: boolean }> {
-    return api.post<{ registered: boolean }>(`/v1/user-invitations/accept`, {
+  }: AcceptInvitationRequest): Promise<AcceptInvitationResponse> {
+    return api.post<AcceptInvitationResponse>(`/v1/user-invitations/accept`, {
       invitationToken,
       captchaToken,
     });
@@ -68,4 +68,10 @@ async function listAllPages({
 export type AcceptInvitationRequest = {
   invitationToken: string;
   captchaToken?: string;
+};
+
+export type AcceptInvitationResponse = {
+  registered: boolean;
+  joined: boolean;
+  platformId: string;
 };

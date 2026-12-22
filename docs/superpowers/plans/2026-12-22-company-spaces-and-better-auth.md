@@ -40,8 +40,13 @@ Tests: `packages/server/api/test/vb/teams.test.ts`
 
 ## Step 4: Better Auth
 
-- Email and password, Google, password reset, email verification and two-step login.
-- Existing bcrypt passwords keep working.
+- Email and password, Google, password reset and two-step login. One setting, `AP_VB_BETTER_AUTH`, off by default.
+- Existing passwords keep working. `user_identity` stays the one place a login lives, so turning the setting off is a safe way back.
+- Better Auth's own sign-up stays closed. New people still come through our sign-up, so invitations and closed sign-up keep working.
+- A person with a password account connects Google from Account Settings. A matching email alone never links the two, so nobody can take over an account that way.
+- The old sign-in route refuses accounts with two-step login, so it cannot be used to skip the code.
+- Google sign-in does not ask for our second step. Google's own checks apply.
+- Not included: checking a new person's email at sign-up, and SSO. Both need more work after email sending is live.
 - After Better Auth proves the identity, the API issues the same token as today, so the rest of the app does not change.
 
 Tests: `packages/server/api/test/vb/better-auth.test.ts`

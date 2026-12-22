@@ -11,6 +11,7 @@ import { telemetry } from '../helper/telemetry.utils'
 import { platformService } from '../platform/platform.service'
 import { userService } from '../user/user-service'
 import { userInvitationsService } from '../user-invitations/user-invitation.service'
+import { companyInvitations } from '../vb/companies/company-invitations'
 import { AuthenticationResult, authenticationUtils } from './authentication-utils'
 import { authenticationService } from './authentication.service'
 import { signupNames } from './lib/signup-names'
@@ -26,6 +27,10 @@ export const passwordlessAuthService = (log: FastifyBaseLogger) => ({
         if (isNil(existingIdentity)) {
             const maySignUp = await zerobounce.maySignUp({ email, log })
             if (!maySignUp) {
+                return
+            }
+            // VB-SEAM: open sign-up can be turned off with company spaces on
+            if (isNil(platformId) && !(await companyInvitations(log).isSignUpOpen({ email }))) {
                 return
             }
         }

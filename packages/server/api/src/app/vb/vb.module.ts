@@ -4,6 +4,7 @@ import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { vbAgentController } from './agents/agent.controller'
+import { betterAuthController } from './auth/better-auth/better-auth.controller'
 import { vbPermissions } from './auth/vb-permissions'
 import { vbChatController } from './chat/chat.controller'
 import { companyController } from './companies/company.controller'
@@ -11,6 +12,7 @@ import { vbAutomationsProxy } from './pieces/automations-proxy'
 
 export const vbModule: FastifyPluginAsyncZod = async (app) => {
     app.log.info({ vb: { edition: 'virtuosobuild' } }, 'VirtuosoBuild module loaded')
+    await app.register(betterAuthController, { prefix: '/v1/vb/auth' })
     await app.register(companyController, { prefix: '/v1/platforms' })
     await app.register(vbSessionController, { prefix: '/v1/vb' })
     await app.register(vbAutomationsProxy, { prefix: '/v1/vb/automations' })

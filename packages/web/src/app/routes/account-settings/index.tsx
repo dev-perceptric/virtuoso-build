@@ -11,6 +11,7 @@ import {
   SettingsRow,
 } from '@/app/components/admin';
 import { flagsHooks } from '@/hooks/flags-hooks';
+import { SignInSecuritySection } from '@/vb/auth/better-auth/sign-in-security-section';
 
 import { AccountDetailsCard } from './account-details-card';
 import { LanguageSelect } from './language-select';
@@ -39,6 +40,7 @@ export function AccountSettingsPage() {
       >
         <AccountDetailsCard />
       </AdminSection>
+      <SignInSecuritySection />
       <AdminSection
         title={t('Appearance')}
         description={t('Only changes how the app looks for you.')}

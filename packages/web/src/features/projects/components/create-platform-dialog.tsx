@@ -55,25 +55,25 @@ function CreatePlatformDialogForm({
           control={form.control}
           name="name"
           rules={{
-            required: t('Platform name is required'),
+            required: t('Company name is required'),
             maxLength: {
               value: 100,
-              message: t('Platform name is too long'),
+              message: t('Company name is too long'),
             },
             pattern: {
               value: new RegExp(SAFE_STRING_PATTERN),
-              message: t('Platform name cannot contain "." or "/"'),
+              message: t('Company name cannot contain "." or "/"'),
             },
           }}
           render={({ field }) => (
             <FormItem className="grid space-y-2">
-              <Label htmlFor="createPlatformName">{t('Platform Name')}</Label>
+              <Label htmlFor="createPlatformName">{t('Company name')}</Label>
               <Input
                 {...field}
                 required
                 id="createPlatformName"
                 type="text"
-                placeholder={t('My Platform')}
+                placeholder={t('Acme')}
                 autoFocus
               />
               <FormMessage />
@@ -97,7 +97,7 @@ function CreatePlatformDialogForm({
             loading={isPending}
             onClick={(e) => form.handleSubmit(onSubmit)(e)}
           >
-            {t('Create Platform')}
+            {t('Create company')}
           </Button>
         </div>
       </form>
@@ -116,7 +116,7 @@ export function CreatePlatformDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('Create Platform')}</DialogTitle>
+          <DialogTitle>{t('Create company')}</DialogTitle>
         </DialogHeader>
         <CreatePlatformDialogForm
           key={open ? 'open' : 'closed'}

@@ -2,6 +2,7 @@ import {
   AuthenticationResponse,
   CompleteSignUpRequest,
   CreateOtpRequestBody,
+  OtpType,
   RequestEmailCodeRequest,
   ResetPasswordRequestBody,
   SignInRequest,
@@ -14,6 +15,10 @@ import { useMutation } from '@tanstack/react-query';
 
 import { authenticationApi } from '@/api/authentication-api';
 import { HttpError } from '@/lib/api';
+import {
+  betterAuthApi,
+  useBetterAuthEnabled,
+} from '@/vb/auth/better-auth/better-auth-api';
 
 export const authMutations = {
   useSignIn: ({
@@ -96,8 +101,19 @@ export const authMutations = {
     onSuccess?: () => void;
     onError?: (error: HttpError) => void;
   }) => {
+    const betterAuthEnabled = useBetterAuthEnabled();
     return useMutation<void, HttpError, CreateOtpRequestBody>({
-      mutationFn: authenticationApi.sendOtpEmail,
+      // VB-SEAM: Better Auth owns the password reset links
+      mutationFn: async (request) => {
+        if (betterAuthEnabled && request.type === OtpType.PASSWORD_RESET) {
+          await betterAuthApi.requestPasswordReset({
+            email: request.email,
+            captchaToken: request.captchaToken,
+          });
+          return;
+        }
+        await authenticationApi.sendOtpEmail(request);
+      },
       onSuccess,
       onError,
     });
@@ -109,8 +125,19 @@ export const authMutations = {
     onSuccess: () => void;
     onError: (error: HttpError) => void;
   }) => {
+    const betterAuthEnabled = useBetterAuthEnabled();
     return useMutation<void, HttpError, ResetPasswordRequestBody>({
-      mutationFn: authenticationApi.resetPassword,
+      mutationFn: async (request) => {
+        if (betterAuthEnabled) {
+          await betterAuthApi.resetPassword({
+            token: request.otp,
+            newPassword: request.newPassword,
+            captchaToken: request.captchaToken,
+          });
+          return;
+        }
+        await authenticationApi.resetPassword(request);
+      },
       onSuccess,
       onError,
     });

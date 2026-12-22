@@ -1,12 +1,12 @@
 import { ActivepiecesError, ErrorCode, isNil, tryCatch } from '@activepieces/core-utils'
-import { PrincipalType, UserInvitation } from '@activepieces/shared'
+import { ApEdition, PrincipalType, UserInvitation } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { userIdentityService } from '../../authentication/user-identity/user-identity-service'
 import { authenticateOrThrow } from '../../core/security/v2/authn/authenticate'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
-import { userInvitationsService } from '../../user-invitations/user-invitation.service'
 import { userService } from '../../user/user-service'
+import { userInvitationsService } from '../../user-invitations/user-invitation.service'
 import { companySpaces } from './company-spaces'
 
 export const companyInvitations = (log: FastifyBaseLogger) => ({
@@ -31,11 +31,14 @@ export const companyInvitations = (log: FastifyBaseLogger) => ({
         }
         return invitation
     },
-    async assertSignUpIsOpen({ email, isInvited }: { email: string, isInvited: boolean }): Promise<void> {
-        if (!companySpaces.isEnabled() || isInvited || system.get(AppSystemProp.ALLOW_OPEN_SIGN_UP) === 'true') {
-            return
+    async isSignUpOpen({ email }: { email: string }): Promise<boolean> {
+        if (system.getEdition() === ApEdition.CLOUD || system.get(AppSystemProp.ALLOW_OPEN_SIGN_UP) === 'true') {
+            return true
         }
-        if (await companySpaces.hasNoCompanies()) {
+        return await userInvitationsService(log).hasAnyAcceptedInvitationsForEmail({ email }) || await companySpaces.hasNoCompanies()
+    },
+    async assertSignUpIsOpen({ email, invitation }: { email: string, invitation: UserInvitation | null }): Promise<void> {
+        if (!isNil(invitation) || await this.isSignUpOpen({ email })) {
             return
         }
         log.info({ user: { email } }, '[companyInvitations] Sign-up refused because open sign-up is off')

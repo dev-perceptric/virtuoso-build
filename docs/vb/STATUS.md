@@ -287,6 +287,15 @@ The fork is now the whole VirtuosoBuild product. It runs on its own, with no sep
 - **Chat as MCP**: each project's MCP server now also offers `vb_ask`, `vb_list_agents`, `vb_start_agent_run` and `vb_get_agent_run`, so Claude, ChatGPT or Cursor can use Chat and agents.
 - **Homepage**: static site in `deploy/ovh/site`, served by the `site` nginx service for `virtuosobuild.com` and `www.virtuosobuild.com`. It needs DNS A records for both names pointing at 149.56.19.140. Watercolor paintings go in `deploy/ovh/site/assets/art` (see its README).
 
+## Company spaces, teams and Better Auth (2026-12-22)
+
+Built and tested, both off until the steps in the runbook are followed.
+
+- **Company spaces** (`AP_VB_COMPANY_SPACES`, `packages/server/api/src/app/vb/companies`): each sign-up gets a private company. Coworkers join by invitation, projects have members and roles, and people can switch between companies.
+- **Moving existing users** (`packages/server/api/scripts/vb-move-users.ts`): dry run by default.
+- **Better Auth** (`AP_VB_BETTER_AUTH`, `packages/server/api/src/app/vb/auth/better-auth`): password, two-step login, Google and password reset. The app still uses its own token after sign-in.
+- Password reset emails need the SMTP work on `claude/email-sender`.
+
 ## Not done yet
 
 - A hard approval step for risky Chat actions, and permission-aware answers.

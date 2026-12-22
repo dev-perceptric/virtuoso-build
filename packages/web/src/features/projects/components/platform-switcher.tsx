@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { projectHooks } from '@/features/projects/stores/project-collection';
+import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
@@ -27,9 +28,11 @@ export function PlatformSwitcher({ children }: { children: React.ReactNode }) {
   const { platform: currentPlatform } = platformHooks.useCurrentPlatform();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const isCloud = edition === ApEdition.CLOUD;
+  const companySpacesEnabled = companyHooks.useCompanySpacesEnabled();
+  // VB-SEAM: company spaces let people own a company in this edition too
+  const canOwnPlatform = edition === ApEdition.CLOUD || companySpacesEnabled;
   const canCreatePlatform =
-    isCloud &&
+    canOwnPlatform &&
     !isNil(allProjects) &&
     !allProjects.some((platform) => platform.isOwner);
 
@@ -54,7 +57,7 @@ export function PlatformSwitcher({ children }: { children: React.ReactNode }) {
       sideOffset={4}
     >
       <div className="px-2 py-1.5">
-        <p className="text-xs text-gray-11">{t('Platforms')}</p>
+        <p className="text-xs text-gray-11">{t('Companies')}</p>
       </div>
       <ScrollArea viewPortClassName="max-h-[400px]">
         {platforms.map((platform) => (
@@ -85,7 +88,7 @@ export function PlatformSwitcher({ children }: { children: React.ReactNode }) {
             className="text-sm p-2 cursor-pointer"
           >
             <Plus className="mr-2 h-4 w-4" />
-            {t('Create Platform')}
+            {t('Create company')}
           </DropdownMenuItem>
         </>
       )}

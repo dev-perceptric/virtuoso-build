@@ -9,6 +9,7 @@ import { jwtDecode } from 'jwt-decode';
 
 import { authenticationApi } from '@/api/authentication-api';
 import { queryClient } from '@/app/query-client';
+import { betterAuthApi } from '@/vb/auth/better-auth/better-auth-api';
 import { vbAuth } from '@/vb/auth/use-vb-session';
 
 import { ApStorage } from './ap-browser-storage';
@@ -167,6 +168,8 @@ export const authenticationSession = {
       return;
     }
     const hadSession = !isNil(this.getToken());
+    // VB-SEAM: ends the Better Auth session as well
+    betterAuthApi.signOutInBackground();
     this.clearSession();
     if (hadSession) {
       telemetryUtils.resetIdentity();

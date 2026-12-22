@@ -42,6 +42,7 @@ import { authenticationSession } from '@/lib/authentication-session';
 import { formatUtils } from '@/lib/format-utils';
 import {
   FROM_QUERY_PARAM,
+  INVITATION_TOKEN_QUERY_PARAM,
   pendingRedirect,
   useRedirectAfterLogin,
 } from '@/lib/navigation-utils';
@@ -92,13 +93,14 @@ const SignUpForm = ({
       }
       case ApEdition.ENTERPRISE:
         return false;
-      case ApEdition.COMMUNITY: {
-        form.setValue('newsLetter', true);
-        return true;
-      }
+      // VB-SEAM: there is no mailing list to join
+      case ApEdition.COMMUNITY:
+        return false;
     }
   }, [edition, websiteName]);
 
+  const invitationToken =
+    searchParams.get(INVITATION_TOKEN_QUERY_PARAM) ?? undefined;
   const redirectAfterLogin = useRedirectAfterLogin();
   const navigate = useNavigate();
   const { capture } = useTelemetry();
@@ -114,6 +116,10 @@ const SignUpForm = ({
 
         if (isNil(data.platformId)) {
           navigate('/create-platform');
+          return;
+        }
+        if (!isNil(invitationToken)) {
+          navigate('/');
           return;
         }
         redirectAfterLogin();
@@ -221,6 +227,7 @@ const SignUpForm = ({
       email: data.email.trim().toLowerCase(),
       trackEvents: true,
       captchaToken,
+      invitationToken,
       attribution: acquisitionUtils.getAcquisitionParams(),
     });
   };
