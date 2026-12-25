@@ -44,6 +44,8 @@ export const VbApproval = z.object({
     decidedAt: z.string().nullable(),
     expiresAt: z.string(),
     followedUp: z.boolean(),
+    slackThreadId: z.string().nullable(),
+    slackMessageTs: z.string().nullable(),
 })
 export type VbApproval = z.infer<typeof VbApproval>
 

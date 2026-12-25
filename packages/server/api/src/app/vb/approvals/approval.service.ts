@@ -25,6 +25,7 @@ export const vbApprovalService = (log: FastifyBaseLogger) => ({
             agentRunId: input.agentRunId ?? null,
             agentName: input.agentName ?? null,
             toolCallId: input.toolCallId ?? null,
+            slackThreadId: input.slackThreadId ?? null,
             title: input.title,
             pieceName: input.pieceName ?? null,
             connectionName: input.connectionName ?? null,
@@ -88,6 +89,15 @@ export const vbApprovalService = (log: FastifyBaseLogger) => ({
     },
     async listByRun({ projectId, runId }: { projectId: string, runId: string }): Promise<VbApproval[]> {
         return approvalRepo().find({ where: { projectId, agentRunId: runId }, order: { created: 'ASC' } })
+    },
+    async showInSlack({ ids, projectId, threadId }: { ids: string[], projectId: string, threadId: string }): Promise<void> {
+        await approvalRepo().update({ id: In(ids), projectId, slackThreadId: IsNull() }, { slackThreadId: threadId })
+    },
+    async rememberSlackMessage({ id, projectId, ts }: { id: string, projectId: string, ts: string }): Promise<void> {
+        await approvalRepo().update({ id, projectId }, { slackMessageTs: ts })
+    },
+    async getOne({ id, projectId }: { id: string, projectId: string }): Promise<VbApproval | null> {
+        return approvalRepo().findOneBy({ id, projectId })
     },
     async takeExpired(): Promise<VbApproval[]> {
         const result: unknown = await approvalRepo().query(
@@ -187,6 +197,7 @@ export type RequestApprovalParams = {
     agentRunId?: string | null
     agentName?: string | null
     toolCallId?: string | null
+    slackThreadId?: string | null
     title: string
     pieceName?: string | null
     connectionName?: string | null

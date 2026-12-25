@@ -3,6 +3,7 @@ import { EntitySchema } from 'typeorm'
 import { ApIdSchema, BaseColumnSchemaPart } from '../../database/database-common'
 import { VbAgentRun } from '../agents/agent-types'
 import { VbChatConversation } from '../chat/chat-types'
+import { VbSlackThread } from '../slack/slack-types'
 import { VbApproval } from './approval-types'
 
 export const VbApprovalEntity = new EntitySchema<VbApprovalSchema>({
@@ -29,6 +30,8 @@ export const VbApprovalEntity = new EntitySchema<VbApprovalSchema>({
         decidedAt: { type: 'timestamp with time zone', nullable: true },
         expiresAt: { type: 'timestamp with time zone', nullable: false },
         followedUp: { type: Boolean, nullable: false, default: false },
+        slackThreadId: { ...ApIdSchema, nullable: true },
+        slackMessageTs: { type: String, nullable: true },
     },
     indices: [
         { name: 'idx_vb_approval_project_id_user_id_created', columns: ['projectId', 'userId', 'created'] },
@@ -36,6 +39,7 @@ export const VbApprovalEntity = new EntitySchema<VbApprovalSchema>({
         { name: 'idx_vb_approval_turn_id', columns: ['turnId'] },
         { name: 'idx_vb_approval_agent_run_id', columns: ['agentRunId'] },
         { name: 'idx_vb_approval_status_expires_at', columns: ['status', 'expiresAt'] },
+        { name: 'idx_vb_approval_slack_thread_id', columns: ['slackThreadId'] },
     ],
     relations: {
         project: {
@@ -58,6 +62,13 @@ export const VbApprovalEntity = new EntitySchema<VbApprovalSchema>({
             onDelete: 'CASCADE',
             joinColumn: { name: 'agentRunId', foreignKeyConstraintName: 'fk_vb_approval_agent_run_id' },
         },
+        slackThread: {
+            type: 'many-to-one',
+            target: 'vb_slack_thread',
+            nullable: true,
+            onDelete: 'SET NULL',
+            joinColumn: { name: 'slackThreadId', foreignKeyConstraintName: 'fk_vb_approval_slack_thread_id' },
+        },
     },
 })
 
@@ -65,4 +76,5 @@ type VbApprovalSchema = VbApproval & {
     project: Project
     conversation: VbChatConversation
     agentRun: VbAgentRun
+    slackThread: VbSlackThread | null
 }

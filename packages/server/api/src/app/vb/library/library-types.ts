@@ -128,10 +128,10 @@ export type LibraryPassage = z.infer<typeof LibraryPassage>
 
 export const LibraryCitation = z.object({
     number: z.number(),
-    documentId: z.string(),
+    documentId: z.string().nullable(),
     pieceId: z.string().nullable(),
     title: z.string(),
-    kind: LibraryKind,
+    kind: z.enum([...LibraryKind.options, 'slack']),
     url: z.string().nullable(),
 })
 export type LibraryCitation = z.infer<typeof LibraryCitation>

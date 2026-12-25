@@ -26,6 +26,7 @@ import { vbEntitlements, vbLimitError } from '../billing/entitlements-client'
 import { projectMemberService } from '../ce/project-members'
 import { returnedRows } from '../db/returned-rows'
 import { FIND_TOOL, LIBRARY_TOOL_SPECS, OPEN_TOOL, vbLibraryTools } from '../library/library-tools'
+import { vbSlackQueue } from '../slack/slack-queue'
 import { AgentLoopResult, vbAgentLoop } from './agent-loop'
 import { agentTools } from './agent-tools'
 import { AgentInput, AgentRunSource, AgentServiceResult, AgentSummary, AgentTool, ToolCallResult, ToolSpec, VbAgent, VbAgentRun } from './agent-types'
@@ -323,7 +324,15 @@ async function pause({ run, result, log }: { run: VbAgentRun, result: Extract<Ag
         'UPDATE "vb_agent_run" SET "status" = \'waiting\', "transcript" = "transcript" || $1::jsonb, "state" = $2, "updated" = now() WHERE "id" = $3 AND "projectId" = $4 AND "status" = \'running\'',
         [JSON.stringify(sanitizeObjectForPostgresql(result.transcript)), JSON.stringify(sanitizeObjectForPostgresql(result.messages)), run.id, run.projectId],
     )
+    await tellSlack({ run, log })
     await vbAgentService(log).resumeWhenAnswered({ runId: run.id, projectId: run.projectId })
+}
+
+async function tellSlack({ run, log }: { run: VbAgentRun, log: FastifyBaseLogger }): Promise<void> {
+    const approvals = run.source === 'chat' ? await vbApprovalService(log).listByRun({ projectId: run.projectId, runId: run.id }) : []
+    if (approvals.some((approval) => !isNil(approval.slackThreadId))) {
+        await vbSlackQueue(log).tell({ type: 'run', runId: run.id, projectId: run.projectId })
+    }
 }
 
 function withAnswers({ messages, approvals }: { messages: ModelMessage[], approvals: VbApproval[] }): ModelMessage[] {
@@ -366,6 +375,7 @@ async function finish({ runId, result, log }: { runId: string, result: AgentServ
     if (returnedRows.count(claimed) !== 1) {
         return
     }
+    await tellSlack({ run, log })
     if (isNil(run.flowRunId) || isNil(run.waitpointId)) {
         return
     }

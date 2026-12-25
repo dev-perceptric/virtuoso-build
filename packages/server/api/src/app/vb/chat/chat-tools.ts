@@ -13,12 +13,16 @@ import { runActionInput } from '../../mcp/tools/ap-run-action'
 import { executePieceActionRun } from '../../mcp/tools/flow-run-utils'
 import { vbActingUser } from '../access/acting-user'
 import { vbConnectionAccess } from '../access/connection-access'
-import { ToolCallResult } from '../agents/agent-types'
+import { AgentSummary, ToolCallResult } from '../agents/agent-types'
 import { vbAgentService } from '../agents/agent.service'
 import { approvalRules } from '../approvals/approval-rules'
 import { RequestApprovalParams, vbApprovalService } from '../approvals/approval.service'
 import { vbSafeActions } from '../approvals/safe-actions'
-import { FIND_TOOL, LIBRARY_TOOL_SPECS, LibraryTurn, vbLibraryTools } from '../library/library-tools'
+import { FIND_TOOL, LIBRARY_CHAT_NOTE, LIBRARY_TOOL_SPECS, LibraryTurn, vbLibraryTools } from '../library/library-tools'
+import { LibraryCitation } from '../library/library-types'
+import { vbSlackSearch } from '../slack/slack-search'
+import { CitationBook, vbChatCitations } from './chat-citations'
+import { ChatPlace, vbChatPlace } from './chat-place'
 import { ChatToolCall } from './chat-types'
 import { VbChatMcpServerEntity, VbChatMcpServerRow } from './chat.entity'
 import { safeFetch } from './safe-fetch'
@@ -26,41 +30,49 @@ import { safeFetch } from './safe-fetch'
 const mcpServerRepo = repoFactory(VbChatMcpServerEntity)
 
 export const vbChatTools = {
-    async forTurn({ projectId, platformId, userId, conversationId, turnId, log }: ForTurnParams): Promise<ChatToolBox> {
+    async forTurn({ projectId, platformId, userId, conversationId, turnId, place, log }: ForTurnParams): Promise<ChatToolBox> {
         const calls: ChatToolCall[] = []
         const approvals: string[] = []
         const params: ToolParams = {
             projectId,
             platformId,
             userId,
+            loginUserId: vbChatPlace.loginUser({ place, userId }),
             log,
             asks: vbSafeActions.enabledFor(platformId),
             record: (call) => {
                 calls.push(call)
             },
             ask: async (request) => {
-                const approval = await vbApprovalService(log).request({ ...request, projectId, userId, source: 'chat', conversationId, turnId })
+                const approval = await vbApprovalService(log).request({ ...request, projectId, userId, source: 'chat', conversationId, turnId, slackThreadId: place.type === 'slack' ? place.threadId : null })
                 approvals.push(approval.id)
                 return WAITING_RESULT
             },
-            showApproval: (approvalId) => {
-                approvals.push(approvalId)
+            showApprovals: async (approvalIds) => {
+                approvals.push(...approvalIds)
+                if (place.type === 'slack' && approvalIds.length > 0) {
+                    await vbApprovalService(log).showInSlack({ ids: approvalIds, projectId, threadId: place.threadId })
+                }
             },
         }
         const builtIn = await builtInTools(params)
         const agents = agentTools(params)
         const outside = await outsideTools(params)
-        const library = await libraryTools(params)
+        const book = vbChatCitations.book()
+        const library = await libraryTools({ ...params, book })
+        const slack = isNil(conversationId) ? null : await vbSlackSearch.forTurn({ platformId, userId, onlyPublic: !place.isPrivate, book, record: params.record, log })
         return {
-            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools },
-            library: library?.turn ?? null,
+            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools, ...slack?.tools },
+            notes: [...(isNil(library) ? [] : [LIBRARY_CHAT_NOTE]), ...(isNil(slack) ? [] : [slack.note])],
+            citationsIn: book.citationsIn,
+            foundNothing: () => library?.turn.foundNothing() ?? false,
             calls: () => [...calls],
             approvals: () => [...approvals],
             close: outside.close,
         }
     },
     async runBuiltIn({ projectId, userId, tool: name, input, log }: { projectId: string, userId: string, tool: string, input: Record<string, unknown>, log: FastifyBaseLogger }): Promise<ToolCallResult> {
-        const definitions = await allowedDefinitions({ projectId, userId, log })
+        const definitions = await allowedDefinitions({ projectId, userId, loginUserId: userId, log })
         const definition = definitions.find((candidate) => candidate.title === name)
         if (isNil(definition)) {
             return { ok: false, output: { error: 'tool_is_off' } }
@@ -86,10 +98,10 @@ export const vbChatTools = {
     },
 }
 
-async function allowedDefinitions({ projectId, userId, log }: { projectId: string, userId: string, log: FastifyBaseLogger }): Promise<McpToolDefinition[]> {
+async function allowedDefinitions({ projectId, userId, loginUserId, log }: { projectId: string, userId: string, loginUserId: string | null, log: FastifyBaseLogger }): Promise<McpToolDefinition[]> {
     const server = await mcpServerService(log).getByProjectId(projectId)
     const checker = await resolvePermissionChecker({ userId, projectId, log })
-    return inAppChatTools({ ...server, projectId }, userId, log)
+    return inAppChatTools({ ...server, projectId }, userId, log, loginUserId)
         .filter((definition) => CHAT_TOOL_NAMES.includes(definition.title) && !(server.disabledTools ?? []).includes(definition.title))
         .map((definition) => ({
             ...definition,
@@ -137,7 +149,7 @@ async function runPieceAction({ args, params }: { args: Record<string, unknown>,
         return { content: [{ type: 'text', text: 'Inputs cannot contain {{ }} templates or formulas. Pass the plain values.' }], isError: true }
     }
     return vbActingUser.run({
-        userId: params.userId,
+        userId: params.loginUserId,
         fn: () => executePieceActionRun({
             projectId: params.projectId,
             pieceName,
@@ -168,13 +180,13 @@ async function runPieceAction({ args, params }: { args: Record<string, unknown>,
     })
 }
 
-function agentTools({ projectId, userId, log, record, showApproval }: ToolParams): ToolSet {
+function agentTools({ projectId, platformId, userId, loginUserId, log, record, showApprovals }: ToolParams): ToolSet {
     return {
         vb_list_agents: tool({
             description: 'List the saved agents in this project. Each agent is set up for one job and has its own tools.',
             inputSchema: z.object({}),
             execute: async () => {
-                const agents = await vbAgentService(log).list({ projectId })
+                const agents = await usableAgents({ projectId, platformId, loginUserId, log })
                 record({ tool: 'vb_list_agents', ok: true })
                 return agents.map((agent) => ({ id: agent.id, name: agent.name, description: agent.description, apps: agent.pieces }))
             },
@@ -183,25 +195,43 @@ function agentTools({ projectId, userId, log, record, showApproval }: ToolParams
             description: 'Hand a task to one of the saved agents and wait for its result. Use vb_list_agents first to find the agent id.',
             inputSchema: z.object({ agentId: z.string(), task: z.string().min(1) }),
             execute: async ({ agentId, task }: { agentId: string, task: string }) => {
-                const { data, error } = await tryCatch(() => runAgentAndWait({ agentId, task, projectId, userId, log }))
+                const { data, error } = await tryCatch(async () => {
+                    const agents = await usableAgents({ projectId, platformId, loginUserId, log })
+                    if (!agents.some((agent) => agent.id === agentId)) {
+                        throw new Error('unknown_agent')
+                    }
+                    return runAgentAndWait({ agentId, task, projectId, userId, log })
+                })
                 const ok = isNil(error) && (data?.status === 'succeeded' || data?.status === 'waiting')
                 record({ tool: 'vb_run_agent', ok })
                 if (isNil(data)) {
                     return { error: 'agent_failed' }
                 }
-                data.approvalIds.forEach(showApproval)
+                await showApprovals(data.approvalIds)
                 return { status: data.status, output: data.output, error: data.error, ...(data.status === 'waiting' ? { note: AGENT_WAITING_NOTE } : {}) }
             },
         }),
     }
 }
 
-async function libraryTools({ projectId, platformId, log, record }: ToolParams): Promise<{ tools: ToolSet, turn: LibraryTurn } | null> {
+async function usableAgents({ projectId, platformId, loginUserId, log }: { projectId: string, platformId: string, loginUserId: string | null, log: FastifyBaseLogger }): Promise<AgentSummary[]> {
+    const agents = await vbAgentService(log).list({ projectId })
+    if (!isNil(loginUserId)) {
+        return agents
+    }
+    const checked = await Promise.all(agents.map(async (agent) => {
+        const logins = await vbActingUser.run({ userId: null, fn: () => Promise.all(agent.tools.map((agentTool) => vbConnectionAccess.describe({ externalId: connectionTemplate.unwrapExternalId(agentTool.fixed['auth']), projectId, platformId }))) })
+        return logins.some((login) => login.isMissing) ? [] : [agent]
+    }))
+    return checked.flat()
+}
+
+async function libraryTools({ projectId, platformId, book, log, record }: ToolParams & { book: CitationBook }): Promise<{ tools: ToolSet, turn: LibraryTurn } | null> {
     const reader = { projectId, platformId }
     if (!await vbLibraryTools.isUsable({ reader, log })) {
         return null
     }
-    const turn = vbLibraryTools.forTurn({ reader, log })
+    const turn = vbLibraryTools.forTurn({ reader, book, log })
     const tools = LIBRARY_TOOL_SPECS.map((spec): [string, Tool] => [spec.name, tool({
         description: spec.description,
         inputSchema: spec.schema,
@@ -342,11 +372,12 @@ type ToolParams = {
     projectId: string
     platformId: string
     userId: string
+    loginUserId: string | null
     asks: boolean
     log: FastifyBaseLogger
     record: (call: ChatToolCall) => void
     ask: (request: AskRequest) => Promise<McpToolResult>
-    showApproval: (approvalId: string) => void
+    showApprovals: (approvalIds: string[]) => Promise<void>
 }
 
 type ForTurnParams = {
@@ -355,12 +386,15 @@ type ForTurnParams = {
     userId: string
     conversationId: string | null
     turnId: string
+    place: ChatPlace
     log: FastifyBaseLogger
 }
 
 type ChatToolBox = {
     tools: ToolSet
-    library: LibraryTurn | null
+    notes: string[]
+    citationsIn: (text: string) => LibraryCitation[]
+    foundNothing: () => boolean
     calls: () => ChatToolCall[]
     approvals: () => string[]
     close: () => Promise<void>

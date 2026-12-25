@@ -18,7 +18,7 @@ export const vbActingUser = {
         const userId = principal?.type === PrincipalType.USER ? principal.id : null
         storage.run({ userId }, done)
     },
-    wrapTools({ userId, tools }: { userId: string | undefined, tools: McpToolDefinition[] }): McpToolDefinition[] {
+    wrapTools({ userId, tools }: { userId: string | null | undefined, tools: McpToolDefinition[] }): McpToolDefinition[] {
         return tools.map((tool) => ({
             ...tool,
             execute: (args) => storage.run({ userId: userId ?? null }, () => tool.execute(args)),

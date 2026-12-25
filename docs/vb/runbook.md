@@ -249,6 +249,40 @@ Good to know:
 
 To go back, set `AP_VB_NOTION=false` and deploy. Pages that were already read stay searchable but no longer change. Remove the sources to delete them.
 
+## Turn on Slack
+
+People can ask Chat about past Slack messages, and can ask @VirtuosoBuild without leaving Slack.
+
+Before you start:
+
+- Safe actions are on (`AP_VB_SAFE_ACTIONS`). Slack stays off without them, because the Approve buttons depend on them.
+- Slack allows selling an app only through its Marketplace. Until the app is approved there, use it with our own test workspace only. Ask Slack in the review for access to its search API (`assistant.search.context`).
+- The privacy policy says that we search Slack live with the person's own sign-in, keep no copy of the messages, and send what was found to the AI provider to write the answer.
+
+1. As the server operator, open Platform Admin, App logins, Slack, and copy "Slack app settings".
+2. In Slack's developer site, signed in with the company account, create an app from a manifest and paste it. Automations use the same app, so also give it the permissions those need.
+3. From the app's "Basic Information" page, paste the client ID and secret in our dialog and save. Open the dialog again and paste the Signing Secret.
+4. Put `AP_VB_SLACK=true` in `vb.env` (or a comma-separated list of company ids) and deploy.
+5. In Slack's app settings, under Event Subscriptions, press Retry if the address is not verified yet.
+6. To let other workspaces install it, turn on "Distribute App" in Slack.
+7. Test it: open Chat, Slack, press "Add to Slack", invite @VirtuosoBuild to a channel and ask something. The dialog in App logins says "Working" after the first message.
+
+Good to know:
+
+- A Slack app has one address for events and one for buttons. Both are ours now. What is not for Chat goes on to the Slack triggers of automations, so those keep working.
+- One Slack workspace belongs to one team in VirtuosoBuild. To move it, disconnect it there first.
+- We know people only by their own Slack sign-in, never by their email. Anyone else gets a private link to sign in.
+- In a channel, everyone reads the answer. So only team logins, Knowledge and public channels work there. Private logins, private channels and direct messages work only when someone writes to @VirtuosoBuild directly.
+- Guests in a channel read the answers there too, like everyone else.
+- It does not answer in channels shared with another company.
+- Agents cannot search Slack, because their run history would keep the messages.
+- A question and its answer are saved as a chat of the person who asked. Earlier messages of the thread are read for the answer and not saved.
+- Requests that are forged or older than five minutes get a 401. Repeated ones are answered once.
+- Disconnecting deletes our copy of the sign-in. It does not end the sign-in at Slack, because automations may use the same one. Removing the app in Slack does end it, and we then forget the workspace by ourselves.
+- When the Signing Secret changes in Slack, paste the new one right away. Until then nobody gets an answer.
+
+To go back, set `AP_VB_SLACK=false` and deploy. Automations keep getting Slack events.
+
 ## Set up our own app logins
 
 When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:

@@ -21,6 +21,7 @@ import { vbAgentRoutes } from '@/vb/agents/vb-agent-routes';
 import { vbApprovalRoutes } from '@/vb/approvals/vb-approval-routes';
 import { vbChatRoutes } from '@/vb/chat/vb-chat-routes';
 import { vbLibraryRoutes } from '@/vb/library/vb-library-routes';
+import { vbSlackRoutes } from '@/vb/slack/vb-slack-routes';
 import { vbPlatformRoutes } from '@/vb/vb-platform-routes';
 import { vbAuthRoutes } from '@/vb/vb-sign-in-redirect';
 
@@ -98,6 +99,7 @@ const shellRoutes = [
   ...vbChatRoutes(),
   ...vbApprovalRoutes(),
   ...vbLibraryRoutes(),
+  ...vbSlackRoutes(),
   ...vbAgentRoutes(),
   ...vbPlatformRoutes(),
   ...accountRoutes,

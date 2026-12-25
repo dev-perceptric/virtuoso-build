@@ -9,14 +9,14 @@ import { ApMarkdown } from '@/components/custom/markdown';
 import { Button } from '@/components/ui/button';
 import { useAuthorization } from '@/hooks/authorization-hooks';
 
-import { LibraryCitation } from '../library/library-api';
+import { LibraryCitation, PassageRequest } from '../library/library-api';
 import { libraryUtils } from '../library/library-utils';
 import { PassageSheet } from '../library/passage-sheet';
 
 import { ChatMessage } from './chat-api';
 
 export function ChatSources({ message }: { message: ChatMessage }) {
-  const [opened, setOpened] = useState<LibraryCitation | null>(null);
+  const [opened, setOpened] = useState<PassageRequest | null>(null);
   const { checkAccess } = useAuthorization();
   const { sources, text } = message;
   const markdown = useMemo(
@@ -30,12 +30,22 @@ export function ChatSources({ message }: { message: ChatMessage }) {
     [text, sources],
   );
 
+  const open = ({ documentId, pieceId, url }: LibraryCitation) => {
+    if (documentId !== null) {
+      setOpened({ documentId, pieceId });
+      return;
+    }
+    if (url !== null) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const onClick = (event: MouseEvent) => {
     const number = libraryUtils.citationNumber(event.target);
     const source = sources.find((candidate) => candidate.number === number);
     if (source !== undefined) {
       event.preventDefault();
-      setOpened(source);
+      open(source);
     }
   };
 
@@ -52,9 +62,16 @@ export function ChatSources({ message }: { message: ChatMessage }) {
                 variant="outline"
                 size="sm"
                 className="h-7 max-w-64 gap-1.5 px-2 font-normal"
-                onClick={() => setOpened(source)}
+                onClick={() => open(source)}
               >
                 <span className="text-accent-11">{source.number}</span>
+                {source.kind === 'slack' && (
+                  <img
+                    src="/app-logos/slack.svg"
+                    alt="Slack"
+                    className="size-3.5"
+                  />
+                )}
                 <span className="truncate">{source.title}</span>
               </Button>
             </li>

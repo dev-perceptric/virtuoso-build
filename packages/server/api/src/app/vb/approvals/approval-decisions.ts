@@ -8,6 +8,7 @@ import { ToolCallResult } from '../agents/agent-types'
 import { vbAgentRuntime, vbAgentService } from '../agents/agent.service'
 import { vbChatTools } from '../chat/chat-tools'
 import { vbChatService } from '../chat/chat.service'
+import { vbSlackQueue } from '../slack/slack-queue'
 import { ApprovalView, VbApproval } from './approval-types'
 import { approvalPayload, vbApprovalService } from './approval.service'
 
@@ -35,9 +36,15 @@ export const vbApprovalDecisions = (log: FastifyBaseLogger) => ({
         }
         return service.view(await service.getForUserOrThrow({ id, projectId, userId }))
     },
-    async carryOn({ projectId, turnId, agentRunId }: Pick<VbApproval, 'projectId' | 'turnId' | 'agentRunId'>): Promise<void> {
+    async carryOn({ id, projectId, turnId, agentRunId, slackThreadId }: VbApproval): Promise<void> {
+        if (!isNil(slackThreadId)) {
+            await vbSlackQueue(log).tell({ type: 'card', approvalId: id, projectId })
+        }
         if (!isNil(turnId)) {
-            await vbChatService(log).followUp({ projectId, turnId })
+            const messageAt = await vbChatService(log).followUp({ projectId, turnId })
+            if (!isNil(messageAt) && !isNil(slackThreadId)) {
+                await vbSlackQueue(log).tell({ type: 'say', threadId: slackThreadId, projectId, messageAt })
+            }
         }
         if (!isNil(agentRunId)) {
             await vbAgentService(log).resumeWhenAnswered({ runId: agentRunId, projectId })

@@ -2,16 +2,17 @@ import { AiProviderCredentials, isNil } from '@activepieces/core-utils'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { vbSharedKey } from '../ai/shared-key'
+import { vbSwitches } from '../switches'
 
 export const vbLibrarySettings = {
     enabledFor(platformId: string): boolean {
-        return isOnFor({ prop: AppSystemProp.VB_LIBRARY, platformId })
+        return vbSwitches.isOnFor({ prop: AppSystemProp.VB_LIBRARY, platformId })
     },
     notionEnabledFor(platformId: string): boolean {
-        return vbLibrarySettings.enabledFor(platformId) && isOnFor({ prop: AppSystemProp.VB_NOTION, platformId })
+        return vbLibrarySettings.enabledFor(platformId) && vbSwitches.isOnFor({ prop: AppSystemProp.VB_NOTION, platformId })
     },
     isOn(): boolean {
-        return switchValues(AppSystemProp.VB_LIBRARY).some((entry) => entry.length > 0 && entry !== 'false')
+        return vbSwitches.isOn(AppSystemProp.VB_LIBRARY)
     },
     hasOwnIndexer(): boolean {
         return valueOf(AppSystemProp.VB_LIBRARY_INDEXER) === 'separate'
@@ -32,15 +33,6 @@ export const vbLibrarySettings = {
 function settingsOf({ credentials, modelId }: { credentials: unknown, modelId: string }): EmbeddingSettings | null {
     const parsed = AiProviderCredentials.safeParse(credentials)
     return parsed.success ? { credentials: parsed.data, modelId } : null
-}
-
-function isOnFor({ prop, platformId }: { prop: AppSystemProp, platformId: string }): boolean {
-    const entries = switchValues(prop)
-    return entries.includes('true') || entries.includes(platformId)
-}
-
-function switchValues(prop: AppSystemProp): string[] {
-    return (system.get(prop) ?? '').split(',').map((entry) => entry.trim())
 }
 
 function valueOf(prop: AppSystemProp): string | null {

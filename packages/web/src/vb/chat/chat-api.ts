@@ -145,6 +145,7 @@ export type ChatMessage = {
   approvals: string[];
   sources: LibraryCitation[];
   foundNothing: boolean;
+  via: 'app' | 'slack';
   created: string;
 };
 

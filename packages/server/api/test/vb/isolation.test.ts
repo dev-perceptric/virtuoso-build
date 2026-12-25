@@ -36,6 +36,8 @@ beforeAll(async () => {
     const { port } = addressOf(jwksServer)
     process.env.AP_VB_LIBRARY = 'true'
     process.env.AP_VB_NOTION = 'true'
+    process.env.AP_VB_SLACK = 'true'
+    process.env.AP_VB_SAFE_ACTIONS = 'true'
     process.env.AP_VB_JWKS_URL = `http://127.0.0.1:${port}/jwks.json`
     signToken = async ({ sub, wid, wname, email, role, per }) => new SignJWT({ wid, wname, email, name: null, role, per })
         .setProtectedHeader({ alg: 'EdDSA', kid: 'test' })
@@ -240,7 +242,11 @@ async function addKnowledge({ platformId, projectId, label }: { platformId: stri
     await databaseConnection().getRepository('vb_notion_login').save({
         id: notionLoginId, platformId, projectId, sourceId: notionSourceId, userId: apId(), clientId: 'app', botId: label, workspaceId: label, workspaceName: `${label} workspace`, tokens: { iv: '', data: '' }, roots: [],
     })
-    return [sourceId, documentId, pieceId, notionSourceId, notionLoginId]
+    const slackWorkspaceId = apId()
+    await databaseConnection().getRepository('vb_slack_workspace').save({
+        id: slackWorkspaceId, platformId, projectId, connectedByUserId: apId(), clientId: 'app', slackTeamId: label, slackTeamName: `${label} workspace`, botUserId: 'UBOT', tokens: { iv: '', data: '' },
+    })
+    return [sourceId, documentId, pieceId, notionSourceId, notionLoginId, slackWorkspaceId]
 }
 
 async function call({ token, method, url, body }: CallParams): Promise<{ statusCode: number, body: string }> {

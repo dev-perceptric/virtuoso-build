@@ -1,5 +1,13 @@
 import { t } from 'i18next';
-import { Check, MessageSquarePlus, Plug, Send, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  Hash,
+  MessageSquarePlus,
+  Plug,
+  Send,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { KeyboardEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
@@ -13,6 +21,7 @@ import { AiLimitNotice } from '../ai-use/ai-limit-notice';
 import { vbAiUseHooks } from '../ai-use/ai-use-api';
 import { ApprovalCards } from '../approvals/approval-card';
 import { Approval } from '../approvals/approvals-api';
+import { vbSlackHooks } from '../slack/slack-api';
 
 import { ChatMessage, vbChatHooks } from './chat-api';
 import { ChatMcpDialog } from './chat-mcp-dialog';
@@ -47,6 +56,7 @@ function ConversationList({
   const navigate = useNavigate();
   const { data, isLoadingError, refetch } = vbChatHooks.useConversations();
   const remove = vbChatHooks.useRemove();
+  const slack = vbSlackHooks.useStatus();
 
   const removeConversation = async (id: string) => {
     await remove.mutateAsync(id);
@@ -100,6 +110,14 @@ function ConversationList({
           ))
         )}
       </div>
+      {slack.data?.isReady && (
+        <Button asChild variant="ghost" className="justify-start gap-2">
+          <Link to="/slack">
+            <Hash className="size-4" />
+            Slack
+          </Link>
+        </Button>
+      )}
       <Button
         variant="ghost"
         className="justify-start gap-2"
@@ -210,6 +228,7 @@ function ConversationView({
                   approvals: [],
                   sources: [],
                   foundNothing: false,
+                  via: 'app',
                   created: '',
                 }}
               />
@@ -292,8 +311,13 @@ function MessageRow({
 }) {
   if (message.role === 'user') {
     return (
-      <div className="self-end rounded-lg bg-gray-3 px-4 py-3 text-sm whitespace-pre-wrap">
-        {message.text}
+      <div className="flex flex-col items-end gap-1">
+        <div className="rounded-lg bg-gray-3 px-4 py-3 text-sm whitespace-pre-wrap">
+          {message.text}
+        </div>
+        {message.via === 'slack' && (
+          <span className="text-xs text-gray-11">{t('Asked in Slack')}</span>
+        )}
       </div>
     );
   }
@@ -331,6 +355,9 @@ function MessageRow({
 function toolLabel(tool: string): string {
   if (tool === 'vb_search_knowledge') {
     return t('Searched Knowledge');
+  }
+  if (tool === 'vb_search_slack') {
+    return t('Searched Slack');
   }
   if (tool === 'vb_open_page') {
     return t('Opened a page');

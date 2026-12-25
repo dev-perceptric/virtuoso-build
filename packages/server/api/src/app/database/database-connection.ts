@@ -56,6 +56,7 @@ import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members
 import { VbChatConversationEntity, VbChatMcpServerEntity } from '../vb/chat/chat.entity'
 import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from '../vb/library/library.entity'
 import { VbNotionLoginEntity } from '../vb/library/notion/notion-login.entity'
+import { VbSlackPersonEntity, VbSlackThreadEntity, VbSlackWorkspaceEntity } from '../vb/slack/slack.entity'
 import { WaitpointEntity } from '../waitpoints/waitpoint-entity'
 import { WaitpointSignalEntity } from '../waitpoints/waitpoint-signal-entity'
 import { DatabaseType } from './database-type'
@@ -125,6 +126,9 @@ function getEntities(): EntitySchema<unknown>[] {
         VbAiUsageEntity,
         VbSourceEntity,
         VbNotionLoginEntity,
+        VbSlackWorkspaceEntity,
+        VbSlackPersonEntity,
+        VbSlackThreadEntity,
         VbDocumentEntity,
         VbPieceEntity,
         VbAppLoginEntity,

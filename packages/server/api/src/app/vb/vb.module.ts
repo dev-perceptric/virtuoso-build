@@ -18,6 +18,8 @@ import { companyController } from './companies/company.controller'
 import { vbLibraryRuntime } from './library/library-runtime'
 import { vbLibraryController } from './library/library.controller'
 import { vbAutomationsProxy } from './pieces/automations-proxy'
+import { vbSlackWorker } from './slack/slack-worker'
+import { vbSlackController } from './slack/slack.controller'
 
 export const vbModule: FastifyPluginAsyncZod = async (app) => {
     app.log.info({ vb: { edition: 'virtuosobuild' } }, 'VirtuosoBuild module loaded')
@@ -33,8 +35,13 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(vbAiUsageController, { prefix: '/v1/vb/ai-usage' })
     await app.register(vbAppLoginController, { prefix: '/v1/vb/app-logins' })
     await app.register(vbLibraryController, { prefix: '/v1/vb/library' })
+    await app.register(vbSlackController, { prefix: '/v1/vb/slack' })
     await vbLibraryRuntime(app.log).startInApp()
-    app.addHook('onClose', async () => vbLibraryRuntime(app.log).stop())
+    await vbSlackWorker(app.log).start()
+    app.addHook('onClose', async () => {
+        await vbSlackWorker(app.log).stop()
+        await vbLibraryRuntime(app.log).stop()
+    })
     setPlatformOAuthService(vbAppLoginOAuth2(app.log))
 }
 

@@ -345,10 +345,10 @@ export type LibraryPassage = {
 
 export type LibraryCitation = {
   number: number;
-  documentId: string;
+  documentId: string | null;
   pieceId: string | null;
   title: string;
-  kind: LibraryKind;
+  kind: LibraryKind | 'slack';
   url: string | null;
 };
 

@@ -133,8 +133,8 @@ export const activepiecesTools = (mcp: ProjectScopedMcpServer, userId: string | 
     ...mcpToolHooks.get(log).editionTools({ mcp, userId }),
 ]
 
-// VB-SEAM: tools run as the person who asked, so they can use that person's private logins
-export const inAppChatTools = (mcp: ProjectScopedMcpServer, userId: string | undefined, log: FastifyBaseLogger): McpToolDefinition[] => vbActingUser.wrapTools({ userId, tools: [
+// VB-SEAM: tools run as the person who asked, so they can use that person's private logins, or as nobody when others can read the answer
+export const inAppChatTools = (mcp: ProjectScopedMcpServer, userId: string | undefined, log: FastifyBaseLogger, loginUserId: string | null | undefined = userId): McpToolDefinition[] => vbActingUser.wrapTools({ userId: loginUserId, tools: [
     apBuildFlowTool({ mcp, userId }, log),
     apCreateFlowTool({ mcp, userId }, log),
     apCreateFolderTool(mcp, log),

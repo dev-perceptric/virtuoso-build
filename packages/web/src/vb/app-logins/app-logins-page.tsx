@@ -29,6 +29,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 
+import { SlackSetup } from '../slack/slack-setup';
+
 import { AppLoginService, vbAppLoginsHooks } from './app-logins-api';
 import { appLoginsUtils } from './app-logins-utils';
 import { NotionUpdates } from './notion-updates';
@@ -240,9 +242,13 @@ function LoginDialog({
         {service.host === NOTION_HOST && service.clientId !== null && (
           <NotionUpdates />
         )}
+        {service.host === SLACK_HOST && (
+          <SlackSetup hasLogin={service.clientId !== null} />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
 
 const NOTION_HOST = 'api.notion.com';
+const SLACK_HOST = 'slack.com';

@@ -14,6 +14,7 @@ export const ChatMessage = z.object({
     approvals: z.array(z.string()).default([]),
     sources: z.array(LibraryCitation).default([]),
     foundNothing: z.boolean().default(false),
+    via: z.enum(['app', 'slack']).default('app'),
     created: z.string(),
 })
 export type ChatMessage = z.infer<typeof ChatMessage>

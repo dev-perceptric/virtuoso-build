@@ -15,10 +15,12 @@ export const AllowOnlyLoggedInUserOnlyGuard = ({
 }: AllowOnlyLoggedInUserOnlyGuardProps) => {
   const location = useLocation();
   if (!authenticationSession.isLoggedIn()) {
-    authenticationSession.logOut();
     const searchParams = new URLSearchParams();
     searchParams.set('from', location.pathname + location.search);
-    return <Navigate to={`/sign-in?${searchParams.toString()}`} replace />;
+    const signInPath = `/sign-in?${searchParams.toString()}`;
+    // VB-SEAM: links from Slack and email open the right page after sign-in
+    authenticationSession.logOut({ signInPath });
+    return <Navigate to={signInPath} replace />;
   }
   if (authenticationSession.isOnboarding()) {
     return <Navigate to="/create-platform" replace />;

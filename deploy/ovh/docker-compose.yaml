@@ -68,6 +68,7 @@ services:
       AP_VB_COMPANY_SPACES: "${AP_VB_COMPANY_SPACES:-false}"
       AP_VB_BETTER_AUTH: "${AP_VB_BETTER_AUTH:-false}"
       AP_VB_SAFE_ACTIONS: "${AP_VB_SAFE_ACTIONS:-false}"
+      AP_VB_SLACK: "${AP_VB_SLACK:-false}"
       AP_VB_AI_BASE_URL: "${AP_VB_AI_BASE_URL:-}"
       AP_VB_AI_FAST_MODEL: "${AP_VB_AI_FAST_MODEL:-}"
       AP_VB_AI_MODEL: "${AP_VB_AI_MODEL:-}"

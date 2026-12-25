@@ -160,7 +160,8 @@ export const authenticationSession = {
     ApStorage.getInstance().removeItem(tokenKey);
     window.dispatchEvent(new Event('storage'));
   },
-  logOut() {
+  // VB-SEAM: the page to come back to survives the reload
+  logOut({ signInPath = '/sign-in' }: { signInPath?: string } = {}) {
     const vbStore = vbAuth.store();
     if (!isNil(vbStore)) {
       telemetryUtils.resetIdentity();
@@ -174,7 +175,7 @@ export const authenticationSession = {
     if (hadSession) {
       telemetryUtils.resetIdentity();
     }
-    window.location.href = '/sign-in';
+    window.location.href = signInPath;
   },
 };
 
