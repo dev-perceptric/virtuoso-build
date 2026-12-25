@@ -25,6 +25,10 @@ vi.mock('@/hooks/flags-hooks', () => ({
   },
 }));
 
+vi.mock('@/vb/ai-use/ai-use-api', () => ({
+  vbAiUseHooks: { useEnabled: () => false },
+}));
+
 vi.mock('@/hooks/authorization-hooks', () => ({
   useAuthorization: () => ({ checkAccess: () => true }),
 }));

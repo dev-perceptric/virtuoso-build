@@ -98,6 +98,8 @@ export const ROTATION_TARGETS: readonly RotationTarget[] = [
     { table: 'variable', column: 'value', shape: 'single' },
     { table: 'flag', column: 'value', shape: 'single', where: ' AND "id" = \'OIDC_RSA_PRIVATE_KEY\'' },
     { table: 'event_destination', column: 'headers', shape: 'headers' },
+    { table: 'vb_chat_mcp_server', column: 'token', shape: 'single' },
+    { table: 'vb_app_login', column: 'clientSecret', shape: 'single' },
     { table: 'vb_auth_two_factor', column: 'secret', shape: 'better-auth' },
     { table: 'vb_auth_two_factor', column: 'backupCodes', shape: 'better-auth' },
 ]

@@ -229,6 +229,12 @@ function errorText(error: string | null): string {
   if (error === 'interrupted') {
     return t('The app restarted while the agent was working. Try again.');
   }
+  if (error === 'ai_limit_reached') {
+    return t('Your company has used its AI limit for this month.');
+  }
+  if (error === 'no_ai_provider') {
+    return t('No AI is set up yet');
+  }
   return error ?? t('unknown error');
 }
 

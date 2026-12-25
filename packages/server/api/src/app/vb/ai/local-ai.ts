@@ -3,6 +3,7 @@ import { generateText, LanguageModel, Output } from 'ai'
 import { FastifyBaseLogger } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { AI_LIMIT_REACHED, AiLimitReachedError } from './ai-limits'
 import { vbLocalModel } from './local-model'
 
 export const vbLocalAi = {
@@ -12,11 +13,14 @@ export const vbLocalAi = {
             return { status: StatusCodes.BAD_REQUEST, data: { code: 'vb_bad_ai_input' } }
         }
         const input = parsed.data
-        const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId, projectId, tier: input.tier ?? 'fast', log }))
+        const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId, projectId, tier: input.tier ?? 'fast', source: 'flow', log }))
         if (!isNil(modelError) || isNil(model)) {
             return { status: StatusCodes.SERVICE_UNAVAILABLE, data: { code: 'no_ai_provider' } }
         }
         const { data, error } = await tryCatch(() => runTask({ task, input, model }))
+        if (error instanceof AiLimitReachedError) {
+            return { status: StatusCodes.PAYMENT_REQUIRED, data: { code: AI_LIMIT_REACHED, message: LIMIT_MESSAGE } }
+        }
         if (!isNil(error) || isNil(data)) {
             log.warn({ error, project: { id: projectId } }, '[vbLocalAi#run] Model call failed')
             return { status: StatusCodes.BAD_GATEWAY, data: { code: 'model_failed' } }
@@ -67,6 +71,8 @@ const AiInput = z.object({
     categories: z.array(z.string().min(1)).optional(),
     tier: z.string().optional(),
 })
+
+const LIMIT_MESSAGE = 'This company has used its AI limit for this month.'
 
 export const VB_LOCAL_AI_TASKS = ['generate', 'extract', 'classify'] as const
 

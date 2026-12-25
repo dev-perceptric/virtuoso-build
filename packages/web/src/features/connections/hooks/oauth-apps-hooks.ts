@@ -1,3 +1,4 @@
+import { tryCatch } from '@activepieces/core-utils';
 import {
   UpsertOAuth2AppRequest,
   ApEdition,
@@ -11,6 +12,7 @@ import { toast } from 'sonner';
 import { PiecesOAuth2AppsMap } from '@/features/connections/utils/oauth2-utils';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
+import { vbAppLoginsApi } from '@/vb/app-logins/app-logins-api';
 
 import { oauthAppsApi } from '../api/oauth-apps';
 
@@ -78,16 +80,18 @@ export const oauthAppsQueries = {
       queryFn: async () => {
         const apps =
           edition === ApEdition.COMMUNITY
-            ? {
-                data: [],
-              }
+            ? // VB-SEAM: our own app logins come before the shared ones
+              { data: await ownAppLogins() }
             : await oauthAppsApi.listPlatformOAuth2Apps({
                 limit: 1000000,
                 cursor: undefined,
               });
         const cloudApps = !platform.cloudAuthEnabled
           ? {}
-          : await oauthAppsApi.listCloudOAuth2Apps(edition!);
+          : await sharedApps({
+              edition: edition!,
+              required: apps.data.length === 0,
+            });
         const appsMap: PiecesOAuth2AppsMap = {};
 
         Object.entries(cloudApps).forEach(([pieceName, app]) => {
@@ -114,3 +118,30 @@ export const oauthAppsQueries = {
     });
   },
 };
+
+async function ownAppLogins(): Promise<
+  { pieceName: string; clientId: string }[]
+> {
+  const clients = await vbAppLoginsApi.clients();
+  return Object.entries(clients).map(([pieceName, { clientId }]) => ({
+    pieceName,
+    clientId,
+  }));
+}
+
+// VB-SEAM: our own logins keep working when the shared list is unreachable
+async function sharedApps({
+  edition,
+  required,
+}: {
+  edition: ApEdition;
+  required: boolean;
+}): Promise<Record<string, { clientId: string }>> {
+  const { data, error } = await tryCatch(() =>
+    oauthAppsApi.listCloudOAuth2Apps(edition),
+  );
+  if (error !== null && required) {
+    throw error;
+  }
+  return data ?? {};
+}

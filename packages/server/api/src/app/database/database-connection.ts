@@ -47,6 +47,8 @@ import { UserEntity } from '../user/user-entity'
 import { UserInvitationEntity } from '../user-invitations/user-invitation.entity'
 import { VariableEntity } from '../variable/variable.entity'
 import { VbAgentEntity, VbAgentRunEntity } from '../vb/agents/agent.entity'
+import { VbAiLimitEntity, VbAiUsageEntity } from '../vb/ai/ai-usage.entity'
+import { VbAppLoginEntity } from '../vb/app-logins/app-login.entity'
 import { VbApprovalEntity } from '../vb/approvals/approval.entity'
 import { VbAuthAccountEntity, VbAuthSessionEntity, VbAuthTwoFactorEntity, VbAuthVerificationEntity } from '../vb/auth/better-auth/better-auth.entity'
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
@@ -117,6 +119,9 @@ function getEntities(): EntitySchema<unknown>[] {
         VbChatMcpServerEntity,
         VbAgentRunEntity,
         VbApprovalEntity,
+        VbAiLimitEntity,
+        VbAiUsageEntity,
+        VbAppLoginEntity,
         VbAuthAccountEntity,
         VbAuthSessionEntity,
         VbAuthTwoFactorEntity,

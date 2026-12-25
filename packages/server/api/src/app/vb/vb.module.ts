@@ -2,9 +2,13 @@ import { PrincipalType } from '@activepieces/shared'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { setPlatformOAuthService } from '../app-connection/app-connection-service/oauth2'
 import { securityAccess } from '../core/security/authorization/fastify-security'
 import { vbConnectionAccessController } from './access/connection-access.controller'
 import { vbAgentController } from './agents/agent.controller'
+import { vbAiUsageController } from './ai/ai-usage.controller'
+import { vbAppLoginOAuth2 } from './app-logins/app-login-oauth2'
+import { vbAppLoginController } from './app-logins/app-login.controller'
 import { vbApprovalController } from './approvals/approval.controller'
 import { betterAuthController } from './auth/better-auth/better-auth.controller'
 import { vbPasswordResetController } from './auth/password-reset'
@@ -24,6 +28,9 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(vbChatController, { prefix: '/v1/vb/chat' })
     await app.register(vbConnectionAccessController, { prefix: '/v1/vb/connections' })
     await app.register(vbApprovalController, { prefix: '/v1/vb/approvals' })
+    await app.register(vbAiUsageController, { prefix: '/v1/vb/ai-usage' })
+    await app.register(vbAppLoginController, { prefix: '/v1/vb/app-logins' })
+    setPlatformOAuthService(vbAppLoginOAuth2(app.log))
 }
 
 const vbSessionController: FastifyPluginAsyncZod = async (app) => {

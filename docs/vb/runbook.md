@@ -116,7 +116,7 @@ Today everyone shares one company. With `AP_VB_COMPANY_SPACES=true`, each sign-u
    AP_POSTGRES_URL=<db url> npx tsx packages/server/api/scripts/vb-move-users.ts
    ```
 
-   It prints who moves and who is skipped, with the reason. `aiCallsOnOperatorKey` counts how often a person used the shared AI key. After the move they need to add their own key under Platform Admin, AI Center.
+   It prints who moves and who is skipped, with the reason. `aiCallsOnOperatorKey` counts how often a person used the shared AI key. After the move they need their own key under Platform Admin, AI Center, unless the shared AI key is on.
 4. Run it for real by adding `VB_MOVE_DRY_RUN=false`. Each person moves in one transaction with their project, flows, runs and connections. Running it again is safe.
 5. Add `AP_VB_COMPANY_SPACES=true` to `/docker/vb-automations/vb.env` on the server and deploy again to start app and workers. People who moved sign in once more.
 6. Sign in as a moved user. Open a flow, run it, and check that Platform Admin, Users lists only that person.
@@ -124,6 +124,55 @@ Today everyone shares one company. With `AP_VB_COMPANY_SPACES=true`, each sign-u
 The oldest company is the server operator. Only its admins see worker, queue and system health pages, or upload custom apps.
 
 To go back, set `AP_VB_COMPANY_SPACES=false`. People who already moved keep their own companies.
+
+## Turn on the shared AI key and monthly limits
+
+With `AP_VB_AI_LIMITS` on, a company without its own AI key uses the VirtuosoBuild key, up to a monthly limit. A company that adds its own key uses that one, and we only count what it costs.
+
+Turn on company spaces first. While everyone shares one company, they also share one limit.
+
+1. Make one account with the AI provider in VirtuosoBuild's name and **set a spending limit there too**. Our limit is per company; the provider's limit is what protects against many fake sign-ups.
+2. Put these in `/docker/vb-automations/vb.env`:
+
+   | Key | Notes |
+   |---|---|
+   | `AP_VB_AI_LIMITS` | `true`, or a comma-separated list of company (platform) ids to try it on a few first |
+   | `AP_VB_AI_PROVIDER` | `anthropic`, `openai`, `google`, `openrouter` or `custom` |
+   | `AP_VB_AI_API_KEY` | The key. Customers never see it |
+   | `AP_VB_AI_MODEL` | The model for Chat and agents |
+   | `AP_VB_AI_FAST_MODEL` | Optional. A cheaper model for small jobs |
+   | `AP_VB_AI_PRICES` | `model=in/out` in US dollars per million tokens, comma-separated. Example: `model-a=3/15,model-b=1/5` |
+   | `AP_VB_AI_MONTHLY_CAP_USD` | The most one company can use in a month. 5 by default |
+   | `AP_VB_AI_BASE_URL` | Only for `custom` |
+
+3. Deploy. Sign up as a new company and ask something in Chat. Then open Platform Admin, AI use.
+
+The operator's AI use page lists every company and can raise or lower one company's maximum. A company admin can only lower their own.
+
+Good to know:
+
+- Without a known price for a model the shared key is not used at all, so nothing runs uncounted. Set `AP_VB_AI_PRICES`, so an outage of the online price list does not stop Chat.
+- Money for an answer is set aside before the call, and the answer is shortened to fit what is left. Answers can stop a little before 100%.
+- If a call breaks halfway and nobody knows whether it was billed, the money set aside counts as used.
+- Months follow UTC.
+- The 80% and 100% emails need email (SMTP) to be on.
+- Calls that go through the VirtuosoBuild app or agent service (`AP_VB_WEB_URL`, `AP_VB_AGENT_URL`) are not counted here.
+
+To go back, set `AP_VB_AI_LIMITS=false` and deploy. Companies without their own key then have no AI.
+
+## Set up our own app logins
+
+When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:
+
+1. In the service's developer site, make an app from the company account. Return address: `https://automations.virtuosobuild.com/redirect`.
+2. Sign in as the server operator. Open Platform Admin, App logins, pick the service, and paste the client ID and secret.
+3. Connect one app of that service as a test.
+
+One Google login covers Gmail, Sheets, Drive and Calendar. Google shows a warning until it has verified the app; Gmail and Drive also need its yearly security review (CASA).
+
+"Stop using" only affects new sign-ins. Connected people stay connected, because the old secret is kept, encrypted, to renew their logins. To cut everyone off, remove the app or its secret in the service's developer site.
+
+Services whose sign-in address is different for each customer (Shopify, for example) are not covered.
 
 ## Turn on Better Auth sign-in
 

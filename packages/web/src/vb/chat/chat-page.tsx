@@ -11,6 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
+import { AiLimitNotice } from '../ai-use/ai-limit-notice';
+import { vbAiUseHooks } from '../ai-use/ai-use-api';
 import { ApprovalCards } from '../approvals/approval-card';
 import { Approval } from '../approvals/approvals-api';
 
@@ -125,6 +127,7 @@ function ConversationView({
   } = vbChatHooks.useConversation({ id: conversationId, pollUntil });
   const create = vbChatHooks.useCreate();
   const send = vbChatHooks.useSend();
+  const refreshAiStatus = vbAiUseHooks.useRefreshStatus();
   const [text, setText] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const busy = pending !== null;
@@ -145,6 +148,7 @@ function ConversationView({
     try {
       const id = conversationId ?? (await create.mutateAsync()).id;
       await send.mutateAsync({ id, text: message });
+      refreshAiStatus().catch(() => undefined);
       if (conversationId === undefined) {
         navigate(`/chat/${id}`);
       }
@@ -216,6 +220,9 @@ function ConversationView({
         </div>
       </div>
       <div className="border-t">
+        <div className="mx-auto w-full max-w-3xl px-6 pt-3 empty:hidden">
+          <AiLimitNotice />
+        </div>
         <div className="mx-auto flex w-full max-w-3xl items-end gap-2 px-6 py-4">
           <Textarea
             value={text}

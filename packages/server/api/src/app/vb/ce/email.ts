@@ -47,6 +47,22 @@ export const emailService = (log: FastifyBaseLogger) => ({
             log,
         })
     },
+    async sendAiLimit({ email, kind, usedUsd, limitUsd }: SendAiLimitParams): Promise<void> {
+        const { subject, headline, detail } = AI_LIMIT_EMAILS[kind]
+        await deliver({
+            to: email,
+            subject,
+            template: 'ai-limit',
+            values: {
+                headline,
+                detail,
+                used: `$${usedUsd.toFixed(2)}`,
+                limit: `$${limitUsd.toFixed(2)}`,
+                usageLink: await domainHelper.getPublicUrl({ path: 'platform/ai-use' }),
+            },
+            log,
+        })
+    },
     async sendProjectMemberAdded({ userInvitation }: SendProjectMemberAddedParams): Promise<void> {
         const projectName = await invitedToName({ userInvitation, log })
         const loginLink = await domainHelper.getPublicUrl({
@@ -158,6 +174,19 @@ const OTP_EMAILS: Record<OtpType, OtpEmail> = {
     [OtpType.EMAIL_CHANGE]: { subject: 'Confirm your new email address', template: 'email-change-code', linkPath: null },
 }
 
+const AI_LIMIT_EMAILS = {
+    near: {
+        subject: 'You have used 80% of this month\'s AI limit',
+        headline: 'You\'re close to your AI limit',
+        detail: 'Chat and agents keep working until the limit is reached. Nothing extra is charged.',
+    },
+    stopped: {
+        subject: 'Your AI limit for this month is reached',
+        headline: 'Your AI limit is reached',
+        detail: 'Chat and agents have stopped answering until next month, or until you raise the limit. Nothing extra is charged.',
+    },
+}
+
 type OtpEmail = {
     subject: string
     template: string
@@ -190,6 +219,13 @@ type SendPlatformDeletedParams = {
     platformId: string
     email: string
     purgeDate: string
+}
+
+type SendAiLimitParams = {
+    email: string
+    kind: keyof typeof AI_LIMIT_EMAILS
+    usedUsd: number
+    limitUsd: number
 }
 
 type SendProjectMemberAddedParams = {

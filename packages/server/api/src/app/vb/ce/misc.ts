@@ -1,6 +1,7 @@
 import { ActivepiecesError, ErrorCode } from '@activepieces/core-utils'
 import { FieldType, PopulatedTable, TableState } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import { domainHelper } from '../../helper/domain-helper'
 import { vbPieceAllowlist } from '../pieces/allowlist'
 
 export const alertsService = (_log: FastifyBaseLogger) => ({
@@ -16,8 +17,8 @@ export const embedSubdomainService = (_log: FastifyBaseLogger) => ({
 })
 
 export const federatedAuthnService = (_log: FastifyBaseLogger) => ({
-    async getThirdPartyRedirectUrl(): Promise<string | undefined> {
-        return undefined
+    async getThirdPartyRedirectUrl(): Promise<string> {
+        return domainHelper.getPublicUrl({ path: 'redirect' })
     },
 })
 

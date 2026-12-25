@@ -8,6 +8,7 @@ import { ConnectIcon } from '@/components/icons/connect';
 import { FileHeartIcon } from '@/components/icons/file-heart';
 import { FileJson2Icon } from '@/components/icons/file-json2';
 import { FrameIcon } from '@/components/icons/frame';
+import { GaugeIcon } from '@/components/icons/gauge';
 import { KeyRoundIcon } from '@/components/icons/key-round';
 import { LayoutGridIcon } from '@/components/icons/layout-grid';
 import { LogInIcon } from '@/components/icons/log-in';
@@ -74,6 +75,22 @@ export const STATIC_PAGES: StaticPage[] = [
     href: '/platform/ai',
     icon: BotIcon,
     requiresPlatformAdmin: true,
+  },
+  // VB-SEAM: what AI costs this company, and our own app logins
+  {
+    id: 'page-platform-ai-use',
+    label: 'Platform Admin — AI use',
+    href: '/platform/ai-use',
+    icon: GaugeIcon,
+    requiresPlatformAdmin: true,
+  },
+  {
+    id: 'page-platform-app-logins',
+    label: 'Platform Admin — App logins',
+    href: '/platform/app-logins',
+    icon: LogInIcon,
+    requiresPlatformAdmin: true,
+    requiresServerOperator: true,
   },
   {
     id: 'page-platform-ai-tiers',

@@ -6,6 +6,7 @@ import { repoFactory } from '../../core/db/repo-factory'
 import { encryptUtils } from '../../helper/encryption'
 import { projectRepo } from '../../project/project-service'
 import { vbActingUser } from '../access/acting-user'
+import { AiLimitReachedError } from '../ai/ai-limits'
 import { vbLocalModel } from '../ai/local-model'
 import { VbApproval } from '../approvals/approval-types'
 import { vbApprovalService } from '../approvals/approval.service'
@@ -97,7 +98,7 @@ export const vbChatService = (log: FastifyBaseLogger) => ({
 
 async function runTurn({ projectId, userId, conversationId, history, log }: Owner & { conversationId: string | null, history: ModelMessage[], log: FastifyBaseLogger }): Promise<ChatTurnResult & { failed: boolean }> {
     const project = await projectRepo().findOneByOrFail({ id: projectId })
-    const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId: project.platformId, projectId, tier: 'smart', log }))
+    const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId: project.platformId, projectId, tier: 'smart', source: 'chat', log }))
     if (!isNil(modelError) || isNil(model)) {
         return { text: NO_MODEL_TEXT, toolCalls: [], approvals: [], failed: true }
     }
@@ -110,6 +111,9 @@ async function runTurn({ projectId, userId, conversationId, history, log }: Owne
         stopWhen: stepCountIs(MAX_STEPS),
     }))
     await box.close()
+    if (error instanceof AiLimitReachedError) {
+        return { text: LIMIT_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
+    }
     if (!isNil(error) || isNil(response)) {
         log.warn({ error, project: { id: projectId } }, '[vbChatService#runTurn] Model call failed')
         return { text: MODEL_FAILED_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
@@ -177,6 +181,7 @@ const OUTCOME_WORDS: Record<VbApproval['status'], string> = {
     expired: 'not done, the request expired',
 }
 const NO_MODEL_TEXT = 'No AI model is set up yet. A platform admin can add one under Platform Admin, then AI.'
+const LIMIT_TEXT = 'Your company has used its AI limit for this month, so I can\'t answer right now. A platform admin can raise the limit, or add your own AI key, under Platform Admin.'
 const MODEL_FAILED_TEXT = 'Something went wrong while I was working on that. Please try again.'
 const EMPTY_ANSWER_TEXT = 'I finished, but I have nothing to add.'
 const CONVERSATION_LIST_LIMIT = 100

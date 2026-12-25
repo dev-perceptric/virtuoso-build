@@ -2,6 +2,7 @@ import { isNil, tryCatch } from '@activepieces/core-utils'
 import { generateText, hasToolCall, LanguageModel, ModelMessage, stepCountIs, tool, ToolSet } from 'ai'
 import { FastifyBaseLogger } from 'fastify'
 import { z } from 'zod'
+import { AI_LIMIT_REACHED, AiLimitReachedError } from '../ai/ai-limits'
 import { vbLocalModel } from '../ai/local-model'
 import { FINISH_TOOL_NAME } from './agent-tools'
 import { AgentServiceResult, ToolCallResult, ToolSpec, TranscriptEntry, VbAgent } from './agent-types'
@@ -41,6 +42,9 @@ export const vbAgentLoop = {
             tools: toolSet,
             stopWhen: [isWaiting, hasToolCall(FINISH_TOOL_NAME), stepCountIs(agent.maxSteps + 1)],
         }))
+        if (error instanceof AiLimitReachedError) {
+            return { status: 'failed', transcript: steps, output: null, error: AI_LIMIT_REACHED }
+        }
         if (!isNil(error) || isNil(response)) {
             log.warn({ error, agent: { id: agent.id } }, '[vbAgentLoop#run] Model call failed')
             return { status: 'failed', transcript: steps, output: null, error: 'model_failed' }
@@ -61,7 +65,7 @@ export const vbAgentLoop = {
 }
 
 async function modelFor({ agent, platformId, log }: { agent: VbAgent, platformId: string, log: FastifyBaseLogger }): Promise<LanguageModel> {
-    return vbLocalModel.forProject({ platformId, projectId: agent.projectId, tier: agent.tier, log })
+    return vbLocalModel.forProject({ platformId, projectId: agent.projectId, tier: agent.tier, source: 'agent', agent: { id: agent.id, name: agent.name }, log })
 }
 
 function systemPrompt(agent: VbAgent): string {

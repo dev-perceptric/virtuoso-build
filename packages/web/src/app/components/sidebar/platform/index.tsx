@@ -31,6 +31,7 @@ import { workerGroupsLock } from '@/features/platform-admin';
 import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
+import { vbAiUseHooks } from '@/vb/ai-use/ai-use-api';
 
 import { ApSidebarItem, SidebarItemType } from '../ap-sidebar-item';
 
@@ -38,6 +39,8 @@ export function PlatformNav() {
   const { platform } = platformHooks.useCurrentPlatform();
   const { data: edition } = flagsHooks.useFlag<ApEdition>(ApFlagId.EDITION);
   const isServerOperator = companyHooks.useIsServerOperator();
+  // VB-SEAM: what AI costs this company, and our own app logins
+  const aiUseEnabled = vbAiUseHooks.useEnabled();
 
   const groups: { label: string; items: PlatformNavItem[] }[] = [
     {
@@ -125,6 +128,18 @@ export function PlatformNav() {
                   },
                   { to: '/platform/ai/usage', label: t('Usage') },
                 ],
+        },
+        {
+          to: '/platform/ai-use',
+          label: t('AI use'),
+          icon: GaugeIcon,
+          locked: !aiUseEnabled,
+        },
+        {
+          to: '/platform/app-logins',
+          label: t('App logins'),
+          icon: LogInIcon,
+          locked: !isServerOperator,
         },
       ],
     },
