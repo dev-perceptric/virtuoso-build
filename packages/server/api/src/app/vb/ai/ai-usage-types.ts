@@ -1,7 +1,7 @@
 import { BaseModelSchema } from '@activepieces/core-utils'
 import { z } from 'zod'
 
-export const AiUsageSource = z.enum(['chat', 'agent', 'flow'])
+export const AiUsageSource = z.enum(['chat', 'agent', 'flow', 'library'])
 export type AiUsageSource = z.infer<typeof AiUsageSource>
 
 export const VbAiUsage = z.object({

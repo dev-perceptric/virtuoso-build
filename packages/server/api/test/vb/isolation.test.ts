@@ -34,6 +34,7 @@ beforeAll(async () => {
     })
     await new Promise<void>((resolve) => jwksServer.listen(0, '127.0.0.1', resolve))
     const { port } = addressOf(jwksServer)
+    process.env.AP_VB_LIBRARY = 'true'
     process.env.AP_VB_JWKS_URL = `http://127.0.0.1:${port}/jwks.json`
     signToken = async ({ sub, wid, wname, email, role, per }) => new SignJWT({ wid, wname, email, name: null, role, per })
         .setProtectedHeader({ alg: 'EdDSA', kid: 'test' })
@@ -80,7 +81,8 @@ describe('VirtuosoBuild workspace isolation', () => {
     it('workspace B ids sent to every route by a member of both workspaces never return workspace B data', async () => {
         const routes = listRoutes(app).filter((route) => !SKIPPED_PREFIXES.some((prefix) => route.url.startsWith(prefix)))
         expect(routes.length).toBeGreaterThan(MIN_ROUTE_COUNT)
-        const bIds = [workspaceB.projectId, workspaceB.flowId, workspaceB.flowVersionId, workspaceB.tableId, workspaceB.folderId, workspaceB.connectionId, workspaceB.runId]
+        const bIds = [workspaceB.projectId, workspaceB.flowId, workspaceB.flowVersionId, workspaceB.tableId, workspaceB.folderId, workspaceB.connectionId, workspaceB.runId, ...workspaceB.libraryIds]
+        expect(routes.filter((route) => route.url.startsWith('/api/v1/vb/library')).length).toBeGreaterThan(10)
         const memberOfBoth = await signToken({ sub: 'usr_b', wid: 'ws_a2', wname: 'zzaplain second', email: 'b@vb.test', role: 'owner', per: OWNER_PERMISSIONS })
         const leaks: string[] = []
         for (const route of routes) {
@@ -99,6 +101,8 @@ describe('VirtuosoBuild workspace isolation', () => {
             }
         }
         expect(leaks).toEqual([])
+        const own = await call({ token: workspaceB.token, method: 'GET', url: `/api/v1/vb/library/sources?projectId=${workspaceB.projectId}` })
+        expect(own.body).toContain(`${B_MARK} handbook`)
     }, SWEEP_TIMEOUT_MS)
 
     it('reading another project by id gives 404', async () => {
@@ -203,9 +207,11 @@ async function createWorkspace({ key, label }: { key: string, label: string }): 
         startTime: new Date().toISOString(),
         finishTime: new Date().toISOString(),
     })
+    const libraryIds = await addKnowledge({ platformId, projectId, label })
     return {
         token,
         projectId,
+        libraryIds,
         flowId: flowBody.id,
         flowVersionId: flowBody.version.id,
         folderId: JSON.parse(folder.body).id,
@@ -213,6 +219,20 @@ async function createWorkspace({ key, label }: { key: string, label: string }): 
         connectionId,
         runId,
     }
+}
+
+async function addKnowledge({ platformId, projectId, label }: { platformId: string, projectId: string, label: string }): Promise<string[]> {
+    const [sourceId, documentId, pieceId] = [apId(), apId(), apId()]
+    await databaseConnection().getRepository('vb_source').save({
+        id: sourceId, platformId, projectId, kind: 'files', name: `${label} handbook`, scope: 'team', refresh: 'never', status: 'ready', pagesFound: 1, pagesRead: 1,
+    })
+    await databaseConnection().getRepository('vb_document').save({
+        id: documentId, platformId, projectId, sourceId, title: `${label} handbook`, status: 'ready', text: `${label} salary table`,
+    })
+    await databaseConnection().getRepository('vb_piece').save({
+        id: pieceId, platformId, projectId, sourceId, documentId, position: 0, heading: `${label} handbook`, content: `${label} salary table`, hash: pieceId,
+    })
+    return [sourceId, documentId, pieceId]
 }
 
 async function call({ token, method, url, body }: CallParams): Promise<{ statusCode: number, body: string }> {
@@ -296,6 +316,7 @@ const SKIPPED_PREFIXES = [
     '/api/ui',
     '/ui',
     '/api/v1/docs',
+    '/ingest',
 ]
 
 type Workspace = {
@@ -307,6 +328,7 @@ type Workspace = {
     tableId: string
     connectionId: string
     runId: string
+    libraryIds: string[]
 }
 
 type TokenClaims = {

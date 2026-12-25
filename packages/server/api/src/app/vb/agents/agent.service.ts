@@ -25,6 +25,7 @@ import { vbSafeActions } from '../approvals/safe-actions'
 import { vbEntitlements, vbLimitError } from '../billing/entitlements-client'
 import { projectMemberService } from '../ce/project-members'
 import { returnedRows } from '../db/returned-rows'
+import { FIND_TOOL, LIBRARY_TOOL_SPECS, OPEN_TOOL, vbLibraryTools } from '../library/library-tools'
 import { AgentLoopResult, vbAgentLoop } from './agent-loop'
 import { agentTools } from './agent-tools'
 import { AgentInput, AgentRunSource, AgentServiceResult, AgentSummary, AgentTool, ToolCallResult, ToolSpec, VbAgent, VbAgentRun } from './agent-types'
@@ -170,6 +171,9 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
             return { ok: false, output: { error: 'max_steps_reached' } }
         }
         const platformId = await platformOf(run.projectId)
+        if ((tool === FIND_TOOL || tool === OPEN_TOOL) && await searchesLibrary({ agent, platformId, log })) {
+            return vbLibraryTools.callForAgent({ tool, input, reader: { platformId, projectId: run.projectId }, log })
+        }
         const resolved = await resolveTools({ agent, platformId, log })
         const match = resolved.find((entry) => entry.spec.name === tool)
         if (isNil(match)) {
@@ -185,8 +189,9 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
         await finish({ runId, result, log })
     },
     async toolSpecs({ agent, platformId }: { agent: VbAgent, platformId: string }): Promise<ToolSpec[]> {
-        const resolved = await resolveTools({ agent, platformId, log })
-        return [...resolved.map((entry) => entry.spec), agentTools.finishSpec(agent.outputFields)]
+        const [resolved, withLibrary] = await Promise.all([resolveTools({ agent, platformId, log }), searchesLibrary({ agent, platformId, log })])
+        const library = withLibrary ? LIBRARY_TOOL_SPECS.map(({ schema: _schema, ...spec }) => spec) : []
+        return [...library, ...resolved.map((entry) => entry.spec), agentTools.finishSpec(agent.outputFields)]
     },
 })
 export const vbAgentCallback = {
@@ -239,6 +244,10 @@ async function runOrAsk({ agent, run, match, step, platformId, tool, toolCallId,
         return { ok: false, output: { error: 'tool_failed' } }
     }
     return { ok: result.ok, output: agentTools.censor(result.output) }
+}
+
+async function searchesLibrary({ agent, platformId, log }: { agent: VbAgent, platformId: string, log: FastifyBaseLogger }): Promise<boolean> {
+    return agent.searchesLibrary && await vbLibraryTools.isUsable({ reader: { platformId, projectId: agent.projectId }, log })
 }
 
 async function isProjectAdmin({ projectId, userId, log }: { projectId: string, userId: string, log: FastifyBaseLogger }): Promise<boolean> {

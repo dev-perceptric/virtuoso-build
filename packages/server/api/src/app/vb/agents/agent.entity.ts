@@ -15,6 +15,7 @@ export const VbAgentEntity = new EntitySchema<VbAgentSchema>({
         tools: { type: 'jsonb', nullable: false, default: [] },
         outputFields: { type: 'jsonb', nullable: false, default: [] },
         maxSteps: { type: Number, nullable: false, default: 15 },
+        searchesLibrary: { type: Boolean, nullable: false, default: false },
         avatarSeed: { type: String, nullable: false },
     },
     indices: [

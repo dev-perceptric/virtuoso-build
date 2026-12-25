@@ -20,6 +20,7 @@ env:
   SSH_USER: ubuntu
   DIR: /docker/vb-automations
   IMAGE: ghcr.io/dev-perceptric/virtuoso-build-automations
+  POSTGRES_IMAGE: ghcr.io/dev-perceptric/virtuoso-build-postgres
 
 jobs:
   ready:
@@ -66,6 +67,21 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # The tag is made from the files, so an unchanged Postgres is not rebuilt and never restarts.
+      - name: Build the Postgres image when it changed
+        run: |
+          tag="16-$(cat deploy/ovh/postgres/* | sha256sum | cut -c1-12)"
+          echo "VB_POSTGRES_IMAGE=$POSTGRES_IMAGE:$tag" >> "$GITHUB_ENV"
+          if ! docker manifest inspect "$POSTGRES_IMAGE:$tag" >/dev/null 2>&1; then
+            docker buildx build --load -t "$POSTGRES_IMAGE:$tag" deploy/ovh/postgres
+            docker run -d --name pg-check -e POSTGRES_PASSWORD=check "$POSTGRES_IMAGE:$tag"
+            for i in $(seq 1 30); do docker exec pg-check psql -h 127.0.0.1 -U postgres -c 'SELECT 1' >/dev/null 2>&1 && break; sleep 1; done
+            docker exec pg-check psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "CREATE EXTENSION vector; SELECT '[1,2]'::halfvec <=> '[2,1]'::halfvec"
+            docker exec pg-check sh -c 'command -v curl vb-backup vb-restore-check'
+            docker rm -f pg-check
+            docker push "$POSTGRES_IMAGE:$tag"
+          fi
+
       - name: Set up SSH
         env:
           SSH_KEY: ${{ secrets.OVH_SSH_KEY }}
@@ -84,4 +100,4 @@ jobs:
       - name: Start the stack
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$GHCR_TOKEN" | ssh "$SSH_USER@$HOST" "VB_IMAGE=$IMAGE:${{ github.sha }} bash $DIR/deploy.sh"
+        run: printf '%s' "$GHCR_TOKEN" | ssh "$SSH_USER@$HOST" "VB_IMAGE=$IMAGE:${{ github.sha }} VB_POSTGRES_IMAGE=$VB_POSTGRES_IMAGE bash $DIR/deploy.sh"

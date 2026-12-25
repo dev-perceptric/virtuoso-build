@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Runs on the OVH server from GitHub Actions after deploy/ovh is copied to /docker/vb-automations.
-# Reads a GHCR pull token on stdin and VB_IMAGE from the environment.
+# Reads a GHCR pull token on stdin, and VB_IMAGE and VB_POSTGRES_IMAGE from the environment.
 # Makes secrets once, writes .env, pulls the image and starts the stack (project "vb-automations").
 set -euo pipefail
 cd /docker/vb-automations
 : "${VB_IMAGE:?VB_IMAGE is required}"
+: "${VB_POSTGRES_IMAGE:=$(sed -n 's/^VB_POSTGRES_IMAGE=//p' .env 2>/dev/null || true)}"
+: "${VB_POSTGRES_IMAGE:?VB_POSTGRES_IMAGE is required}"
 
 umask 077
 if [ ! -f secrets.env ]; then
@@ -21,10 +23,13 @@ fi
 # AP_GOOGLE_CLIENT_ID=..., AP_GOOGLE_CLIENT_SECRET=... (Google sign-in)
 # AP_VB_COMPANY_SPACES=true, AP_VB_BETTER_AUTH=true (both off when missing, see docs/vb/runbook.md first)
 # AP_SMTP_HOST=..., AP_SMTP_PORT=..., AP_SMTP_USERNAME=..., AP_SMTP_PASSWORD=..., AP_SMTP_SENDER_EMAIL=... (email)
+# AP_VB_LIBRARY=true, AP_VB_EMBED_API_KEY=... (Knowledge, off when missing)
+# AP_FILE_STORAGE_LOCATION=S3, AP_S3_BUCKET=..., AP_S3_ENDPOINT=..., AP_S3_REGION=..., AP_S3_ACCESS_KEY_ID=..., AP_S3_SECRET_ACCESS_KEY=... (original files)
+# BACKUP_S3_BUCKET=..., BACKUP_S3_ENDPOINT=..., BACKUP_S3_REGION=..., BACKUP_S3_ACCESS_KEY_ID=..., BACKUP_S3_SECRET_ACCESS_KEY=... (backup copies off this server)
 [ -f vb.env ] || touch vb.env
 mkdir -p backups
 
-{ cat settings.env secrets.env vb.env; echo "VB_IMAGE=$VB_IMAGE"; } > .env
+{ cat settings.env secrets.env vb.env; echo "VB_IMAGE=$VB_IMAGE"; echo "VB_POSTGRES_IMAGE=$VB_POSTGRES_IMAGE"; } > .env
 
 COMPOSE=(docker compose -p vb-automations -f docker-compose.yaml)
 "${COMPOSE[@]}" config -q
@@ -37,6 +42,16 @@ if [ ! -t 0 ]; then
 fi
 "${COMPOSE[@]}" pull -q
 docker logout ghcr.io >/dev/null 2>&1 || true
+
+# A new Postgres image restarts the database, so save it first. Without a good backup nothing changes.
+postgres_id=$("${COMPOSE[@]}" ps -q postgres 2>/dev/null || true)
+if [ -n "$postgres_id" ] && [ "$(docker inspect -f '{{.Config.Image}}' "$postgres_id")" != "$VB_POSTGRES_IMAGE" ]; then
+	saved="backups/before-postgres-change-$(date +%F-%H%M%S).dump"
+	"${COMPOSE[@]}" exec -T postgres pg_dump -U vb_automations -Fc vb_automations > "$saved"
+	[ -s "$saved" ] || { echo "The backup before the Postgres change is empty. Stopping."; exit 1; }
+	echo "Saved $saved before the Postgres change"
+fi
+
 "${COMPOSE[@]}" up -d --remove-orphans
 "${COMPOSE[@]}" restart site >/dev/null 2>&1 || true
 

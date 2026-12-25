@@ -1,0 +1,227 @@
+import { ActivepiecesError, ApMultipartFile, ErrorCode, isNil, Permission } from '@activepieces/core-utils'
+import { FileType, PrincipalType } from '@activepieces/shared'
+import contentDisposition from 'content-disposition'
+import { FastifyBaseLogger } from 'fastify'
+import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
+import { StatusCodes } from 'http-status-codes'
+import { z } from 'zod'
+import { ProjectResourceType } from '../../core/security/authorization/common'
+import { securityAccess } from '../../core/security/authorization/fastify-security'
+import { fileService } from '../../file/file.service'
+import { attachMultipartFieldsToBody } from '../../helper/multipart-body'
+import { userService } from '../../user/user-service'
+import { vbLibraryEmbedder } from './library-embedder'
+import { vbLibrarySearch } from './library-search'
+import { vbLibrarySettings } from './library-settings'
+import { DocumentView, LibraryMatch, LibraryPassage, LibraryRefresh, LibraryScope, SourceView } from './library-types'
+import { VbSourceEntity } from './library.entity'
+import { vbLibraryService } from './library.service'
+
+export const vbLibraryController: FastifyPluginAsyncZod = async (app) => {
+    app.get('/status', StatusRequest, async (req) => {
+        return { enabled: vbLibrarySettings.enabledFor(req.principal.platform.id), findsMeaning: !isNil(await vbLibraryEmbedder.model()) }
+    })
+
+    await app.register(librarySources)
+}
+
+const librarySources: FastifyPluginAsyncZod = async (app) => {
+    app.addHook('preHandler', async (req) => {
+        if (!('platform' in req.principal) || !vbLibrarySettings.enabledFor(req.principal.platform.id)) {
+            throw new ActivepiecesError({ code: ErrorCode.FEATURE_DISABLED, params: { message: 'Knowledge is off' } })
+        }
+    })
+
+    app.get('/sources', ListRequest, async (req) => {
+        return vbLibraryService(req.log).list({ platformId: req.principal.platform.id, projectId: req.query.projectId })
+    })
+
+    app.post('/sources/website', AddWebsiteRequest, async (req, reply) => {
+        const { projectId, url, scope, refresh } = req.body
+        await assertMayShare({ scope, userId: req.principal.id, log: req.log })
+        const source = await vbLibraryService(req.log).addWebsite({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, address: url, scope, refresh })
+        return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.post('/sources/files', AddFilesRequest, async (req, reply) => {
+        const { projectId, name, scope } = req.body
+        await assertMayShare({ scope, userId: req.principal.id, log: req.log })
+        const source = await vbLibraryService(req.log).addFileSource({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, name, scope })
+        return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.post('/sources/:id/files', UploadRequest, async (req, reply) => {
+        const { filename, data } = req.body.file
+        if (!Buffer.isBuffer(data)) {
+            throw new ActivepiecesError({ code: ErrorCode.VALIDATION, params: { message: 'could_not_read' } })
+        }
+        const source = await vbLibraryService(req.log).addFile({ id: req.params.id, projectId: req.projectId, fileName: filename.slice(-MAX_FILE_NAME), data })
+        return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.post('/sources/:id', UpdateRequest, async (req) => {
+        const service = vbLibraryService(req.log)
+        const { scope } = await service.getOrThrow({ id: req.params.id, projectId: req.projectId })
+        if (!isNil(req.body.scope) && req.body.scope !== scope) {
+            await assertMayShare({ scope: 'company', userId: req.principal.id, log: req.log })
+        }
+        return service.update({ id: req.params.id, projectId: req.projectId, change: req.body })
+    })
+
+    app.post('/sources/:id/read-again', WriteSourceRequest, async (req) => {
+        return vbLibraryService(req.log).readAgain({ id: req.params.id, projectId: req.projectId })
+    })
+
+    app.delete('/sources/:id', RemoveRequest, async (req, reply) => {
+        await vbLibraryService(req.log).remove({ id: req.params.id, projectId: req.projectId })
+        return reply.status(StatusCodes.NO_CONTENT).send()
+    })
+
+    app.get('/sources/:id/documents', ListDocumentsRequest, async (req) => {
+        return vbLibraryService(req.log).listDocuments({ id: req.params.id, projectId: req.projectId })
+    })
+
+    app.delete('/sources/:id/documents/:documentId', RemoveFileRequest, async (req, reply) => {
+        await vbLibraryService(req.log).removeFile({ id: req.params.id, projectId: req.projectId, documentId: req.params.documentId })
+        return reply.status(StatusCodes.NO_CONTENT).send()
+    })
+
+    app.post('/find', FindRequest, async (req) => {
+        return vbLibrarySearch(req.log).find({ query: req.body.query, reader: { platformId: req.principal.platform.id, projectId: req.body.projectId } })
+    })
+
+    app.get('/documents/:id/passage', PassageRequest, async (req) => {
+        return vbLibrarySearch(req.log).passage({
+            documentId: req.params.id,
+            pieceId: req.query.pieceId ?? null,
+            reader: { platformId: req.principal.platform.id, projectId: req.query.projectId },
+        })
+    })
+
+    app.get('/documents/:id/file', DownloadRequest, async (req, reply) => {
+        const { fileId, projectId, title } = await vbLibrarySearch(req.log).fileOf({ documentId: req.params.id, reader: { platformId: req.principal.platform.id, projectId: req.query.projectId } })
+        const { data } = await fileService(req.log).getDataOrThrow({ projectId, fileId, type: FileType.KNOWLEDGE_BASE })
+        return reply
+            .type('application/octet-stream')
+            .header('Content-Disposition', contentDisposition(title, { type: 'attachment' }))
+            .send(data)
+    })
+}
+
+async function assertMayShare({ scope, userId, log }: { scope: LibraryScope, userId: string, log: FastifyBaseLogger }): Promise<void> {
+    if (scope === 'team') {
+        return
+    }
+    const service = userService(log)
+    if (!service.isUserPrivileged(await service.getOneOrFail({ id: userId }))) {
+        throw new ActivepiecesError({ code: ErrorCode.AUTHORIZATION, params: { message: 'Only a platform admin can share a source with the whole company' } })
+    }
+}
+
+const MAX_FILE_NAME = 200
+const USER = [PrincipalType.USER] as const
+const sourceTable = { type: ProjectResourceType.TABLE, tableName: VbSourceEntity } as const
+const read = Permission.READ_KNOWLEDGE_BASE
+const write = Permission.WRITE_KNOWLEDGE_BASE
+const readFromQuery = { security: securityAccess.project(USER, read, { type: ProjectResourceType.QUERY }) }
+const readFromBody = { security: securityAccess.project(USER, read, { type: ProjectResourceType.BODY }) }
+const writeFromBody = { security: securityAccess.project(USER, write, { type: ProjectResourceType.BODY }) }
+const readOwn = { security: securityAccess.project(USER, read, sourceTable) }
+const writeOwn = { security: securityAccess.project(USER, write, sourceTable) }
+const IdParams = z.object({ id: z.string() })
+const DocumentParams = z.object({ id: z.string(), documentId: z.string() })
+const ProjectQuery = z.object({ projectId: z.string() })
+const SourceName = z.string().trim().min(1).max(100)
+
+const StatusRequest = {
+    config: { security: securityAccess.publicPlatform(USER) },
+    schema: { response: { [StatusCodes.OK]: z.object({ enabled: z.boolean(), findsMeaning: z.boolean() }) } },
+}
+
+const ListRequest = {
+    config: readFromQuery,
+    schema: { querystring: ProjectQuery, response: { [StatusCodes.OK]: z.array(SourceView) } },
+}
+
+const AddWebsiteRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({
+            projectId: z.string(),
+            url: z.string().trim().min(1).max(2000),
+            scope: LibraryScope,
+            refresh: LibraryRefresh,
+        }),
+        response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const AddFilesRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), name: SourceName, scope: LibraryScope }),
+        response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const UploadRequest = {
+    config: writeOwn,
+    preValidation: attachMultipartFieldsToBody,
+    schema: {
+        consumes: ['multipart/form-data'],
+        params: IdParams,
+        body: z.object({ file: ApMultipartFile }),
+        response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const UpdateRequest = {
+    config: writeOwn,
+    schema: {
+        params: IdParams,
+        body: z.object({ name: SourceName.optional(), scope: LibraryScope.optional(), refresh: LibraryRefresh.optional() }),
+        response: { [StatusCodes.OK]: SourceView },
+    },
+}
+
+const WriteSourceRequest = {
+    config: writeOwn,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: SourceView } },
+}
+
+const RemoveRequest = {
+    config: writeOwn,
+    schema: { params: IdParams },
+}
+
+const ListDocumentsRequest = {
+    config: readOwn,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: z.array(DocumentView) } },
+}
+
+const RemoveFileRequest = {
+    config: writeOwn,
+    schema: { params: DocumentParams },
+}
+
+const FindRequest = {
+    config: readFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), query: z.string().trim().min(1).max(1000) }),
+        response: { [StatusCodes.OK]: z.array(LibraryMatch) },
+    },
+}
+
+const PassageRequest = {
+    config: readFromQuery,
+    schema: {
+        params: IdParams,
+        querystring: ProjectQuery.extend({ pieceId: z.string().optional() }),
+        response: { [StatusCodes.OK]: LibraryPassage },
+    },
+}
+
+const DownloadRequest = {
+    config: readFromQuery,
+    schema: { params: IdParams, querystring: ProjectQuery },
+}

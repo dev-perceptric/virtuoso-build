@@ -35,6 +35,9 @@ export const aiUseUtils = {
     if (line.source === 'chat') {
       return t('Chat');
     }
+    if (line.source === 'library') {
+      return t('Reading and searching Knowledge');
+    }
     if (line.source === 'flow') {
       return t('AI steps in automations');
     }

@@ -14,8 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
+
+import { vbLibraryHooks } from '../library/library-api';
 
 import { AgentToolPicker } from './agent-tool-picker';
 import {
@@ -55,6 +58,7 @@ export function VbAgentEditorPage() {
         tools: existing.tools,
         outputFields: existing.outputFields,
         maxSteps: existing.maxSteps,
+        searchesLibrary: existing.searchesLibrary,
       }}
     />
   );
@@ -69,6 +73,7 @@ function AgentEditorForm({
 }) {
   const navigate = useNavigate();
   const save = vbAgentsHooks.useSave(agentId);
+  const libraryEnabled = vbLibraryHooks.useEnabled();
   const [form, setForm] = useState<AgentInput>(initial);
 
   const update = (patch: Partial<AgentInput>) =>
@@ -149,6 +154,21 @@ function AgentEditorForm({
           onChange={(tools) => update({ tools })}
         />
       </Field>
+      {libraryEnabled && (
+        <div className="flex items-start justify-between gap-4 rounded-lg border p-4">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="searches-library">{t('Search Knowledge')}</Label>
+            <p className="text-xs text-gray-11">
+              {t('The agent may look things up in your websites and files.')}
+            </p>
+          </div>
+          <Switch
+            id="searches-library"
+            checked={form.searchesLibrary}
+            onCheckedChange={(searchesLibrary) => update({ searchesLibrary })}
+          />
+        </div>
+      )}
       <Field
         label={t('Output fields')}
         hint={t(
@@ -317,4 +337,5 @@ const EMPTY_AGENT: AgentInput = {
   tools: [],
   outputFields: [],
   maxSteps: AGENT_LIMITS.defaultMaxSteps,
+  searchesLibrary: true,
 };

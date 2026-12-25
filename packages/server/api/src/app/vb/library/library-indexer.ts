@@ -1,0 +1,295 @@
+import { apId, isNil, sanitizeObjectForPostgresql, tryCatch } from '@activepieces/core-utils'
+import { FileType } from '@activepieces/shared'
+import dayjs from 'dayjs'
+import { FastifyBaseLogger } from 'fastify'
+import { In, Not } from 'typeorm'
+import { repoFactory } from '../../core/db/repo-factory'
+import { transaction } from '../../core/db/transaction'
+import { fileService } from '../../file/file.service'
+import { AI_LIMIT_REACHED, AiLimitReachedError } from '../ai/ai-limits'
+import { vbLibraryEmbedder } from './library-embedder'
+import { LIBRARY_LIMITS } from './library-settings'
+import { librarySplitter } from './library-splitter'
+import { LibraryRefresh, VbDocument, VbSource } from './library-types'
+import { vbLibraryVectors } from './library-vectors'
+import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from './library.entity'
+import { fileReader } from './readers/file-reader'
+import { websiteReader } from './readers/website-reader'
+
+const sourceRepo = repoFactory(VbSourceEntity)
+const documentRepo = repoFactory(VbDocumentEntity)
+const pieceRepo = repoFactory(VbPieceEntity)
+
+export const vbLibraryIndexer = (log: FastifyBaseLogger) => ({
+    async sync({ sourceId, isStopping = () => false }: { sourceId: string, isStopping?: () => boolean }): Promise<void> {
+        const source = await sourceRepo().findOneBy({ id: sourceId })
+        if (isNil(source)) {
+            return
+        }
+        await sourceRepo().update({ id: sourceId }, { status: 'reading', error: null, pagesFound: 0, pagesRead: 0, lastTriedAt: now() })
+        const { data: outcome, error } = await tryCatch(() => source.kind === 'website' ? readWebsite({ source, isStopping, log }) : readFiles({ source, isStopping, log }))
+        if (!isNil(error)) {
+            const isGone = isNil(await sourceRepo().findOneBy({ id: sourceId }))
+            if (isGone) {
+                return
+            }
+            log.warn({ error, librarySource: { id: sourceId } }, '[vbLibraryIndexer#sync] Reading stopped')
+        }
+        const hasNewFiles = source.kind === 'files' && isNil(error) && await documentRepo().existsBy({ sourceId, status: 'waiting' })
+        await finish({ source, outcome: hasNewFiles ? { status: 'waiting', error: null } : outcome ?? { status: 'failed', error: 'interrupted' }, log })
+    },
+    async hasMoreToRead({ sourceId }: { sourceId: string }): Promise<boolean> {
+        return await sourceRepo().existsBy({ id: sourceId, status: 'waiting' }) || documentRepo().existsBy({ sourceId, status: 'waiting' })
+    },
+    async markInterrupted({ sourceId }: { sourceId: string }): Promise<void> {
+        await sourceRepo().update({ id: sourceId, status: 'reading' }, { status: 'failed', error: 'interrupted', nextSyncAt: tomorrow() })
+    },
+})
+
+async function readWebsite({ source, isStopping, log }: ReadParams): Promise<Outcome> {
+    const meaning = meaningOf({ source, log })
+    const seenAddresses = new Set<string>()
+    const seenTexts = new Set<string>()
+    const unsure = new Set<string>()
+    let read = 0
+    let empty = 0
+    for await (const event of websiteReader.read({ address: source.url ?? '', limit: LIBRARY_LIMITS.pagesPerWebsite })) {
+        if (isStopping()) {
+            return { status: 'waiting', error: null }
+        }
+        if (event.type === 'stopped') {
+            return { status: 'failed', error: event.reason }
+        }
+        if (event.type === 'missed') {
+            if (!event.gone) {
+                unsure.add(event.url)
+            }
+            continue
+        }
+        read++
+        const text = clean(event.text)
+        const textHash = librarySplitter.hash(text)
+        if (text.length === 0) {
+            empty++
+        }
+        else if (!seenTexts.has(textHash)) {
+            seenTexts.add(textHash)
+            seenAddresses.add(event.url)
+            const isFull = !await savePage({ source, url: event.url, title: clean(event.title), text, textHash })
+            if (isFull) {
+                return { status: 'ready', error: await meaning.finish() ?? 'library_full' }
+            }
+        }
+        await sourceRepo().update({ id: source.id }, { pagesRead: read, pagesFound: Math.max(event.found, read) })
+        await meaning.keepUp()
+    }
+    if (seenAddresses.size === 0) {
+        return { status: 'failed', error: empty > 0 ? 'no_text' : 'unreachable' }
+    }
+    const old = await documentRepo().find({ select: ['id', 'url'], where: { sourceId: source.id } })
+    const gone = old.filter((document) => isNil(document.url) || (!seenAddresses.has(document.url) && !unsure.has(document.url)))
+    if (gone.length > 0) {
+        await documentRepo().delete({ id: In(gone.map((document) => document.id)), sourceId: source.id })
+    }
+    return { status: 'ready', error: await meaning.finish() }
+}
+
+async function readFiles({ source, isStopping, log }: ReadParams): Promise<Outcome> {
+    const meaning = meaningOf({ source, log })
+    await documentRepo().update({ sourceId: source.id, status: 'reading' }, { status: 'failed', error: 'could_not_read' })
+    for (;;) {
+        if (isStopping()) {
+            return { status: 'waiting', error: null }
+        }
+        const [document] = await documentRepo().find({ where: { sourceId: source.id, status: 'waiting' }, order: { created: 'ASC' }, take: 1 })
+        if (isNil(document)) {
+            break
+        }
+        await documentRepo().update({ id: document.id }, { status: 'reading' })
+        const { error } = await tryCatch(() => readFile({ source, document, log }))
+        if (!isNil(error)) {
+            const code = error.message in FILE_PROBLEMS ? error.message : 'could_not_read'
+            await documentRepo().update({ id: document.id }, { status: 'failed', error: code })
+        }
+        const [pagesFound, left] = await Promise.all([documentRepo().countBy({ sourceId: source.id }), documentRepo().countBy({ sourceId: source.id, status: 'waiting' })])
+        await sourceRepo().update({ id: source.id }, { pagesFound, pagesRead: pagesFound - left })
+        await meaning.keepUp()
+    }
+    const [all, ready] = await Promise.all([documentRepo().countBy({ sourceId: source.id }), documentRepo().countBy({ sourceId: source.id, status: 'ready' })])
+    const problem = await meaning.finish()
+    return all > 0 && ready === 0 ? { status: 'failed', error: 'no_file_worked' } : { status: 'ready', error: problem }
+}
+
+async function readFile({ source, document, log }: { source: VbSource, document: VbDocument, log: FastifyBaseLogger }): Promise<void> {
+    const { data } = await fileService(log).getDataOrThrow({ projectId: source.projectId, fileId: document.fileId ?? '', type: FileType.KNOWLEDGE_BASE })
+    const kind = fileReader.kindOf(document.title)
+    const { data: raw, error } = await tryCatch(async () => isNil(kind) ? '' : fileReader.read({ kind, data }))
+    if (!isNil(error)) {
+        log.info({ error, libraryDocument: { id: document.id } }, '[vbLibraryIndexer#readFile] The file could not be opened')
+        throw new Error('could_not_read')
+    }
+    const text = clean(raw ?? '')
+    if (text.length === 0) {
+        throw new Error('no_text')
+    }
+    const isSaved = await saveText({ source, documentId: document.id, title: document.title, text, textHash: librarySplitter.hash(text) })
+    if (!isSaved) {
+        throw new Error('library_full')
+    }
+}
+
+async function savePage({ source, url, title, text, textHash }: { source: VbSource, url: string, title: string, text: string, textHash: string }): Promise<boolean> {
+    const known = await documentRepo().findOneBy({ sourceId: source.id, url })
+    if (known?.textHash === textHash && known.title === title) {
+        return true
+    }
+    const documentId = known?.id ?? apId()
+    if (isNil(known)) {
+        await documentRepo().insert({ id: documentId, platformId: source.platformId, projectId: source.projectId, sourceId: source.id, title, url, status: 'reading', text: '' })
+    }
+    const isSaved = await saveText({ source, documentId, title, text, textHash })
+    if (!isSaved && isNil(known)) {
+        await documentRepo().delete({ id: documentId, sourceId: source.id })
+    }
+    return isSaved
+}
+
+async function saveText({ source, documentId, title, text, textHash }: { source: VbSource, documentId: string, title: string, text: string, textHash: string }): Promise<boolean> {
+    const pieces = librarySplitter.split({ title, text })
+    const inUse = await pieceRepo().count({ where: { platformId: source.platformId, documentId: Not(documentId) } })
+    if (inUse + pieces.length > LIBRARY_LIMITS.piecesPerCompany) {
+        return false
+    }
+    await transaction(async (manager) => {
+        const repo = pieceRepo(manager)
+        const old = await repo.find({ select: ['id', 'hash', 'position'], where: { documentId } })
+        const reusable = new Map(old.map((piece) => [piece.hash, piece]))
+        const kept = new Set<string>()
+        const added: PieceRow[] = []
+        for (const [position, piece] of pieces.entries()) {
+            const same = reusable.get(piece.hash)
+            if (isNil(same) || kept.has(same.id)) {
+                added.push({ id: apId(), platformId: source.platformId, projectId: source.projectId, sourceId: source.id, documentId, position, ...piece })
+                continue
+            }
+            kept.add(same.id)
+            if (same.position !== position) {
+                await repo.update({ id: same.id }, { position })
+            }
+        }
+        const removed = old.filter((piece) => !kept.has(piece.id)).map((piece) => piece.id)
+        if (removed.length > 0) {
+            await repo.delete({ id: In(removed) })
+        }
+        for (let start = 0; start < added.length; start += INSERT_GROUP) {
+            await repo.insert(added.slice(start, start + INSERT_GROUP))
+        }
+        await documentRepo(manager).update({ id: documentId }, { title, text, textHash, status: 'ready', error: null })
+    })
+    return true
+}
+
+function meaningOf({ source, log }: EmbedParams): { keepUp: () => Promise<void>, finish: () => Promise<string | null> } {
+    const state = { isBroken: false }
+    return {
+        async keepUp() {
+            const model = await vbLibraryEmbedder.model()
+            if (isNil(model) || state.isBroken) {
+                return
+            }
+            const { error } = await tryCatch(() => embedAll({ source, model, onlyFullGroups: true, log }))
+            state.isBroken = !isNil(error)
+        },
+        async finish() {
+            const model = await vbLibraryEmbedder.model()
+            if (isNil(model)) {
+                return null
+            }
+            const { error } = await tryCatch(() => embedAll({ source, model, onlyFullGroups: false, log }))
+            if (isNil(error)) {
+                await sourceRepo().update({ id: source.id }, { embeddedWith: model })
+                return null
+            }
+            log.warn({ error, librarySource: { id: source.id } }, '[vbLibraryIndexer] Could not prepare search by meaning')
+            return error instanceof AiLimitReachedError ? AI_LIMIT_REACHED : 'meaning_unavailable'
+        },
+    }
+}
+
+async function embedAll({ source, model, onlyFullGroups, log }: EmbedParams & { model: string, onlyFullGroups: boolean }): Promise<void> {
+    for (;;) {
+        const pieces = await vbLibraryVectors.missing({ sourceId: source.id, model, limit: EMBED_GROUP })
+        if (pieces.length === 0 || (onlyFullGroups && pieces.length < EMBED_GROUP)) {
+            return
+        }
+        const embeddings = await vbLibraryEmbedder.embed({
+            texts: pieces.map((piece) => `${piece.heading}\n\n${piece.content}`),
+            reader: { platformId: source.platformId, projectId: source.projectId },
+            log,
+        })
+        await vbLibraryVectors.save({ model, rows: pieces.map((piece, index) => ({ pieceId: piece.id, embedding: embeddings[index] })) })
+    }
+}
+
+async function finish({ source, outcome, log }: { source: VbSource, outcome: Outcome, log: FastifyBaseLogger }): Promise<void> {
+    const isRead = outcome.status === 'ready'
+    const isDone = isRead && isNil(outcome.error)
+    await sourceRepo().update({ id: source.id }, {
+        status: outcome.status,
+        error: outcome.error,
+        ...(isRead ? { lastSyncedAt: now() } : {}),
+        nextSyncAt: outcome.status === 'waiting' ? now() : isDone || source.refresh === 'never' ? nextSync(source.refresh) : tomorrow(),
+    })
+    log.info({ librarySource: { id: source.id, kind: source.kind, status: outcome.status, error: outcome.error } }, '[vbLibraryIndexer] Finished reading a source')
+}
+
+function clean(text: string): string {
+    return sanitizeObjectForPostgresql(text).trim().slice(0, LIBRARY_LIMITS.textPerDocument)
+}
+
+function nextSync(refresh: LibraryRefresh): string | null {
+    switch (refresh) {
+        case 'daily':
+            return tomorrow()
+        case 'weekly':
+            return dayjs().add(7, 'day').toISOString()
+        case 'never':
+            return null
+    }
+}
+
+function tomorrow(): string {
+    return dayjs().add(1, 'day').toISOString()
+}
+
+function now(): string {
+    return dayjs().toISOString()
+}
+
+const EMBED_GROUP = 100
+const INSERT_GROUP = 100
+const FILE_PROBLEMS = { no_text: true, library_full: true, could_not_read: true }
+
+type Outcome = {
+    status: 'ready' | 'failed' | 'waiting'
+    error: string | null
+}
+
+type EmbedParams = {
+    source: VbSource
+    log: FastifyBaseLogger
+}
+
+type ReadParams = EmbedParams & { isStopping: () => boolean }
+
+type PieceRow = {
+    id: string
+    platformId: string
+    projectId: string
+    sourceId: string
+    documentId: string
+    position: number
+    heading: string
+    content: string
+    hash: string
+}

@@ -9,8 +9,9 @@ How to run, change and fix the automations service in production. The service is
 | `app` | 1 CPU / 2 GB cap | API and web app. `AP_CONTAINER_TYPE=APP`. Traefik serves it at `automations.virtuosobuild.com` with a Let's Encrypt certificate. |
 | `worker` × 2 | 1 CPU / 2 GB cap each | Runs flows. `AP_CONTAINER_TYPE=WORKER`, `AP_WORKER_CONCURRENCY=2`. |
 | `redis` | 1 GB | BullMQ queues and caches. `noeviction` and append-only, so jobs survive a restart and are never dropped. |
-| `postgres` | Postgres 16 | Data lives in the `postgres-data` volume. |
-| `backup` | small | `pg_dump` once a day into `/docker/vb-automations/backups`, keeps 7 days. |
+| `indexer` | 1 CPU / 1 GB cap | Reads websites and files for Knowledge. `AP_CONTAINER_TYPE=INDEXER`. Sleeps while `AP_VB_LIBRARY` is off. |
+| `postgres` | Postgres 16 with pgvector | Our own image, built from `deploy/ovh/postgres`. Data lives in the `postgres-data` volume. |
+| `backup` | small | `pg_dump` once a day into `/docker/vb-automations/backups`, keeps 7 days. Copies each one to object storage when `BACKUP_S3_BUCKET` is set. |
 
 Nothing publishes a host port, since the server is shared with other projects. Traefik reaches the app on the project network `vb-automations_vb-network`.
 
@@ -24,7 +25,8 @@ The worker talks to the app through `AP_FRONTEND_URL` (the public URL). That is 
 |---|---|
 | `deploy/ovh/docker-compose.yaml` | The stack: app, workers, Postgres, Redis, backup |
 | `deploy/ovh/settings.env` | Non-secret settings (public URL, STRICT network mode, telemetry off) |
-| `deploy/ovh/deploy.sh` | Runs on the server: makes secrets once, writes `.env`, pulls the image and starts the stack |
+| `deploy/ovh/postgres/` | The Postgres image: pgvector, the backup script and the restore practice |
+| `deploy/ovh/deploy.sh` | Runs on the server: makes secrets once, writes `.env`, saves the database if the Postgres image changes, pulls the images and starts the stack |
 | `.github/workflows/vb-deploy-ovh.yml` | Builds and pushes the image, copies `deploy/ovh/` to the server, runs `deploy.sh` |
 
 ## Secrets
@@ -89,10 +91,10 @@ cd /docker/vb-automations && docker compose -p vb-automations logs --tail 100 ap
 ## Roll back
 
 1. Find the last good commit on `vb-automations-fork`. Each deploy is tagged with its commit in GHCR.
-2. On the server, set the image and restart app and workers together, or the version gate keeps workers idle:
+2. On the server, set the image and restart app, workers and indexer together, or the version gate keeps workers idle:
 
    ```bash
-   cd /docker/vb-automations && sed -i "s|^VB_IMAGE=.*|VB_IMAGE=ghcr.io/dev-perceptric/virtuoso-build-automations:<good sha>|" .env && docker compose -p vb-automations up -d app worker
+   cd /docker/vb-automations && sed -i "s|^VB_IMAGE=.*|VB_IMAGE=ghcr.io/dev-perceptric/virtuoso-build-automations:<good sha>|" .env && docker compose -p vb-automations up -d app worker indexer
    ```
 
    The image is private, so log in to GHCR first if the server no longer has it (`docker login ghcr.io` with a token that can read packages).
@@ -159,6 +161,68 @@ Good to know:
 - Calls that go through the VirtuosoBuild app or agent service (`AP_VB_WEB_URL`, `AP_VB_AGENT_URL`) are not counted here.
 
 To go back, set `AP_VB_AI_LIMITS=false` and deploy. Companies without their own key then have no AI.
+
+## Keep backups off the server
+
+Backups sit on the same server as the database until this is done. Do it before the first deploy that changes the Postgres image.
+
+1. In OVH, make a private Object Storage bucket for backups, and a user that can only write to it. Add a lifecycle rule that deletes files after 30 days.
+2. Put `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT` (like `https://s3.gra.io.cloud.ovh.net`), `BACKUP_S3_REGION` (like `gra`), `BACKUP_S3_ACCESS_KEY_ID` and `BACKUP_S3_SECRET_ACCESS_KEY` in `vb.env`, and deploy.
+3. Make one now and check the last line says it was copied:
+
+   ```bash
+   cd /docker/vb-automations && docker compose -p vb-automations exec -T backup vb-backup
+   ```
+
+4. Practise a restore. This loads the newest backup into a throwaway database, compares it with the live one and drops it again. Repeat it every few months:
+
+   ```bash
+   cd /docker/vb-automations && docker compose -p vb-automations exec -T backup vb-restore-check
+   ```
+
+The backup container writes `BACKUP FAILED` or `BACKUP COPY FAILED` to its log and tries again an hour later.
+
+### The first deploy with the new Postgres image
+
+The database restarts once, which takes the site down for about a minute. `deploy.sh` first saves `backups/before-postgres-change-<date>.dump` and stops if that fails. The Postgres version stays 16, so the data is used as it is. The image tag comes from the files in `deploy/ovh/postgres`, so later deploys leave the database running.
+
+To go back to plain Postgres, first remove what needs pgvector, or backups fail. Only the vectors are lost, and Knowledge falls back to matching words:
+
+```bash
+cd /docker/vb-automations && docker compose -p vb-automations exec -T postgres psql -U vb_automations -d vb_automations -c 'DROP TABLE IF EXISTS vb_piece_vector; DROP EXTENSION IF EXISTS vector CASCADE'
+```
+
+Then set `VB_POSTGRES_IMAGE=postgres:16-alpine` in `.env` and run `docker compose -p vb-automations up -d postgres`. Leave the `backup` service as it is, since it needs our image.
+
+## Turn on Knowledge
+
+Customers add a website or files, and Chat and agents answer from them with links to the page.
+
+Before you start: finish the backups above, and add the embedding provider to the privacy policy, because the text of customers' pages and files is sent there.
+
+1. Put these in `vb.env`:
+
+   | Key | Notes |
+   |---|---|
+   | `AP_VB_LIBRARY` | `true`, or a comma-separated list of company (platform) ids to try it on a few first |
+   | `AP_VB_EMBED_API_KEY` | OpenAI key for search by meaning. Set a spending limit at OpenAI. Without it, the `AP_VB_AI_API_KEY` is used when that is an OpenAI key |
+   | `AP_VB_EMBED_MODEL` | Optional. `text-embedding-3-small` by default, about $1 per 100,000 pieces of text |
+   | `AP_VB_EMBED_BASE_URL` | Only for another provider with an OpenAI-style API |
+
+2. Optional, but better: keep the original files outside the database. Make a second private bucket and set `AP_FILE_STORAGE_LOCATION=S3`, `AP_S3_BUCKET`, `AP_S3_ENDPOINT`, `AP_S3_REGION`, `AP_S3_ACCESS_KEY_ID` and `AP_S3_SECRET_ACCESS_KEY`. Run logs move there too. The app does not start if the bucket cannot be reached.
+3. Deploy, open Knowledge, add a website, and try "Check what it finds".
+
+Good to know:
+
+- Without an embedding key, without pgvector, or when a company reaches its AI limit, search only matches words. It keeps working.
+- Reading and searching count toward the company's AI limit, as "Reading and searching Knowledge" on the AI use page.
+- Limits: 200 pages for each website, 50 files of 20 MB for each source, 50 sources for each project, 50,000 pieces for each company. They are in `LIBRARY_LIMITS`.
+- Websites are read politely: robots.txt is followed, with a short pause between pages. The reader calls itself `VirtuosoBuildBot`.
+- Pages that need JavaScript to show their text, scanned PDFs and pages behind a sign-in cannot be read.
+- Changing the model makes new vectors for every source, a few at a time, within about six hours.
+- To see what it is doing: `docker compose -p vb-automations logs --tail 50 indexer`.
+
+To go back, set `AP_VB_LIBRARY=false` and deploy. Nothing is deleted.
 
 ## Set up our own app logins
 

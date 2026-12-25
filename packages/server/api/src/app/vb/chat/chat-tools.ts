@@ -18,6 +18,7 @@ import { vbAgentService } from '../agents/agent.service'
 import { approvalRules } from '../approvals/approval-rules'
 import { RequestApprovalParams, vbApprovalService } from '../approvals/approval.service'
 import { vbSafeActions } from '../approvals/safe-actions'
+import { FIND_TOOL, LIBRARY_TOOL_SPECS, LibraryTurn, vbLibraryTools } from '../library/library-tools'
 import { ChatToolCall } from './chat-types'
 import { VbChatMcpServerEntity, VbChatMcpServerRow } from './chat.entity'
 import { safeFetch } from './safe-fetch'
@@ -49,8 +50,10 @@ export const vbChatTools = {
         const builtIn = await builtInTools(params)
         const agents = agentTools(params)
         const outside = await outsideTools(params)
+        const library = await libraryTools(params)
         return {
-            tools: { ...outside.tools, ...builtIn, ...agents },
+            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools },
+            library: library?.turn ?? null,
             calls: () => [...calls],
             approvals: () => [...approvals],
             close: outside.close,
@@ -191,6 +194,27 @@ function agentTools({ projectId, userId, log, record, showApproval }: ToolParams
             },
         }),
     }
+}
+
+async function libraryTools({ projectId, platformId, log, record }: ToolParams): Promise<{ tools: ToolSet, turn: LibraryTurn } | null> {
+    const reader = { projectId, platformId }
+    if (!await vbLibraryTools.isUsable({ reader, log })) {
+        return null
+    }
+    const turn = vbLibraryTools.forTurn({ reader, log })
+    const tools = LIBRARY_TOOL_SPECS.map((spec): [string, Tool] => [spec.name, tool({
+        description: spec.description,
+        inputSchema: spec.schema,
+        execute: async (input: unknown) => {
+            const { data, error } = await tryCatch(() => spec.name === FIND_TOOL ? turn.find(input) : turn.open(input))
+            if (!isNil(error)) {
+                log.warn({ error, project: { id: projectId } }, '[vbChatTools#libraryTools] Knowledge could not be searched')
+            }
+            record({ tool: spec.name, ok: isNil(error) })
+            return data ?? { error: 'tool_failed' }
+        },
+    })])
+    return { tools: Object.fromEntries(tools), turn }
 }
 
 async function runAgentAndWait({ agentId, task, projectId, userId, log }: { agentId: string, task: string, projectId: string, userId: string, log: FastifyBaseLogger }): Promise<AgentOutcome> {
@@ -336,6 +360,7 @@ type ForTurnParams = {
 
 type ChatToolBox = {
     tools: ToolSet
+    library: LibraryTurn | null
     calls: () => ChatToolCall[]
     approvals: () => string[]
     close: () => Promise<void>

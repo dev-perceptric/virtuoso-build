@@ -27,6 +27,8 @@ fi
 
 APP_SCRIPT="packages/server/api/dist/src/bootstrap.js"
 WORKER_SCRIPT="packages/server/worker/dist/src/bootstrap.js"
+# VB-SEAM: reads websites and files for Knowledge
+INDEXER_SCRIPT="packages/server/api/dist/src/indexer.js"
 
 echo "Starting Activepieces (${AP_CONTAINER_TYPE} mode)"
 
@@ -36,6 +38,13 @@ case "$AP_CONTAINER_TYPE" in
         ;;
     WORKER)
         exec node --enable-source-maps "$WORKER_SCRIPT"
+        ;;
+    INDEXER)
+        if [ -z "$AP_VB_LIBRARY" ] || [ "$AP_VB_LIBRARY" = "false" ]; then
+            echo "Knowledge is off (AP_VB_LIBRARY), so there is nothing to read"
+            exec sleep infinity
+        fi
+        exec node --enable-source-maps "$INDEXER_SCRIPT"
         ;;
     WORKER_AND_APP)
         AP_CONTAINER_TYPE=APP node --enable-source-maps "$APP_SCRIPT" &

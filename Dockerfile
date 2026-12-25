@@ -162,9 +162,9 @@ ENV NODE_ENV=production
 
 LABEL service=activepieces
 
-# WORKER containers have no HTTP server; treat them as healthy (probe only the app).
+# WORKER and INDEXER containers have no HTTP server; treat them as healthy (probe only the app).
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \
-    CMD [ "$AP_CONTAINER_TYPE" = "WORKER" ] && exit 0 || curl -fsS "http://localhost:${AP_PORT:-80}/api/v1/health" || exit 1
+    CMD case "$AP_CONTAINER_TYPE" in WORKER|INDEXER) exit 0 ;; esac; curl -fsS "http://localhost:${AP_PORT:-80}/api/v1/health" || exit 1
 
 ENTRYPOINT ["tini", "--", "./docker-entrypoint.sh"]
 EXPOSE 80

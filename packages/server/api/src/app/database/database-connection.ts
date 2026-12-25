@@ -54,6 +54,7 @@ import { VbAuthAccountEntity, VbAuthSessionEntity, VbAuthTwoFactorEntity, VbAuth
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
 import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
 import { VbChatConversationEntity, VbChatMcpServerEntity } from '../vb/chat/chat.entity'
+import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from '../vb/library/library.entity'
 import { WaitpointEntity } from '../waitpoints/waitpoint-entity'
 import { WaitpointSignalEntity } from '../waitpoints/waitpoint-signal-entity'
 import { DatabaseType } from './database-type'
@@ -121,6 +122,9 @@ function getEntities(): EntitySchema<unknown>[] {
         VbApprovalEntity,
         VbAiLimitEntity,
         VbAiUsageEntity,
+        VbSourceEntity,
+        VbDocumentEntity,
+        VbPieceEntity,
         VbAppLoginEntity,
         VbAuthAccountEntity,
         VbAuthSessionEntity,

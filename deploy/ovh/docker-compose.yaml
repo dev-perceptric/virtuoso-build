@@ -11,6 +11,25 @@ x-vb-image: &vb-image
   networks:
     - vb-network
 
+# The app and the indexer both read and write Knowledge, so they share these settings.
+x-library-env: &library-env
+  AP_VB_LIBRARY: "${AP_VB_LIBRARY:-false}"
+  AP_VB_LIBRARY_INDEXER: separate
+  AP_VB_EMBED_API_KEY: "${AP_VB_EMBED_API_KEY:-}"
+  AP_VB_EMBED_BASE_URL: "${AP_VB_EMBED_BASE_URL:-}"
+  AP_VB_EMBED_MODEL: "${AP_VB_EMBED_MODEL:-}"
+  AP_VB_AI_LIMITS: "${AP_VB_AI_LIMITS:-false}"
+  AP_VB_AI_API_KEY: "${AP_VB_AI_API_KEY:-}"
+  AP_VB_AI_PROVIDER: "${AP_VB_AI_PROVIDER:-}"
+  AP_VB_AI_MONTHLY_CAP_USD: "${AP_VB_AI_MONTHLY_CAP_USD:-}"
+  AP_VB_AI_PRICES: "${AP_VB_AI_PRICES:-}"
+  AP_FILE_STORAGE_LOCATION: "${AP_FILE_STORAGE_LOCATION:-DB}"
+  AP_S3_ACCESS_KEY_ID: "${AP_S3_ACCESS_KEY_ID:-}"
+  AP_S3_BUCKET: "${AP_S3_BUCKET:-}"
+  AP_S3_ENDPOINT: "${AP_S3_ENDPOINT:-}"
+  AP_S3_REGION: "${AP_S3_REGION:-}"
+  AP_S3_SECRET_ACCESS_KEY: "${AP_S3_SECRET_ACCESS_KEY:-}"
+
 services:
   app:
     <<: *vb-image
@@ -20,6 +39,7 @@ services:
       redis:
         condition: service_healthy
     environment:
+      <<: *library-env
       AP_CONTAINER_TYPE: APP
       AP_PORT: "80"
       AP_EDITION: "${AP_EDITION}"
@@ -47,14 +67,9 @@ services:
       AP_VB_COMPANY_SPACES: "${AP_VB_COMPANY_SPACES:-false}"
       AP_VB_BETTER_AUTH: "${AP_VB_BETTER_AUTH:-false}"
       AP_VB_SAFE_ACTIONS: "${AP_VB_SAFE_ACTIONS:-false}"
-      AP_VB_AI_LIMITS: "${AP_VB_AI_LIMITS:-false}"
-      AP_VB_AI_API_KEY: "${AP_VB_AI_API_KEY:-}"
       AP_VB_AI_BASE_URL: "${AP_VB_AI_BASE_URL:-}"
       AP_VB_AI_FAST_MODEL: "${AP_VB_AI_FAST_MODEL:-}"
       AP_VB_AI_MODEL: "${AP_VB_AI_MODEL:-}"
-      AP_VB_AI_MONTHLY_CAP_USD: "${AP_VB_AI_MONTHLY_CAP_USD:-}"
-      AP_VB_AI_PRICES: "${AP_VB_AI_PRICES:-}"
-      AP_VB_AI_PROVIDER: "${AP_VB_AI_PROVIDER:-}"
       AP_GOOGLE_CLIENT_ID: "${AP_GOOGLE_CLIENT_ID:-}"
       AP_GOOGLE_CLIENT_SECRET: "${AP_GOOGLE_CLIENT_SECRET:-}"
       AP_VB_WEB_URL: "${AP_VB_WEB_URL:-}"
@@ -95,6 +110,31 @@ services:
           cpus: "1"
           memory: 2g
 
+  # Reads websites and files for Knowledge, away from the app so Chat stays quick.
+  # Does nothing while AP_VB_LIBRARY is off.
+  indexer:
+    <<: *vb-image
+    stop_grace_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *library-env
+      AP_CONTAINER_TYPE: INDEXER
+      AP_ENVIRONMENT: "${AP_ENVIRONMENT}"
+      AP_FRONTEND_URL: "${AP_FRONTEND_URL}"
+      AP_ENCRYPTION_KEY: "${AP_ENCRYPTION_KEY:?AP_ENCRYPTION_KEY missing}"
+      AP_DB_TYPE: POSTGRES
+      AP_POSTGRES_URL: "postgres://vb_automations:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}@postgres:5432/vb_automations"
+      AP_REDIS_URL: "redis://:${REDIS_PASSWORD:?REDIS_PASSWORD missing}@redis:6379"
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 1g
+
   site:
     image: nginx:1.27-alpine
     restart: unless-stopped
@@ -118,7 +158,7 @@ services:
       traefik.http.routers.vb-site.service: "vb-site"
 
   postgres:
-    image: postgres:16-alpine
+    image: "${VB_POSTGRES_IMAGE:?VB_POSTGRES_IMAGE must be set by deploy.sh}"
     restart: unless-stopped
     environment:
       POSTGRES_USER: vb_automations
@@ -149,7 +189,7 @@ services:
       REDIS_PASSWORD: "${REDIS_PASSWORD}"
 
   backup:
-    image: postgres:16-alpine
+    image: "${VB_POSTGRES_IMAGE:?VB_POSTGRES_IMAGE must be set by deploy.sh}"
     restart: unless-stopped
     depends_on:
       postgres:
@@ -160,18 +200,16 @@ services:
       PGDATABASE: vb_automations
       PGPASSWORD: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD missing}"
       BACKUP_KEEP_DAYS: "${BACKUP_KEEP_DAYS}"
+      BACKUP_S3_ACCESS_KEY_ID: "${BACKUP_S3_ACCESS_KEY_ID:-}"
+      BACKUP_S3_BUCKET: "${BACKUP_S3_BUCKET:-}"
+      BACKUP_S3_ENDPOINT: "${BACKUP_S3_ENDPOINT:-}"
+      BACKUP_S3_REGION: "${BACKUP_S3_REGION:-}"
+      BACKUP_S3_SECRET_ACCESS_KEY: "${BACKUP_S3_SECRET_ACCESS_KEY:-}"
     volumes:
       - ./backups:/backups
     networks:
       - vb-network
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        while true; do
-          pg_dump -Fc -f /backups/vb-automations-$$(date +%F).dump && echo "backup written"
-          find /backups -name 'vb-automations-*.dump' -mtime +$$BACKUP_KEEP_DAYS -delete
-          sleep 86400
-        done
+    entrypoint: ["/usr/local/bin/vb-backup", "daily"]
 
 volumes:
   postgres-data:

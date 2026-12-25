@@ -10,12 +10,15 @@ export const vbSharedKey = {
         if (isNil(provider) || isNil(apiKey) || isNil(model)) {
             return null
         }
-        const credentials = AiProviderCredentials.safeParse({ provider, auth: { apiKey }, config: configOf() })
+        const credentials = AiProviderCredentials.safeParse({ provider, auth: { apiKey: provider === 'custom' ? vbSharedKey.asHeader(apiKey) : apiKey }, config: configOf() })
         if (!credentials.success) {
             return null
         }
         const fast = tier === 'fast' ? valueOf(AppSystemProp.VB_AI_FAST_MODEL) : null
         return { credentials: credentials.data, modelId: fast ?? model }
+    },
+    asHeader(apiKey: string): string {
+        return apiKey.includes(' ') ? apiKey : `Bearer ${apiKey}`
     },
 }
 

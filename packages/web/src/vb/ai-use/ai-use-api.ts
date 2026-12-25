@@ -84,7 +84,7 @@ export type AiLimitState = 'ok' | 'near' | 'stopped';
 export type AiUseStatus = { enabled: boolean; state: AiLimitState };
 
 export type AiUseLine = {
-  source: 'chat' | 'agent' | 'flow';
+  source: 'chat' | 'agent' | 'flow' | 'library';
   agentId: string | null;
   agentName: string | null;
   costUsd: number;

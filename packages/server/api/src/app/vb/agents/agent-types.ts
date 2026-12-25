@@ -49,6 +49,7 @@ export const AgentInput = z.object({
     tools: z.array(AgentTool).max(AGENT_MAX_TOOLS).default([]),
     outputFields: z.array(AgentOutputField).max(AGENT_MAX_OUTPUT_FIELDS).default([]),
     maxSteps: z.number().int().min(1).max(AGENT_MAX_STEPS_LIMIT).default(AGENT_DEFAULT_MAX_STEPS),
+    searchesLibrary: z.boolean().default(false),
 })
 export type AgentInput = z.infer<typeof AgentInput>
 

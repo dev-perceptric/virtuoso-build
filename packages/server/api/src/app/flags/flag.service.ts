@@ -10,7 +10,6 @@ import { domainHelper } from '../helper/domain-helper'
 import { auditLogRetentionCeiling } from '../helper/retention/audit-log-retention-ceiling'
 import { system } from '../helper/system/system'
 import { AppSystemProp } from '../helper/system/system-props'
-import { knowledgeBaseSchema } from '../knowledge-base/knowledge-base-schema'
 import { isToolSearchEnabled } from '../tool-search/tool-search-flag'
 import { betterAuthServer } from '../vb/auth/better-auth/better-auth'
 import { smtpEmailSender } from '../vb/ce/email'
@@ -342,7 +341,8 @@ export const flagService = (log: FastifyBaseLogger) => ({
             },
             {
                 id: ApFlagId.PGVECTOR_AVAILABLE,
-                value: await knowledgeBaseSchema.isVectorExtensionInstalled(),
+                // VB-SEAM: Knowledge replaces the old knowledge base step, so its screens stay hidden
+                value: false,
                 created,
                 updated,
             },

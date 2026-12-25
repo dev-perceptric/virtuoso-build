@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
 
+import { LibraryCitation } from '../library/library-api';
+
 import { chatUtils } from './chat-utils';
 
 export const vbChatApi = {
@@ -141,6 +143,8 @@ export type ChatMessage = {
   text: string;
   toolCalls: ChatToolCall[];
   approvals: string[];
+  sources: LibraryCitation[];
+  foundNothing: boolean;
   created: string;
 };
 

@@ -13,6 +13,7 @@ import { VbChat1900000000002 } from './migration/postgres/vb/1900000000002-VbCha
 import { VbAuth1900000000003 } from './migration/postgres/vb/1900000000003-VbAuth'
 import { VbSafeActions1900000000004 } from './migration/postgres/vb/1900000000004-VbSafeActions'
 import { VbAiLimits1900000000005 } from './migration/postgres/vb/1900000000005-VbAiLimits'
+import { VbLibrary1900000000006 } from './migration/postgres/vb/1900000000006-VbLibrary'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -36,6 +37,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         VbAuth1900000000003,
         VbSafeActions1900000000004,
         VbAiLimits1900000000005,
+        VbLibrary1900000000006,
     ]
 }
 

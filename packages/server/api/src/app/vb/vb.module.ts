@@ -15,6 +15,8 @@ import { vbPasswordResetController } from './auth/password-reset'
 import { vbPermissions } from './auth/vb-permissions'
 import { vbChatController } from './chat/chat.controller'
 import { companyController } from './companies/company.controller'
+import { vbLibraryRuntime } from './library/library-runtime'
+import { vbLibraryController } from './library/library.controller'
 import { vbAutomationsProxy } from './pieces/automations-proxy'
 
 export const vbModule: FastifyPluginAsyncZod = async (app) => {
@@ -30,6 +32,9 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(vbApprovalController, { prefix: '/v1/vb/approvals' })
     await app.register(vbAiUsageController, { prefix: '/v1/vb/ai-usage' })
     await app.register(vbAppLoginController, { prefix: '/v1/vb/app-logins' })
+    await app.register(vbLibraryController, { prefix: '/v1/vb/library' })
+    await vbLibraryRuntime(app.log).startInApp()
+    app.addHook('onClose', async () => vbLibraryRuntime(app.log).stop())
     setPlatformOAuthService(vbAppLoginOAuth2(app.log))
 }
 

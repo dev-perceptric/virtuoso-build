@@ -11,6 +11,7 @@ import { vbLocalModel } from '../ai/local-model'
 import { VbApproval } from '../approvals/approval-types'
 import { vbApprovalService } from '../approvals/approval.service'
 import { vbSafeActions } from '../approvals/safe-actions'
+import { LIBRARY_CHAT_NOTE, vbLibraryTools } from '../library/library-tools'
 import { vbChatTools } from './chat-tools'
 import { ChatConversationSummary, ChatMcpServerInput, ChatMessage, ChatTurnResult, VbChatConversation, VbChatMcpServer } from './chat-types'
 import { VbChatConversationEntity, VbChatMcpServerEntity } from './chat.entity'
@@ -100,26 +101,33 @@ async function runTurn({ projectId, userId, conversationId, history, log }: Owne
     const project = await projectRepo().findOneByOrFail({ id: projectId })
     const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId: project.platformId, projectId, tier: 'smart', source: 'chat', log }))
     if (!isNil(modelError) || isNil(model)) {
-        return { text: NO_MODEL_TEXT, toolCalls: [], approvals: [], failed: true }
+        return { ...NO_SOURCES, text: NO_MODEL_TEXT, toolCalls: [], approvals: [], failed: true }
     }
     const box = await vbChatTools.forTurn({ projectId, platformId: project.platformId, userId, conversationId, turnId: apId(), log })
     const { data: response, error } = await tryCatch(() => generateText({
         model,
-        system: vbSafeActions.enabledFor(project.platformId) ? SYSTEM_PROMPT_WITH_APPROVALS : SYSTEM_PROMPT,
+        system: [vbSafeActions.enabledFor(project.platformId) ? SYSTEM_PROMPT_WITH_APPROVALS : SYSTEM_PROMPT, ...(isNil(box.library) ? [] : [LIBRARY_CHAT_NOTE])].join('\n\n'),
         messages: history.slice(-HISTORY_LIMIT),
         tools: box.tools,
         stopWhen: stepCountIs(MAX_STEPS),
     }))
     await box.close()
     if (error instanceof AiLimitReachedError) {
-        return { text: LIMIT_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
+        return { ...NO_SOURCES, text: LIMIT_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
     }
     if (!isNil(error) || isNil(response)) {
         log.warn({ error, project: { id: projectId } }, '[vbChatService#runTurn] Model call failed')
-        return { text: MODEL_FAILED_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
+        return { ...NO_SOURCES, text: MODEL_FAILED_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
     }
     const text = response.text.trim()
-    return { text: text.length > 0 ? text : EMPTY_ANSWER_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: false }
+    return {
+        text: text.length > 0 ? text : EMPTY_ANSWER_TEXT,
+        toolCalls: box.calls(),
+        approvals: box.approvals(),
+        sources: box.library?.citationsIn(text) ?? [],
+        foundNothing: box.library?.foundNothing() ?? false,
+        failed: false,
+    }
 }
 
 async function append({ id, projectId, userId, message, title }: Owner & { id: string, message: ChatMessage, title?: string }): Promise<void> {
@@ -129,8 +137,8 @@ async function append({ id, projectId, userId, message, title }: Owner & { id: s
     )
 }
 
-function messageOf({ role, text, toolCalls, approvals }: Pick<ChatMessage, 'role' | 'text'> & Partial<ChatMessage>): ChatMessage {
-    return { role, text, toolCalls: toolCalls ?? [], approvals: approvals ?? [], created: dayjs().toISOString() }
+function messageOf({ role, text, toolCalls, approvals, sources, foundNothing }: Pick<ChatMessage, 'role' | 'text'> & Partial<ChatMessage>): ChatMessage {
+    return { role, text, toolCalls: toolCalls ?? [], approvals: approvals ?? [], sources: sources ?? [], foundNothing: foundNothing ?? false, created: dayjs().toISOString() }
 }
 
 function resultsText(approvals: VbApproval[]): string {
@@ -149,7 +157,7 @@ function outcomeText(approvals: VbApproval[]): string {
 }
 
 function toModelMessage(message: ChatMessage): ModelMessage {
-    return message.role === 'user' ? { role: 'user', content: message.text } : { role: 'assistant', content: message.text }
+    return message.role === 'user' ? { role: 'user', content: message.text } : { role: 'assistant', content: message.sources.length > 0 ? vbLibraryTools.withoutNumbers(message.text) : message.text }
 }
 
 function titleFrom(text: string): string {
@@ -188,6 +196,7 @@ const CONVERSATION_LIST_LIMIT = 100
 const HISTORY_LIMIT = 40
 const MAX_STEPS = 25
 const TITLE_LENGTH = 60
+const NO_SOURCES = { sources: [], foundNothing: false }
 
 type Owner = {
     projectId: string

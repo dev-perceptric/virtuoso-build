@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LibraryCitation } from '../library/library-types'
 
 export const ChatToolCall = z.object({
     tool: z.string(),
@@ -11,6 +12,8 @@ export const ChatMessage = z.object({
     text: z.string(),
     toolCalls: z.array(ChatToolCall).default([]),
     approvals: z.array(z.string()).default([]),
+    sources: z.array(LibraryCitation).default([]),
+    foundNothing: z.boolean().default(false),
     created: z.string(),
 })
 export type ChatMessage = z.infer<typeof ChatMessage>
@@ -51,5 +54,7 @@ export const ChatTurnResult = z.object({
     text: z.string(),
     toolCalls: z.array(ChatToolCall),
     approvals: z.array(z.string()),
+    sources: z.array(LibraryCitation),
+    foundNothing: z.boolean(),
 })
 export type ChatTurnResult = z.infer<typeof ChatTurnResult>

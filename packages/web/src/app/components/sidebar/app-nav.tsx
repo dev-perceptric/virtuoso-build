@@ -59,6 +59,7 @@ import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
 import { ApprovalsNavItem } from '@/vb/approvals/approvals-nav-item';
 import { vbAuth } from '@/vb/auth/use-vb-session';
+import { KnowledgeNavItem } from '@/vb/library/knowledge-nav-item';
 import { VbWorkspaceSwitcher } from '@/vb/workspace-switcher';
 
 import { MCP_CLIENT_BRANDING } from '../../routes/mcp-server/mcp-client-display';
@@ -96,6 +97,7 @@ export function AppNav() {
             />
           )}
           <ApprovalsNavItem />
+          <KnowledgeNavItem />
           <ApSidebarItem
             type="link"
             to="/templates"

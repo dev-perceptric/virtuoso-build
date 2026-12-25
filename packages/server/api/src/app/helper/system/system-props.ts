@@ -134,8 +134,13 @@ export enum AppSystemProp {
     VB_AUTH_MODE = 'VB_AUTH_MODE',
     VB_BETTER_AUTH = 'VB_BETTER_AUTH',
     VB_COMPANY_SPACES = 'VB_COMPANY_SPACES',
+    VB_EMBED_API_KEY = 'VB_EMBED_API_KEY',
+    VB_EMBED_BASE_URL = 'VB_EMBED_BASE_URL',
+    VB_EMBED_MODEL = 'VB_EMBED_MODEL',
     VB_INTERNAL_TOKEN = 'VB_INTERNAL_TOKEN',
     VB_JWKS_URL = 'VB_JWKS_URL',
+    VB_LIBRARY = 'VB_LIBRARY',
+    VB_LIBRARY_INDEXER = 'VB_LIBRARY_INDEXER',
     VB_PIECES_ALLOWLIST = 'VB_PIECES_ALLOWLIST',
     VB_PLATFORM_ID = 'VB_PLATFORM_ID',
     VB_SAFE_ACTIONS = 'VB_SAFE_ACTIONS',
@@ -168,6 +173,8 @@ export enum ContainerType {
     WORKER = 'WORKER',
     APP = 'APP',
     WORKER_AND_APP = 'WORKER_AND_APP',
+    // VB-SEAM: reads websites and files for Knowledge
+    INDEXER = 'INDEXER',
 }
 
 export const environmentVariables = {

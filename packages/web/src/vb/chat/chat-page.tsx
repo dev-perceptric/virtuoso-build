@@ -1,11 +1,9 @@
-import { MarkdownVariant } from '@activepieces/shared';
 import { t } from 'i18next';
 import { Check, MessageSquarePlus, Plug, Send, Trash2, X } from 'lucide-react';
 import { KeyboardEvent, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { DataFetchErrorState } from '@/components/custom/data-fetch-error-state';
-import { ApMarkdown } from '@/components/custom/markdown';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +16,7 @@ import { Approval } from '../approvals/approvals-api';
 
 import { ChatMessage, vbChatHooks } from './chat-api';
 import { ChatMcpDialog } from './chat-mcp-dialog';
+import { ChatSources } from './chat-sources';
 import { chatUtils } from './chat-utils';
 
 export function VbChatPage() {
@@ -209,6 +208,8 @@ function ConversationView({
                   text: pending,
                   toolCalls: [],
                   approvals: [],
+                  sources: [],
+                  foundNothing: false,
                   created: '',
                 }}
               />
@@ -315,10 +316,7 @@ function MessageRow({
           ))}
         </div>
       )}
-      <ApMarkdown
-        markdown={message.text}
-        variant={MarkdownVariant.BORDERLESS}
-      />
+      <ChatSources message={message} />
       {message.approvals.length > 0 && (
         <ApprovalCards
           ids={message.approvals}
@@ -331,6 +329,12 @@ function MessageRow({
 }
 
 function toolLabel(tool: string): string {
+  if (tool === 'vb_search_knowledge') {
+    return t('Searched Knowledge');
+  }
+  if (tool === 'vb_open_page') {
+    return t('Opened a page');
+  }
   return tool.replace(/^ap_|^vb_/, '').replace(/_/g, ' ');
 }
 

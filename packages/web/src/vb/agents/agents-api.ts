@@ -115,6 +115,7 @@ export type AgentInput = {
   tools: AgentTool[];
   outputFields: AgentOutputField[];
   maxSteps: number;
+  searchesLibrary: boolean;
 };
 
 export type VbAgent = AgentInput & {
