@@ -127,6 +127,12 @@ The oldest company is the server operator. Only its admins see worker, queue and
 
 To go back, set `AP_VB_COMPANY_SPACES=false`. People who already moved keep their own companies.
 
+## Features that are on by default
+
+`deploy/ovh/docker-compose.yaml` turns on approvals (`AP_VB_SAFE_ACTIONS`), AI use (`AP_VB_AI_LIMITS`), Knowledge (`AP_VB_LIBRARY`) and shared chats (`AP_VB_SHARED_CHATS`). To turn one off, put it in `vb.env` with `false` and deploy.
+
+Until the shared AI key below is in `vb.env`, a company uses the key it adds under Platform Admin, AI Center.
+
 ## Turn on the shared AI key and monthly limits
 
 With `AP_VB_AI_LIMITS` on, a company without its own AI key uses the VirtuosoBuild key, up to a monthly limit. A company that adds its own key uses that one, and we only count what it costs.

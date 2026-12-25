@@ -13,7 +13,7 @@ x-vb-image: &vb-image
 
 # The app and the indexer both read and write Knowledge, so they share these settings.
 x-library-env: &library-env
-  AP_VB_LIBRARY: "${AP_VB_LIBRARY:-false}"
+  AP_VB_LIBRARY: "${AP_VB_LIBRARY:-true}"
   AP_VB_LIBRARY_INDEXER: separate
   AP_VB_NOTION: "${AP_VB_NOTION:-false}"
   AP_VB_GITHUB: "${AP_VB_GITHUB:-false}"
@@ -22,7 +22,7 @@ x-library-env: &library-env
   AP_VB_EMBED_API_KEY: "${AP_VB_EMBED_API_KEY:-}"
   AP_VB_EMBED_BASE_URL: "${AP_VB_EMBED_BASE_URL:-}"
   AP_VB_EMBED_MODEL: "${AP_VB_EMBED_MODEL:-}"
-  AP_VB_AI_LIMITS: "${AP_VB_AI_LIMITS:-false}"
+  AP_VB_AI_LIMITS: "${AP_VB_AI_LIMITS:-true}"
   AP_VB_AI_API_KEY: "${AP_VB_AI_API_KEY:-}"
   AP_VB_AI_PROVIDER: "${AP_VB_AI_PROVIDER:-}"
   AP_VB_AI_MONTHLY_CAP_USD: "${AP_VB_AI_MONTHLY_CAP_USD:-}"
@@ -70,9 +70,9 @@ services:
       AP_ALLOW_OPEN_SIGN_UP: "${AP_ALLOW_OPEN_SIGN_UP:-false}"
       AP_VB_COMPANY_SPACES: "${AP_VB_COMPANY_SPACES:-false}"
       AP_VB_BETTER_AUTH: "${AP_VB_BETTER_AUTH:-false}"
-      AP_VB_SAFE_ACTIONS: "${AP_VB_SAFE_ACTIONS:-false}"
+      AP_VB_SAFE_ACTIONS: "${AP_VB_SAFE_ACTIONS:-true}"
       AP_VB_SLACK: "${AP_VB_SLACK:-false}"
-      AP_VB_SHARED_CHATS: "${AP_VB_SHARED_CHATS:-false}"
+      AP_VB_SHARED_CHATS: "${AP_VB_SHARED_CHATS:-true}"
       AP_VB_AI_BASE_URL: "${AP_VB_AI_BASE_URL:-}"
       AP_VB_AI_FAST_MODEL: "${AP_VB_AI_FAST_MODEL:-}"
       AP_VB_AI_MODEL: "${AP_VB_AI_MODEL:-}"
