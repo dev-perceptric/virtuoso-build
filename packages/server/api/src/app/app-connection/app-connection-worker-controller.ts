@@ -2,6 +2,7 @@ import { ActivepiecesError, assertNotNullOrUndefined, ErrorCode, isNil } from '@
 import { AppConnection, EnginePrincipal, GetAppConnectionForWorkerRequestQuery } from '@activepieces/shared'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
+import { vbConnectionAccess } from '../vb/access/connection-access'
 import { secretManagersService } from '../vb/ce/secret-managers'
 import { appConnectionService } from './app-connection-service/app-connection-service'
 
@@ -10,6 +11,8 @@ export const appConnectionWorkerController: FastifyPluginAsyncZod = async (app) 
     app.get('/:externalId', GetAppConnectionRequest, async (request): Promise<AppConnection> => {
         const enginePrincipal = (request.principal as EnginePrincipal)
         assertNotNullOrUndefined(enginePrincipal.projectId, 'projectId')
+        // VB-SEAM: a private login works only in work its owner started
+        await vbConnectionAccess.assertJobMayUse({ externalId: request.params.externalId, projectId: enginePrincipal.projectId, platformId: enginePrincipal.platform.id, jobId: enginePrincipal.id })
         const appConnection = await appConnectionService(request.log).getOne({
             projectId: enginePrincipal.projectId,
             platformId: enginePrincipal.platform.id,

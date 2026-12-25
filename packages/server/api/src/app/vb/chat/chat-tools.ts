@@ -1,4 +1,4 @@
-import { isNil, tryCatch } from '@activepieces/core-utils'
+import { connectionTemplate, isNil, omit, tryCatch } from '@activepieces/core-utils'
 import { McpToolDefinition, McpToolResult } from '@activepieces/shared'
 import { createMCPClient, MCPClient } from '@ai-sdk/mcp'
 import { Tool, tool, ToolSet } from 'ai'
@@ -9,49 +9,163 @@ import { encryptUtils } from '../../helper/encryption'
 import { resolvePermissionChecker } from '../../mcp/mcp-permissions'
 import { mcpServerService } from '../../mcp/mcp-service'
 import { inAppChatTools } from '../../mcp/tools'
+import { runActionInput } from '../../mcp/tools/ap-run-action'
+import { executePieceActionRun } from '../../mcp/tools/flow-run-utils'
+import { vbActingUser } from '../access/acting-user'
+import { vbConnectionAccess } from '../access/connection-access'
+import { ToolCallResult } from '../agents/agent-types'
 import { vbAgentService } from '../agents/agent.service'
+import { approvalRules } from '../approvals/approval-rules'
+import { RequestApprovalParams, vbApprovalService } from '../approvals/approval.service'
+import { vbSafeActions } from '../approvals/safe-actions'
 import { ChatToolCall } from './chat-types'
-import { VbChatMcpServerEntity } from './chat.entity'
+import { VbChatMcpServerEntity, VbChatMcpServerRow } from './chat.entity'
 import { safeFetch } from './safe-fetch'
 
 const mcpServerRepo = repoFactory(VbChatMcpServerEntity)
 
 export const vbChatTools = {
-    async forTurn({ projectId, userId, log }: ForTurnParams): Promise<ChatToolBox> {
+    async forTurn({ projectId, platformId, userId, conversationId, turnId, log }: ForTurnParams): Promise<ChatToolBox> {
         const calls: ChatToolCall[] = []
-        const record = (call: ChatToolCall): void => {
-            calls.push(call)
+        const approvals: string[] = []
+        const params: ToolParams = {
+            projectId,
+            platformId,
+            userId,
+            log,
+            asks: vbSafeActions.enabledFor(platformId),
+            record: (call) => {
+                calls.push(call)
+            },
+            ask: async (request) => {
+                const approval = await vbApprovalService(log).request({ ...request, projectId, userId, source: 'chat', conversationId, turnId })
+                approvals.push(approval.id)
+                return WAITING_RESULT
+            },
+            showApproval: (approvalId) => {
+                approvals.push(approvalId)
+            },
         }
-        const builtIn = await builtInTools({ projectId, userId, log, record })
-        const agents = agentTools({ projectId, log, record })
-        const outside = await outsideTools({ projectId, log, record })
+        const builtIn = await builtInTools(params)
+        const agents = agentTools(params)
+        const outside = await outsideTools(params)
         return {
             tools: { ...outside.tools, ...builtIn, ...agents },
             calls: () => [...calls],
+            approvals: () => [...approvals],
             close: outside.close,
         }
     },
+    async runBuiltIn({ projectId, userId, tool: name, input, log }: { projectId: string, userId: string, tool: string, input: Record<string, unknown>, log: FastifyBaseLogger }): Promise<ToolCallResult> {
+        const definitions = await allowedDefinitions({ projectId, userId, log })
+        const definition = definitions.find((candidate) => candidate.title === name)
+        if (isNil(definition)) {
+            return { ok: false, output: { error: 'tool_is_off' } }
+        }
+        const result = await definition.execute(input)
+        return { ok: result.isError !== true, output: textOf(result) }
+    },
+    async runOutside({ projectId, serverId, tool: name, input, log }: { projectId: string, serverId: string, tool: string, input: Record<string, unknown>, log: FastifyBaseLogger }): Promise<ToolCallResult> {
+        const server = await mcpServerRepo().findOneBy({ id: serverId, projectId })
+        const client = isNil(server) ? null : await connect({ server, log })
+        if (isNil(client)) {
+            return { ok: false, output: { error: 'outside_tool_unreachable' } }
+        }
+        const { data, error } = await tryCatch(async () => {
+            const tools = await client.tools()
+            if (isNil(tools[name]?.execute)) {
+                throw new Error('unknown_tool')
+            }
+            return tools[name].execute(input, { toolCallId: serverId, messages: [], context: undefined })
+        })
+        await client.close().catch(() => undefined)
+        return isNil(error) ? { ok: true, output: data } : { ok: false, output: { error: 'tool_failed' } }
+    },
 }
 
-async function builtInTools({ projectId, userId, log, record }: ToolParams & { userId: string }): Promise<ToolSet> {
+async function allowedDefinitions({ projectId, userId, log }: { projectId: string, userId: string, log: FastifyBaseLogger }): Promise<McpToolDefinition[]> {
     const server = await mcpServerService(log).getByProjectId(projectId)
     const checker = await resolvePermissionChecker({ userId, projectId, log })
-    const definitions = inAppChatTools({ ...server, projectId }, userId, log)
+    return inAppChatTools({ ...server, projectId }, userId, log)
         .filter((definition) => CHAT_TOOL_NAMES.includes(definition.title) && !(server.disabledTools ?? []).includes(definition.title))
+        .map((definition) => ({
+            ...definition,
+            execute: checker.wrapExecute({
+                execute: definition.execute,
+                permission: definition.permission,
+                toolTitle: definition.title,
+            }),
+        }))
+}
+
+async function builtInTools(params: ToolParams): Promise<ToolSet> {
+    const definitions = await allowedDefinitions(params)
+    const checker = await resolvePermissionChecker({ userId: params.userId, projectId: params.projectId, log: params.log })
     return Object.fromEntries(definitions.map((definition) => [definition.title, tool({
         description: definition.description,
         inputSchema: z.object(definition.inputSchema),
         execute: async (input: Record<string, unknown>) => {
-            const execute = checker.wrapExecute({ execute: definition.execute, permission: definition.permission, toolTitle: definition.title })
-            const { data, error } = await tryCatch(() => execute(input))
-            const ok = isNil(error) && !isNil(data) && data.isError !== true
-            record({ tool: definition.title, ok })
+            const { data, error } = await tryCatch(() => {
+                if (definition.title === RUN_ACTION_TOOL) {
+                    const execute = checker.wrapExecute({ execute: (args) => runPieceAction({ args, params }), permission: definition.permission, toolTitle: definition.title })
+                    return execute(input)
+                }
+                if (params.asks && definition.title in TOOLS_THAT_ASK) {
+                    return params.ask({
+                        title: TOOLS_THAT_ASK[definition.title],
+                        details: approvalRules.details({ input, props: {} }),
+                        payload: { type: 'chat_tool', tool: definition.title, input },
+                    })
+                }
+                return definition.execute(input)
+            })
+            const waiting = data === WAITING_RESULT
+            if (!waiting) {
+                params.record({ tool: definition.title, ok: isNil(error) && !isNil(data) && data.isError !== true })
+            }
             return isNil(data) ? { error: 'tool_failed' } : textOf(data)
         },
     })]))
 }
 
-function agentTools({ projectId, log, record }: ToolParams): ToolSet {
+async function runPieceAction({ args, params }: { args: Record<string, unknown>, params: ToolParams }): Promise<McpToolResult> {
+    const { pieceName, actionName, input, connectionExternalId } = runActionInput.parse(args)
+    if (approvalRules.hasTemplate(omit(input ?? {}, ['auth']))) {
+        return { content: [{ type: 'text', text: 'Inputs cannot contain {{ }} templates or formulas. Pass the plain values.' }], isError: true }
+    }
+    return vbActingUser.run({
+        userId: params.userId,
+        fn: () => executePieceActionRun({
+            projectId: params.projectId,
+            pieceName,
+            actionName,
+            input,
+            connectionExternalId,
+            log: params.log,
+            beforeRun: async ({ step, action }) => {
+                const externalId = connectionTemplate.unwrapExternalId(step.settings.input['auth'])
+                const connection = await vbConnectionAccess.describe({ externalId, projectId: params.projectId, platformId: params.platformId })
+                if (connection.isMissing) {
+                    return { content: [{ type: 'text', text: 'This connection does not exist, or it is private to someone else.' }], isError: true }
+                }
+                const decision = approvalRules.decide({ enabled: params.asks, action, rule: undefined, source: 'chat', usesPrivateLogin: connection.isPrivate })
+                if (decision !== 'ask') {
+                    return null
+                }
+                return params.ask({
+                    title: action.displayName,
+                    pieceName: step.settings.pieceName,
+                    connectionName: connection.name,
+                    classification: action.classification,
+                    details: approvalRules.details({ input: step.settings.input, props: action.props }),
+                    payload: { type: 'piece', step },
+                })
+            },
+        }),
+    })
+}
+
+function agentTools({ projectId, userId, log, record, showApproval }: ToolParams): ToolSet {
     return {
         vb_list_agents: tool({
             description: 'List the saved agents in this project. Each agent is set up for one job and has its own tools.',
@@ -66,47 +180,58 @@ function agentTools({ projectId, log, record }: ToolParams): ToolSet {
             description: 'Hand a task to one of the saved agents and wait for its result. Use vb_list_agents first to find the agent id.',
             inputSchema: z.object({ agentId: z.string(), task: z.string().min(1) }),
             execute: async ({ agentId, task }: { agentId: string, task: string }) => {
-                const { data, error } = await tryCatch(() => runAgentAndWait({ agentId, task, projectId, log }))
-                const ok = isNil(error) && data?.status === 'succeeded'
+                const { data, error } = await tryCatch(() => runAgentAndWait({ agentId, task, projectId, userId, log }))
+                const ok = isNil(error) && (data?.status === 'succeeded' || data?.status === 'waiting')
                 record({ tool: 'vb_run_agent', ok })
-                return isNil(data) ? { error: 'agent_failed' } : data
+                if (isNil(data)) {
+                    return { error: 'agent_failed' }
+                }
+                data.approvalIds.forEach(showApproval)
+                return { status: data.status, output: data.output, error: data.error, ...(data.status === 'waiting' ? { note: AGENT_WAITING_NOTE } : {}) }
             },
         }),
     }
 }
 
-async function runAgentAndWait({ agentId, task, projectId, log }: { agentId: string, task: string, projectId: string, log: FastifyBaseLogger }): Promise<{ status: string, output: unknown, error: string | null }> {
+async function runAgentAndWait({ agentId, task, projectId, userId, log }: { agentId: string, task: string, projectId: string, userId: string, log: FastifyBaseLogger }): Promise<AgentOutcome> {
     const service = vbAgentService(log)
-    const started = await service.startRun({ agentId, projectId, prompt: task, source: 'chat' })
+    const started = await service.startRun({ agentId, projectId, prompt: task, source: 'chat', userId })
     for (let attempt = 0; attempt < AGENT_POLL_ATTEMPTS; attempt++) {
         const run = await service.getRunOrThrow({ id: started.id, projectId })
+        if (run.status === 'waiting') {
+            const approvals = await vbApprovalService(log).listByRun({ projectId, runId: run.id })
+            const approvalIds = approvals.filter((approval) => approval.status === 'pending').map((approval) => approval.id)
+            return { status: run.status, output: null, error: null, approvalIds }
+        }
         if (run.status !== 'running') {
-            return { status: run.status, output: run.output, error: run.error }
+            return { status: run.status, output: run.output, error: run.error, approvalIds: [] }
         }
         await new Promise((resolve) => setTimeout(resolve, AGENT_POLL_MS))
     }
-    return { status: 'running', output: null, error: 'still_running' }
+    return { status: 'running', output: null, error: 'still_running', approvalIds: [] }
 }
 
-async function outsideTools({ projectId, log, record }: ToolParams): Promise<{ tools: ToolSet, close: () => Promise<void> }> {
-    const servers = await mcpServerRepo().findBy({ projectId })
-    const clients = await Promise.all(servers.map(async (server) => {
-        const token = isNil(server.token) ? null : await encryptUtils.decryptString(server.token)
-        const { data: client, error } = await tryCatch(() => createMCPClient({
-            transport: {
-                type: 'http',
-                url: server.url,
-                headers: isNil(token) ? undefined : { Authorization: `Bearer ${token}` },
-                fetch: safeFetch,
-            },
-        }))
-        if (!isNil(error) || isNil(client)) {
-            log.warn({ error, project: { id: projectId } }, '[vbChatTools#outsideTools] Could not reach an MCP server')
-            return null
-        }
-        return { server, client }
+async function connect({ server, log }: { server: OutsideServer, log: FastifyBaseLogger }): Promise<MCPClient | null> {
+    const token = isNil(server.token) ? null : await encryptUtils.decryptString(server.token)
+    const { data: client, error } = await tryCatch(() => createMCPClient({
+        transport: {
+            type: 'http',
+            url: server.url,
+            headers: isNil(token) ? undefined : { Authorization: `Bearer ${token}` },
+            fetch: safeFetch,
+        },
     }))
-    const connected = clients.filter((entry): entry is { server: typeof servers[number], client: MCPClient } => !isNil(entry))
+    if (!isNil(error) || isNil(client)) {
+        log.warn({ error, project: { id: server.projectId } }, '[vbChatTools#connect] Could not reach an MCP server')
+        return null
+    }
+    return client
+}
+
+async function outsideTools({ projectId, log, record, asks, ask }: ToolParams): Promise<{ tools: ToolSet, close: () => Promise<void> }> {
+    const servers = await mcpServerRepo().findBy({ projectId })
+    const clients = await Promise.all(servers.map(async (server) => ({ server, client: await connect({ server, log }) })))
+    const connected = clients.flatMap(({ server, client }) => isNil(client) ? [] : [{ server, client }])
     const toolLists = await Promise.all(connected.map(async ({ server, client }) => {
         const { data: tools } = await tryCatch(() => client.tools())
         const prefix = slug(server.name)
@@ -114,6 +239,16 @@ async function outsideTools({ projectId, log, record }: ToolParams): Promise<{ t
             description: found.description ?? name,
             inputSchema: found.inputSchema,
             execute: async (input: unknown, options) => {
+                if (asks) {
+                    const args = isRecord(input) ? input : {}
+                    const waiting = await ask({
+                        title: name,
+                        connectionName: server.name,
+                        details: approvalRules.details({ input: args, props: {} }),
+                        payload: { type: 'outside_tool', serverId: server.id, tool: name, input: args },
+                    })
+                    return textOf(waiting)
+                }
                 const { data, error } = await tryCatch(async () => found.execute?.(input, options))
                 record({ tool: `${server.name}: ${name}`, ok: isNil(error) })
                 return isNil(error) ? data : { error: 'tool_failed' }
@@ -126,6 +261,10 @@ async function outsideTools({ projectId, log, record }: ToolParams): Promise<{ t
             await Promise.all(connected.map(({ client }) => client.close().catch(() => undefined)))
         },
     }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function textOf(result: McpToolResult): string {
@@ -157,20 +296,47 @@ const AGENT_POLL_MS = 1000
 const AGENT_POLL_ATTEMPTS = 300
 const MAX_TOOL_NAME = 64
 
+const RUN_ACTION_TOOL = 'ap_run_action'
+const TOOLS_THAT_ASK: Record<string, string> = { ap_insert_records: 'Add rows to a table' }
+const WAITING_RESULT: McpToolResult = {
+    content: [{ type: 'text', text: JSON.stringify({ status: 'waiting_for_approval', message: 'Nothing has happened yet. The person now sees a card with the exact action and decides there. Do not call this again. Say in one short sentence what is waiting for their approval.' }) }],
+}
+const AGENT_WAITING_NOTE = 'The agent stopped to ask the person for approval. They see the card in this chat. After they answer, the agent carries on by itself. Say so in one short sentence.'
+
+type OutsideServer = VbChatMcpServerRow
+
+type AgentOutcome = {
+    status: string
+    output: unknown
+    error: string | null
+    approvalIds: string[]
+}
+
+type AskRequest = Pick<RequestApprovalParams, 'title' | 'pieceName' | 'connectionName' | 'classification' | 'details' | 'payload'>
+
 type ToolParams = {
     projectId: string
+    platformId: string
+    userId: string
+    asks: boolean
     log: FastifyBaseLogger
     record: (call: ChatToolCall) => void
+    ask: (request: AskRequest) => Promise<McpToolResult>
+    showApproval: (approvalId: string) => void
 }
 
 type ForTurnParams = {
     projectId: string
+    platformId: string
     userId: string
+    conversationId: string | null
+    turnId: string
     log: FastifyBaseLogger
 }
 
 type ChatToolBox = {
     tools: ToolSet
     calls: () => ChatToolCall[]
+    approvals: () => string[]
     close: () => Promise<void>
 }

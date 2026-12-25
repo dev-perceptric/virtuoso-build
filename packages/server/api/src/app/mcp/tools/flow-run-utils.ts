@@ -1,5 +1,5 @@
 import { FlowId, formatPieceError, isNil, isObject, omit, ProjectId, spreadIfDefined, tryCatch, tryCatchSync, tryParseFriendlyPieceError, UserId } from '@activepieces/core-utils'
-import { piecePropertiesUtils } from '@activepieces/pieces-framework'
+import { ActionBase, piecePropertiesUtils } from '@activepieces/pieces-framework'
 import { largeResultUtils, MAX_TOOL_RESULT_BYTES } from '@activepieces/server-utils'
 import { CodeAction, createKeyForFormInput, FlowActionType, FlowOperationType, FlowRun, FlowRunStatus, flowStructureUtil, FlowTriggerType, isFlowRunStateTerminal, McpToolResult, PieceAction, RunEnvironment, SampleDataFileType, Step, StepOutputStatus, UpdateActionRequest } from '@activepieces/shared'
 import dayjs from 'dayjs'
@@ -126,6 +126,7 @@ export async function executePieceActionRun({
     input,
     connectionExternalId,
     fullOutput,
+    beforeRun,
     log,
 }: {
     projectId: string
@@ -135,6 +136,8 @@ export async function executePieceActionRun({
     input?: Record<string, unknown>
     connectionExternalId?: string
     fullOutput?: boolean
+    // VB-SEAM: Chat can stop here and ask the person first
+    beforeRun?: (params: { step: PieceAction, action: ActionBase }) => Promise<McpToolResult | null>
     log: FastifyBaseLogger
 }): Promise<McpToolResult> {
     const inputWithoutAuth = omit(input ?? {}, ['auth'])
@@ -222,6 +225,10 @@ export async function executePieceActionRun({
         return { content: [{ type: 'text', text: `❌ Invalid action configuration: ${message}` }], isError: true }
     }
     const step: PieceAction = { ...parsedAction.data, lastUpdatedDate: dayjs().toISOString() }
+    const stopped = await beforeRun?.({ step, action })
+    if (!isNil(stopped)) {
+        return stopped
+    }
 
     const { data: actionRun, error: runError } = await tryCatch(() => actionRunService(log).run({
         projectId,

@@ -76,6 +76,8 @@ import { triggerModule } from './trigger/trigger.module'
 import { platformUserModule } from './user/platform/platform-user-module'
 import { invitationModule } from './user-invitations/user-invitation.module'
 import { variableModule } from './variable/variable.module'
+import { vbActingUser } from './vb/access/acting-user'
+import { vbApprovalSweep } from './vb/approvals/approval-sweep'
 import { vbLimits } from './vb/billing/limits'
 import { vbRetention } from './vb/billing/retention'
 import { vbBillingProvider } from './vb/billing/vb-billing-provider'
@@ -167,6 +169,8 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
     })
 
     app.addHook('preHandler', authenticationMiddleware)
+    // VB-SEAM: private logins need to know who is asking
+    app.addHook('preHandler', vbActingUser.requestHook)
 
     // Enrich the current wide-event with tenant identifiers resolved by the auth middleware.
     // request.principal is set by authenticationMiddleware; for public routes it may be
@@ -333,6 +337,7 @@ export const setupApp = async (app: FastifyInstance): Promise<FastifyInstance> =
         assertCanEnable: (params) => vbLimits(log).assertCanEnable(params),
     }))
     await vbRetention(app.log).register()
+    await vbApprovalSweep(app.log).register()
 
     await pieceSyncService(app.log).setup()
 

@@ -6,7 +6,7 @@ export class VbBaseline1900000000000 implements Migration {
     breaking = false
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_collation WHERE collname = 'en_natural') THEN CREATE COLLATION en_natural (LOCALE = 'en-US-u-kn-true', PROVIDER = 'icu'); END IF; END $$`)
+        await queryRunner.query('DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_collation WHERE collname = \'en_natural\') THEN CREATE COLLATION en_natural (LOCALE = \'en-US-u-kn-true\', PROVIDER = \'icu\'); END IF; END $$')
         await queryRunner.query(BASELINE_SQL)
     }
 

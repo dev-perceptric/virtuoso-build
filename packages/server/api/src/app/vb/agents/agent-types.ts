@@ -8,11 +8,15 @@ export const AGENT_MAX_TOOLS = 20
 export const AgentTier = z.enum(['fast', 'smart'])
 export type AgentTier = z.infer<typeof AgentTier>
 
+export const AgentToolRule = z.enum(['auto', 'ask', 'off'])
+export type AgentToolRule = z.infer<typeof AgentToolRule>
+
 export const AgentTool = z.object({
     pieceName: z.string().min(1),
     pieceVersion: z.string().min(1),
     actionName: z.string().min(1),
     fixed: z.record(z.string(), z.unknown()).default({}),
+    rule: AgentToolRule.optional(),
 })
 export type AgentTool = z.infer<typeof AgentTool>
 
@@ -23,7 +27,7 @@ export const AgentOutputField = z.object({
 })
 export type AgentOutputField = z.infer<typeof AgentOutputField>
 
-export const AgentRunStatus = z.enum(['running', 'succeeded', 'failed'])
+export const AgentRunStatus = z.enum(['running', 'waiting', 'succeeded', 'failed'])
 export type AgentRunStatus = z.infer<typeof AgentRunStatus>
 
 export const AgentRunSource = z.enum(['chat', 'flow'])
@@ -33,6 +37,7 @@ export const TranscriptEntry = z.discriminatedUnion('type', [
     z.object({ type: z.literal('user'), text: z.string() }),
     z.object({ type: z.literal('text'), text: z.string() }),
     z.object({ type: z.literal('tool_call'), tool: z.string(), input: z.unknown(), output: z.unknown(), ok: z.boolean() }),
+    z.object({ type: z.literal('approval'), tool: z.string(), approvalId: z.string() }),
 ])
 export type TranscriptEntry = z.infer<typeof TranscriptEntry>
 
@@ -72,6 +77,7 @@ export const VbAgentRun = z.object({
     error: z.string().nullable(),
     toolCalls: z.number(),
     finished: z.string().nullable(),
+    startedByUserId: z.string().nullable(),
 })
 export type VbAgentRun = z.infer<typeof VbAgentRun>
 
@@ -103,3 +109,9 @@ export const ToolCallRequest = z.object({
     input: z.record(z.string(), z.unknown()),
 })
 export type ToolCallRequest = z.infer<typeof ToolCallRequest>
+
+export type ToolCallResult = {
+    ok: boolean
+    output: unknown
+    waitingFor?: string
+}

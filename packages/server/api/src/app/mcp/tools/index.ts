@@ -1,6 +1,7 @@
 import { McpToolDefinition, ProjectScopedMcpServer } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { isToolSearchEnabled } from '../../tool-search/tool-search-flag'
+import { vbActingUser } from '../../vb/access/acting-user'
 import { vbChatMcpTools } from '../../vb/chat/chat-mcp-tools'
 import { mcpToolHooks } from '../mcp-tool-hooks'
 import { apAddBranchTool } from './ap-add-branch'
@@ -132,7 +133,8 @@ export const activepiecesTools = (mcp: ProjectScopedMcpServer, userId: string | 
     ...mcpToolHooks.get(log).editionTools({ mcp, userId }),
 ]
 
-export const inAppChatTools = (mcp: ProjectScopedMcpServer, userId: string | undefined, log: FastifyBaseLogger): McpToolDefinition[] => [
+// VB-SEAM: tools run as the person who asked, so they can use that person's private logins
+export const inAppChatTools = (mcp: ProjectScopedMcpServer, userId: string | undefined, log: FastifyBaseLogger): McpToolDefinition[] => vbActingUser.wrapTools({ userId, tools: [
     apBuildFlowTool({ mcp, userId }, log),
     apCreateFlowTool({ mcp, userId }, log),
     apCreateFolderTool(mcp, log),
@@ -181,4 +183,4 @@ export const inAppChatTools = (mcp: ProjectScopedMcpServer, userId: string | und
     apRetryRunTool(mcp, log),
     apRunActionTool(mcp, log),
     apSetupGuideTool(mcp, log),
-]
+] })

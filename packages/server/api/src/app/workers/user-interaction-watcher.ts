@@ -1,6 +1,7 @@
 import { ActivepiecesError, apId, ErrorCode, isNil } from '@activepieces/core-utils'
 import { LATEST_JOB_DATA_SCHEMA_VERSION, UserInteractionJobDataWithoutWatchingInformation, WorkerJobType } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
+import { vbActingUser } from '../vb/access/acting-user'
 import { engineResponseWatcher } from './engine-response-watcher'
 import { jobQueue, JobType } from './job-queue/job-queue'
 
@@ -10,6 +11,8 @@ const WATCHER_GRACE_MS = 10 * 1000
 export const userInteractionWatcher = {
     submitAndWaitForResponse: async <T>(request: UserInteractionJobDataWithoutWatchingInformation, log: FastifyBaseLogger, requestId?: string): Promise<T> => {
         const id = requestId ?? apId()
+        // VB-SEAM: remember who this work is for, so it can use their private logins
+        await vbActingUser.rememberJob({ jobId: id, jobType: request.jobType })
         await jobQueue(log).add({
             id,
             type: JobType.ONE_TIME,

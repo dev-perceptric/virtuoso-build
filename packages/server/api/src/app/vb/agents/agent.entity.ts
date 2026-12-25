@@ -46,6 +46,8 @@ export const VbAgentRunEntity = new EntitySchema<VbAgentRunSchema>({
         error: { type: String, nullable: true },
         toolCalls: { type: Number, nullable: false, default: 0 },
         finished: { type: 'timestamp with time zone', nullable: true },
+        startedByUserId: { ...ApIdSchema, nullable: true },
+        state: { type: 'jsonb', nullable: true },
     },
     indices: [
         { name: 'idx_vb_agent_run_project_id_agent_id_created', columns: ['projectId', 'agentId', 'created'] },
@@ -70,7 +72,8 @@ type VbAgentSchema = VbAgent & {
     project: Project
 }
 
-type VbAgentRunSchema = VbAgentRun & {
+export type VbAgentRunSchema = VbAgentRun & {
+    state: unknown
     agent: VbAgent
     project: Project
 }

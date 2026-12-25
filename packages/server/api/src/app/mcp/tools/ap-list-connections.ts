@@ -57,7 +57,7 @@ export const apListConnectionsTool = (mcp: ProjectScopedMcpServer, log: FastifyB
                     limit: 200,
                     externalIds: undefined,
                 })
-                const lines = connections.data.map(c => `- externalId: ${c.externalId} | displayName: "${c.displayName}" | piece: ${c.pieceName} | status: ${c.status} | scope: ${c.scope}`)
+                const lines = connections.data.map(c => `- externalId: ${c.externalId} | displayName: "${c.displayName}" | piece: ${c.pieceName} | status: ${c.status} | scope: ${c.scope}${isNil(c.privateToUserId) ? '' : ' | private: only this person, not usable in flows'}`)
                 const structured = {
                     connections: connections.data.map(c => ({
                         externalId: c.externalId,
@@ -65,6 +65,7 @@ export const apListConnectionsTool = (mcp: ProjectScopedMcpServer, log: FastifyB
                         pieceName: c.pieceName,
                         status: c.status,
                         scope: c.scope,
+                        private: !isNil(c.privateToUserId),
                     })),
                     count: connections.data.length,
                 }

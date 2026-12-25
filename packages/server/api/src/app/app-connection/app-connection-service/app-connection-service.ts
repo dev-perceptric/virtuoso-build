@@ -5,8 +5,6 @@ import { FastifyBaseLogger } from 'fastify'
 import semver from 'semver'
 import { ArrayContains, FindOperator, FindOptionsWhere, ILike, In } from 'typeorm'
 import { repoFactory } from '../../core/db/repo-factory'
-import { projectMemberService } from '../../vb/ce/project-members'
-import { containsSecretManagerReference, secretManagersService } from '../../vb/ce/secret-managers'
 import { flowService } from '../../flows/flow/flow.service'
 import { encryptUtils } from '../../helper/encryption'
 import { jwtUtils } from '../../helper/jwt-utils'
@@ -20,6 +18,9 @@ import {
 } from '../../pieces/metadata/piece-metadata-service'
 import { projectRepo } from '../../project/project-service'
 import { mapToUserWithMetaInformation, userService } from '../../user/user-service'
+import { vbConnectionAccess } from '../../vb/access/connection-access'
+import { projectMemberService } from '../../vb/ce/project-members'
+import { containsSecretManagerReference, secretManagersService } from '../../vb/ce/secret-managers'
 import { userInteractionWatcher } from '../../workers/user-interaction-watcher'
 import {
     AppConnectionEntity,
@@ -34,6 +35,8 @@ export const appConnectionsRepo = repoFactory(AppConnectionEntity)
 export const appConnectionService = (log: FastifyBaseLogger) => ({
     async upsert(params: UpsertParams): Promise<AppConnectionWithoutSensitiveData> {
         const { projectIds, externalId, value, displayName, pieceName, ownerId, platformId, scope, type, status, metadata, preSelectForNewProjects } = params
+        // VB-SEAM: nobody can overwrite another person's private login
+        await vbConnectionAccess.assertMayWrite({ externalId, platformId, projectIds })
         const pieceVersion = params.pieceVersion ?? ( await pieceMetadataService(log).getOrThrow({
             name: pieceName,
             platformId,
@@ -104,6 +107,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             ...spreadIfDefined('metadata', connectionMetadata),
             ...spreadIfDefined('preSelectForNewProjects', preSelectForNewProjects),
             pieceVersion,
+            // VB-SEAM: only a new login can start private
+            ...spreadIfDefined('privateToUserId', isNil(existingConnection) ? params.privateToUserId : undefined),
         }
 
         await appConnectionsRepo().upsert(connection, ['id'])
@@ -128,6 +133,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             id,
             scope,
             platformId,
+            // VB-SEAM: private logins
+            privateToUserId: vbConnectionAccess.usableByCurrentUser(),
             ...(projectIds ? { projectIds: ArrayContains(projectIds) } : {}),
         }
 
@@ -190,6 +197,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             projectIds: ArrayContains([projectId]),
             externalId,
             platformId,
+            // VB-SEAM: private logins
+            privateToUserId: vbConnectionAccess.usableByCurrentUser(),
         })
         return isNil(connection) ? null : this.removeSensitiveData(connection)
     },
@@ -199,6 +208,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             id: params.id,
             platformId: params.platformId,
             ...(params.projectId ? { projectIds: ArrayContains([params.projectId]) } : {}),
+            // VB-SEAM: private logins
+            privateToUserId: vbConnectionAccess.usableByCurrentUser(),
         })
         if (isNil(connectionById)) {
             throw new ActivepiecesError({
@@ -248,6 +259,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             .where('connection.platformId = :platformId', { platformId })
             .andWhere(':projectId = ANY(connection.projectIds)', { projectId })
             .andWhere('connection.status = :status', { status: AppConnectionStatus.ACTIVE })
+            // VB-SEAM: private logins
+            .andWhere({ privateToUserId: vbConnectionAccess.usableByCurrentUser() })
             .orderBy('connection.pieceName', 'ASC')
             .addOrderBy('connection.created', 'ASC')
             .limit(limit)
@@ -258,6 +271,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
         const connections = await appConnectionsRepo().find({
             where: {
                 projectIds: ArrayContains([params.projectId]),
+                // VB-SEAM: private logins
+                privateToUserId: vbConnectionAccess.usableByCurrentUser(),
             },
         })
         return connections.map((connection) => ({
@@ -288,6 +303,9 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             projectId,
             platformId,
         })
+
+        // VB-SEAM: flows run without a person, so they need a team login
+        vbConnectionAccess.assertTeamLogin(targetAppConnection)
 
         if (sourceAppConnection.pieceName !== targetAppConnection.pieceName) {
             throw new ActivepiecesError({
@@ -363,6 +381,8 @@ export const appConnectionService = (log: FastifyBaseLogger) => ({
             ...(projectId ? { projectIds: ArrayContains([projectId]) } : {}),
             ...spreadIfDefined('scope', scope),
             platformId,
+            // VB-SEAM: private logins
+            privateToUserId: vbConnectionAccess.usableByCurrentUser(),
         }
         if (!isNil(pieceNames)) {
             querySelector.pieceName = In(pieceNames)
@@ -889,6 +909,7 @@ type UpsertParams = {
     metadata?: Metadata
     pieceVersion?: string
     preSelectForNewProjects?: boolean
+    privateToUserId?: string
 }
 
 

@@ -22,7 +22,8 @@ export const vbChatMcpTools = (mcp: ProjectScopedMcpServer, userId: string | und
                 return errorResult('The assistant could not answer. Please try again.')
             }
             const used = data.toolCalls.length === 0 ? '' : `\n\nTools used: ${data.toolCalls.map((call) => call.tool).join(', ')}`
-            return { content: [{ type: 'text', text: `${data.text}${used}` }] }
+            const waiting = data.approvals.length === 0 ? '' : `\n\n${data.approvals.length} action(s) are waiting in Approvals in the VirtuosoBuild app. They run only after the user approves them there.`
+            return { content: [{ type: 'text', text: `${data.text}${used}${waiting}` }] }
         },
     },
     {
@@ -46,7 +47,7 @@ export const vbChatMcpTools = (mcp: ProjectScopedMcpServer, userId: string | und
         execute: async (args) => {
             const agentId = typeof args.agentId === 'string' ? args.agentId : ''
             const task = typeof args.task === 'string' ? args.task : ''
-            const { data, error } = await tryCatch(() => vbAgentService(log).startRun({ agentId, projectId: mcp.projectId, prompt: task, source: 'chat' }))
+            const { data, error } = await tryCatch(() => vbAgentService(log).startRun({ agentId, projectId: mcp.projectId, prompt: task, source: 'chat', userId: userId ?? null }))
             if (!isNil(error) || isNil(data)) {
                 return errorResult('Could not start that agent. Check the agent id with vb_list_agents.')
             }
@@ -61,7 +62,7 @@ export const vbChatMcpTools = (mcp: ProjectScopedMcpServer, userId: string | und
         permission: Permission.READ_AGENT,
         execute: async (args) => {
             const runId = typeof args.runId === 'string' ? args.runId : ''
-            const { data, error } = await tryCatch(() => vbAgentService(log).getRunOrThrow({ id: runId, projectId: mcp.projectId }))
+            const { data, error } = await tryCatch(() => vbAgentService(log).getRunForUserOrThrow({ id: runId, projectId: mcp.projectId, userId: userId ?? '' }))
             if (!isNil(error) || isNil(data)) {
                 return errorResult('No agent run with that id in this project.')
             }

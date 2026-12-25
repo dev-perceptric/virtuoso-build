@@ -3,7 +3,9 @@ import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
 import { securityAccess } from '../core/security/authorization/fastify-security'
+import { vbConnectionAccessController } from './access/connection-access.controller'
 import { vbAgentController } from './agents/agent.controller'
+import { vbApprovalController } from './approvals/approval.controller'
 import { betterAuthController } from './auth/better-auth/better-auth.controller'
 import { vbPasswordResetController } from './auth/password-reset'
 import { vbPermissions } from './auth/vb-permissions'
@@ -20,6 +22,8 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(vbAutomationsProxy, { prefix: '/v1/vb/automations' })
     await app.register(vbAgentController, { prefix: '/v1/vb/agents' })
     await app.register(vbChatController, { prefix: '/v1/vb/chat' })
+    await app.register(vbConnectionAccessController, { prefix: '/v1/vb/connections' })
+    await app.register(vbApprovalController, { prefix: '/v1/vb/approvals' })
 }
 
 const vbSessionController: FastifyPluginAsyncZod = async (app) => {

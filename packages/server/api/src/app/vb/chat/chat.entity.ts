@@ -52,6 +52,8 @@ type VbChatConversationSchema = VbChatConversation & {
     project: Project
 }
 
+export type VbChatMcpServerRow = Omit<VbChatMcpServerSchema, 'project'>
+
 type VbChatMcpServerSchema = {
     id: string
     created: string

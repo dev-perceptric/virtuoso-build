@@ -10,6 +10,7 @@ export const ChatMessage = z.object({
     role: z.enum(['user', 'assistant']),
     text: z.string(),
     toolCalls: z.array(ChatToolCall).default([]),
+    approvals: z.array(z.string()).default([]),
     created: z.string(),
 })
 export type ChatMessage = z.infer<typeof ChatMessage>
@@ -49,5 +50,6 @@ export type ChatMcpServerInput = z.infer<typeof ChatMcpServerInput>
 export const ChatTurnResult = z.object({
     text: z.string(),
     toolCalls: z.array(ChatToolCall),
+    approvals: z.array(z.string()),
 })
 export type ChatTurnResult = z.infer<typeof ChatTurnResult>

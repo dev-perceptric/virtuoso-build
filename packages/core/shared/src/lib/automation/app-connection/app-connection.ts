@@ -112,6 +112,8 @@ export type AppConnection<Type extends AppConnectionType = AppConnectionType> = 
     metadata: Metadata | null
     pieceVersion: string
     preSelectForNewProjects: boolean
+    // VB-SEAM: a login only this person can use
+    privateToUserId?: string | null
 }
 
 export const AppConnectionWithoutSensitiveData = z.object({
@@ -131,6 +133,8 @@ export const AppConnectionWithoutSensitiveData = z.object({
     pieceVersion: z.string(),
     preSelectForNewProjects: z.boolean(),
     usingSecretManager: z.boolean(),
+    // VB-SEAM: a login only this person can use
+    privateToUserId: Nullable(z.string()),
 }).describe('App connection is a connection to an external app.')
 export type AppConnectionWithoutSensitiveData = z.infer<typeof AppConnectionWithoutSensitiveData>
 

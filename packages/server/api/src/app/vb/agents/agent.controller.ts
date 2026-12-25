@@ -38,7 +38,7 @@ export const vbAgentController: FastifyPluginAsyncZod = async (app) => {
         if (!ownsRun) {
             return reply.status(StatusCodes.FORBIDDEN).send({ code: 'vb_flow_run_not_in_project' })
         }
-        const run = await service.startRun({ ...req.body, projectId, source: 'flow' })
+        const run = await service.startRun({ ...req.body, projectId, source: 'flow', userId: null })
         return reply.status(StatusCodes.CREATED).send({ id: run.id, status: run.status })
     })
 
@@ -53,11 +53,12 @@ export const vbAgentController: FastifyPluginAsyncZod = async (app) => {
         if (!parsed.success) {
             return reply.status(StatusCodes.BAD_REQUEST).send({ code: 'invalid_tool_call' })
         }
-        return vbAgentService(req.log).callTool(parsed.data)
+        const { ok, output } = await vbAgentService(req.log).callTool(parsed.data)
+        return { ok, output }
     })
 
     app.get('/runs/:id', GetRunRequest, async (req) => {
-        return vbAgentService(req.log).getRunOrThrow({ id: req.params.id, projectId: req.projectId })
+        return vbAgentService(req.log).getRunForUserOrThrow({ id: req.params.id, projectId: req.projectId, userId: req.principal.id })
     })
 
     app.get('/:id', GetAgentRequest, async (req) => {
@@ -74,7 +75,7 @@ export const vbAgentController: FastifyPluginAsyncZod = async (app) => {
     })
 
     app.get('/:id/runs', ListRunsRequest, async (req) => {
-        return vbAgentService(req.log).listRuns({ agentId: req.params.id, projectId: req.projectId })
+        return vbAgentService(req.log).listRuns({ agentId: req.params.id, projectId: req.projectId, userId: req.principal.id })
     })
 
     app.post('/:id/runs', StartChatRunRequest, async (req, reply) => {
@@ -82,7 +83,7 @@ export const vbAgentController: FastifyPluginAsyncZod = async (app) => {
         if (!service.enabled()) {
             return reply.status(StatusCodes.SERVICE_UNAVAILABLE).send({ code: 'vb_agents_not_connected' })
         }
-        const run = await service.startRun({ agentId: req.params.id, projectId: req.projectId, prompt: req.body.prompt, source: 'chat' })
+        const run = await service.startRun({ agentId: req.params.id, projectId: req.projectId, prompt: req.body.prompt, source: 'chat', userId: req.principal.id })
         return reply.status(StatusCodes.CREATED).send(run)
     })
 }

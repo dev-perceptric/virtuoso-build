@@ -10,6 +10,8 @@ const commonAuthProps = {
     projectId: z.string(),
     metadata: z.optional(Metadata),
     pieceVersion: z.string().optional(),
+    // VB-SEAM: who can use a new login
+    access: z.enum(['private', 'team']).optional(),
 }
 
 

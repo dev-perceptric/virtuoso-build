@@ -1,4 +1,4 @@
-import { ApId, Permission, SeekPage } from '@activepieces/core-utils'
+import { ApId, Permission, SeekPage, spreadIfDefined } from '@activepieces/core-utils'
 import { wideEvent } from '@activepieces/server-utils'
 import { ActivepiecesError, AppConnectionOwners, AppConnectionScope, AppConnectionStatus, AppConnectionType, AppConnectionWithoutSensitiveData, ApplicationEventName, ErrorCode, GetOAuth2AuthorizationUrlRequestBody, GetOAuth2AuthorizationUrlResponse, ListAppConnectionOwnersRequestQuery, ListAppConnectionsRequestQuery, PLACEHOLDER_CONNECTION_TYPE, PrincipalType, ReplaceAppConnectionsRequestBody, SERVICE_KEY_SECURITY_OPENAPI, UpdateConnectionValueRequestBody, UpsertAppConnectionRequestBody } from '@activepieces/shared'
 import { FastifyPluginCallbackZod } from 'fastify-type-provider-zod'
@@ -9,6 +9,7 @@ import { securityAccess } from '../core/security/authorization/fastify-security'
 import { applicationEvents } from '../helper/application-events'
 import { auditEvents } from '../helper/audit-events'
 import { securityHelper } from '../helper/security-helper'
+import { vbConnectionAccess } from '../vb/access/connection-access'
 import { appConnectionService } from './app-connection-service/app-connection-service'
 import { oauth2Util } from './app-connection-service/oauth2/oauth2-util'
 import { AppConnectionEntity } from './app-connection.entity'
@@ -26,6 +27,8 @@ export const appConnectionController: FastifyPluginCallbackZod = (app, _opts, do
             scope: AppConnectionScope.PROJECT,
             metadata: request.body.metadata,
             pieceVersion: request.body.pieceVersion,
+            // VB-SEAM: private logins
+            ...spreadIfDefined('privateToUserId', vbConnectionAccess.ownerOfNewLogin({ access: request.body.access })),
         }
         const appConnection = request.body.type === PLACEHOLDER_CONNECTION_TYPE
             ? await appConnectionService(request.log).upsert({

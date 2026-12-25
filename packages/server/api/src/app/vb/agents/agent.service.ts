@@ -1,10 +1,12 @@
-import { ActivepiecesError, apId, ErrorCode, isNil, tryCatch } from '@activepieces/core-utils'
+import { ActivepiecesError, apId, connectionTemplate, ErrorCode, isNil, sanitizeObjectForPostgresql, tryCatch } from '@activepieces/core-utils'
 import { ActionBase } from '@activepieces/pieces-framework'
 import { safeHttp } from '@activepieces/server-utils'
-import { FlowActionType, FlowRunStatus, PieceAction } from '@activepieces/shared'
+import { DefaultProjectRole, FlowActionType, FlowRunStatus, PieceAction } from '@activepieces/shared'
+import { ModelMessage, modelMessageSchema } from 'ai'
 import { AxiosInstance } from 'axios'
 import dayjs from 'dayjs'
 import { FastifyBaseLogger } from 'fastify'
+import { z } from 'zod'
 import { actionRunService } from '../../action-run/action-run.service'
 import { repoFactory } from '../../core/db/repo-factory'
 import { domainHelper } from '../../helper/domain-helper'
@@ -14,10 +16,18 @@ import { mcpUtils } from '../../mcp/tools/mcp-utils'
 import { pieceMetadataService } from '../../pieces/metadata/piece-metadata-service'
 import { projectRepo } from '../../project/project-service'
 import { resumeService } from '../../waitpoints/resume-service'
+import { vbActingUser } from '../access/acting-user'
+import { vbConnectionAccess } from '../access/connection-access'
+import { approvalRules } from '../approvals/approval-rules'
+import { VbApproval } from '../approvals/approval-types'
+import { vbApprovalService } from '../approvals/approval.service'
+import { vbSafeActions } from '../approvals/safe-actions'
 import { vbEntitlements, vbLimitError } from '../billing/entitlements-client'
-import { vbAgentLoop } from './agent-loop'
+import { projectMemberService } from '../ce/project-members'
+import { returnedRows } from '../db/returned-rows'
+import { AgentLoopResult, vbAgentLoop } from './agent-loop'
 import { agentTools } from './agent-tools'
-import { AgentInput, AgentRunSource, AgentServiceResult, AgentSummary, AgentTool, ToolSpec, VbAgent, VbAgentRun } from './agent-types'
+import { AgentInput, AgentRunSource, AgentServiceResult, AgentSummary, AgentTool, ToolCallResult, ToolSpec, VbAgent, VbAgentRun } from './agent-types'
 import { VbAgentEntity, VbAgentRunEntity } from './agent.entity'
 
 const agentRepo = repoFactory(VbAgentEntity)
@@ -75,8 +85,19 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
         await this.getOrThrow({ id, projectId })
         await agentRepo().delete({ id, projectId })
     },
-    async listRuns({ agentId, projectId }: { agentId: string, projectId: string }): Promise<VbAgentRun[]> {
-        return agentRunRepo().find({ where: { agentId, projectId }, order: { created: 'DESC' }, take: RUN_HISTORY_LIMIT })
+    async listRuns({ agentId, projectId, userId }: { agentId: string, projectId: string, userId: string }): Promise<VbAgentRun[]> {
+        const seesAll = await isProjectAdmin({ projectId, userId, log })
+        const where = seesAll
+            ? [{ agentId, projectId }]
+            : [{ agentId, projectId, startedByUserId: userId }, { agentId, projectId, source: 'flow' as const }]
+        return agentRunRepo().find({ where, order: { created: 'DESC' }, take: RUN_HISTORY_LIMIT })
+    },
+    async getRunForUserOrThrow({ id, projectId, userId }: { id: string, projectId: string, userId: string }): Promise<VbAgentRun> {
+        const run = await this.getRunOrThrow({ id, projectId })
+        if (run.source === 'flow' || run.startedByUserId === userId || await isProjectAdmin({ projectId, userId, log })) {
+            return run
+        }
+        throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { entityType: 'agent_run', entityId: id } })
     },
     async getRunOrThrow({ id, projectId }: { id: string, projectId: string }): Promise<VbAgentRun> {
         const run = await agentRunRepo().findOneBy({ id, projectId })
@@ -85,7 +106,7 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
         }
         return run
     },
-    async startRun({ agentId, projectId, prompt, source, flowRunId, waitpointId }: StartRunParams): Promise<VbAgentRun> {
+    async startRun({ agentId, projectId, prompt, source, userId, flowRunId, waitpointId }: StartRunParams): Promise<VbAgentRun> {
         const agent = await this.getOrThrow({ id: agentId, projectId })
         const run = {
             id: apId(),
@@ -101,14 +122,41 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
             error: null,
             toolCalls: 0,
             finished: null,
+            startedByUserId: userId,
         }
         await agentRunRepo().save(run)
-        dispatch({ agent, runId: run.id, prompt, log }).catch((error: unknown) => {
+        const saved = await this.getRunOrThrow({ id: run.id, projectId })
+        dispatch({ agent, run: saved, messages: [{ role: 'user', content: prompt }], log }).catch((error: unknown) => {
             log.error({ error, run: { id: run.id } }, '[vbAgentService#startRun] Agent run crashed')
         })
-        return this.getRunOrThrow({ id: run.id, projectId })
+        return saved
     },
-    async callTool({ runId, tool, input }: { runId: string, tool: string, input: Record<string, unknown> }): Promise<ToolCallResult> {
+    async resumeWhenAnswered({ runId, projectId }: { runId: string, projectId: string }): Promise<void> {
+        const claimed: unknown = await agentRunRepo().query(RESUME_RUN_SQL, [runId, projectId])
+        if (returnedRows.count(claimed) !== 1) {
+            return
+        }
+        const run = await agentRunRepo().findOneByOrFail({ id: runId, projectId })
+        const agent = await agentRepo().findOneByOrFail({ id: run.agentId, projectId })
+        const messages = z.array(modelMessageSchema).safeParse(run.state)
+        if (!messages.success) {
+            await finish({ runId, result: failed('agent_failed'), log })
+            return
+        }
+        const approvals = await vbApprovalService(log).listByRun({ projectId, runId })
+        dispatch({ agent, run, messages: withAnswers({ messages: messages.data, approvals }), log }).catch((error: unknown) => {
+            log.error({ error, run: { id: runId } }, '[vbAgentService#resumeWhenAnswered] Agent run crashed')
+        })
+    },
+    async resumeForgotten(): Promise<void> {
+        const rows: { id: string, projectId: string }[] = await agentRunRepo().query(FORGOTTEN_RUNS_SQL)
+        await Promise.all(rows.map((row) => this.resumeWhenAnswered({ runId: row.id, projectId: row.projectId })))
+    },
+    async failInterrupted(): Promise<void> {
+        const rows: unknown = await agentRunRepo().query(`SELECT "id" FROM "vb_agent_run" WHERE "status" = 'running' AND "updated" < now() - interval '${INTERRUPTED_AFTER_MINUTES} minutes' LIMIT 100`)
+        await Promise.all(returnedRows.ids(rows).map((runId) => finish({ runId, result: failed('interrupted'), log })))
+    },
+    async callTool({ runId, tool, input, toolCallId }: CallToolParams): Promise<ToolCallResult> {
         const run = await agentRunRepo().findOneBy({ id: runId })
         if (isNil(run) || run.status !== 'running') {
             return { ok: false, output: { error: 'run_not_running' } }
@@ -127,13 +175,11 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
         if (isNil(match)) {
             return { ok: false, output: { error: 'unknown_tool' } }
         }
-        const step = pieceStep({ tool: match.tool, action: match.action, input })
-        const { data: result, error } = await tryCatch(() => vbAgentRuntime.runAction({ log, projectId: run.projectId, platformId, step }))
-        if (!isNil(error) || isNil(result)) {
-            log.warn({ error, run: { id: runId }, tool: { name: tool } }, '[vbAgentService#callTool] Tool failed')
-            return { ok: false, output: { error: 'tool_failed' } }
+        if (approvalRules.hasTemplate(input)) {
+            return { ok: false, output: { error: 'templates_not_allowed' } }
         }
-        return { ok: result.ok, output: agentTools.censor(result.output) }
+        const step = pieceStep({ tool: match.tool, action: match.action, input })
+        return vbActingUser.run({ userId: run.startedByUserId, fn: () => runOrAsk({ agent, run, match, step, platformId, tool, toolCallId, log }) })
     },
     async finishRun({ runId, result }: { runId: string, result: AgentServiceResult }): Promise<void> {
         await finish({ runId, result, log })
@@ -143,14 +189,77 @@ export const vbAgentService = (log: FastifyBaseLogger) => ({
         return [...resolved.map((entry) => entry.spec), agentTools.finishSpec(agent.outputFields)]
     },
 })
-
 export const vbAgentCallback = {
     secret(): string | null {
         return internalToken()
     },
 }
 
-async function dispatch({ agent, runId, prompt, log }: { agent: VbAgent, runId: string, prompt: string, log: FastifyBaseLogger }): Promise<void> {
+async function runOrAsk({ agent, run, match, step, platformId, tool, toolCallId, log }: RunOrAskParams): Promise<ToolCallResult> {
+    if (run.source !== 'flow' && approvalRules.hidesLogin(step.settings.input)) {
+        return { ok: false, output: { error: 'login_in_input_not_allowed' } }
+    }
+    const connection = await vbConnectionAccess.describe({ externalId: connectionTemplate.unwrapExternalId(match.tool.fixed['auth']), projectId: run.projectId, platformId })
+    if (connection.isMissing) {
+        return { ok: false, output: { error: 'connection_not_available' } }
+    }
+    const decision = approvalRules.decide({
+        enabled: vbSafeActions.enabledFor(platformId),
+        action: match.action,
+        rule: match.tool.rule,
+        source: run.source === 'flow' ? 'flow' : 'agent',
+        usesPrivateLogin: connection.isPrivate,
+    })
+    if (decision === 'off') {
+        return { ok: false, output: { error: 'tool_is_off' } }
+    }
+    if (decision === 'ask' && isNil(toolCallId)) {
+        return { ok: false, output: { error: 'needs_approval' } }
+    }
+    if (decision === 'ask') {
+        const approval = await vbApprovalService(log).request({
+            projectId: run.projectId,
+            userId: run.startedByUserId,
+            source: run.source === 'flow' ? 'flow' : 'agent',
+            agentRunId: run.id,
+            agentName: agent.name,
+            toolCallId,
+            title: match.action.displayName,
+            pieceName: match.tool.pieceName,
+            connectionName: connection.name,
+            classification: match.action.classification,
+            details: approvalRules.details({ input: step.settings.input, props: match.action.props }),
+            payload: { type: 'piece', step },
+        })
+        return { ok: true, output: { status: 'waiting_for_approval' }, waitingFor: approval.id }
+    }
+    const { data: result, error } = await tryCatch(() => vbAgentRuntime.runAction({ log, projectId: run.projectId, platformId, step }))
+    if (!isNil(error) || isNil(result)) {
+        log.warn({ error, run: { id: run.id }, tool: { name: tool } }, '[vbAgentService#callTool] Tool failed')
+        return { ok: false, output: { error: 'tool_failed' } }
+    }
+    return { ok: result.ok, output: agentTools.censor(result.output) }
+}
+
+async function isProjectAdmin({ projectId, userId, log }: { projectId: string, userId: string, log: FastifyBaseLogger }): Promise<boolean> {
+    const role = await projectMemberService(log).getRole({ projectId, userId })
+    return role?.name === DefaultProjectRole.ADMIN
+}
+
+async function dispatch({ agent, run, messages, log }: DispatchParams): Promise<void> {
+    const heartbeat = setInterval(() => {
+        beat(run).catch((error: unknown) => log.warn({ error, run: { id: run.id } }, '[vbAgentService#dispatch] Could not save the heartbeat'))
+    }, HEARTBEAT_MS)
+    const { error } = await tryCatch(() => vbActingUser.run({ userId: run.startedByUserId, fn: () => work({ agent, run, messages, log }) }))
+    clearInterval(heartbeat)
+    if (!isNil(error)) {
+        log.error({ error, run: { id: run.id } }, '[vbAgentService#dispatch] Agent run crashed')
+        await finish({ runId: run.id, result: failed('agent_failed'), log })
+    }
+}
+
+async function work({ agent, run, messages, log }: DispatchParams): Promise<void> {
+    const runId = run.id
     const platformId = await platformOf(agent.projectId)
     const { data: tools, error: toolsError } = await tryCatch(() => vbAgentService(log).toolSpecs({ agent, platformId }))
     if (!isNil(toolsError) || isNil(tools)) {
@@ -160,12 +269,16 @@ async function dispatch({ agent, runId, prompt, log }: { agent: VbAgent, runId: 
     if (isNil(agentUrl())) {
         const result = await vbAgentLoop.run({
             agent,
-            prompt,
+            messages,
             tools,
             platformId,
             log,
-            callTool: ({ tool, input }) => vbAgentService(log).callTool({ runId, tool, input }),
+            callTool: ({ tool, input, toolCallId }) => vbAgentService(log).callTool({ runId, tool, input, toolCallId }),
         })
+        if (result.status === 'waiting') {
+            await pause({ run, result, log })
+            return
+        }
         await finish({ runId, result, log })
         return
     }
@@ -178,13 +291,13 @@ async function dispatch({ agent, runId, prompt, log }: { agent: VbAgent, runId: 
         runId,
         workspaceId,
         agent: { id: agent.id, name: agent.name, instructions: agent.instructions, tier: agent.tier, maxSteps: agent.maxSteps, outputFields: agent.outputFields },
-        prompt,
+        prompt: run.prompt,
         tools,
         callbackUrl: await domainHelper.getPublicApiUrl({ path: 'v1/vb/agents/tool-call' }),
     }
     const { data: response, error } = await tryCatch(() => client().post('/automations/runs', request, { validateStatus: () => true }))
     if (!isNil(error) || isNil(response)) {
-        log.warn({ error, run: { id: runId } }, '[vbAgentService#dispatch] Agent service unreachable')
+        log.warn({ error, run: { id: runId } }, '[vbAgentService#work] Agent service unreachable')
         await finish({ runId, result: failed('agent_unreachable'), log })
         return
     }
@@ -196,16 +309,52 @@ async function dispatch({ agent, runId, prompt, log }: { agent: VbAgent, runId: 
     await finish({ runId, result: parsed.data, log })
 }
 
+async function pause({ run, result, log }: { run: VbAgentRun, result: Extract<AgentLoopResult, { status: 'waiting' }>, log: FastifyBaseLogger }): Promise<void> {
+    await agentRunRepo().query(
+        'UPDATE "vb_agent_run" SET "status" = \'waiting\', "transcript" = "transcript" || $1::jsonb, "state" = $2, "updated" = now() WHERE "id" = $3 AND "projectId" = $4 AND "status" = \'running\'',
+        [JSON.stringify(sanitizeObjectForPostgresql(result.transcript)), JSON.stringify(sanitizeObjectForPostgresql(result.messages)), run.id, run.projectId],
+    )
+    await vbAgentService(log).resumeWhenAnswered({ runId: run.id, projectId: run.projectId })
+}
+
+function withAnswers({ messages, approvals }: { messages: ModelMessage[], approvals: VbApproval[] }): ModelMessage[] {
+    const byCall = new Map(approvals.map((approval) => [approval.toolCallId, approval]))
+    return messages.map((message) => message.role !== 'tool' ? message : {
+        ...message,
+        content: message.content.map((part) => {
+            const approval = part.type === 'tool-result' ? byCall.get(part.toolCallId) : undefined
+            return isNil(approval) || part.type !== 'tool-result' ? part : { ...part, output: { type: 'text' as const, value: answerText(approval) } }
+        }),
+    })
+}
+
+function answerText(approval: VbApproval): string {
+    switch (approval.status) {
+        case 'done':
+            return JSON.stringify({ approved: true, result: approval.result })
+        case 'declined':
+            return JSON.stringify({ approved: false, message: 'The person said no. This was not done. Do not try it again.' })
+        case 'expired':
+            return JSON.stringify({ approved: false, message: 'Nobody answered within 24 hours. This was not done.' })
+        default:
+            return JSON.stringify({ approved: true, failed: true, result: approval.result })
+    }
+}
+
+async function beat(run: VbAgentRun): Promise<void> {
+    await agentRunRepo().query('UPDATE "vb_agent_run" SET "updated" = now() WHERE "id" = $1 AND "projectId" = $2 AND "status" = \'running\'', [run.id, run.projectId])
+}
+
 async function finish({ runId, result, log }: { runId: string, result: AgentServiceResult, log: FastifyBaseLogger }): Promise<void> {
     const run = await agentRunRepo().findOneBy({ id: runId })
     if (isNil(run) || run.status !== 'running') {
         return
     }
     const claimed: unknown = await agentRunRepo().query(
-        'UPDATE "vb_agent_run" SET "status" = $1, "transcript" = $2, "output" = $3, "error" = $4, "finished" = $5, "updated" = now() WHERE "id" = $6 AND "projectId" = $7 AND "status" = \'running\' RETURNING "id"',
+        'UPDATE "vb_agent_run" SET "status" = $1, "transcript" = $2, "output" = $3, "error" = $4, "finished" = $5, "state" = NULL, "updated" = now() WHERE "id" = $6 AND "projectId" = $7 AND "status" = \'running\' RETURNING "id"',
         [result.status, JSON.stringify([...run.transcript, ...result.transcript]), JSON.stringify(result.output ?? null), result.error ?? null, dayjs().toISOString(), runId, run.projectId],
     )
-    if (!updatedOneRow(claimed)) {
+    if (returnedRows.count(claimed) !== 1) {
         return
     }
     if (isNil(run.flowRunId) || isNil(run.waitpointId)) {
@@ -222,16 +371,8 @@ async function finish({ runId, result, log }: { runId: string, result: AgentServ
     }
 }
 
-function updatedOneRow(result: unknown): boolean {
-    if (!Array.isArray(result)) {
-        return false
-    }
-    const rows: unknown = result[0]
-    return Array.isArray(rows) ? rows.length === 1 : result.length === 1
-}
-
 async function resolveTools({ agent, platformId, log }: { agent: VbAgent, platformId: string, log: FastifyBaseLogger }): Promise<ResolvedTool[]> {
-    return Promise.all(agent.tools.map(async (tool) => {
+    return Promise.all(agent.tools.filter((tool) => tool.rule !== 'off').map(async (tool) => {
         const piece = await pieceMetadataService(log).getOrThrow({ name: tool.pieceName, version: tool.pieceVersion, platformId })
         const action = piece.actions[tool.actionName]
         if (isNil(action)) {
@@ -264,7 +405,7 @@ async function countToolCall({ runId, projectId, maxSteps }: { runId: string, pr
         'UPDATE "vb_agent_run" SET "toolCalls" = "toolCalls" + 1 WHERE "id" = $1 AND "projectId" = $2 AND "status" = \'running\' AND "toolCalls" < $3 RETURNING "id"',
         [runId, projectId, maxSteps],
     )
-    return updatedOneRow(result)
+    return returnedRows.count(result) === 1
 }
 
 async function assertAgentsLeft({ projectId, log }: { projectId: string, log: FastifyBaseLogger }): Promise<void> {
@@ -324,6 +465,20 @@ function internalToken(): string | null {
 }
 
 const RUN_HISTORY_LIMIT = 50
+const HEARTBEAT_MS = 30_000
+const INTERRUPTED_AFTER_MINUTES = 5
+const FORGOTTEN_RUNS_SQL = `
+    SELECT "run"."id", "run"."projectId" FROM "vb_agent_run" "run"
+    WHERE "run"."status" = 'waiting' AND "run"."updated" < now() - interval '1 minute'
+    AND NOT EXISTS (SELECT 1 FROM "vb_approval" "open" WHERE "open"."agentRunId" = "run"."id" AND "open"."projectId" = "run"."projectId" AND "open"."status" IN ('pending', 'running'))
+    LIMIT 100
+`
+const RESUME_RUN_SQL = `
+    UPDATE "vb_agent_run" SET "status" = 'running', "updated" = now()
+    WHERE "id" = $1 AND "projectId" = $2 AND "status" = 'waiting'
+    AND NOT EXISTS (SELECT 1 FROM "vb_approval" WHERE "agentRunId" = $1 AND "projectId" = $2 AND "status" IN ('pending', 'running'))
+    RETURNING "id"
+`
 const AGENT_RUN_TIMEOUT_MS = 15 * 60 * 1000
 const BAD_REQUEST = 400
 const STEP_NAME = 'step_1'
@@ -334,9 +489,29 @@ type ResolvedTool = {
     spec: ToolSpec
 }
 
-type ToolCallResult = {
-    ok: boolean
-    output: unknown
+type CallToolParams = {
+    runId: string
+    tool: string
+    input: Record<string, unknown>
+    toolCallId?: string
+}
+
+type RunOrAskParams = {
+    agent: VbAgent
+    run: VbAgentRun
+    match: ResolvedTool
+    step: PieceAction
+    platformId: string
+    tool: string
+    toolCallId: string | undefined
+    log: FastifyBaseLogger
+}
+
+type DispatchParams = {
+    agent: VbAgent
+    run: VbAgentRun
+    messages: ModelMessage[]
+    log: FastifyBaseLogger
 }
 
 type RunActionParams = {
@@ -358,6 +533,7 @@ type StartRunParams = {
     projectId: string
     prompt: string
     source: AgentRunSource
+    userId: string | null
     flowRunId?: string
     waitpointId?: string
 }

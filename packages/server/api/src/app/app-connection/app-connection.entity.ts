@@ -6,6 +6,7 @@ import {
 } from '@activepieces/shared'
 import { EntitySchema } from 'typeorm'
 import {
+    ApIdSchema,
     BaseColumnSchemaPart,
 } from '../database/database-common'
 import { EncryptedObject } from '../helper/encryption'
@@ -13,6 +14,7 @@ import { EncryptedObject } from '../helper/encryption'
 export type AppConnectionSchema = Omit<AppConnection, 'value'> & {
     value: EncryptedObject
     owner?: (User & { identity?: UserIdentity })
+    privateToUser?: User
 }
 
 export const AppConnectionEntity = new EntitySchema<AppConnectionSchema>({
@@ -66,6 +68,11 @@ export const AppConnectionEntity = new EntitySchema<AppConnectionSchema>({
             nullable: false,
             default: false,
         },
+        // VB-SEAM: a login only this person can use
+        privateToUserId: {
+            ...ApIdSchema,
+            nullable: true,
+        },
     },
     indices: [
         {
@@ -91,6 +98,17 @@ export const AppConnectionEntity = new EntitySchema<AppConnectionSchema>({
             joinColumn: {
                 name: 'ownerId',
                 foreignKeyConstraintName: 'fk_app_connection_owner_id',
+            },
+        },
+        // VB-SEAM: a private login is deleted with its person
+        privateToUser: {
+            type: 'many-to-one',
+            target: 'user',
+            nullable: true,
+            onDelete: 'CASCADE',
+            joinColumn: {
+                name: 'privateToUserId',
+                foreignKeyConstraintName: 'fk_app_connection_private_to_user_id',
             },
         },
     },
