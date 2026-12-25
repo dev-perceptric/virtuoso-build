@@ -41,9 +41,9 @@ export const vbApprovalDecisions = (log: FastifyBaseLogger) => ({
             await vbSlackQueue(log).tell({ type: 'card', approvalId: id, projectId })
         }
         if (!isNil(turnId)) {
-            const messageAt = await vbChatService(log).followUp({ projectId, turnId })
-            if (!isNil(messageAt) && !isNil(slackThreadId)) {
-                await vbSlackQueue(log).tell({ type: 'say', threadId: slackThreadId, projectId, messageAt })
+            const messageId = await vbChatService(log).followUp({ projectId, turnId })
+            if (!isNil(messageId) && !isNil(slackThreadId)) {
+                await vbSlackQueue(log).tell({ type: 'say', threadId: slackThreadId, projectId, messageId })
             }
         }
         if (!isNil(agentRunId)) {

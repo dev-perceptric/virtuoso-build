@@ -283,6 +283,46 @@ Good to know:
 
 To go back, set `AP_VB_SLACK=false` and deploy. Automations keep getting Slack events.
 
+## Turn on shared chats
+
+Teammates write in the same chat. Answers appear as they are written and can be stopped. A chat can hold its own files, and answers get a thumbs up or down.
+
+Before you start:
+
+- Safe actions are on (`AP_VB_SAFE_ACTIONS`). Without them everything works except adding people.
+- Email is set up, so people hear that they were added.
+
+1. Put `AP_VB_SHARED_CHATS=true` in `vb.env` (or a comma-separated list of company ids) and deploy.
+2. Test it with two people in a team project: start a chat, type `@` and a name, and press "Add and send". Both should see the next answer appear at the same time.
+3. Remove the second person. Their screen should say "This chat is gone, or you are no longer in it."
+
+Good to know:
+
+- The deploy copies every old chat into the new message table once, whether the switch is on or off. The old copy stays and gets every finished message too, so an older version of the app still opens all chats.
+- A question uses only the logins of the person who asks. Only that person sees the approval card. Everyone in the chat reads the answer.
+- Someone who is added reads the chat from the first message on. Only people who can use Chat in the project can be added, and only by the person who started the chat. A personal project has no other people, so it needs a team project.
+- Stop ends the AI call. What was written stays, and what it cost is counted.
+- If the app restarts during an answer, the answer is marked as cut off after 30 seconds.
+- Files: PDF, Word, text, Markdown and CSV, up to 10 MB each and 30 per chat. They never go to Knowledge and are deleted with the chat.
+- Admins see ratings with the reason, the person and the team in Platform Admin, AI use. They do not see the chat.
+- Text can take up to half a second to reach the others. If the live connection is down, the page looks for news by itself every 15 seconds.
+
+To go back, set `AP_VB_SHARED_CHATS=false` and deploy. People who were added lose access until it is on again. Each chat stays with the person who started it, with all messages in it.
+
+If you put back a version from before shared chats and later deploy a newer one again, the messages written in between are only in the old copy. Bring them over once, right after the newer version starts:
+
+```bash
+cd /docker/vb-automations && docker compose -p vb-automations exec -T postgres psql -U vb_automations -d vb_automations <<'SQL'
+INSERT INTO "vb_chat_message" ("id", "created", "updated", "conversationId", "userId", "role", "text", "toolCalls", "approvals", "sources", "foundNothing", "via")
+SELECT substr(md5("chat"."id" || '-again-' || "item"."place"), 1, 21), ("item"."m"->>'created')::timestamptz, now(), "chat"."id", "chat"."userId", "item"."m"->>'role', "item"."m"->>'text',
+  coalesce("item"."m"->'toolCalls', '[]'), coalesce("item"."m"->'approvals', '[]'), coalesce("item"."m"->'sources', '[]'), coalesce(("item"."m"->>'foundNothing')::boolean, false), coalesce("item"."m"->>'via', 'app')
+FROM "vb_chat_conversation" "chat"
+CROSS JOIN LATERAL jsonb_array_elements("chat"."messages") WITH ORDINALITY AS "item"("m", "place")
+WHERE ("item"."m"->>'created')::timestamptz > coalesce((SELECT max("created") FROM "vb_chat_message" WHERE "conversationId" = "chat"."id"), '-infinity')
+ORDER BY "chat"."id", "item"."place";
+SQL
+```
+
 ## Set up our own app logins
 
 When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:

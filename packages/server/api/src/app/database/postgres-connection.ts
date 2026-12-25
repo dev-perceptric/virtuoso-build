@@ -16,6 +16,7 @@ import { VbAiLimits1900000000005 } from './migration/postgres/vb/1900000000005-V
 import { VbLibrary1900000000006 } from './migration/postgres/vb/1900000000006-VbLibrary'
 import { VbNotion1900000000007 } from './migration/postgres/vb/1900000000007-VbNotion'
 import { VbSlack1900000000008 } from './migration/postgres/vb/1900000000008-VbSlack'
+import { VbSharedChats1900000000009 } from './migration/postgres/vb/1900000000009-VbSharedChats'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -42,6 +43,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         VbLibrary1900000000006,
         VbNotion1900000000007,
         VbSlack1900000000008,
+        VbSharedChats1900000000009,
     ]
 }
 

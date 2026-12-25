@@ -86,14 +86,14 @@ export const vbSlackRelay = (log: FastifyBaseLogger) => ({
             await updateCard({ ...place, approval, projectId })
         }
     },
-    async say({ threadId, projectId, messageAt }: { threadId: string, projectId: string, messageAt: string }): Promise<void> {
+    async say({ threadId, projectId, messageId }: { threadId: string, projectId: string, messageId: string }): Promise<void> {
         const place = await placeOf({ threadId, projectId, log })
         if (isNil(place)) {
             return
         }
         const { api, thread, workspace } = place
-        const conversation = await vbChatService(log).getOrThrow({ id: thread.conversationId, projectId, userId: thread.userId })
-        const message = conversation.messages.find((candidate) => candidate.role === 'assistant' && candidate.created === messageAt)
+        const conversation = await vbChatService(log).view({ id: thread.conversationId, projectId, userId: thread.userId })
+        const message = conversation.messages.find((candidate) => candidate.id === messageId)
         if (isNil(message)) {
             return
         }

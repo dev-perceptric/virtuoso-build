@@ -22,6 +22,7 @@ import { FIND_TOOL, LIBRARY_CHAT_NOTE, LIBRARY_TOOL_SPECS, LibraryTurn, vbLibrar
 import { LibraryCitation } from '../library/library-types'
 import { vbSlackSearch } from '../slack/slack-search'
 import { CitationBook, vbChatCitations } from './chat-citations'
+import { vbChatFiles } from './chat-files'
 import { ChatPlace, vbChatPlace } from './chat-place'
 import { ChatToolCall } from './chat-types'
 import { VbChatMcpServerEntity, VbChatMcpServerRow } from './chat.entity'
@@ -61,9 +62,10 @@ export const vbChatTools = {
         const book = vbChatCitations.book()
         const library = await libraryTools({ ...params, book })
         const slack = isNil(conversationId) ? null : await vbSlackSearch.forTurn({ platformId, userId, onlyPublic: !place.isPrivate, book, record: params.record, log })
+        const files = isNil(conversationId) || !place.isPrivate ? null : await vbChatFiles(log).toolFor({ conversationId, record: params.record })
         return {
-            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools, ...slack?.tools },
-            notes: [...(isNil(library) ? [] : [LIBRARY_CHAT_NOTE]), ...(isNil(slack) ? [] : [slack.note])],
+            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools, ...slack?.tools, ...files?.tools },
+            notes: [...(isNil(library) ? [] : [LIBRARY_CHAT_NOTE]), ...(isNil(slack) ? [] : [slack.note]), ...(isNil(files) ? [] : [files.note])],
             citationsIn: book.citationsIn,
             foundNothing: () => library?.turn.foundNothing() ?? false,
             calls: () => [...calls],

@@ -92,7 +92,7 @@ export const SlackJob = z.discriminatedUnion('type', [
     SlackQuestion,
     SlackDecision,
     z.object({ type: z.literal('card'), approvalId: z.string(), projectId: z.string() }),
-    z.object({ type: z.literal('say'), threadId: z.string(), projectId: z.string(), messageAt: z.string() }),
+    z.object({ type: z.literal('say'), threadId: z.string(), projectId: z.string(), messageId: z.string() }),
     z.object({ type: z.literal('run'), runId: z.string(), projectId: z.string() }),
 ])
 export type SlackJob = z.infer<typeof SlackJob>

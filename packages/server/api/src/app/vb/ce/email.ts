@@ -63,6 +63,15 @@ export const emailService = (log: FastifyBaseLogger) => ({
             log,
         })
     },
+    async sendChatInvite({ email, personName, projectId, conversationId }: SendChatInviteParams): Promise<void> {
+        await deliver({
+            to: email,
+            subject: `${personName} added you to a chat`,
+            template: 'chat-invite',
+            values: { personName, chatLink: await domainHelper.getPublicUrl({ path: `projects/${projectId}/chat/${conversationId}` }) },
+            log,
+        })
+    },
     async sendProjectMemberAdded({ userInvitation }: SendProjectMemberAddedParams): Promise<void> {
         const projectName = await invitedToName({ userInvitation, log })
         const loginLink = await domainHelper.getPublicUrl({
@@ -219,6 +228,13 @@ type SendPlatformDeletedParams = {
     platformId: string
     email: string
     purgeDate: string
+}
+
+type SendChatInviteParams = {
+    email: string
+    personName: string
+    projectId: string
+    conversationId: string
 }
 
 type SendAiLimitParams = {

@@ -53,7 +53,7 @@ import { VbApprovalEntity } from '../vb/approvals/approval.entity'
 import { VbAuthAccountEntity, VbAuthSessionEntity, VbAuthTwoFactorEntity, VbAuthVerificationEntity } from '../vb/auth/better-auth/better-auth.entity'
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
 import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
-import { VbChatConversationEntity, VbChatMcpServerEntity } from '../vb/chat/chat.entity'
+import { VbChatConversationEntity, VbChatFileEntity, VbChatMcpServerEntity, VbChatMemberEntity, VbChatMessageEntity, VbChatRatingEntity } from '../vb/chat/chat.entity'
 import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from '../vb/library/library.entity'
 import { VbNotionLoginEntity } from '../vb/library/notion/notion-login.entity'
 import { VbSlackPersonEntity, VbSlackThreadEntity, VbSlackWorkspaceEntity } from '../vb/slack/slack.entity'
@@ -120,6 +120,10 @@ function getEntities(): EntitySchema<unknown>[] {
         VbAgentEntity,
         VbChatConversationEntity,
         VbChatMcpServerEntity,
+        VbChatMessageEntity,
+        VbChatMemberEntity,
+        VbChatFileEntity,
+        VbChatRatingEntity,
         VbAgentRunEntity,
         VbApprovalEntity,
         VbAiLimitEntity,

@@ -16,6 +16,8 @@ import { Slider } from '@/components/ui/slider';
 import { companyHooks } from '@/hooks/company-hooks';
 import { cn } from '@/lib/utils';
 
+import { ChatRatingsPanel } from '../chat/chat-ratings-panel';
+
 import { AiUseLine, AiUseSummary, vbAiUseHooks } from './ai-use-api';
 import { aiUseUtils } from './ai-use-utils';
 import { CompanyLimits } from './company-limits';
@@ -52,6 +54,7 @@ export function VbAiUsePage() {
           description={t('The server operator can turn this on.')}
         />
       )}
+      <ChatRatingsPanel />
     </AdminPage>
   );
 }

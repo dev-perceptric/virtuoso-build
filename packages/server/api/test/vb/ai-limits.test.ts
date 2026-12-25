@@ -1,5 +1,5 @@
 import { aiUtils } from '@activepieces/server-utils'
-import { APICallError, LanguageModelV4GenerateResult } from '@ai-sdk/provider'
+import { APICallError, LanguageModelV4GenerateResult, LanguageModelV4StreamPart } from '@ai-sdk/provider'
 import { MockLanguageModelV4 } from 'ai/test'
 import { FastifyInstance } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
@@ -55,6 +55,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
     vi.stubEnv('AP_VB_AI_LIMITS', 'true')
+    vi.stubEnv('AP_VB_SHARED_CHATS', 'false')
     vi.stubEnv('AP_VB_AI_PRICES', 'big-model=1/10,small-model=1/10')
     smtp.messages.length = 0
     await databaseConnection().query('DELETE FROM "vb_ai_usage"')
@@ -194,6 +195,32 @@ describe('The monthly limit', () => {
         expect((await usageOf(acme)).usedUsd).toBeGreaterThan(0)
     })
 
+    it('counts an answer that appears word by word at its real cost', async () => {
+        vi.stubEnv('AP_VB_SHARED_CHATS', 'true')
+        const live = useLiveModel()
+        const { url } = await askLive({ account: acme, question: 'Hi' })
+        live.push({ type: 'text-delta', id: 't', delta: 'Hello' })
+        live.push({ type: 'text-end', id: 't' })
+        live.push({ type: 'finish', finishReason: { unified: 'stop', raw: undefined }, usage: usage({ input: 1000, output: 2000 }) })
+        live.close()
+        await vi.waitFor(async () => expect((await call({ account: acme, method: 'GET', url })).json<LiveChat>().messages.at(-1)).toMatchObject({ status: 'done', text: 'Hello' }))
+        expect((await usageOf(acme)).usedUsd).toBeCloseTo(0.021)
+    })
+
+    it('counts what was written when the person presses Stop', async () => {
+        vi.stubEnv('AP_VB_SHARED_CHATS', 'true')
+        const live = useLiveModel()
+        const { url, answerId } = await askLive({ account: acme, question: 'Hi' })
+        live.push({ type: 'text-delta', id: 't', delta: 'x'.repeat(3000) })
+        await vi.waitFor(async () => expect((await call({ account: acme, method: 'GET', url })).json<LiveChat>().messages.at(-1)?.text).toHaveLength(3000))
+        const reserved = (await usageOf(acme)).usedUsd
+        await call({ account: acme, method: 'POST', url: `${url}/messages/${answerId}/stop` })
+        await vi.waitFor(async () => expect((await usageOf(acme)).usedUsd).toBeLessThan(reserved))
+        const { usedUsd } = await usageOf(acme)
+        expect(usedUsd).toBeGreaterThan(0.01)
+        expect(usedUsd).toBeLessThan(0.03)
+    })
+
     it('starts again next month', async () => {
         await spend({ account: acme, usd: 1, created: '2020-01-15T00:00:00Z' })
         useModel([text({ value: 'Hello again' })])
@@ -269,6 +296,28 @@ async function ask({ account, question }: { account: Account, question: string }
     const answered = await call({ account, method: 'POST', url: `${CHAT}/${chat.json<{ id: string }>().id}/messages`, body: { text: question } })
     expect(answered.statusCode).toBe(StatusCodes.OK)
     return answered.json<{ messages: { text: string }[] }>().messages.at(-1)?.text ?? ''
+}
+
+async function askLive({ account, question }: { account: Account, question: string }): Promise<{ url: string, answerId: string }> {
+    const chat = await call({ account, method: 'POST', url: CHAT, body: { projectId: account.projectId } })
+    const url = `${CHAT}/${chat.json<{ id: string }>().id}`
+    const sent = await call({ account, method: 'POST', url: `${url}/messages`, body: { text: question } })
+    expect(sent.statusCode, sent.body).toBe(StatusCodes.OK)
+    return { url, answerId: sent.json<LiveChat>().messages.at(-1)?.id ?? '' }
+}
+
+function useLiveModel(): { push: (part: LanguageModelV4StreamPart) => void, close: () => void } {
+    const { readable, writable } = new TransformStream<LanguageModelV4StreamPart, LanguageModelV4StreamPart>({ start: (controller) => controller.enqueue({ type: 'text-start', id: 't' }) }, { highWaterMark: 100 }, { highWaterMark: 100 })
+    const writer = writable.getWriter()
+    vi.spyOn(aiUtils, 'createModel').mockReturnValue(new MockLanguageModelV4({ doStream: async () => ({ stream: readable }) }))
+    return {
+        push: (part) => {
+            writer.write(part).catch(() => undefined)
+        },
+        close: () => {
+            writer.close().catch(() => undefined)
+        },
+    }
 }
 
 async function usageOf(account: Account): Promise<Summary> {
@@ -359,3 +408,5 @@ type Summary = {
     ceilingUsd: number
     lines: { source: string, calls: number }[]
 }
+
+type LiveChat = { messages: { id: string, text: string, status: string }[] }

@@ -26,6 +26,7 @@ fi
 # AP_VB_LIBRARY=true, AP_VB_EMBED_API_KEY=... (Knowledge, off when missing)
 # AP_VB_NOTION=true (Notion pages in Knowledge, off when missing)
 # AP_VB_SLACK=true (Chat searches Slack and answers in Slack, off when missing, needs AP_VB_SAFE_ACTIONS)
+# AP_VB_SHARED_CHATS=true (answers appear as they are written, files, thumbs, and with AP_VB_SAFE_ACTIONS also teammates in one chat, off when missing)
 # AP_FILE_STORAGE_LOCATION=S3, AP_S3_BUCKET=..., AP_S3_ENDPOINT=..., AP_S3_REGION=..., AP_S3_ACCESS_KEY_ID=..., AP_S3_SECRET_ACCESS_KEY=... (original files)
 # BACKUP_S3_BUCKET=..., BACKUP_S3_ENDPOINT=..., BACKUP_S3_REGION=..., BACKUP_S3_ACCESS_KEY_ID=..., BACKUP_S3_SECRET_ACCESS_KEY=... (backup copies off this server)
 [ -f vb.env ] || touch vb.env

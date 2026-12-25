@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   useSummary: vi.fn(),
   useStatus: vi.fn(),
   isAdmin: vi.fn(),
+  useRatings: vi.fn(),
 }));
 
 vi.mock('i18next', () => ({
@@ -26,6 +27,9 @@ vi.mock('@/vb/ai-use/ai-use-api', () => ({
     useStatus: mocks.useStatus,
     useSetLimit: () => ({ mutate: vi.fn(), isError: false }),
   },
+}));
+vi.mock('@/vb/chat/chat-api', () => ({
+  vbChatHooks: { useRatings: mocks.useRatings },
 }));
 vi.mock('@/hooks/authorization-hooks', () => ({
   useIsPlatformAdmin: mocks.isAdmin,
@@ -50,9 +54,23 @@ afterEach(cleanup);
 
 beforeEach(() => {
   mocks.isAdmin.mockReturnValue(true);
+  mocks.useRatings.mockReturnValue({ data: undefined });
 });
 
 describe('AI use page', () => {
+  it('lists why people liked or disliked answers, only while shared chats are on', () => {
+    const rating = { id: 'r1', updated: new Date().toISOString(), rating: 'down', reason: 'Old price', personName: 'Ben Lopez', teamName: 'Shop' };
+    mocks.useRatings.mockReturnValue({ data: { isOn: true, up: 4, down: 1, latest: [rating] } });
+    show(summary({}));
+    expect(screen.getByText('4 good')).toBeTruthy();
+    expect(screen.getByText('Old price')).toBeTruthy();
+    expect(screen.getByText(/Ben Lopez · Shop/)).toBeTruthy();
+    cleanup();
+    mocks.useRatings.mockReturnValue({ data: { isOn: false, up: 0, down: 0, latest: [] } });
+    show(summary({}));
+    expect(screen.queryByText('Answer ratings in Chat')).toBeNull();
+  });
+
   it('shows the money used, the limit and who used it', () => {
     show(summary({ usedUsd: 3, limitUsd: 5 }));
     expect(screen.getByText('$3.00')).toBeTruthy();

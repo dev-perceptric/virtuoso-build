@@ -1,10 +1,14 @@
-import { ActivepiecesError, apId, ErrorCode, isNil, tryCatch } from '@activepieces/core-utils'
-import { generateText, ModelMessage, stepCountIs } from 'ai'
+import { apId, isNil, tryCatch } from '@activepieces/core-utils'
+import { generateText, LanguageModel, ModelMessage, stepCountIs, streamText, ToolSet } from 'ai'
+import dayjs from 'dayjs'
 import { FastifyBaseLogger } from 'fastify'
 import { repoFactory } from '../../core/db/repo-factory'
 import { encryptUtils } from '../../helper/encryption'
+import { rejectedPromiseHandler } from '../../helper/promise-handler'
 import { projectRepo } from '../../project/project-service'
 import { vbActingUser } from '../access/acting-user'
+import { AgentSummary } from '../agents/agent-types'
+import { vbAgentService } from '../agents/agent.service'
 import { AiLimitReachedError } from '../ai/ai-limits'
 import { vbLocalModel } from '../ai/local-model'
 import { VbApproval } from '../approvals/approval-types'
@@ -12,12 +16,16 @@ import { vbApprovalService } from '../approvals/approval.service'
 import { vbSafeActions } from '../approvals/safe-actions'
 import { VbSlackThread } from '../slack/slack-types'
 import { VbSlackThreadEntity } from '../slack/slack.entity'
-import { vbChatCitations } from './chat-citations'
-import { vbChatMessages } from './chat-messages'
+import { vbChatAccess } from './chat-access'
+import { vbChatFiles } from './chat-files'
+import { vbChatHistory } from './chat-history'
+import { LiveAnswer, vbChatLive } from './chat-live'
+import { NewChatMessage, vbChatMessages } from './chat-messages'
 import { ChatPlace, vbChatPlace } from './chat-place'
 import { vbChatTools } from './chat-tools'
-import { ChatConversationSummary, ChatMcpServerInput, ChatMessage, ChatTurnResult, VbChatConversation, VbChatMcpServer } from './chat-types'
+import { ChatConversationSummary, ChatConversationView, ChatMcpServerInput, ChatToolCall, ChatTurnResult, VbChatConversation, VbChatMcpServer } from './chat-types'
 import { VbChatConversationEntity, VbChatMcpServerEntity } from './chat.entity'
+import { vbSharedChats } from './shared-chats'
 
 const conversationRepo = repoFactory(VbChatConversationEntity)
 const mcpServerRepo = repoFactory(VbChatMcpServerEntity)
@@ -25,57 +33,68 @@ const slackThreadRepo = repoFactory(VbSlackThreadEntity)
 
 export const vbChatService = (log: FastifyBaseLogger) => ({
     async list({ projectId, userId }: Owner): Promise<ChatConversationSummary[]> {
-        return conversationRepo().find({
-            select: ['id', 'created', 'updated', 'projectId', 'userId', 'title'],
-            where: { projectId, userId },
-            order: { updated: 'DESC' },
-            take: CONVERSATION_LIST_LIMIT,
-        })
+        return vbChatAccess(log).list({ projectId, userId })
     },
-    async getOrThrow({ id, projectId, userId }: Owner & { id: string }): Promise<VbChatConversation> {
-        const conversation = await conversationRepo().findOneBy({ id, projectId, userId })
-        if (isNil(conversation)) {
-            throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { entityType: 'chat_conversation', entityId: id } })
+    async view({ id, projectId, userId, since }: Owner & { id: string, since?: string }): Promise<ChatConversationView> {
+        const conversation = await vbChatAccess(log).openOrThrow({ id, projectId, userId })
+        const readAt = dayjs().toISOString()
+        await vbChatMessages.endForgotten({ conversationId: id })
+        const [messages, people] = await Promise.all([
+            vbChatMessages.list({ conversationId: id, viewerId: userId, since }),
+            vbChatAccess(log).people({ conversation }),
+        ])
+        if (conversation.userId !== userId) {
+            await vbChatAccess(log).markSeen({ id, userId })
         }
-        return { ...conversation, messages: conversation.messages.map((message) => ChatMessage.parse(message)) }
+        return { ...conversation, messages, people, readAt }
     },
-    async create({ projectId, userId }: Owner): Promise<VbChatConversation> {
-        return conversationRepo().save({ id: apId(), projectId, userId, title: '', messages: [] })
+    async create({ projectId, userId }: Owner): Promise<ChatConversationView> {
+        const id = apId()
+        await conversationRepo().insert({ id, projectId, userId, title: '', messages: [] })
+        return this.view({ id, projectId, userId })
     },
     async delete({ id, projectId, userId }: Owner & { id: string }): Promise<void> {
-        await this.getOrThrow({ id, projectId, userId })
+        const conversation = await vbChatAccess(log).ownOrThrow({ id, projectId, userId })
+        const readers = await vbChatAccess(log).readerIds({ conversation })
+        vbChatLive(log).stop(await vbChatMessages.stop({ conversationId: id }))
+        await vbChatFiles(log).removeAll({ conversation })
         await conversationRepo().delete({ id, projectId, userId })
+        vbChatLive(log).tell({ conversationId: id, userIds: readers })
     },
-    async send({ id, projectId, userId, text }: Owner & { id: string, text: string }): Promise<VbChatConversation> {
-        const conversation = await this.getOrThrow({ id, projectId, userId })
-        const question = vbChatMessages.of({ role: 'user', text })
-        await vbChatMessages.append({ id, projectId, userId, message: question, title: titleFrom(text) })
-        const result = await runTurn({ projectId, userId, conversationId: id, history: [...conversation.messages.map(toModelMessage), toModelMessage(question)], place: vbChatPlace.APP, log })
-        await vbChatMessages.append({ id, projectId, userId, message: vbChatMessages.of({ role: 'assistant', ...result }) })
-        return this.getOrThrow({ id, projectId, userId })
+    async send({ id, projectId, userId, text, wantsAnswer, fileIds, agentId }: SendParams): Promise<ChatConversationView> {
+        const conversation = await vbChatAccess(log).openOrThrow({ id, projectId, userId })
+        const { isOn } = await vbSharedChats.status({ projectId })
+        const agent = isNil(agentId) ? null : await vbAgentService(log).getOrThrow({ id: agentId, projectId })
+        const question = vbChatMessages.of({ role: 'user', text, userId })
+        const turn = { conversation, askerId: userId, place: vbChatPlace.APP, questionId: question.id, extra: isNil(agent) ? null : pickedAgentNote(agent) }
+        if (!isOn) {
+            await vbChatMessages.add({ conversationId: id, messages: [question], title: titleFrom(text) })
+            const result = await answerTurn({ ...turn, log })
+            await vbChatMessages.add({ conversationId: id, messages: [vbChatMessages.of({ ...result, role: 'assistant', userId })] })
+            return this.view({ id, projectId, userId })
+        }
+        const answer = wantsAnswer === false ? null : vbChatMessages.of({ role: 'assistant', text: '', userId, status: 'writing' })
+        await vbChatMessages.add({ conversationId: id, messages: [question, ...(isNil(answer) ? [] : [answer])], title: titleFrom(text), fileIds, oneAnswerFor: isNil(answer) ? undefined : userId })
+        await vbChatAccess(log).tellReaders({ conversation })
+        if (!isNil(answer)) {
+            rejectedPromiseHandler(writeAnswer({ ...turn, answer, log }), log)
+        }
+        return this.view({ id, projectId, userId })
     },
-    async answerInSlack({ thread, projectId, text, earlier }: { thread: VbSlackThread, projectId: string, text: string, earlier: string | null }): Promise<ChatMessage> {
-        const owner = { id: thread.conversationId, projectId, userId: thread.userId }
-        const place = placeOf(thread)
-        const conversation = await this.getOrThrow(owner)
-        const question = vbChatMessages.of({ role: 'user', text, via: 'slack' })
-        await vbChatMessages.append({ ...owner, message: question, title: titleFrom(text) })
-        const result = await vbActingUser.run({
-            userId: vbChatPlace.loginUser({ place, userId: owner.userId }),
-            fn: () => runTurn({
-                projectId,
-                userId: owner.userId,
-                conversationId: owner.id,
-                history: [
-                    ...readableIn({ place, messages: conversation.messages }).map(toModelMessage),
-                    { role: 'user', content: isNil(earlier) ? text : `${EARLIER_NOTE}\n${earlier}\n\n${QUESTION_NOTE}\n${text}` },
-                ],
-                place,
-                log,
-            }),
-        })
-        const answer = vbChatMessages.of({ role: 'assistant', ...result, via: 'slack' })
-        await vbChatMessages.append({ ...owner, message: answer })
+    async stop({ id, projectId, userId, messageId }: Owner & { id: string, messageId: string }): Promise<void> {
+        const conversation = await vbChatAccess(log).openOrThrow({ id, projectId, userId })
+        vbChatLive(log).stop(await vbChatMessages.stop({ conversationId: id, messageId, userId: conversation.userId === userId ? undefined : userId }))
+        await vbChatAccess(log).tellReaders({ conversation })
+    },
+    async answerInSlack({ thread, projectId, text, earlier }: { thread: VbSlackThread, projectId: string, text: string, earlier: string | null }): Promise<AnswerInSlack> {
+        const { userId, conversationId } = thread
+        const conversation = await vbChatAccess(log).openOrThrow({ id: conversationId, projectId, userId })
+        const question = vbChatMessages.of({ role: 'user', text, userId, via: 'slack' })
+        await vbChatMessages.add({ conversationId, messages: [question], title: titleFrom(text) })
+        const result = await answerTurn({ conversation, askerId: userId, place: placeOf(thread), questionId: question.id, earlier, extra: null, log })
+        const answer = vbChatMessages.of({ ...result, role: 'assistant', userId, via: 'slack' })
+        await vbChatMessages.add({ conversationId, messages: [answer] })
+        await vbChatAccess(log).tellReaders({ conversation })
         return answer
     },
     async followUp({ projectId, turnId }: { projectId: string, turnId: string }): Promise<string | null> {
@@ -84,38 +103,41 @@ export const vbChatService = (log: FastifyBaseLogger) => ({
         if (isNil(first?.conversationId) || isNil(first.userId)) {
             return null
         }
-        const owner = { id: first.conversationId, projectId, userId: first.userId }
+        const askerId = first.userId
+        const conversationId = first.conversationId
+        const { data: conversation } = await tryCatch(() => vbChatAccess(log).openOrThrow({ id: conversationId, projectId, userId: askerId }))
+        if (isNil(conversation)) {
+            return null
+        }
         const thread = isNil(first.slackThreadId) ? null : await slackThreadRepo().findOneBy({ id: first.slackThreadId })
         const place = isNil(thread) ? vbChatPlace.APP : placeOf(thread)
-        const say = async (message: Pick<ChatMessage, 'text'> & Partial<ChatMessage>): Promise<string> => {
-            const answer = vbChatMessages.of({ ...message, role: 'assistant', via: place.type })
-            await vbChatMessages.append({ ...owner, message: answer })
-            return answer.created
+        const turn = { conversation, askerId, place, extra: resultsText(approvals), log }
+        const say = async (message: Pick<ChatTurnResult, 'text'> & Partial<ChatTurnResult>): Promise<string> => {
+            const answer = vbChatMessages.of({ ...message, role: 'assistant', userId: askerId, via: place.type })
+            await vbChatMessages.add({ conversationId, messages: [answer] })
+            await vbChatAccess(log).tellReaders({ conversation })
+            return answer.id
         }
         const nothingRan = approvals.every((approval) => approval.status === 'declined' || approval.status === 'expired')
         if (nothingRan) {
-            const text = approvals.some((approval) => approval.status === 'declined') ? DECLINED_TEXT : EXPIRED_TEXT
-            return say({ text })
+            return say({ text: approvals.some((approval) => approval.status === 'declined') ? DECLINED_TEXT : EXPIRED_TEXT })
         }
-        const conversation = await this.getOrThrow(owner)
-        const { data: result, error } = await tryCatch(() => vbActingUser.run({
-            userId: vbChatPlace.loginUser({ place, userId: owner.userId }),
-            fn: () => runTurn({
-                projectId,
-                userId: owner.userId,
-                conversationId: owner.id,
-                history: [...readableIn({ place, messages: conversation.messages }).map(toModelMessage), { role: 'user', content: resultsText(approvals) }],
-                place,
-                log,
-            }),
-        }))
+        const { isOn } = await vbSharedChats.status({ projectId })
+        if (isOn && place.type === 'app') {
+            const answer = vbChatMessages.of({ role: 'assistant', text: '', userId: askerId, status: 'writing' })
+            await vbChatMessages.add({ conversationId, messages: [answer] })
+            await vbChatAccess(log).tellReaders({ conversation })
+            await writeAnswer({ ...turn, answer, textWhenFailed: outcomeText(approvals) })
+            return answer.id
+        }
+        const { data: result, error } = await tryCatch(() => answerTurn(turn))
         if (!isNil(error) || isNil(result) || result.failed) {
             return say({ text: outcomeText(approvals) })
         }
         return say(result)
     },
     async ask({ projectId, userId, question }: Owner & { question: string }): Promise<ChatTurnResult> {
-        return runTurn({ projectId, userId, conversationId: null, history: [{ role: 'user', content: question }], place: vbChatPlace.APP, log })
+        return runTurn({ projectId, userId, conversationId: null, history: [{ role: 'user', content: question }], place: vbChatPlace.APP, notes: [], live: null, log })
     },
     async listMcpServers({ projectId }: { projectId: string }): Promise<VbChatMcpServer[]> {
         const servers = await mcpServerRepo().find({ where: { projectId }, order: { created: 'ASC' } })
@@ -131,45 +153,124 @@ export const vbChatService = (log: FastifyBaseLogger) => ({
     },
 })
 
-async function runTurn({ projectId, userId, conversationId, history, place, log }: Owner & { conversationId: string | null, history: ModelMessage[], place: ChatPlace, log: FastifyBaseLogger }): Promise<ChatTurnResult & { failed: boolean }> {
+async function writeAnswer({ answer, textWhenFailed, ...turn }: TurnParams & { answer: NewChatMessage, textWhenFailed?: string }): Promise<void> {
+    const { conversation, log } = turn
+    const { data: result, error } = await tryCatch(() => vbChatLive(log).follow({
+        messageId: answer.id,
+        onSaved: () => vbChatAccess(log).tellReaders({ conversation }),
+        work: (live) => answerTurn({ ...turn, live }),
+    }))
+    if (!isNil(error)) {
+        log.warn({ error, conversation: { id: conversation.id } }, '[vbChatService#writeAnswer] The answer could not be written')
+    }
+    const written = result ?? { ...FAILED_TURN, text: MODEL_FAILED_TEXT }
+    const message = { ...answer, ...written, text: written.failed && !isNil(textWhenFailed) ? textWhenFailed : written.text }
+    await vbChatMessages.finish({ conversationId: conversation.id, message, status: written.stopped ? 'stopped' : 'done' })
+    await vbChatAccess(log).tellReaders({ conversation })
+}
+
+async function answerTurn({ conversation, askerId, place, questionId, earlier, extra, live, log }: TurnParams & { live?: LiveAnswer }): Promise<TurnOutcome> {
+    const [all, people] = await Promise.all([
+        vbChatMessages.list({ conversationId: conversation.id }),
+        vbChatAccess(log).people({ conversation }),
+    ])
+    const questionAt = all.findIndex((message) => message.id === questionId)
+    const messages = (questionAt < 0 ? all : all.slice(0, questionAt + 1)).map((message) => message.id === questionId && !isNil(earlier)
+        ? { ...message, text: `${EARLIER_NOTE}\n${earlier}\n\n${QUESTION_NOTE}\n${message.text}` }
+        : message)
+    const note = vbChatHistory.note({ askerId, people })
+    return vbActingUser.run({
+        userId: vbChatPlace.loginUser({ place, userId: askerId }),
+        fn: () => runTurn({
+            projectId: conversation.projectId,
+            userId: askerId,
+            conversationId: conversation.id,
+            history: [...vbChatHistory.forAsker({ messages, askerId, people, place }), ...(isNil(extra) ? [] : [{ role: 'user' as const, content: extra }])],
+            place,
+            notes: isNil(note) ? [] : [note],
+            live: live ?? null,
+            log,
+        }),
+    })
+}
+
+async function runTurn({ projectId, userId, conversationId, history, place, notes, live, log }: RunTurnParams): Promise<TurnOutcome> {
     const project = await projectRepo().findOneByOrFail({ id: projectId })
     const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId: project.platformId, projectId, tier: 'smart', source: 'chat', log }))
     if (!isNil(modelError) || isNil(model)) {
-        return { ...NO_SOURCES, text: NO_MODEL_TEXT, toolCalls: [], approvals: [], failed: true }
+        return { ...FAILED_TURN, text: NO_MODEL_TEXT }
     }
     const box = await vbChatTools.forTurn({ projectId, platformId: project.platformId, userId, conversationId, turnId: apId(), place, log })
-    const { data: response, error } = await tryCatch(() => generateText({
+    const request: AnswerRequest = {
         model,
-        system: [vbSafeActions.enabledFor(project.platformId) ? SYSTEM_PROMPT_WITH_APPROVALS : SYSTEM_PROMPT, ...box.notes, ...(place.type === 'app' ? [] : [place.isPrivate ? SLACK_NOTE : `${SLACK_NOTE} ${SLACK_CHANNEL_NOTE}`])].join('\n\n'),
+        system: [vbSafeActions.enabledFor(project.platformId) ? SYSTEM_PROMPT_WITH_APPROVALS : SYSTEM_PROMPT, ...box.notes, ...notes, ...(place.type === 'app' ? [] : [place.isPrivate ? SLACK_NOTE : `${SLACK_NOTE} ${SLACK_CHANNEL_NOTE}`])].join('\n\n'),
         messages: history.slice(-HISTORY_LIMIT),
         tools: box.tools,
         stopWhen: stepCountIs(MAX_STEPS),
-    }))
+    }
+    const answer = await (isNil(live) ? answerAtOnce(request) : answerLive({ request, live, calls: box.calls }))
     await box.close()
-    if (error instanceof AiLimitReachedError) {
-        return { ...NO_SOURCES, text: LIMIT_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
+    const text = answer.text.trim()
+    const soFar = { toolCalls: box.calls(), approvals: box.approvals(), sources: box.citationsIn(text), foundNothing: false }
+    if (answer.stopped) {
+        return { ...soFar, text, failed: false, stopped: true }
     }
-    if (!isNil(error) || isNil(response)) {
-        log.warn({ error, project: { id: projectId } }, '[vbChatService#runTurn] Model call failed')
-        return { ...NO_SOURCES, text: MODEL_FAILED_TEXT, toolCalls: box.calls(), approvals: box.approvals(), failed: true }
+    if (answer.error instanceof AiLimitReachedError) {
+        return { ...soFar, text: afterText({ text, ending: LIMIT_TEXT }), failed: true, stopped: false }
     }
-    const text = response.text.trim()
-    return {
-        text: text.length > 0 ? text : EMPTY_ANSWER_TEXT,
-        toolCalls: box.calls(),
-        approvals: box.approvals(),
-        sources: box.citationsIn(text),
-        foundNothing: box.foundNothing(),
-        failed: false,
+    if (!isNil(answer.error)) {
+        log.warn({ error: answer.error, project: { id: projectId } }, '[vbChatService#runTurn] Model call failed')
+        return { ...soFar, text: afterText({ text, ending: MODEL_FAILED_TEXT }), failed: true, stopped: false }
     }
+    return { ...soFar, text: text.length > 0 ? text : EMPTY_ANSWER_TEXT, foundNothing: box.foundNothing(), failed: false, stopped: false }
+}
+
+async function answerAtOnce(request: AnswerRequest): Promise<WrittenAnswer> {
+    const { data, error } = await tryCatch(() => generateText(request))
+    return { text: data?.text ?? '', error, stopped: false }
+}
+
+async function answerLive({ request, live, calls }: { request: AnswerRequest, live: LiveAnswer, calls: () => ChatToolCall[] }): Promise<WrittenAnswer> {
+    const written = { text: '', startsNew: false }
+    const { error } = await tryCatch(async () => {
+        const { fullStream } = streamText({ ...request, abortSignal: live.signal, onError: () => undefined })
+        for await (const part of fullStream) {
+            switch (part.type) {
+                case 'start-step':
+                    written.startsNew = true
+                    break
+                case 'text-delta':
+                    written.text = written.startsNew ? part.text : written.text + part.text
+                    written.startsNew = false
+                    live.show({ text: written.text, doing: null })
+                    break
+                case 'tool-call':
+                    live.show({ doing: part.toolName })
+                    break
+                case 'tool-result':
+                case 'tool-error':
+                    live.show({ doing: null, toolCalls: calls() })
+                    break
+                case 'error':
+                    throw part.error
+                default:
+                    break
+            }
+        }
+    })
+    return { text: written.text, error, stopped: live.signal.aborted }
+}
+
+function afterText({ text, ending }: { text: string, ending: string }): string {
+    return text.length === 0 ? ending : `${text}\n\n${ending}`
+}
+
+function pickedAgentNote({ id, name }: Pick<AgentSummary, 'id' | 'name'>): string {
+    return `This note is from the app. The person picked the saved agent ${JSON.stringify(name)} (id ${id}) for the message above. Hand that task to it with vb_run_agent, then tell them the result.`
 }
 
 function placeOf(thread: VbSlackThread): ChatPlace {
     return { type: 'slack', isPrivate: thread.isPrivate, threadId: thread.id }
-}
-
-function readableIn({ place, messages }: { place: ChatPlace, messages: ChatMessage[] }): ChatMessage[] {
-    return place.isPrivate ? messages : messages.filter((message) => message.via === 'slack')
 }
 
 function resultsText(approvals: VbApproval[]): string {
@@ -185,10 +286,6 @@ function resultsText(approvals: VbApproval[]): string {
 
 function outcomeText(approvals: VbApproval[]): string {
     return approvals.map((approval) => `${approval.title}: ${OUTCOME_WORDS[approval.status]}`).join('\n')
-}
-
-function toModelMessage(message: ChatMessage): ModelMessage {
-    return message.role === 'user' ? { role: 'user', content: message.text } : { role: 'assistant', content: message.sources.length > 0 ? vbChatCitations.withoutNumbers(message.text) : message.text }
 }
 
 function titleFrom(text: string): string {
@@ -227,13 +324,60 @@ const NO_MODEL_TEXT = 'No AI model is set up yet. A platform admin can add one u
 const LIMIT_TEXT = 'Your company has used its AI limit for this month, so I can\'t answer right now. A platform admin can raise the limit, or add your own AI key, under Platform Admin.'
 const MODEL_FAILED_TEXT = 'Something went wrong while I was working on that. Please try again.'
 const EMPTY_ANSWER_TEXT = 'I finished, but I have nothing to add.'
-const CONVERSATION_LIST_LIMIT = 100
 const HISTORY_LIMIT = 40
 const MAX_STEPS = 25
 const TITLE_LENGTH = 60
-const NO_SOURCES = { sources: [], foundNothing: false }
+const FAILED_TURN: Omit<TurnOutcome, 'text'> = { toolCalls: [], approvals: [], sources: [], foundNothing: false, failed: true, stopped: false }
 
 type Owner = {
     projectId: string
     userId: string
+}
+
+type SendParams = Owner & {
+    id: string
+    text: string
+    wantsAnswer?: boolean
+    fileIds?: string[]
+    agentId?: string
+}
+
+type AnswerInSlack = Pick<NewChatMessage, 'text' | 'sources' | 'approvals'>
+
+type TurnOutcome = ChatTurnResult & {
+    failed: boolean
+    stopped: boolean
+}
+
+type TurnParams = {
+    conversation: VbChatConversation
+    askerId: string
+    place: ChatPlace
+    questionId?: string
+    earlier?: string | null
+    extra: string | null
+    log: FastifyBaseLogger
+}
+
+type RunTurnParams = Owner & {
+    conversationId: string | null
+    history: ModelMessage[]
+    place: ChatPlace
+    notes: string[]
+    live: LiveAnswer | null
+    log: FastifyBaseLogger
+}
+
+type AnswerRequest = {
+    model: LanguageModel
+    system: string
+    messages: ModelMessage[]
+    tools: ToolSet
+    stopWhen: ReturnType<typeof stepCountIs>
+}
+
+type WrittenAnswer = {
+    text: string
+    error: unknown
+    stopped: boolean
 }
