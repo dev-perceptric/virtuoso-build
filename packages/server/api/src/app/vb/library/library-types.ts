@@ -1,7 +1,7 @@
 import { BaseModelSchema, DateOrString } from '@activepieces/core-utils'
 import { z } from 'zod'
 
-export const LibraryKind = z.enum(['website', 'files', 'notion'])
+export const LibraryKind = z.enum(['website', 'files', 'notion', 'github', 'confluence'])
 export type LibraryKind = z.infer<typeof LibraryKind>
 
 export const LibraryScope = z.enum(['team', 'company'])
@@ -49,6 +49,7 @@ export const VbDocument = z.object({
     externalId: z.string().nullable(),
     externalType: z.string().nullable(),
     parentExternalId: z.string().nullable(),
+    version: z.string().nullable(),
     editedAt: z.nullable(DateOrString),
     readAt: z.nullable(DateOrString),
 })

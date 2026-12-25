@@ -11,10 +11,15 @@ import { fileService } from '../../file/file.service'
 import { attachMultipartFieldsToBody } from '../../helper/multipart-body'
 import { userService } from '../../user/user-service'
 import { vbAppLoginService } from '../app-logins/app-login.service'
+import { ATLASSIAN_HOST, CONFLUENCE_SCOPES } from './confluence/confluence-api'
+import { ConnectedKind, LibraryConnection, PlaceChoices } from './connections/connection-types'
+import { vbLibraryLogins } from './connections/library-login.service'
+import { vbGithubApps } from './github/github-app.service'
+import { vbGithubController } from './github/github.controller'
 import { vbLibraryEmbedder } from './library-embedder'
 import { vbLibrarySearch } from './library-search'
 import { vbLibrarySettings } from './library-settings'
-import { DocumentView, LibraryMatch, LibraryPassage, LibraryRefresh, LibraryScope, SourceView } from './library-types'
+import { DocumentView, LibraryKind, LibraryMatch, LibraryPassage, LibraryRefresh, LibraryScope, SourceView } from './library-types'
 import { VbSourceEntity } from './library.entity'
 import { vbLibraryService } from './library.service'
 import { vbNotionLogins } from './notion/notion-login.service'
@@ -24,16 +29,24 @@ import { vbNotionController } from './notion/notion.controller'
 export const vbLibraryController: FastifyPluginAsyncZod = async (app) => {
     app.get('/status', StatusRequest, async (req) => {
         const platformId = req.principal.platform.id
-        const notion = vbLibrarySettings.notionEnabledFor(platformId) ? await vbAppLoginService(req.log).activeAt({ host: NOTION_HOST }) : null
+        const isOn = (kind: LibraryKind): boolean => vbLibrarySettings.kindEnabledFor({ kind, platformId })
+        const [notion, atlassian, github] = await Promise.all([
+            isOn('notion') ? vbAppLoginService(req.log).activeAt({ host: NOTION_HOST }) : null,
+            isOn('confluence') ? vbAppLoginService(req.log).activeAt({ host: ATLASSIAN_HOST }) : null,
+            isOn('github') ? vbGithubApps(req.log).active() : null,
+        ])
         return {
             enabled: vbLibrarySettings.enabledFor(platformId),
             findsMeaning: !isNil(await vbLibraryEmbedder.model()),
             notion: isNil(notion) ? null : { clientId: notion.clientId, isLive: notion.isListening },
+            confluence: isNil(atlassian) ? null : { clientId: atlassian.clientId, scope: CONFLUENCE_SCOPES.join(' ') },
+            github: isNil(github) ? null : { clientId: github.clientId, installAddress: `${vbGithubApps(req.log).addressOf(github)}/installations/new`, isLive: !isNil(github.lastEventAt) },
         }
     })
 
     await app.register(librarySources)
     await app.register(vbNotionController, { prefix: '/notion' })
+    await app.register(vbGithubController, { prefix: '/github' })
 }
 
 const librarySources: FastifyPluginAsyncZod = async (app) => {
@@ -89,6 +102,42 @@ const librarySources: FastifyPluginAsyncZod = async (app) => {
 
     app.post('/sources/:id/notion', ChangeNotionRequest, async (req) => {
         return vbLibraryService(req.log).changeNotion({ id: req.params.id, projectId: req.projectId, userId: req.principal.id, ...req.body })
+    })
+
+    app.post('/connections', ConnectRequest, async (req) => {
+        const { projectId, kind, code } = req.body
+        assertKind({ kind, platformId: req.principal.platform.id })
+        const id = await vbLibraryLogins(req.log).connect({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, kind, code })
+        return { id }
+    })
+
+    app.post('/connections/choices', PlaceChoicesRequest, async (req) => {
+        const { projectId, kind, loginId, sourceId } = req.body
+        assertKind({ kind, platformId: req.principal.platform.id })
+        const logins = vbLibraryLogins(req.log)
+        const login = await logins.unfinishedOrThrow({ id: loginId, projectId, userId: req.principal.id, kind })
+        const current = isNil(sourceId) ? null : await vbLibraryService(req.log).connectionOrThrow({ id: sourceId, projectId })
+        return logins.choices({ login, chosen: current?.places ?? [] })
+    })
+
+    app.post('/sources/connected', AddConnectedRequest, async (req, reply) => {
+        const { projectId, scope, ...rest } = req.body
+        assertKind({ kind: rest.kind, platformId: req.principal.platform.id })
+        await assertMayShare({ scope, userId: req.principal.id, log: req.log })
+        const source = await vbLibraryService(req.log).addConnected({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, scope, ...rest })
+        return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.get('/sources/:id/connection', ConnectionRequest, async (req) => {
+        const login = await vbLibraryService(req.log).connectionOrThrow({ id: req.params.id, projectId: req.projectId })
+        return vbLibraryLogins(req.log).viewOf({ login })
+    })
+
+    app.post('/sources/:id/connection', ChangeConnectedRequest, async (req) => {
+        const service = vbLibraryService(req.log)
+        const { kind } = await service.connectionOrThrow({ id: req.params.id, projectId: req.projectId })
+        assertKind({ kind, platformId: req.principal.platform.id })
+        return service.changeConnected({ id: req.params.id, projectId: req.projectId, userId: req.principal.id, ...req.body })
     })
 
     app.post('/sources/files', AddFilesRequest, async (req, reply) => {
@@ -162,6 +211,12 @@ function assertNotion({ platformId }: { platformId: string }): void {
     }
 }
 
+function assertKind({ kind, platformId }: { kind: ConnectedKind, platformId: string }): void {
+    if (!vbLibrarySettings.kindEnabledFor({ kind, platformId })) {
+        throw new ActivepiecesError({ code: ErrorCode.FEATURE_DISABLED, params: { message: `${kind} is off` } })
+    }
+}
+
 async function assertMayShare({ scope, userId, log }: { scope: LibraryScope, userId: string, log: FastifyBaseLogger }): Promise<void> {
     if (scope === 'team') {
         return
@@ -187,11 +242,22 @@ const IdParams = z.object({ id: z.string() })
 const DocumentParams = z.object({ id: z.string(), documentId: z.string() })
 const ProjectQuery = z.object({ projectId: z.string() })
 const SourceName = z.string().trim().min(1).max(100)
+const PlaceIds = z.array(z.string().min(1).max(200)).min(1).max(MAX_CHOSEN_PAGES)
 const PageIds = z.array(z.uuid()).min(1).max(MAX_CHOSEN_PAGES)
 
 const StatusRequest = {
     config: { security: securityAccess.publicPlatform(USER) },
-    schema: { response: { [StatusCodes.OK]: z.object({ enabled: z.boolean(), findsMeaning: z.boolean(), notion: z.object({ clientId: z.string(), isLive: z.boolean() }).nullable() }) } },
+    schema: {
+        response: {
+            [StatusCodes.OK]: z.object({
+                enabled: z.boolean(),
+                findsMeaning: z.boolean(),
+                notion: z.object({ clientId: z.string(), isLive: z.boolean() }).nullable(),
+                confluence: z.object({ clientId: z.string(), scope: z.string() }).nullable(),
+                github: z.object({ clientId: z.string(), installAddress: z.string(), isLive: z.boolean() }).nullable(),
+            }),
+        },
+    },
 }
 
 const ListRequest = {
@@ -251,6 +317,44 @@ const ChangeNotionRequest = {
     schema: {
         params: IdParams,
         body: z.object({ loginId: z.string().optional(), pageIds: PageIds }),
+        response: { [StatusCodes.OK]: SourceView },
+    },
+}
+
+const ConnectRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), kind: ConnectedKind, code: z.string().min(1).max(5000) }),
+        response: { [StatusCodes.OK]: z.object({ id: z.string() }) },
+    },
+}
+
+const PlaceChoicesRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), kind: ConnectedKind, loginId: z.string(), sourceId: z.string().optional() }),
+        response: { [StatusCodes.OK]: PlaceChoices },
+    },
+}
+
+const AddConnectedRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), kind: ConnectedKind, loginId: z.string(), placeIds: PlaceIds, name: SourceName, scope: LibraryScope }),
+        response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const ConnectionRequest = {
+    config: writeOwn,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: LibraryConnection } },
+}
+
+const ChangeConnectedRequest = {
+    config: writeOwn,
+    schema: {
+        params: IdParams,
+        body: z.object({ loginId: z.string(), placeIds: PlaceIds }),
         response: { [StatusCodes.OK]: SourceView },
     },
 }

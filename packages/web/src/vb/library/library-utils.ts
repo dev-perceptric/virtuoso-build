@@ -90,6 +90,64 @@ export const libraryUtils = {
         t(
           'One source holds up to 1,000 Notion pages, so some were left out. Pick fewer.',
         ),
+      github_sign_in: () =>
+        t(
+          'GitHub no longer lets us in, so the copy was removed. Connect again.',
+        ),
+      github_not_set_up: () =>
+        t(
+          'The GitHub connection is not set up right on this server. Tell the operator.',
+        ),
+      github_refused: () =>
+        t(
+          'GitHub did not allow this. An owner may have to approve the app’s access first.',
+        ),
+      github_unreachable: () =>
+        t('GitHub is not answering right now. We try again soon.'),
+      github_not_connected: () =>
+        t('The sign-in did not finish. Sign in again.'),
+      github_no_access: () =>
+        t(
+          'We can no longer open these repositories, so the copy was removed. Allow them on GitHub again, or pick others.',
+        ),
+      github_some_lost: () =>
+        t(
+          'We can no longer open some repositories, so their copy was removed.',
+        ),
+      github_no_pages: () =>
+        t('There are no documents or issues in these repositories yet.'),
+      github_too_big: () =>
+        t(
+          'One source holds up to 2,000 documents and issues, so some were left out. Pick fewer repositories.',
+        ),
+      confluence_sign_in: () =>
+        t(
+          'Confluence no longer lets us in, so the copy was removed. Connect again.',
+        ),
+      confluence_not_set_up: () =>
+        t(
+          'The Confluence connection is not set up right on this server. Tell the operator.',
+        ),
+      confluence_refused: () =>
+        t(
+          'Confluence did not allow this. Connect again with someone who can open these spaces.',
+        ),
+      confluence_unreachable: () =>
+        t('Confluence is not answering right now. We try again soon.'),
+      confluence_not_connected: () =>
+        t('The sign-in did not finish. Sign in again.'),
+      confluence_no_access: () =>
+        t(
+          'We can no longer open these spaces, so the copy was removed. Connect again.',
+        ),
+      confluence_some_lost: () =>
+        t('We can no longer open some spaces, so their copy was removed.'),
+      confluence_no_pages: () =>
+        t('There are no pages here that everyone in Confluence may open.'),
+      confluence_too_big: () =>
+        t(
+          'One source holds up to 1,000 Confluence pages, so some were left out. Pick fewer spaces.',
+        ),
       nothing_chosen: () => t('We can no longer open the pages you picked.'),
       file_too_big: () => t('Files can be up to 20 MB.'),
     };
@@ -175,6 +233,8 @@ const MAX_PAGES: Record<LibraryKind, number> = {
   website: 200,
   files: 200,
   notion: 1000,
+  github: 2000,
+  confluence: 1000,
 };
 const MAX_NAME = 100;
 const CITATION = /\s?\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\](?!\()/g;

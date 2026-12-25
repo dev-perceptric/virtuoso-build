@@ -249,6 +249,51 @@ Good to know:
 
 To go back, set `AP_VB_NOTION=false` and deploy. Pages that were already read stay searchable but no longer change. Remove the sources to delete them.
 
+## Turn on GitHub in Knowledge
+
+A customer picks repositories. Chat and agents then answer from their documents (Markdown, text, reStructuredText, AsciiDoc), issues and pull requests. Code is never read.
+
+Before you start: Knowledge is on, and the privacy policy says that we keep a copy of these texts from the repositories people pick.
+
+1. Put `AP_VB_GITHUB=true` in `vb.env` (or a comma-separated list of company ids) and deploy.
+2. As the server operator, open Platform Admin, App logins, "GitHub in Knowledge". Fill in our GitHub organization, press "Create on GitHub", and press "Create GitHub App" there. The app, its rights (reading only) and the address for events are filled in already, and its keys come back to us by themselves.
+3. Test it: add a repository in Knowledge, push a change to a document, and ask Chat about the new text. It should take a few minutes at most. The dialog in App logins says "Working" after the first event.
+
+Good to know:
+
+- Customers see only repositories that they can open themselves and where the app is installed. "Choose repositories on GitHub" installs it. In a larger company an owner may have to approve that.
+- We keep no key of the person who signs in. The app reads with its own, short-lived keys, one repository at a time.
+- GitHub does not send a failed event again. The daily check picks up what was missed.
+- When the app is taken off a repository, its copy is deleted within minutes.
+- When GitHub is down, nothing is deleted. We try again after an hour.
+- One source holds 2,000 documents and issues (`pagesPerGithub`), documents first and then the newest issues. Pull requests by robots are left out.
+- Changing repositories always asks for a new sign-in, so nobody can pick with someone else's rights.
+- "Stop using" and then "Set up" makes a new app for new customers. The old one stays for customers who are already connected, so do not delete it on GitHub.
+
+To go back, set `AP_VB_GITHUB=false` and deploy. What was already read stays searchable but no longer changes. Remove the sources to delete it.
+
+## Turn on Confluence in Knowledge
+
+A customer signs in to Confluence Cloud once and picks spaces. Confluence on a company's own server does not work.
+
+Before you start: Knowledge is on, and the privacy policy says that we keep a copy of the pages in the spaces people pick.
+
+1. Put `AP_VB_CONFLUENCE=true` in `vb.env` (or a comma-separated list of company ids) and deploy.
+2. In the Atlassian developer console, signed in with the company account, create an OAuth 2.0 integration. Under Permissions add the Confluence API with `read:space:confluence`, `read:page:confluence`, `read:folder:confluence` and `read:content.restriction:confluence`. Under Authorization paste `https://automations.virtuosobuild.com/redirect`. Under Distribution switch on sharing, or only our own account can sign in.
+3. As the server operator, open Platform Admin, App logins, Atlassian, and paste the client ID and secret.
+4. Test it: add a space in Knowledge, edit a page, wait ten minutes, and ask Chat about the new text. Then restrict a page to one person and check that it is gone the next day.
+
+Good to know:
+
+- Pages that only some people may open are left out, together with everything below them. When we cannot tell, the page is left out too.
+- We ask Confluence for new edits every five minutes, because it sends no events to apps like ours. Deleted pages, and pages that were restricted without an edit, go away at the daily check.
+- Atlassian gives us 65,000 points an hour for all customers together. When they are used up, reading waits and nothing is deleted. Before many customers use it, ask Atlassian for more.
+- One source holds 1,000 pages (`pagesPerConfluence`).
+- The sign-in ends when it was not used for 90 days, and after a year in any case. The source then asks to connect again, and the copy is deleted.
+- The pages we can see are the pages of the person who signed in. When that person leaves the company, connect again.
+
+To go back, set `AP_VB_CONFLUENCE=false` and deploy. Pages that were already read stay searchable but no longer change. Remove the sources to delete them.
+
 ## Turn on Slack
 
 People can ask Chat about past Slack messages, and can ask @VirtuosoBuild without leaving Slack.
@@ -363,7 +408,7 @@ The fork reads this token from its own env and sends it on every internal call t
 
 ## Rotate `AP_ENCRYPTION_KEY`
 
-Saved connections, variables, AI provider keys, event destination headers, two-step login secrets and the OIDC signing key are encrypted with this key. The script `packages/server/api/scripts/vb-rotate-encryption-key.ts` decrypts every one with the old key and encrypts it again with the new key, in one transaction. It reads every row before it writes any, so a wrong old key stops it with no changes.
+Saved connections, variables, AI provider keys, app login secrets, the sign-ins for Notion, Slack, GitHub and Confluence, event destination headers, two-step login secrets and the OIDC signing key are encrypted with this key. The script `packages/server/api/scripts/vb-rotate-encryption-key.ts` decrypts every one with the old key and encrypts it again with the new key, in one transaction. It reads every row before it writes any, so a wrong old key stops it with no changes.
 
 1. Make the new key: `openssl rand -hex 16`.
 2. Stop app and workers so nothing writes new secrets during the swap: `docker compose -p vb-automations stop app worker`.

@@ -16,6 +16,8 @@ x-library-env: &library-env
   AP_VB_LIBRARY: "${AP_VB_LIBRARY:-false}"
   AP_VB_LIBRARY_INDEXER: separate
   AP_VB_NOTION: "${AP_VB_NOTION:-false}"
+  AP_VB_GITHUB: "${AP_VB_GITHUB:-false}"
+  AP_VB_CONFLUENCE: "${AP_VB_CONFLUENCE:-false}"
   AP_VB_EMBED_API_KEY: "${AP_VB_EMBED_API_KEY:-}"
   AP_VB_EMBED_BASE_URL: "${AP_VB_EMBED_BASE_URL:-}"
   AP_VB_EMBED_MODEL: "${AP_VB_EMBED_MODEL:-}"

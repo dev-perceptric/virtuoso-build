@@ -19,6 +19,10 @@ const mocks = vi.hoisted(() => ({
   useNotionChoices: vi.fn(),
   useNotionConnection: vi.fn(),
   addNotion: vi.fn(),
+  usePlaceChoices: vi.fn(),
+  useConnection: vi.fn(),
+  addConnected: vi.fn(),
+  changeConnected: vi.fn(),
   openPopup: vi.fn(),
   checkAccess: vi.fn(),
 }));
@@ -46,6 +50,14 @@ vi.mock('@/vb/library/library-api', () => {
       }),
       useAddNotion: () => ({ ...mutation(), error: null, mutate: mocks.addNotion }),
       useChangeNotion: () => ({ ...mutation(), error: null }),
+      usePlaceChoices: mocks.usePlaceChoices,
+      useConnection: mocks.useConnection,
+      useConnect: () => ({
+        ...mutation(),
+        mutate: (_input: unknown, options: { onSuccess: (login: { id: string }) => void }) => options.onSuccess({ id: 'login2' }),
+      }),
+      useAddConnected: () => ({ ...mutation(), error: null, mutate: mocks.addConnected }),
+      useChangeConnected: () => ({ ...mutation(), error: null, mutate: mocks.changeConnected }),
       useUpdate: mutation,
       useReadAgain: mutation,
       useRemove: mutation,
@@ -129,6 +141,89 @@ describe('Knowledge page', () => {
     mocks.useStatus.mockReturnValue({ data: { enabled: false, findsMeaning: false } });
     show();
     expect(screen.getByText('Knowledge is not turned on yet')).toBeTruthy();
+  });
+});
+
+describe('GitHub and Confluence', () => {
+  const place = { groupId: '1', groupName: 'Acme', url: 'https://x.test', isPrivate: false };
+  const places = [
+    { ...place, id: 'r1', title: 'acme/docs' },
+    { ...place, id: 'r2', title: 'acme/salaries', isPrivate: true },
+  ];
+
+  beforeEach(() => {
+    mocks.addConnected.mockReset();
+    mocks.changeConnected.mockReset();
+    mocks.openPopup.mockReset();
+    mocks.openPopup.mockResolvedValue({ code: 'code1' });
+    mocks.useStatus.mockReturnValue({
+      data: {
+        enabled: true,
+        findsMeaning: true,
+        notion: null,
+        github: { clientId: 'our-github', installAddress: 'https://github.com/apps/oak/installations/new', isLive: false },
+        confluence: { clientId: 'our-atlassian', scope: 'read:page:confluence offline_access' },
+      },
+    });
+    mocks.usePlaceChoices.mockReturnValue({ data: { accountName: 'ada', places, chosen: [], isCutOff: false }, refetch: vi.fn() });
+    mocks.useConnection.mockReturnValue({ data: { kind: 'github', accountName: 'ada', connectedBy: 'Ada Oak', places: [places[0]] } });
+  });
+
+  it('offers only what is set up on this server', () => {
+    show('/knowledge?add');
+    expect(screen.getByRole('button', { name: /GitHub/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Confluence/ })).toBeTruthy();
+    cleanup();
+    mocks.useStatus.mockReturnValue({ data: { enabled: true, findsMeaning: true, notion: null, github: null, confluence: null } });
+    show('/knowledge?add');
+    expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Confluence/ })).toBeNull();
+  });
+
+  it('adds picked repositories, picks none by itself, and marks private ones', async () => {
+    show('/knowledge?add');
+    fireEvent.click(screen.getByRole('button', { name: /GitHub/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to GitHub' }));
+    const address = new URL(mocks.openPopup.mock.calls[0][0].authorizationUrl);
+    expect(address.origin + address.pathname).toBe('https://github.com/login/oauth/authorize');
+    expect(address.searchParams.get('client_id')).toBe('our-github');
+    expect(address.searchParams.get('state')).toBeTruthy();
+    expect(await screen.findByText('0 of 2 picked')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start reading' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText('Private')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Choose repositories on GitHub' }).getAttribute('href')).toBe('https://github.com/apps/oak/installations/new');
+    fireEvent.click(screen.getByRole('checkbox', { name: /acme\/docs/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start reading' }));
+    expect(mocks.addConnected).toHaveBeenCalledWith({ kind: 'github', loginId: 'login2', placeIds: ['r1'], scope: 'team', name: 'acme/docs' }, expect.anything());
+  });
+
+  it('asks Atlassian for reading rights that last, and says who will see the pages', async () => {
+    show('/knowledge?add');
+    fireEvent.click(screen.getByRole('button', { name: /Confluence/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to Confluence' }));
+    const address = new URL(mocks.openPopup.mock.calls[0][0].authorizationUrl);
+    expect(address.origin + address.pathname).toBe('https://auth.atlassian.com/authorize');
+    expect(Object.fromEntries(address.searchParams)).toMatchObject({ audience: 'api.atlassian.com', client_id: 'our-atlassian', prompt: 'consent', response_type: 'code', scope: 'read:page:confluence offline_access', redirect_uri: 'https://vb.test/redirect' });
+    expect(await screen.findByText(/people who can’t open them in Confluence/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Choose repositories on GitHub' })).toBeNull();
+  });
+
+  it('changes repositories after a new sign-in, and offers to connect again', async () => {
+    mocks.usePlaceChoices.mockReturnValue({ data: { accountName: 'ada', places, chosen: ['r1'], isCutOff: false }, refetch: vi.fn() });
+    mocks.useSources.mockReturnValue({ data: [source({ kind: 'github', name: 'Docs' })] });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /Docs/ }));
+    expect(screen.getByText('Connected to ada by Ada Oak.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Change repositories' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to GitHub' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /acme\/salaries/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(mocks.changeConnected).toHaveBeenCalledWith({ id: 'Docs', loginId: 'login2', placeIds: ['r1', 'r2'] }, expect.anything());
+    cleanup();
+    mocks.useSources.mockReturnValue({ data: [source({ kind: 'confluence', name: 'Wiki', status: 'failed', error: 'confluence_sign_in' })] });
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /Wiki/ }));
+    expect(screen.getByRole('button', { name: 'Connect again' })).toBeTruthy();
   });
 });
 

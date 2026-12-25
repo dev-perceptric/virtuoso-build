@@ -7,6 +7,8 @@ import { z } from 'zod'
 import { repoFactory } from '../../core/db/repo-factory'
 import { transaction } from '../../core/db/transaction'
 import { fileService } from '../../file/file.service'
+import { ConnectedKind, VbLibraryLogin } from './connections/connection-types'
+import { vbLibraryLogins } from './connections/library-login.service'
 import { vbLibraryQueue } from './library-queue'
 import { LIBRARY_LIMITS } from './library-settings'
 import { DocumentView, LibraryKind, LibraryReader, LibraryRefresh, LibraryScope, SourceView, VbSource } from './library-types'
@@ -99,6 +101,40 @@ export const vbLibraryService = (log: FastifyBaseLogger) => ({
         }
         return login
     },
+    async addConnected({ reader, userId, kind, loginId, placeIds, name, scope }: AddConnectedParams): Promise<SourceView> {
+        await assertRoom(reader)
+        const logins = vbLibraryLogins(log)
+        const login = await logins.unfinishedOrThrow({ id: loginId, projectId: reader.projectId, userId, kind })
+        const places = await logins.chosenFrom({ login, placeIds })
+        const id = apId()
+        await transaction(async (manager) => {
+            await sourceRepo(manager).insert({ ...newSource({ reader, userId, scope }), id, kind, url: null, name, refresh: 'daily' })
+            await logins.attach({ login, sourceId: id, places, manager })
+        })
+        await vbLibraryQueue(log).add({ sourceId: id })
+        return this.view({ id, projectId: reader.projectId })
+    },
+    async changeConnected({ id, projectId, userId, loginId, placeIds }: OwnSource & { userId: string, loginId: string, placeIds: string[] }): Promise<SourceView> {
+        const logins = vbLibraryLogins(log)
+        const { kind } = await this.connectionOrThrow({ id, projectId })
+        const login = await logins.unfinishedOrThrow({ id: loginId, projectId, userId, kind })
+        const places = await logins.chosenFrom({ login, placeIds })
+        await transaction(async (manager) => {
+            await logins.attach({ login, sourceId: id, places, manager })
+            await manager.query(KEEP_ONLY_PLACES_SQL, [id, places.map((place) => place.id)])
+            await sourceRepo(manager).update({ id, status: Not('reading') }, { status: 'waiting', error: null })
+        })
+        await vbLibraryQueue(log).add({ sourceId: id })
+        return this.view({ id, projectId })
+    },
+    async connectionOrThrow({ id, projectId }: OwnSource): Promise<VbLibraryLogin> {
+        await this.getOrThrow({ id, projectId })
+        const login = await vbLibraryLogins(log).ofSource({ sourceId: id })
+        if (isNil(login)) {
+            throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { entityType: 'library_source', entityId: id } })
+        }
+        return login
+    },
     async addFile({ id, projectId, fileName, data }: OwnSource & { fileName: string, data: Buffer }): Promise<SourceView> {
         const source = await this.getOrThrow({ id, projectId })
         if (source.kind !== 'files') {
@@ -150,6 +186,7 @@ export const vbLibraryService = (log: FastifyBaseLogger) => ({
         const source = await this.getOrThrow({ id, projectId })
         if (source.status !== 'reading') {
             await documentRepo().update({ sourceId: id, editedAt: Not(IsNull()) }, { editedAt: null })
+            await documentRepo().update({ sourceId: id, version: Not(IsNull()) }, { version: null })
             await documentRepo().update({ sourceId: id, status: 'failed', fileId: Not(IsNull()) }, { status: 'waiting', error: null })
             await sourceRepo().update({ id, projectId }, { status: 'waiting', error: null })
             await vbLibraryQueue(log).add({ sourceId: id })
@@ -222,7 +259,7 @@ function problem(code: string): ActivepiecesError {
     return new ActivepiecesError({ code: ErrorCode.VALIDATION, params: { message: code } })
 }
 
-const FIXED_REFRESH: Partial<Record<LibraryKind, LibraryRefresh>> = { files: 'never', notion: 'daily' }
+const FIXED_REFRESH: Partial<Record<LibraryKind, LibraryRefresh>> = { files: 'never', notion: 'daily', github: 'daily', confluence: 'daily' }
 const KEEP_ONLY_BRANCHES_SQL = `
     WITH RECURSIVE "kept" AS (
         SELECT "externalId" FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" = ANY($2::text[])
@@ -231,6 +268,7 @@ const KEEP_ONLY_BRANCHES_SQL = `
     )
     DELETE FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" NOT IN (SELECT "externalId" FROM "kept")
 `
+const KEEP_ONLY_PLACES_SQL = 'DELETE FROM "vb_document" WHERE "sourceId" = $1 AND "parentExternalId" <> ALL($2::text[])'
 const CountRows = z.array(z.object({ sourceId: z.string(), pages: z.coerce.number(), failed: z.coerce.number() }))
 const COUNTS_SQL = `
     SELECT "sourceId", COUNT(*) FILTER (WHERE "status" = 'ready') AS "pages", COUNT(*) FILTER (WHERE "status" = 'failed') AS "failed"
@@ -255,6 +293,16 @@ type AddNotionParams = {
     userId: string
     loginId: string
     pageIds: string[]
+    name: string
+    scope: LibraryScope
+}
+
+type AddConnectedParams = {
+    reader: LibraryReader
+    userId: string
+    kind: ConnectedKind
+    loginId: string
+    placeIds: string[]
     name: string
     scope: LibraryScope
 }

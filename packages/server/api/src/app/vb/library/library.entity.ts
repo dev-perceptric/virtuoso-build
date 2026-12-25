@@ -60,6 +60,7 @@ export const VbDocumentEntity = new EntitySchema<VbDocumentSchema>({
         externalId: { type: String, nullable: true },
         externalType: { type: String, nullable: true },
         parentExternalId: { type: String, nullable: true },
+        version: { type: String, nullable: true },
         editedAt: { type: 'timestamp with time zone', nullable: true },
         readAt: { type: 'timestamp with time zone', nullable: true },
     },

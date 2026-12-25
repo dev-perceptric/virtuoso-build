@@ -376,6 +376,8 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.VB_LIBRARY]: stringValidator,
     [AppSystemProp.VB_LIBRARY_INDEXER]: stringValidator,
     [AppSystemProp.VB_NOTION]: stringValidator,
+    [AppSystemProp.VB_GITHUB]: stringValidator,
+    [AppSystemProp.VB_CONFLUENCE]: stringValidator,
     [AppSystemProp.VB_SLACK]: stringValidator,
     [AppSystemProp.VB_SHARED_CHATS]: stringValidator,
     [AppSystemProp.VB_PIECES_ALLOWLIST]: stringValidator,

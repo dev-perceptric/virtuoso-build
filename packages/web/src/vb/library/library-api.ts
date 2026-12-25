@@ -56,6 +56,21 @@ export const vbLibraryApi = {
   changeNotion({ id, ...change }: NotionChange) {
     return api.post<LibrarySource>(`${BASE}/sources/${id}/notion`, change);
   },
+  connect(input: { projectId: string; kind: ConnectedKind; code: string }) {
+    return api.post<{ id: string }>(`${BASE}/connections`, input);
+  },
+  placeChoices(input: PlaceChoicesRequest & { projectId: string }) {
+    return api.post<PlaceChoices>(`${BASE}/connections/choices`, input);
+  },
+  addConnected(input: NewConnected & { projectId: string }) {
+    return api.post<LibrarySource>(`${BASE}/sources/connected`, input);
+  },
+  connection(id: string): Promise<LibraryConnection> {
+    return api.get<LibraryConnection>(`${BASE}/sources/${id}/connection`);
+  },
+  changeConnected({ id, ...change }: ConnectedChange) {
+    return api.post<LibrarySource>(`${BASE}/sources/${id}/connection`, change);
+  },
   uploadFile({ sourceId, file }: { sourceId: string; file: File }) {
     const form = new FormData();
     form.append('file', file, file.name);
@@ -165,6 +180,38 @@ export const vbLibraryHooks = {
   useChangeNotion() {
     return useSourceMutation(vbLibraryApi.changeNotion);
   },
+  useConnect() {
+    return useMutation({
+      mutationFn: (input: { kind: ConnectedKind; code: string }) =>
+        vbLibraryApi.connect({ ...input, projectId: currentProject() }),
+      meta: { inlineError: true },
+    });
+  },
+  usePlaceChoices(request: PlaceChoicesRequest) {
+    return useQuery({
+      queryKey: [PLACE_CHOICES_KEY, request],
+      queryFn: () =>
+        vbLibraryApi.placeChoices({ ...request, projectId: currentProject() }),
+      staleTime: 0,
+      gcTime: 0,
+      retry: false,
+      refetchOnWindowFocus: 'always',
+    });
+  },
+  useAddConnected() {
+    return useSourceMutation((input: NewConnected) =>
+      vbLibraryApi.addConnected({ ...input, projectId: currentProject() }),
+    );
+  },
+  useConnection(id: string) {
+    return useQuery({
+      queryKey: [CONNECTION_KEY, id],
+      queryFn: () => vbLibraryApi.connection(id),
+    });
+  },
+  useChangeConnected() {
+    return useSourceMutation(vbLibraryApi.changeConnected);
+  },
   useAddFiles() {
     return useSourceMutation(addFiles);
   },
@@ -229,9 +276,13 @@ function useSourceMutation<Input, Output>(
     meta: { inlineError: true },
     onSettled: () =>
       Promise.all(
-        [SOURCES_KEY, DOCUMENTS_KEY, FIND_KEY, NOTION_CONNECTION_KEY].map(
-          (key) => queryClient.invalidateQueries({ queryKey: [key] }),
-        ),
+        [
+          SOURCES_KEY,
+          DOCUMENTS_KEY,
+          FIND_KEY,
+          NOTION_CONNECTION_KEY,
+          CONNECTION_KEY,
+        ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
       ),
   });
 }
@@ -277,15 +328,20 @@ const FIND_KEY = 'vb-library-find';
 const PASSAGE_KEY = 'vb-library-passage';
 const NOTION_CHOICES_KEY = 'vb-library-notion-choices';
 const NOTION_CONNECTION_KEY = 'vb-library-notion-connection';
+const PLACE_CHOICES_KEY = 'vb-library-place-choices';
+const CONNECTION_KEY = 'vb-library-connection';
 const BUSY_POLL_MS = 2000;
 
-type LibraryAvailability = {
+export type LibraryAvailability = {
   enabled: boolean;
   findsMeaning: boolean;
   notion: { clientId: string; isLive: boolean } | null;
+  github: { clientId: string; installAddress: string; isLive: boolean } | null;
+  confluence: { clientId: string; scope: string } | null;
 };
 
-export type LibraryKind = 'website' | 'files' | 'notion';
+export type ConnectedKind = 'github' | 'confluence';
+export type LibraryKind = 'website' | 'files' | 'notion' | ConnectedKind;
 export type LibraryScope = 'team' | 'company';
 export type LibraryRefresh = 'daily' | 'weekly' | 'never';
 export type LibraryStatus = 'waiting' | 'reading' | 'ready' | 'failed';
@@ -384,6 +440,45 @@ type NewNotion = {
 };
 
 type NotionChange = { id: string; loginId?: string; pageIds: string[] };
+
+export type LibraryPlace = {
+  id: string;
+  title: string;
+  groupId: string;
+  groupName: string;
+  url: string;
+  isPrivate: boolean;
+};
+
+export type PlaceChoices = {
+  accountName: string;
+  places: LibraryPlace[];
+  chosen: string[];
+  isCutOff: boolean;
+};
+
+export type LibraryConnection = {
+  kind: ConnectedKind;
+  accountName: string;
+  connectedBy: string | null;
+  places: LibraryPlace[];
+};
+
+type PlaceChoicesRequest = {
+  kind: ConnectedKind;
+  loginId: string;
+  sourceId?: string;
+};
+
+type NewConnected = {
+  kind: ConnectedKind;
+  loginId: string;
+  placeIds: string[];
+  name: string;
+  scope: LibraryScope;
+};
+
+type ConnectedChange = { id: string; loginId: string; placeIds: string[] };
 
 type NewFiles = {
   sourceId?: string;

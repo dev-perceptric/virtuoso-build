@@ -15,8 +15,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { ACCEPTED, RefusedFiles } from './add-source-dialog';
+import { ConnectionSettings } from './connected-places';
+import { connectedServices } from './connected-services';
 import {
   LibraryDocument,
+  LibraryKind,
   LibrarySource,
   RefusedFile,
   vbLibraryHooks,
@@ -105,6 +108,8 @@ function SourceDetails({
       {source.kind === 'notion' && canChange && (
         <NotionSettings source={source} />
       )}
+      {(source.kind === 'github' || source.kind === 'confluence') &&
+        canChange && <ConnectionSettings source={source} kind={source.kind} />}
       {(update.isError || readAgain.isError) && (
         <p role="alert" className="text-sm text-danger-11">
           {t('That did not work. Try again.')}
@@ -124,15 +129,7 @@ function SourceDetails({
           </Button>
           <ConfirmationDeleteDialog
             title={t('Remove {name}?', { name: source.name })}
-            message={
-              source.kind === 'notion'
-                ? t(
-                    'Chat and agents can no longer search it. Everything we read from it is deleted. Nothing changes in Notion.',
-                  )
-                : t(
-                    'Chat and agents can no longer search it. Everything we read from it is deleted, including uploaded files.',
-                  )
-            }
+            message={removalText(source.kind)}
             buttonText={t('Remove')}
             entityName={source.name}
             mutationFn={async () => {
@@ -152,6 +149,19 @@ function SourceDetails({
       )}
     </div>
   );
+}
+
+function removalText(kind: LibraryKind): string {
+  if (kind === 'github' || kind === 'confluence') {
+    return connectedServices[kind].texts().removed;
+  }
+  return kind === 'notion'
+    ? t(
+        'Chat and agents can no longer search it. Everything we read from it is deleted. Nothing changes in Notion.',
+      )
+    : t(
+        'Chat and agents can no longer search it. Everything we read from it is deleted, including uploaded files.',
+      );
 }
 
 function AddFilesButton({ source }: { source: LibrarySource }) {

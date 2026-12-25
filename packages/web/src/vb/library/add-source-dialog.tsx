@@ -14,7 +14,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
+import { ConnectForm } from './connected-places';
+import { connectedServices } from './connected-services';
 import {
+  ConnectedKind,
   LibraryKind,
   LibraryRefresh,
   LibraryScope,
@@ -45,13 +48,17 @@ export function AddSourceDialog({
 
 function AddSource({ onDone }: { onDone: () => void }) {
   const [kind, setKind] = useState<LibraryKind | null>(null);
-  const hasNotion = (vbLibraryHooks.useStatus().data?.notion ?? null) !== null;
+  const { data: status } = vbLibraryHooks.useStatus();
+  const hasNotion = (status?.notion ?? null) !== null;
   const back = () => setKind(null);
   if (kind === 'website') {
     return <WebsiteForm onBack={back} onDone={onDone} />;
   }
   if (kind === 'notion') {
     return <NotionForm onBack={back} onDone={onDone} />;
+  }
+  if (kind === 'github' || kind === 'confluence') {
+    return <ConnectForm kind={kind} onBack={back} onDone={onDone} />;
   }
   if (kind === 'files') {
     return <FilesForm onBack={back} onDone={onDone} />;
@@ -78,6 +85,17 @@ function AddSource({ onDone }: { onDone: () => void }) {
             text={t('Pick the pages to include')}
             onClick={() => setKind('notion')}
           />
+        )}
+        {CONNECTED_KINDS.filter((one) => (status?.[one] ?? null) !== null).map(
+          (one) => (
+            <KindButton
+              key={one}
+              icon={<SourceIcon kind={one} className="size-4" />}
+              title={connectedServices[one].name}
+              text={connectedServices[one].texts().about}
+              onClick={() => setKind(one)}
+            />
+          ),
         )}
         <KindButton
           icon={<FileText className="size-5" />}
@@ -107,7 +125,9 @@ function KindButton({
       className="h-auto justify-start gap-3 px-4 py-3 text-left whitespace-normal"
       onClick={onClick}
     >
-      {icon}
+      <span className="flex size-5 shrink-0 items-center justify-center">
+        {icon}
+      </span>
       <span className="flex flex-col gap-0.5">
         <span className="font-medium">{title}</span>
         <span className="text-xs font-normal text-gray-11">{text}</span>
@@ -326,6 +346,8 @@ export function RefusedFiles({ files }: { files: RefusedFile[] }) {
     </ul>
   );
 }
+
+const CONNECTED_KINDS: ConnectedKind[] = ['github', 'confluence'];
 
 export const ACCEPTED = '.pdf,.docx,.txt,.md,.markdown';
 

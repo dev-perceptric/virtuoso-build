@@ -8,13 +8,15 @@ import { transaction } from '../../core/db/transaction'
 import { encryptUtils } from '../../helper/encryption'
 import { pieceMetadataService } from '../../pieces/metadata/piece-metadata-service'
 import { VbAppLoginEntity } from './app-login.entity'
+import { ownServices } from './own-services'
 import { tokenHost } from './token-host'
 
 const loginRepo = repoFactory(VbAppLoginEntity)
 
 export const vbAppLoginService = (log: FastifyBaseLogger) => ({
     async listServices({ platformId }: { platformId: string }): Promise<AppLoginService[]> {
-        const [apps, logins] = await Promise.all([appsByHost({ platformId, log }), activeLogins()])
+        const [appsOfPieces, logins] = await Promise.all([appsByHost({ platformId, log }), activeLogins()])
+        const apps = [...ownServices.on(), ...appsOfPieces]
         const hosts = [...new Set(apps.map((app) => app.host))]
         return hosts.map((host) => {
             const own = apps.filter((app) => app.host === host)
@@ -38,7 +40,7 @@ export const vbAppLoginService = (log: FastifyBaseLogger) => ({
         }))
     },
     async save({ platformId, host, clientId, clientSecret }: SaveParams): Promise<void> {
-        const apps = await appsByHost({ platformId, log })
+        const apps = [...ownServices.on(), ...await appsByHost({ platformId, log })]
         if (!apps.some((app) => app.host === host)) {
             throw new ActivepiecesError({ code: ErrorCode.VALIDATION, params: { message: 'No app signs in at this address' } })
         }

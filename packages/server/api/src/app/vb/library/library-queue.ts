@@ -5,8 +5,11 @@ import { z } from 'zod'
 import { repoFactory } from '../../core/db/repo-factory'
 import { redisConnections, redisHelper } from '../../database/redis-connections'
 import { returnedRows } from '../db/returned-rows'
+import { PlaceChange } from './connections/connection-types'
+import { vbLibraryLogins } from './connections/library-login.service'
 import { vbLibraryEmbedder } from './library-embedder'
 import { vbLibraryIndexer } from './library-indexer'
+import { vbLibrarySettings } from './library-settings'
 import { vbLibraryVectors } from './library-vectors'
 import { VbSourceEntity } from './library.entity'
 import { vbNotionLogins } from './notion/notion-login.service'
@@ -24,6 +27,15 @@ export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
     async addChange({ eventId, sourceId, change }: ChangeJob & { eventId: string }): Promise<void> {
         const jobId = `${eventId}-${sourceId}`
         await (await openQueue(CHANGES_QUEUE_NAME)).add(CHANGE_JOB, { sourceId, change }, { jobId, removeOnComplete: true, removeOnFail: true, attempts: CHANGE_TRIES, backoff: { type: 'exponential', delay: CHANGE_WAIT_MS } })
+    },
+    async lookForChanges(): Promise<void> {
+        const sources = await sourceRepo().find({ select: ['id', 'kind', 'platformId'], where: { kind: 'confluence', status: 'ready' } })
+        const jobs = sources.filter((source) => vbLibrarySettings.kindEnabledFor(source)).map(({ id }) => ({
+            name: CHANGE_JOB,
+            data: { sourceId: id, change: { type: 'recent' as const } },
+            opts: { jobId: `recent-${id}`, removeOnComplete: true, removeOnFail: true, attempts: 1, delay: Math.floor(Math.random() * LOOK_SPREAD_MS) },
+        }))
+        await (await openQueue(CHANGES_QUEUE_NAME)).addBulk(jobs)
     },
     async startIndexer(): Promise<void> {
         stopping = false
@@ -56,10 +68,16 @@ export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
         }, { connection: await redisConnections.create(), concurrency: CHANGES_AT_ONCE, lockDuration: LOCK_MS, stalledInterval: LOCK_MS })
         redisHelper.logErrors({ emitter: changesWorker, source: 'vb-library-changes-worker' })
         changesWorker.on('failed', (job, error) => log.warn({ error, job: { id: job?.id, attemptsMade: job?.attemptsMade } }, '[vbLibraryQueue] A change could not be read yet'))
+        changesWorker.on('completed', (job) => {
+            const parsed = ChangeJob.safeParse(job.data)
+            if (parsed.success && !stopping) {
+                this.continueReading(parsed.data).catch((error: unknown) => log.warn({ error }, '[vbLibraryQueue] Could not read on after a change'))
+            }
+        })
         workers = [worker, changesWorker]
         await Promise.all(workers.map((started) => started.waitUntilReady()))
         await this.sweep()
-        log.info('[vbLibraryQueue] Ready to read websites, files and Notion')
+        log.info('[vbLibraryQueue] Ready to read Knowledge')
     },
     async continueReading({ sourceId }: { sourceId: string }): Promise<void> {
         if (await vbLibraryIndexer(log).hasMoreToRead({ sourceId })) {
@@ -69,6 +87,8 @@ export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
     async sweep(): Promise<void> {
         await sourceRepo().query(STUCK_SQL)
         await vbNotionLogins(log).removeUnfinished()
+        await vbLibraryLogins(log).removeUnfinished()
+        await this.lookForChanges()
         const model = await vbLibraryEmbedder.model()
         const due = returnedRows.ids(await sourceRepo().query(DUE_SQL, [model]))
         await Promise.all(due.map((sourceId) => this.add({ sourceId })))
@@ -108,9 +128,10 @@ const CHANGES_AT_ONCE = 3
 const CHANGE_TRIES = 5
 const CHANGE_WAIT_MS = 15 * 1000
 const SWEEP_EVERY_MS = 5 * 60 * 1000
+const LOOK_SPREAD_MS = 2 * 60 * 1000
 const LOCK_MS = 5 * 60 * 1000
 const SyncJob = z.object({ sourceId: z.string() })
-const ChangeJob = z.object({ sourceId: z.string(), change: NotionItemChange })
+const ChangeJob = z.object({ sourceId: z.string(), change: z.union([NotionItemChange, PlaceChange]) })
 type ChangeJob = z.infer<typeof ChangeJob>
 const STUCK_SQL = `
     UPDATE "vb_source" SET "status" = 'failed', "error" = 'interrupted', "nextSyncAt" = now() + interval '1 day', "updated" = now()

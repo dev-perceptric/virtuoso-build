@@ -36,6 +36,8 @@ beforeAll(async () => {
     const { port } = addressOf(jwksServer)
     process.env.AP_VB_LIBRARY = 'true'
     process.env.AP_VB_NOTION = 'true'
+    process.env.AP_VB_GITHUB = 'true'
+    process.env.AP_VB_CONFLUENCE = 'true'
     process.env.AP_VB_SLACK = 'true'
     process.env.AP_VB_SHARED_CHATS = 'true'
     process.env.AP_VB_SAFE_ACTIONS = 'true'
@@ -256,11 +258,19 @@ async function addKnowledge({ platformId, projectId, label }: { platformId: stri
     await databaseConnection().getRepository('vb_notion_login').save({
         id: notionLoginId, platformId, projectId, sourceId: notionSourceId, userId: apId(), clientId: 'app', botId: label, workspaceId: label, workspaceName: `${label} workspace`, tokens: { iv: '', data: '' }, roots: [],
     })
+    const [githubSourceId, githubLoginId] = [apId(), apId()]
+    await databaseConnection().getRepository('vb_source').save({
+        id: githubSourceId, platformId, projectId, kind: 'github', name: `${label} repository`, scope: 'team', refresh: 'daily', status: 'ready', pagesFound: 0, pagesRead: 0,
+    })
+    await databaseConnection().getRepository('vb_library_login').save({
+        id: githubLoginId, platformId, projectId, sourceId: githubSourceId, userId: apId(), kind: 'github', clientId: 'app', accountName: `${label} account`, tokens: null, lookedAt: null,
+        places: [{ id: apId(), title: `${label} repository`, groupId: '1', groupName: label, url: 'https://github.com/x/y', isPrivate: true }],
+    })
     const slackWorkspaceId = apId()
     await databaseConnection().getRepository('vb_slack_workspace').save({
         id: slackWorkspaceId, platformId, projectId, connectedByUserId: apId(), clientId: 'app', slackTeamId: label, slackTeamName: `${label} workspace`, botUserId: 'UBOT', tokens: { iv: '', data: '' },
     })
-    return [sourceId, documentId, pieceId, notionSourceId, notionLoginId, slackWorkspaceId]
+    return [sourceId, documentId, pieceId, notionSourceId, notionLoginId, githubSourceId, githubLoginId, slackWorkspaceId]
 }
 
 async function call({ token, method, url, body }: CallParams): Promise<{ statusCode: number, body: string }> {

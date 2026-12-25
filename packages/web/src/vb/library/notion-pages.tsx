@@ -1,11 +1,9 @@
 import { AppConnectionType, ApFlagId } from '@activepieces/shared';
 import { t } from 'i18next';
-import { RefreshCw } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 import { DataFetchErrorState } from '@/components/custom/data-fetch-error-state';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +24,7 @@ import {
   NotionPlace,
   vbLibraryHooks,
 } from './library-api';
-import { libraryUtils } from './library-utils';
+import { LookAgain, PickList, Problem } from './pick-list';
 import { ScopePicker } from './scope-picker';
 
 export function NotionForm({
@@ -343,13 +341,28 @@ function PagePicker({
         </div>
       ) : (
         <>
-          <PageList
-            choices={choices.data}
+          <PickList
+            items={pages}
             picked={picked}
             onChange={setChanged}
-            isLoading={choices.isFetching}
-            onLookAgain={() => choices.refetch()}
-          />
+            searchLabel={t('Search pages')}
+            noMatchText={t('No page matches.')}
+          >
+            {choices.data.isCutOff && (
+              <p className="text-xs text-warning-11">
+                {t(
+                  'You shared a lot of pages, so this list is not complete. Share fewer pages in Notion to see them all.',
+                )}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-gray-11">{t('Is a page missing?')}</p>
+              <LookAgain
+                isLoading={choices.isFetching}
+                onClick={() => choices.refetch()}
+              />
+            </div>
+          </PickList>
           {children?.(result)}
         </>
       )}
@@ -367,126 +380,6 @@ function PagePicker({
         </Button>
       </div>
     </form>
-  );
-}
-
-function PageList({
-  choices,
-  picked,
-  onChange,
-  isLoading,
-  onLookAgain,
-}: {
-  choices: NotionChoices;
-  picked: Set<string>;
-  onChange: (picked: Set<string>) => void;
-  isLoading: boolean;
-  onLookAgain: () => void;
-}) {
-  const [search, setSearch] = useState('');
-  const shown = choices.pages.filter((page) =>
-    page.title.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const areAllPicked = shown.every((page) => picked.has(page.id));
-  const set = ({ ids, on }: { ids: string[]; on: boolean }) =>
-    onChange(
-      new Set(
-        on
-          ? [...picked, ...ids]
-          : [...picked].filter((id) => !ids.includes(id)),
-      ),
-    );
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      {choices.pages.length > SEARCH_FROM && (
-        <Input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('Search pages')}
-          aria-label={t('Search pages')}
-        />
-      )}
-      <div className="flex items-center justify-between gap-2 text-sm text-gray-11">
-        <span>
-          {t('{count} of {total} picked', {
-            count: choices.pages.filter((page) => picked.has(page.id)).length,
-            total: choices.pages.length,
-          })}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={shown.length === 0}
-          onClick={() =>
-            set({ ids: shown.map((page) => page.id), on: !areAllPicked })
-          }
-        >
-          {areAllPicked ? t('Pick none') : t('Pick all')}
-        </Button>
-      </div>
-      <ul className="flex max-h-56 flex-col overflow-y-auto rounded-md border p-1">
-        {shown.map((page) => (
-          <li key={page.id}>
-            <label className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-gray-3">
-              <Checkbox
-                checked={picked.has(page.id)}
-                onCheckedChange={(on) =>
-                  set({ ids: [page.id], on: on === true })
-                }
-              />
-              <span className="min-w-0 truncate">{page.title}</span>
-            </label>
-          </li>
-        ))}
-        {shown.length === 0 && (
-          <li className="px-2 py-1.5 text-sm text-gray-11">
-            {t('No page matches.')}
-          </li>
-        )}
-      </ul>
-      {choices.isCutOff && (
-        <p className="text-xs text-warning-11">
-          {t(
-            'You shared a lot of pages, so this list is not complete. Share fewer pages in Notion to see them all.',
-          )}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-gray-11">{t('Is a page missing?')}</p>
-        <LookAgain isLoading={isLoading} onClick={onLookAgain} />
-      </div>
-    </div>
-  );
-}
-
-function LookAgain({
-  onClick,
-  isLoading = false,
-}: {
-  onClick: () => void;
-  isLoading?: boolean;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      loading={isLoading}
-      onClick={onClick}
-    >
-      <RefreshCw className="size-3.5" />
-      {t('Look again')}
-    </Button>
-  );
-}
-
-function Problem({ error }: { error: Error }) {
-  return (
-    <p role="alert" className="text-sm text-danger-11">
-      {libraryUtils.problemText(libraryUtils.codeOf(error))}
-    </p>
   );
 }
 
@@ -519,7 +412,6 @@ function signInAddress({
   return url.toString();
 }
 
-const SEARCH_FROM = 8;
 const MAX_NAME = 100;
 const MAX_CHOSEN = 500;
 

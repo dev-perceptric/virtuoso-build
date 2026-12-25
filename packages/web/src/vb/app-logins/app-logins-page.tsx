@@ -33,6 +33,8 @@ import { SlackSetup } from '../slack/slack-setup';
 
 import { AppLoginService, vbAppLoginsHooks } from './app-logins-api';
 import { appLoginsUtils } from './app-logins-utils';
+import { ConfluenceHelp } from './confluence-help';
+import { GithubSetup } from './github-setup';
 import { NotionUpdates } from './notion-updates';
 
 export function VbAppLoginsPage() {
@@ -89,6 +91,7 @@ export function VbAppLoginsPage() {
               ))
             )}
           </SettingsPanel>
+          <GithubSetup />
         </>
       )}
       {editing !== null && (
@@ -242,6 +245,7 @@ function LoginDialog({
         {service.host === NOTION_HOST && service.clientId !== null && (
           <NotionUpdates />
         )}
+        {service.host === ATLASSIAN_HOST && <ConfluenceHelp />}
         {service.host === SLACK_HOST && (
           <SlackSetup hasLogin={service.clientId !== null} />
         )}
@@ -251,4 +255,5 @@ function LoginDialog({
 }
 
 const NOTION_HOST = 'api.notion.com';
+const ATLASSIAN_HOST = 'auth.atlassian.com';
 const SLACK_HOST = 'slack.com';

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/lib/api';
 
+import { githubForm } from './github-form';
+
 export const vbAppLoginsApi = {
   list(): Promise<AppLoginService[]> {
     return api.get<AppLoginService[]>('/v1/vb/app-logins');
@@ -19,6 +21,21 @@ export const vbAppLoginsApi = {
   },
   startNotionUpdatesOver(): Promise<NotionUpdatesAnswer> {
     return api.post<NotionUpdatesAnswer>(`${NOTION_UPDATES}/start-over`, {});
+  },
+  githubApp(): Promise<GithubAppAnswer> {
+    return api.get<GithubAppAnswer>(GITHUB_APP);
+  },
+  githubForm(organization: string | undefined) {
+    return api.post<{ address: string; manifest: string }>(
+      `${GITHUB_APP}/form`,
+      { organization },
+    );
+  },
+  finishGithubApp(code: string): Promise<GithubAppAnswer> {
+    return api.post<GithubAppAnswer>(GITHUB_APP, { code });
+  },
+  retireGithubApp(): Promise<void> {
+    return api.delete<void>(GITHUB_APP);
   },
   retire(host: string): Promise<void> {
     return api.delete<void>(`/v1/vb/app-logins/${host}`);
@@ -50,6 +67,22 @@ export const vbAppLoginsHooks = {
         queryClient.setQueryData([NOTION_UPDATES_KEY], answer),
     });
   },
+  useGithubApp() {
+    return useQuery({
+      queryKey: [GITHUB_APP_KEY],
+      queryFn: vbAppLoginsApi.githubApp,
+      staleTime: 0,
+    });
+  },
+  useCreateGithubApp() {
+    return useChange(async (organization: string | undefined) => {
+      const form = await vbAppLoginsApi.githubForm(organization);
+      await vbAppLoginsApi.finishGithubApp(await githubForm.send(form));
+    });
+  },
+  useRetireGithubApp() {
+    return useChange<void>(vbAppLoginsApi.retireGithubApp);
+  },
   useSave() {
     return useChange(vbAppLoginsApi.save);
   },
@@ -64,8 +97,8 @@ function useChange<T>(mutationFn: (input: T) => Promise<void>) {
     mutationFn,
     onSuccess: async () => {
       await Promise.all(
-        [LIST_KEY, CONNECT_KEY, KNOWLEDGE_STATUS_KEY].map((key) =>
-          queryClient.invalidateQueries({ queryKey: [key] }),
+        [LIST_KEY, CONNECT_KEY, KNOWLEDGE_STATUS_KEY, GITHUB_APP_KEY].map(
+          (key) => queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       );
     },
@@ -77,6 +110,8 @@ const CONNECT_KEY = 'oauth-apps';
 const KNOWLEDGE_STATUS_KEY = 'vb-library-status';
 const NOTION_UPDATES_KEY = 'vb-notion-updates';
 const NOTION_UPDATES = '/v1/vb/library/notion/events-setup';
+const GITHUB_APP_KEY = 'vb-github-app';
+const GITHUB_APP = '/v1/vb/library/github/app';
 const WAITING_POLL_MS = 3000;
 
 type NotionUpdatesAnswer = {
@@ -86,6 +121,14 @@ type NotionUpdatesAnswer = {
     isLive: boolean;
     lastEventAt: string | null;
   } | null;
+};
+
+type GithubAppAnswer = { isOn: boolean; app: GithubApp | null };
+
+export type GithubApp = {
+  name: string;
+  address: string;
+  lastEventAt: string | null;
 };
 
 export type AppLoginInput = {

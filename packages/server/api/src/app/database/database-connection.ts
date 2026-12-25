@@ -54,6 +54,8 @@ import { VbAuthAccountEntity, VbAuthSessionEntity, VbAuthTwoFactorEntity, VbAuth
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
 import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
 import { VbChatConversationEntity, VbChatFileEntity, VbChatMcpServerEntity, VbChatMemberEntity, VbChatMessageEntity, VbChatRatingEntity } from '../vb/chat/chat.entity'
+import { VbLibraryLoginEntity } from '../vb/library/connections/library-login.entity'
+import { VbGithubAppEntity } from '../vb/library/github/github-app.entity'
 import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from '../vb/library/library.entity'
 import { VbNotionLoginEntity } from '../vb/library/notion/notion-login.entity'
 import { VbSlackPersonEntity, VbSlackThreadEntity, VbSlackWorkspaceEntity } from '../vb/slack/slack.entity'
@@ -130,6 +132,8 @@ function getEntities(): EntitySchema<unknown>[] {
         VbAiUsageEntity,
         VbSourceEntity,
         VbNotionLoginEntity,
+        VbLibraryLoginEntity,
+        VbGithubAppEntity,
         VbSlackWorkspaceEntity,
         VbSlackPersonEntity,
         VbSlackThreadEntity,

@@ -3,13 +3,21 @@ import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { vbSharedKey } from '../ai/shared-key'
 import { vbSwitches } from '../switches'
+import { LibraryKind } from './library-types'
 
 export const vbLibrarySettings = {
     enabledFor(platformId: string): boolean {
         return vbSwitches.isOnFor({ prop: AppSystemProp.VB_LIBRARY, platformId })
     },
     notionEnabledFor(platformId: string): boolean {
-        return vbLibrarySettings.enabledFor(platformId) && vbSwitches.isOnFor({ prop: AppSystemProp.VB_NOTION, platformId })
+        return vbLibrarySettings.kindEnabledFor({ kind: 'notion', platformId })
+    },
+    kindEnabledFor({ kind, platformId }: { kind: LibraryKind, platformId: string }): boolean {
+        const prop = KIND_SWITCHES[kind]
+        return vbLibrarySettings.enabledFor(platformId) && (isNil(prop) || vbSwitches.isOnFor({ prop, platformId }))
+    },
+    isPaused({ kind, platformId }: { kind: LibraryKind, platformId: string }): boolean {
+        return !isNil(KIND_SWITCHES[kind]) && !vbLibrarySettings.kindEnabledFor({ kind, platformId })
     },
     isOn(): boolean {
         return vbSwitches.isOn(AppSystemProp.VB_LIBRARY)
@@ -41,12 +49,21 @@ function valueOf(prop: AppSystemProp): string | null {
 }
 
 const DEFAULT_MODEL = 'text-embedding-3-small'
+const KIND_SWITCHES: Partial<Record<LibraryKind, AppSystemProp>> = {
+    notion: AppSystemProp.VB_NOTION,
+    github: AppSystemProp.VB_GITHUB,
+    confluence: AppSystemProp.VB_CONFLUENCE,
+}
 
 export const LIBRARY_LIMITS = {
     pagesPerWebsite: 200,
     pagesPerNotion: 1000,
+    pagesPerGithub: 2000,
+    pagesPerConfluence: 1000,
     pagesToChooseFrom: 1000,
     notionPauseMs: 330,
+    githubPauseMs: 100,
+    confluencePauseMs: 100,
     filesPerSource: 50,
     fileBytes: 20 * 1024 * 1024,
     sourcesPerProject: 50,

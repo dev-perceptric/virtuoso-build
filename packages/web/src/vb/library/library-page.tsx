@@ -137,7 +137,7 @@ function NoSources({ onAdd }: { onAdd: (() => void) | undefined }) {
         <EmptyTitle>{t('Give Chat something to read')}</EmptyTitle>
         <EmptyDescription>
           {t(
-            'Add your website, a few files or Notion pages. Then ask Chat about them and get answers with links.',
+            'Add your website, files or pages from the tools you use. Then ask Chat about them and get answers with links.',
           )}
         </EmptyDescription>
       </EmptyHeader>
