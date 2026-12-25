@@ -4,6 +4,7 @@ import { FastifyBaseLogger } from 'fastify'
 import { z } from 'zod'
 import { AI_LIMIT_REACHED, AiLimitReachedError } from '../ai/ai-limits'
 import { vbLocalModel } from '../ai/local-model'
+import { PLAN_READ_ONLY, vbPlanRules } from '../billing/plans/plan-rules'
 import { FIND_TOOL, LIBRARY_AGENT_NOTE } from '../library/library-tools'
 import { FINISH_TOOL_NAME } from './agent-tools'
 import { AgentServiceResult, ToolCallResult, ToolSpec, TranscriptEntry, VbAgent } from './agent-types'
@@ -11,6 +12,9 @@ import { AgentServiceResult, ToolCallResult, ToolSpec, TranscriptEntry, VbAgent 
 export const vbAgentLoop = {
     async run({ agent, messages, tools, platformId, log, callTool }: RunParams): Promise<AgentLoopResult> {
         const { data: model, error: modelError } = await tryCatch(() => modelFor({ agent, platformId, log }))
+        if (vbPlanRules.isReadOnlyError(modelError)) {
+            return failed(PLAN_READ_ONLY)
+        }
         if (!isNil(modelError) || isNil(model)) {
             log.warn({ error: modelError, platform: { id: platformId } }, '[vbAgentLoop#run] No AI model for this platform')
             return failed('no_ai_provider')

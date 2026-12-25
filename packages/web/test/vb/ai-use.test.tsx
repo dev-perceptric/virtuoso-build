@@ -31,6 +31,9 @@ vi.mock('@/vb/ai-use/ai-use-api', () => ({
 vi.mock('@/vb/chat/chat-api', () => ({
   vbChatHooks: { useRatings: mocks.useRatings },
 }));
+vi.mock('@/vb/plans/plans-api', () => ({
+  vbPlansHooks: { useIsOn: () => false },
+}));
 vi.mock('@/hooks/authorization-hooks', () => ({
   useIsPlatformAdmin: mocks.isAdmin,
 }));

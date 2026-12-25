@@ -58,6 +58,10 @@ export const libraryUtils = {
       interrupted: () => t('Reading stopped halfway. Read it again.'),
       library_full: () =>
         t('Knowledge is full, so some pages were left out. Remove a source.'),
+      plan_full: () =>
+        t(
+          'Your plan has no room for more pages, so some were left out. Pick a bigger plan or remove a source.',
+        ),
       ai_limit_reached: () =>
         t('The AI limit is reached, so search only matches words for now.'),
       meaning_unavailable: () =>

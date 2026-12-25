@@ -107,6 +107,7 @@ export const ROTATION_TARGETS: readonly RotationTarget[] = [
     { table: 'vb_slack_person', column: 'tokens', shape: 'single' },
     { table: 'vb_library_login', column: 'tokens', shape: 'single' },
     { table: 'vb_github_app', column: 'secrets', shape: 'single' },
+    { table: 'vb_billing_setup', column: 'secrets', shape: 'single' },
     { table: 'vb_auth_two_factor', column: 'secret', shape: 'better-auth' },
     { table: 'vb_auth_two_factor', column: 'backupCodes', shape: 'better-auth' },
 ]

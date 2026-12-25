@@ -380,6 +380,7 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.VB_CONFLUENCE]: stringValidator,
     [AppSystemProp.VB_SLACK]: stringValidator,
     [AppSystemProp.VB_SHARED_CHATS]: stringValidator,
+    [AppSystemProp.VB_PAID_PLANS]: stringValidator,
     [AppSystemProp.VB_PIECES_ALLOWLIST]: stringValidator,
     [AppSystemProp.VB_PLATFORM_ID]: stringValidator,
     [AppSystemProp.VB_SAFE_ACTIONS]: stringValidator,

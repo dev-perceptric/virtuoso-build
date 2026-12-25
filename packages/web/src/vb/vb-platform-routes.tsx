@@ -18,6 +18,16 @@ export function vbPlatformRoutes(): PlatformRoute[] {
       title: 'App logins',
       page: <VbAppLoginsPage />,
     }),
+    platformRoute({
+      path: '/platform/plan',
+      title: 'Plan',
+      page: <VbPlanPage />,
+    }),
+    platformRoute({
+      path: '/platform/plans',
+      title: 'Plans and payments',
+      page: <VbPlansAdminPage />,
+    }),
   ];
 }
 
@@ -47,6 +57,19 @@ const VbAppLoginsPage = lazyWithRetry(
       default: m.VbAppLoginsPage,
     })),
   'vb-app-logins',
+);
+
+const VbPlanPage = lazyWithRetry(
+  () => import('./plans/plan-page').then((m) => ({ default: m.VbPlanPage })),
+  'vb-plan',
+);
+
+const VbPlansAdminPage = lazyWithRetry(
+  () =>
+    import('./plans/plans-admin-page').then((m) => ({
+      default: m.VbPlansAdminPage,
+    })),
+  'vb-plans-admin',
 );
 
 type PageParams = { path: string; title: string; page: ReactElement };

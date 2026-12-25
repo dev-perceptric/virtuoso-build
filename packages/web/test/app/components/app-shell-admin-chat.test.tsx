@@ -13,6 +13,7 @@ import { shellHandles } from '@/lib/shell-handle';
 
 const session = vi.hoisted(() => ({ isAdmin: true }));
 
+vi.mock('@/vb/plans/plan-notice', () => ({ PlanNotice: () => null }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
 
 vi.mock('@/features/templates', () => ({

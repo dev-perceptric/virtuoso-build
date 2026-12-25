@@ -300,7 +300,7 @@ Built and tested, both off until the steps in the runbook are followed.
 
 - A hard approval step for risky Chat actions, and permission-aware answers.
 - Real watercolor paintings for the homepage.
-- Plans and billing for the standalone product. Activepieces' billing is paid-license code, so this needs our own.
+- Paid plans are built (`AP_VB_PAID_PLANS`, `packages/server/api/src/app/vb/billing/plans`, `packages/web/src/vb/plans`) and off until the steps in the runbook are followed. Sales tax is not added yet.
 - Email for password reset and invitations is built, and turns on once the `AP_SMTP_*` values are in `vb.env` on OVH (see the runbook). New sign-ups do not have to confirm their email yet.
 - The vector tables (knowledge base, tool search) need pgvector. They are made at boot only when pgvector is installed.
 - P10 Task 4, Task 8 and Task 11 are still open: VB app token routes, the real internal API and VB events. The VirtuosoBuild sides of Tasks 13 and 14 wait for the VirtuosoBuild app.

@@ -8,6 +8,8 @@ import { AIProviderEntity } from '../../ai/ai-provider-entity'
 import { repoFactory } from '../../core/db/repo-factory'
 import { transaction } from '../../core/db/transaction'
 import { rejectedPromiseHandler } from '../../helper/promise-handler'
+import { ANY_COMPANY, vbPlanRules } from '../billing/plans/plan-rules'
+import { companySpaces } from '../companies/company-spaces'
 import { vbAiLimitAlert } from './ai-limit-alert'
 import { vbAiLimits } from './ai-limits'
 import { ModelPrice, TokenCount, vbAiPrice } from './ai-price'
@@ -23,8 +25,9 @@ const providerRepo = repoFactory(AIProviderEntity)
 
 export const vbAiUsageService = (log: FastifyBaseLogger) => ({
     async reserve({ call, provider, modelId, price, inputTokens, wantedOutputTokens }: ReserveParams): Promise<Reservation | null> {
+        const planUsd = await planUsdOf(call)
         const reservation = await transaction(async (manager) => {
-            const limits = limitsOf(await lockLimit({ manager, platformId: call.platformId }))
+            const limits = limitsOf({ limit: await lockLimit({ manager, platformId: call.platformId }), planUsd })
             const used = await usedOnSharedKey({ manager, platformId: call.platformId })
             const inputPrice = { ...price, input: Math.max(price.input, price.cacheWrite) }
             const inputCost = vbAiPrice.costUsd({ price: inputPrice, tokens: { ...NO_TOKENS, input: inputTokens } })
@@ -83,12 +86,20 @@ export const vbAiUsageService = (log: FastifyBaseLogger) => ({
         if (await this.hasOwnKey({ platformId })) {
             return 'ok'
         }
-        const [limit, usedUsd] = await Promise.all([limitRepo().findOneBy({ platformId }), usedOnSharedKey({ platformId })])
-        return stateOf({ limit, usedUsd })
+        const [limit, usedUsd, planUsd] = await Promise.all([limitRepo().findOneBy({ platformId }), usedOnSharedKey({ platformId }), planUsdOf({ platformId })])
+        return stateOf({ limit, usedUsd, planUsd })
+    },
+    async used({ platformId }: { platformId: string }): Promise<{ usedUsd: number, hasOwnKey: boolean }> {
+        const [usedUsd, hasOwnKey] = await Promise.all([usedOnSharedKey({ platformId }), this.hasOwnKey({ platformId })])
+        return { usedUsd, hasOwnKey }
+    },
+    async startAgain({ platformId }: { platformId: string }): Promise<void> {
+        await saveLimit({ platformId, change: {} })
     },
     async summary({ platformId }: { platformId: string }): Promise<AiUsageSummary> {
-        const [limit, ownKey, rows] = await Promise.all([
+        const [limit, planUsd, ownKey, rows] = await Promise.all([
             limitRepo().findOneBy({ platformId }),
+            planUsdOf({ platformId }),
             this.hasOwnKey({ platformId }),
             usageRepo().query(BREAKDOWN_SQL, [platformId, monthStart()]),
         ])
@@ -99,9 +110,9 @@ export const vbAiUsageService = (log: FastifyBaseLogger) => ({
             enabled: vbAiLimits.enabledFor(platformId),
             month: currentMonth(),
             key: ownKey ? 'own' : sharedKey,
-            state: ownKey ? 'ok' : stateOf({ limit, usedUsd }),
+            state: ownKey ? 'ok' : stateOf({ limit, usedUsd, planUsd }),
             usedUsd,
-            ...limitsOf(limit),
+            ...limitsOf({ limit, planUsd }),
             ownKeyUsd: sumCost(groups.filter((group) => !group.sharedKey)),
             unpricedCalls: groups.reduce((total, group) => total + group.unpriced, 0),
             lines: linesOf(groups),
@@ -109,17 +120,15 @@ export const vbAiUsageService = (log: FastifyBaseLogger) => ({
     },
     async companies(): Promise<CompanyAiUsage[]> {
         const rows = z.array(CompanyRow).parse(await usageRepo().query(COMPANIES_SQL, [monthStart(), COMPANY_LIST_LIMIT]))
-        return rows.map(({ platformId, name, usedUsd, ownKeyUsd, ...limit }) => ({
-            platformId,
-            name,
-            usedUsd,
-            ownKeyUsd,
-            ...limitsOf(limit),
-            state: stateOf({ limit, usedUsd }),
-        }))
+        const [amounts, operatorId] = await Promise.all([vbPlanRules.aiUsdByCompany(), companySpaces.operatorId()])
+        return rows.map(({ platformId, name, usedUsd, ownKeyUsd, ...limit }) => {
+            const hasPlan = platformId !== operatorId && vbPlanRules.isOnFor({ platformId })
+            const planUsd = hasPlan ? amounts.get(platformId) ?? amounts.get(ANY_COMPANY) ?? null : null
+            return { platformId, name, usedUsd, ownKeyUsd, ...limitsOf({ limit, planUsd }), state: stateOf({ limit, usedUsd, planUsd }) }
+        })
     },
     async setLimit({ platformId, limitUsd }: { platformId: string, limitUsd: number }): Promise<void> {
-        const { ceilingUsd } = limitsOf(await limitRepo().findOneBy({ platformId }))
+        const { ceilingUsd } = limitsOf({ limit: await limitRepo().findOneBy({ platformId }), planUsd: await planUsdOf({ platformId }) })
         if (limitUsd > ceilingUsd) {
             throw new ActivepiecesError({ code: ErrorCode.VALIDATION, params: { message: `The limit can be at most $${ceilingUsd}` } })
         }
@@ -131,8 +140,8 @@ export const vbAiUsageService = (log: FastifyBaseLogger) => ({
 })
 
 async function notify({ platformId, stopped, log }: { platformId: string, stopped: boolean, log: FastifyBaseLogger }): Promise<void> {
-    const [limit, usedUsd] = await Promise.all([limitRepo().findOneBy({ platformId }), usedOnSharedKey({ platformId })])
-    const { limitUsd } = limitsOf(limit)
+    const [limit, usedUsd, planUsd] = await Promise.all([limitRepo().findOneBy({ platformId }), usedOnSharedKey({ platformId }), planUsdOf({ platformId })])
+    const { limitUsd } = limitsOf({ limit, planUsd })
     if (stopped) {
         await vbAiLimitAlert(log).send({ kind: 'stopped', platformId, month: currentMonth(), usedUsd, limitUsd })
         return
@@ -159,13 +168,17 @@ async function usedOnSharedKey({ manager, platformId }: { manager?: EntityManage
     return z.array(z.object({ used: z.coerce.number() })).parse(rows)[0]?.used ?? 0
 }
 
-function limitsOf(limit: Pick<VbAiLimit, 'limitUsd' | 'ceilingUsd'> | null): { limitUsd: number, ceilingUsd: number } {
-    const ceilingUsd = limit?.ceilingUsd ?? vbAiLimits.defaultCeilingUsd()
+async function planUsdOf({ platformId }: { platformId: string }): Promise<number | null> {
+    return (await vbPlanRules.planOf({ platformId }))?.aiUsd ?? null
+}
+
+function limitsOf({ limit, planUsd }: { limit: Pick<VbAiLimit, 'limitUsd' | 'ceilingUsd'> | null, planUsd: number | null }): { limitUsd: number, ceilingUsd: number } {
+    const ceilingUsd = limit?.ceilingUsd ?? planUsd ?? vbAiLimits.defaultCeilingUsd()
     return { ceilingUsd, limitUsd: Math.min(limit?.limitUsd ?? ceilingUsd, ceilingUsd) }
 }
 
-function stateOf({ limit, usedUsd }: { limit: Pick<VbAiLimit, 'limitUsd' | 'ceilingUsd' | 'stoppedMonth'> | null, usedUsd: number }): AiLimitState {
-    const { limitUsd } = limitsOf(limit)
+function stateOf({ limit, usedUsd, planUsd }: { limit: Pick<VbAiLimit, 'limitUsd' | 'ceilingUsd' | 'stoppedMonth'> | null, usedUsd: number, planUsd: number | null }): AiLimitState {
+    const { limitUsd } = limitsOf({ limit, planUsd })
     if (limit?.stoppedMonth === currentMonth() || usedUsd >= limitUsd) {
         return 'stopped'
     }

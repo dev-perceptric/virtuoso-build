@@ -40,6 +40,7 @@ beforeAll(async () => {
     process.env.AP_VB_CONFLUENCE = 'true'
     process.env.AP_VB_SLACK = 'true'
     process.env.AP_VB_SHARED_CHATS = 'true'
+    process.env.AP_VB_PAID_PLANS = 'true'
     process.env.AP_VB_SAFE_ACTIONS = 'true'
     process.env.AP_VB_JWKS_URL = `http://127.0.0.1:${port}/jwks.json`
     signToken = async ({ sub, wid, wname, email, role, per }) => new SignJWT({ wid, wname, email, name: null, role, per })

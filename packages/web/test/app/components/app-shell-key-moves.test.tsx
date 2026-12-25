@@ -14,6 +14,7 @@ const passThrough = vi.hoisted(
       children,
 );
 
+vi.mock('@/vb/plans/plan-notice', () => ({ PlanNotice: () => null }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
 vi.mock('@/app/components/chat-panel/chat-window', () => ({
   ChatPanel: () => null,

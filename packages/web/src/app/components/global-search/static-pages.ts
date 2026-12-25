@@ -93,6 +93,21 @@ export const STATIC_PAGES: StaticPage[] = [
     requiresServerOperator: true,
   },
   {
+    id: 'page-platform-plan',
+    label: 'Platform Admin — Plan',
+    href: '/platform/plan',
+    icon: ReceiptIcon,
+    requiresPlatformAdmin: true,
+  },
+  {
+    id: 'page-platform-plans',
+    label: 'Platform Admin — Plans and payments',
+    href: '/platform/plans',
+    icon: ReceiptIcon,
+    requiresPlatformAdmin: true,
+    requiresServerOperator: true,
+  },
+  {
     id: 'page-platform-ai-tiers',
     label: 'Platform Admin — AI Tiers',
     href: '/platform/ai/tiers',

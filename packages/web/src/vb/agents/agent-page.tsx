@@ -232,6 +232,11 @@ function errorText(error: string | null): string {
   if (error === 'ai_limit_reached') {
     return t('Your company has used its AI limit for this month.');
   }
+  if (error === 'plan_read_only') {
+    return t(
+      "Changes are paused until your company's plan is sorted out. An admin can fix it on the Plan page.",
+    );
+  }
   if (error === 'no_ai_provider') {
     return t('No AI is set up yet');
   }

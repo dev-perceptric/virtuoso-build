@@ -1,6 +1,7 @@
 import { Permission, PrincipalType, TestFlowRunRequestBody, WebsocketClientEvent, WebsocketServerEvent } from '@activepieces/shared'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { websocketService } from '../core/websockets.service'
+import { vbPlanRules } from '../vb/billing/plans/plan-rules'
 import { flowVersionController } from './flow/flow-version.controller'
 import { flowController } from './flow/flow.controller'
 import { flowRunService } from './flow-run/flow-run-service'
@@ -14,6 +15,8 @@ export const flowModule: FastifyPluginAsyncZod = async (app) => {
     // /v1/sample-data/test-step route. Only production manual runs require WRITE_RUN.
     websocketService.addListener(PrincipalType.USER, WebsocketServerEvent.TEST_FLOW_RUN, (socket) => {
         return async (data: TestFlowRunRequestBody, principal, projectId) => {
+            // VB-SEAM: no test runs while the company's plan needs attention
+            await vbPlanRules.assertCanWrite({ platformId: principal.platform.id })
             const flowRun = await flowRunService(app.log).test({
                 projectId,
                 flowVersionId: data.flowVersionId,

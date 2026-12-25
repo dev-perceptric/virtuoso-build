@@ -14,6 +14,7 @@ import { vbLocalModel } from '../ai/local-model'
 import { VbApproval } from '../approvals/approval-types'
 import { vbApprovalService } from '../approvals/approval.service'
 import { vbSafeActions } from '../approvals/safe-actions'
+import { READ_ONLY_TEXT, vbPlanRules } from '../billing/plans/plan-rules'
 import { VbSlackThread } from '../slack/slack-types'
 import { VbSlackThreadEntity } from '../slack/slack.entity'
 import { vbChatAccess } from './chat-access'
@@ -198,7 +199,7 @@ async function runTurn({ projectId, userId, conversationId, history, place, note
     const project = await projectRepo().findOneByOrFail({ id: projectId })
     const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId: project.platformId, projectId, tier: 'smart', source: 'chat', log }))
     if (!isNil(modelError) || isNil(model)) {
-        return { ...FAILED_TURN, text: NO_MODEL_TEXT }
+        return { ...FAILED_TURN, text: vbPlanRules.isReadOnlyError(modelError) ? READ_ONLY_TEXT : NO_MODEL_TEXT }
     }
     const box = await vbChatTools.forTurn({ projectId, platformId: project.platformId, userId, conversationId, turnId: apId(), place, log })
     const request: AnswerRequest = {

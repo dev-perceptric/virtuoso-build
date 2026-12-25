@@ -368,6 +368,36 @@ ORDER BY "chat"."id", "item"."place";
 SQL
 ```
 
+## Turn on paid plans
+
+Companies can pick a plan, pay, change and cancel by themselves. A plan sets how many people, how much AI and how many Knowledge pages a company gets. Needs company spaces, and email so that admins hear about failed payments. For the AI amount it also needs `AP_VB_AI_LIMITS=true`.
+
+Get it ready while the switch is off. Companies see nothing yet.
+
+1. Make a Stripe account for the company and copy the **test** secret key (Developers, API keys).
+2. As the server operator, open Platform Admin, "Plans and payments", press "Add key" and paste it. We make the address for Stripe's messages, the products, the prices and the payment pages in Stripe by ourselves. The key is stored encrypted and is never shown again.
+3. Add the plans. Make one free plan the start plan: every company without a paid plan gets its limits, **also companies that already exist**. Without a start plan those companies have no plan limits.
+4. Give existing companies a bigger plan by hand where needed ("Give a plan"). Nobody is charged for that.
+5. Put `AP_VB_PAID_PLANS` in `vb.env` with the id of one test company, and deploy. With `true` it is on for everyone except our own company, which never has limits.
+6. In that company, try all of these with Stripe's test cards: pay with `4242 4242 4242 4242`, move to a bigger plan, move to a smaller plan, cancel, "Keep my plan", and pay with `4000 0000 0000 0341` (it works when added and fails when charged). Check on "Plans and payments" that Stripe's last message is recent.
+7. Ask a tax adviser whether we have to charge sales tax or VAT. The app does not add any tax. Stripe Tax can do it, but that is not built in yet.
+8. In Stripe, switch on the emails for receipts and failed payments, and choose what happens after the last failed try (cancel is fine).
+9. Paste the **live** key in the same place. Test subscriptions are forgotten, products and prices are made again, and every company is back on the start plan or the plan you gave it.
+10. Put `AP_VB_PAID_PLANS=true` and deploy.
+
+What happens by itself:
+
+- A bigger plan starts when it is paid. A smaller plan or a cancellation starts when the paid month is over.
+- After a failed payment everything works for 14 more days. Then the company can only look: no chat, agents, runs or changes. Nothing is deleted, and it starts again when they pay. Admins get an email both times.
+- The same 14 days apply when a company has more people than its new plan allows. Too many Knowledge pages is not a problem: they stay, and new ones wait.
+- If a message from Stripe is lost, the app finds out by itself within a day.
+- A maximum set by hand under "AI use" wins over the plan's AI amount.
+- If you ever delete a paying company from the database by hand, cancel its subscription in Stripe first.
+
+A new price is only for companies that pick the plan from then on. Change what an existing company pays in Stripe.
+
+To go back, set `AP_VB_PAID_PLANS=false` and deploy. All limits from plans stop at once. **Stripe keeps charging** companies that pay, so cancel those subscriptions in Stripe if it stays off.
+
 ## Set up our own app logins
 
 When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:

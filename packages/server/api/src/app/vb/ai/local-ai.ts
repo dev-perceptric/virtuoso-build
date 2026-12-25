@@ -3,6 +3,7 @@ import { generateText, LanguageModel, Output } from 'ai'
 import { FastifyBaseLogger } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
+import { PLAN_READ_ONLY, READ_ONLY_TEXT, vbPlanRules } from '../billing/plans/plan-rules'
 import { AI_LIMIT_REACHED, AiLimitReachedError } from './ai-limits'
 import { vbLocalModel } from './local-model'
 
@@ -14,6 +15,9 @@ export const vbLocalAi = {
         }
         const input = parsed.data
         const { data: model, error: modelError } = await tryCatch(() => vbLocalModel.forProject({ platformId, projectId, tier: input.tier ?? 'fast', source: 'flow', log }))
+        if (vbPlanRules.isReadOnlyError(modelError)) {
+            return { status: StatusCodes.PAYMENT_REQUIRED, data: { code: PLAN_READ_ONLY, message: READ_ONLY_TEXT } }
+        }
         if (!isNil(modelError) || isNil(model)) {
             return { status: StatusCodes.SERVICE_UNAVAILABLE, data: { code: 'no_ai_provider' } }
         }

@@ -2,11 +2,12 @@ import { apId, isNil, sanitizeObjectForPostgresql, tryCatch } from '@activepiece
 import { FileType } from '@activepieces/shared'
 import dayjs from 'dayjs'
 import { FastifyBaseLogger } from 'fastify'
-import { In, Not } from 'typeorm'
+import { In, IsNull, Not } from 'typeorm'
 import { repoFactory } from '../../core/db/repo-factory'
 import { transaction } from '../../core/db/transaction'
 import { fileService } from '../../file/file.service'
 import { AI_LIMIT_REACHED, AiLimitReachedError } from '../ai/ai-limits'
+import { vbPlanRules } from '../billing/plans/plan-rules'
 import { KnownPlaceItems, PlaceChange, VbLibraryLogin } from './connections/connection-types'
 import { vbLibraryLogins } from './connections/library-login.service'
 import { ServiceProblem } from './connections/service-calls'
@@ -33,7 +34,7 @@ export const vbLibraryIndexer = (log: FastifyBaseLogger) => ({
         if (isNil(source)) {
             return
         }
-        if (vbLibrarySettings.isPaused(source)) {
+        if (vbLibrarySettings.isPaused(source) || await vbPlanRules.isReadOnly(source)) {
             await sourceRepo().update({ id: sourceId }, { nextSyncAt: tomorrow() })
             return
         }
@@ -51,7 +52,7 @@ export const vbLibraryIndexer = (log: FastifyBaseLogger) => ({
     },
     async applyChange({ sourceId, change }: { sourceId: string, change: NotionItemChange | PlaceChange }): Promise<void> {
         const source = await sourceRepo().findOneBy({ id: sourceId })
-        if (isNil(source) || !vbLibrarySettings.kindEnabledFor(source)) {
+        if (isNil(source) || !vbLibrarySettings.kindEnabledFor(source) || await vbPlanRules.isReadOnly(source)) {
             return
         }
         if (isPlaceChange(change)) {
@@ -131,7 +132,7 @@ async function readWebsite({ source, isStopping, log }: ReadParams): Promise<Out
             seenAddresses.add(event.url)
             const isFull = !await savePage({ source, url: event.url, title: clean(event.title), text, textHash })
             if (isFull) {
-                return { status: 'ready', error: await meaning.finish() ?? 'library_full' }
+                return { status: 'ready', error: await meaning.finish() ?? await whyFull(source) }
             }
         }
         await sourceRepo().update({ id: source.id }, { pagesRead: read, pagesFound: Math.max(event.found, read) })
@@ -206,7 +207,7 @@ async function readNotionPages({ source, login, isStopping, log }: ReadParams & 
         return { status: 'failed', error: 'notion_no_pages' }
     }
     const problem = await meaning.finish()
-    return { status: 'ready', error: problem ?? (state.isLibraryFull ? 'library_full' : state.isTooBig ? 'notion_too_big' : null) }
+    return { status: 'ready', error: problem ?? (state.isLibraryFull ? await whyFull(source) : state.isTooBig ? 'notion_too_big' : null) }
 }
 
 async function readPlaces({ source, isStopping, log }: ReadParams): Promise<Outcome> {
@@ -271,7 +272,7 @@ async function readPlacesOf({ source, login, isStopping, log }: ReadParams & { l
     }
     await vbLibraryLogins(log).lookedAt({ login, at: startedAt })
     const problem = await meaning.finish()
-    return { status: 'ready', error: problem ?? (state.isLibraryFull ? 'library_full' : lost.size > 0 ? `${source.kind}_some_lost` : state.isTooBig ? `${source.kind}_too_big` : null) }
+    return { status: 'ready', error: problem ?? (state.isLibraryFull ? await whyFull(source) : lost.size > 0 ? `${source.kind}_some_lost` : state.isTooBig ? `${source.kind}_too_big` : null) }
 }
 
 async function applyPlaceChange({ source, change, log }: EmbedParams & { change: PlaceChange }): Promise<void> {
@@ -428,7 +429,7 @@ async function readFile({ source, document, log }: { source: VbSource, document:
     }
     const isSaved = await saveText({ source, documentId: document.id, title: document.title, text, textHash: librarySplitter.hash(text) })
     if (!isSaved) {
-        throw new Error('library_full')
+        throw new Error(await whyFull(source))
     }
 }
 
@@ -448,10 +449,24 @@ async function savePage({ source, url, title, text, textHash }: { source: VbSour
     return isSaved
 }
 
+async function isBeyondPlan({ platformId, documentId }: { platformId: string, documentId?: string }): Promise<boolean> {
+    const plan = await vbPlanRules.planOf({ platformId })
+    if (isNil(plan?.pages)) {
+        return false
+    }
+    const isRead = { platformId, textHash: Not(IsNull()) }
+    const isKnown = !isNil(documentId) && await documentRepo().existsBy({ ...isRead, id: documentId })
+    return !isKnown && await documentRepo().countBy(isRead) >= plan.pages
+}
+
+async function whyFull({ platformId }: VbSource): Promise<'plan_full' | 'library_full'> {
+    return await isBeyondPlan({ platformId }) ? 'plan_full' : 'library_full'
+}
+
 async function saveText({ source, documentId, title, text, textHash, about = {} }: SaveTextParams): Promise<boolean> {
     const pieces = librarySplitter.split({ title, text })
     const inUse = await pieceRepo().count({ where: { platformId: source.platformId, documentId: Not(documentId) } })
-    if (inUse + pieces.length > LIBRARY_LIMITS.piecesPerCompany) {
+    if (inUse + pieces.length > LIBRARY_LIMITS.piecesPerCompany || await isBeyondPlan({ platformId: source.platformId, documentId })) {
         return false
     }
     await transaction(async (manager) => {
@@ -572,7 +587,7 @@ function now(): string {
 const READERS: Record<LibraryKind, (params: ReadParams) => Promise<Outcome>> = { website: readWebsite, files: readFiles, notion: readNotion, github: readPlaces, confluence: readPlaces }
 const EMBED_GROUP = 100
 const INSERT_GROUP = 100
-const FILE_PROBLEMS = { no_text: true, library_full: true, could_not_read: true }
+const FILE_PROBLEMS = { no_text: true, library_full: true, plan_full: true, could_not_read: true }
 
 const REMOVE_BRANCH_SQL = `
     WITH RECURSIVE "branch" AS (

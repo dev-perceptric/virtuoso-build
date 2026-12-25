@@ -17,6 +17,7 @@ import { companyHooks } from '@/hooks/company-hooks';
 import { cn } from '@/lib/utils';
 
 import { ChatRatingsPanel } from '../chat/chat-ratings-panel';
+import { vbPlansHooks } from '../plans/plans-api';
 
 import { AiUseLine, AiUseSummary, vbAiUseHooks } from './ai-use-api';
 import { aiUseUtils } from './ai-use-utils';
@@ -60,6 +61,7 @@ export function VbAiUsePage() {
 }
 
 function Total({ summary }: { summary: AiUseSummary }) {
+  const hasPlans = vbPlansHooks.useIsOn();
   if (summary.key === 'own') {
     return (
       <div className="flex flex-col gap-2 py-2">
@@ -160,6 +162,15 @@ function Total({ summary }: { summary: AiUseSummary }) {
         <Link to="/platform/ai" className="underline">
           {t('Add your own AI key')}
         </Link>
+        {hasPlans && (
+          <>
+            {' '}
+            {t('or')}{' '}
+            <Link to="/platform/plan" className="underline">
+              {t('pick a bigger plan')}
+            </Link>
+          </>
+        )}
       </p>
     </div>
   );

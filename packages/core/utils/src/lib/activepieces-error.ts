@@ -449,7 +449,7 @@ ErrorCode.VB_PLAN_LIMIT,
 }
 >
 
-export type VbLimitCode = 'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit' | 'automation_piece_locked'
+export type VbLimitCode = 'automation_flow_limit' | 'automation_run_limit' | 'automation_agent_limit' | 'automation_schedule_limit' | 'automation_piece_locked' | 'plan_people_limit' | 'plan_read_only'
 
 export type ErrorUpdatingSubscriptionParams = BaseErrorParams<
 ErrorCode.ERROR_UPDATING_SUBSCRIPTION,

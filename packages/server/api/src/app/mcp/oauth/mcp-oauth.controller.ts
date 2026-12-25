@@ -1,17 +1,16 @@
-import { isNil, tryCatch } from '@activepieces/core-utils'
+import { isNil } from '@activepieces/core-utils'
 import { McpOAuthClientKey, McpServerType, PopulatedMcpServer, TelemetryEventName } from '@activepieces/shared'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
-import { repoFactory } from '../../core/db/repo-factory'
 import { securityAccess } from '../../core/security/authorization/fastify-security'
-import { agentHelpers } from '../../vb/ce/agents'
-import { CONVERSATION_ID_HEADER } from '../../vb/ce/agents'
 import { editorSession } from '../../flows/flow/editor-session'
 import { domainHelper } from '../../helper/domain-helper'
 import { rejectedPromiseHandler } from '../../helper/promise-handler'
 import { telemetry, telemetryDedupe } from '../../helper/telemetry.utils'
 import { projectRepo } from '../../project/project-repo'
+import { vbPlanRules } from '../../vb/billing/plans/plan-rules'
+import { agentHelpers, CONVERSATION_ID_HEADER } from '../../vb/ce/agents'
 import { mcpServerService } from '../mcp-service'
 import { INTERNAL_CHAT_CLIENT_ID, mcpOAuthTokenService } from './token/mcp-oauth-token.service'
 
@@ -70,6 +69,8 @@ function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: M
         if (isNil(mcp)) {
             return unauthorized({ req, reply, scope, message: 'Invalid project or token.', invalidToken: true })
         }
+        // VB-SEAM: outside AI apps stop too while the company's plan needs attention
+        await vbPlanRules.assertCanWrite({ platformId: identity.platformId })
 
         const conversationId = req.headers[CONVERSATION_ID_HEADER] as string | undefined
         const conversation = isNil(conversationId) ? null : await findConversation({ conversationId, identity, log: req.log })

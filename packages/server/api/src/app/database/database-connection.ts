@@ -51,6 +51,7 @@ import { VbAiLimitEntity, VbAiUsageEntity } from '../vb/ai/ai-usage.entity'
 import { VbAppLoginEntity } from '../vb/app-logins/app-login.entity'
 import { VbApprovalEntity } from '../vb/approvals/approval.entity'
 import { VbAuthAccountEntity, VbAuthSessionEntity, VbAuthTwoFactorEntity, VbAuthVerificationEntity } from '../vb/auth/better-auth/better-auth.entity'
+import { VbBillingSetupEntity, VbCompanyPlanEntity, VbPlanEntity } from '../vb/billing/plans/plan.entities'
 import { PlatformPlanEntity } from '../vb/ce/platform-plan.entity'
 import { ProjectMemberEntity, ProjectRoleEntity } from '../vb/ce/project-members.entity'
 import { VbChatConversationEntity, VbChatFileEntity, VbChatMcpServerEntity, VbChatMemberEntity, VbChatMessageEntity, VbChatRatingEntity } from '../vb/chat/chat.entity'
@@ -134,6 +135,9 @@ function getEntities(): EntitySchema<unknown>[] {
         VbNotionLoginEntity,
         VbLibraryLoginEntity,
         VbGithubAppEntity,
+        VbBillingSetupEntity,
+        VbPlanEntity,
+        VbCompanyPlanEntity,
         VbSlackWorkspaceEntity,
         VbSlackPersonEntity,
         VbSlackThreadEntity,

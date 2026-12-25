@@ -11,6 +11,9 @@ import { PlatformNav } from '@/app/components/sidebar/platform';
 const plan = vi.hoisted(() => ({ aiProvidersEnabled: false }));
 const flags = vi.hoisted(() => ({ edition: 'cloud' }));
 
+vi.mock('@/vb/plans/plans-api', () => ({
+  vbPlansHooks: { useIsOn: () => false },
+}));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
 
 vi.mock('@/hooks/platform-hooks', () => ({

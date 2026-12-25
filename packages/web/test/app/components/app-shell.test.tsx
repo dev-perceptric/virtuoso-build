@@ -37,6 +37,7 @@ const chat = vi.hoisted(() => ({ on: false, crash: false }));
 const admin = vi.hoisted(() => ({ value: false }));
 const sidebarModes = vi.hoisted((): string[] => []);
 
+vi.mock('@/vb/plans/plan-notice', () => ({ PlanNotice: () => null }));
 vi.mock('i18next', () => ({ t: (key: string) => key }));
 
 vi.mock('@/features/templates', () => ({

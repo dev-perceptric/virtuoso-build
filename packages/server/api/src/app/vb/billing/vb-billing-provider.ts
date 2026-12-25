@@ -3,6 +3,7 @@ import { ConsumableFeatureId, RunEnvironment } from '@activepieces/shared'
 import { FastifyBaseLogger } from 'fastify'
 import { BillingProvider, billingProvider, CreditUsageSource, ShouldBlockOnCreditsParams, TrackFeatureParams } from '../../platform/billing-provider'
 import { vbEntitlements } from './entitlements-client'
+import { vbPlanRules } from './plans/plan-rules'
 
 export const vbBillingProvider = (log: FastifyBaseLogger): BillingProvider => ({
     ...billingProvider.defaults(log),
@@ -15,7 +16,10 @@ export const vbBillingProvider = (log: FastifyBaseLogger): BillingProvider => ({
         }
         await vbEntitlements(log).countRun({ projectId: params.properties.projectId, runId: params.properties.flowRunId })
     },
-    async shouldBlockOnCredits({ projectId }: ShouldBlockOnCreditsParams): Promise<boolean> {
+    async shouldBlockOnCredits({ platformId, projectId }: ShouldBlockOnCreditsParams): Promise<boolean> {
+        if (await vbPlanRules.isReadOnly({ platformId })) {
+            return true
+        }
         if (isNil(projectId)) {
             return false
         }

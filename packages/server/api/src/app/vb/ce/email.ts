@@ -8,6 +8,7 @@ import { rejectedPromiseHandler } from '../../helper/promise-handler'
 import { system } from '../../helper/system/system'
 import { AppSystemProp } from '../../helper/system/system-props'
 import { projectService } from '../../project/project-service'
+import { PlanNotice } from '../billing/plans/plan-types'
 import { vbEmailBrand } from '../brand/email-brand'
 import { projectRoleService } from './project-members'
 
@@ -60,6 +61,16 @@ export const emailService = (log: FastifyBaseLogger) => ({
                 limit: `$${limitUsd.toFixed(2)}`,
                 usageLink: await domainHelper.getPublicUrl({ path: 'platform/ai-use' }),
             },
+            log,
+        })
+    },
+    async sendPlanNotice({ email, notice, until }: SendPlanNoticeParams): Promise<void> {
+        const { subject, headline, detail } = PLAN_EMAILS[notice]
+        await deliver({
+            to: email,
+            subject,
+            template: 'plan-notice',
+            values: { headline, detail: detail(until), planLink: await domainHelper.getPublicUrl({ path: 'platform/plan' }) },
             log,
         })
     },
@@ -194,6 +205,36 @@ const AI_LIMIT_EMAILS = {
         headline: 'Your AI limit is reached',
         detail: 'Chat and agents have stopped answering until next month, or until you raise the limit. Nothing extra is charged.',
     },
+}
+
+const PLAN_EMAILS: Record<PlanNotice, PlanEmail> = {
+    payment: {
+        subject: 'Your payment did not go through',
+        headline: 'Your payment did not go through',
+        detail: (until) => `Everything keeps working until ${until}. After that, people can look but not change anything. Nothing is deleted. Update your card to fix it.`,
+    },
+    people: {
+        subject: 'More people than your plan has room for',
+        headline: 'Your plan is too small for your team',
+        detail: (until) => `Everything keeps working until ${until}. After that, people can look but not change anything. Nothing is deleted. Remove some people or pick a bigger plan.`,
+    },
+    read_only: {
+        subject: 'Your company can only look at things now',
+        headline: 'Changes are paused for your company',
+        detail: () => 'Chat, agents and automations have stopped, and nobody can change anything. Nothing is deleted, and everything starts again as soon as your plan is in order.',
+    },
+}
+
+type PlanEmail = {
+    subject: string
+    headline: string
+    detail: (until: string) => string
+}
+
+type SendPlanNoticeParams = {
+    email: string
+    notice: PlanNotice
+    until: string
 }
 
 type OtpEmail = {

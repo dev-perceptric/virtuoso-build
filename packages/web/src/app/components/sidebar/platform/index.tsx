@@ -32,6 +32,7 @@ import { companyHooks } from '@/hooks/company-hooks';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { platformHooks } from '@/hooks/platform-hooks';
 import { vbAiUseHooks } from '@/vb/ai-use/ai-use-api';
+import { vbPlansHooks } from '@/vb/plans/plans-api';
 
 import { ApSidebarItem, SidebarItemType } from '../ap-sidebar-item';
 
@@ -41,6 +42,7 @@ export function PlatformNav() {
   const isServerOperator = companyHooks.useIsServerOperator();
   // VB-SEAM: what AI costs this company, and our own app logins
   const aiUseEnabled = vbAiUseHooks.useEnabled();
+  const plansOn = vbPlansHooks.useIsOn();
 
   const groups: { label: string; items: PlatformNavItem[] }[] = [
     {
@@ -275,6 +277,19 @@ export function PlatformNav() {
           label: t('Billing & subscription'),
           icon: ReceiptIcon,
           locked: edition === ApEdition.COMMUNITY,
+        },
+        // VB-SEAM: our own plans, and where the operator sets them up
+        {
+          to: '/platform/plan',
+          label: t('Plan'),
+          icon: ReceiptIcon,
+          locked: !plansOn,
+        },
+        {
+          to: '/platform/plans',
+          label: t('Plans and payments'),
+          icon: ReceiptIcon,
+          locked: !isServerOperator,
         },
         {
           to: '/platform/usage',

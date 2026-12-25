@@ -13,6 +13,8 @@ import { vbApprovalController } from './approvals/approval.controller'
 import { betterAuthController } from './auth/better-auth/better-auth.controller'
 import { vbPasswordResetController } from './auth/password-reset'
 import { vbPermissions } from './auth/vb-permissions'
+import { vbPlanOperatorController } from './billing/plans/plan-operator.controller'
+import { vbPlanController } from './billing/plans/plan.controller'
 import { vbChatController } from './chat/chat.controller'
 import { companyController } from './companies/company.controller'
 import { vbLibraryRuntime } from './library/library-runtime'
@@ -36,6 +38,8 @@ export const vbModule: FastifyPluginAsyncZod = async (app) => {
     await app.register(vbAppLoginController, { prefix: '/v1/vb/app-logins' })
     await app.register(vbLibraryController, { prefix: '/v1/vb/library' })
     await app.register(vbSlackController, { prefix: '/v1/vb/slack' })
+    await app.register(vbPlanController, { prefix: '/v1/vb/plan' })
+    await app.register(vbPlanOperatorController, { prefix: '/v1/vb/plans' })
     await vbLibraryRuntime(app.log).startInApp()
     await vbSlackWorker(app.log).start()
     app.addHook('onClose', async () => {

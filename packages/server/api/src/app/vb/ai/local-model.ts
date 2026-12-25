@@ -5,6 +5,7 @@ import { FastifyBaseLogger } from 'fastify'
 import { ProviderScope } from '../../ai/ai-key-scope'
 import { aiModelCandidates } from '../../ai/ai-model-candidates'
 import { platformModelTierService } from '../../ai/platform-model-tier-service'
+import { vbPlanRules } from '../billing/plans/plan-rules'
 import { vbAiLimits } from './ai-limits'
 import { vbAiMeter } from './ai-meter'
 import { vbAiPrice } from './ai-price'
@@ -15,6 +16,7 @@ import { SharedModel, vbSharedKey } from './shared-key'
 export const vbLocalModel = {
     async forProject({ tier, log, ...call }: ForProjectParams): Promise<LanguageModel> {
         const { platformId, projectId } = call
+        await vbPlanRules.assertCanWrite({ platformId })
         const counts = vbAiLimits.enabledFor(platformId)
         const shared = counts ? vbSharedKey.read({ tier }) : null
         if (!isNil(shared) && !await vbAiUsageService(log).hasOwnKey({ platformId })) {

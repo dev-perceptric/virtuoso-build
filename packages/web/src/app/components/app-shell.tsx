@@ -39,6 +39,7 @@ import { authenticationSession } from '@/lib/authentication-session';
 import { errorReporting } from '@/lib/error-reporting';
 import { RouteHandle, useShellMatch } from '@/lib/shell-handle';
 import { cn } from '@/lib/utils';
+import { PlanNotice } from '@/vb/plans/plan-notice';
 
 import { AllowOnlyLoggedInUserOnlyGuard } from './allow-logged-in-user-only-guard';
 import {
@@ -194,6 +195,8 @@ function AppShell({ handle }: { handle: RouteHandle }) {
                   </ErrorBoundary>
                 )}
                 <ChatContentColumn>
+                  {/* VB-SEAM: says when the company's plan needs attention */}
+                  <PlanNotice />
                   {!isBuilder && <SelfServeTrialEndingAlert />}
                   {!isNil(headerProjectId) && (
                     <ProjectHeader projectId={headerProjectId} />

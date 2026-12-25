@@ -18,6 +18,7 @@ import { VbNotion1900000000007 } from './migration/postgres/vb/1900000000007-VbN
 import { VbSlack1900000000008 } from './migration/postgres/vb/1900000000008-VbSlack'
 import { VbSharedChats1900000000009 } from './migration/postgres/vb/1900000000009-VbSharedChats'
 import { VbGithubAndConfluence1900000000010 } from './migration/postgres/vb/1900000000010-VbGithubAndConfluence'
+import { VbPaidPlans1900000000011 } from './migration/postgres/vb/1900000000011-VbPaidPlans'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -46,6 +47,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         VbSlack1900000000008,
         VbSharedChats1900000000009,
         VbGithubAndConfluence1900000000010,
+        VbPaidPlans1900000000011,
     ]
 }
 

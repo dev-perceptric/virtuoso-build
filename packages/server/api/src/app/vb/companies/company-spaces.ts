@@ -15,11 +15,11 @@ export const companySpaces = {
         return system.getBoolean(AppSystemProp.VB_COMPANY_SPACES) === true
     },
     async isServerOperator({ platformId }: CompanyParams): Promise<boolean> {
-        if (!companySpaces.isEnabled()) {
-            return true
-        }
+        return !companySpaces.isEnabled() || await companySpaces.operatorId() === platformId
+    },
+    async operatorId(): Promise<string | null> {
         const [oldest] = await platformRepo().find({ select: { id: true }, order: { created: 'ASC' }, take: 1 })
-        return oldest?.id === platformId
+        return oldest?.id ?? null
     },
     async hasNoCompanies(): Promise<boolean> {
         return !(await platformRepo().exists())
