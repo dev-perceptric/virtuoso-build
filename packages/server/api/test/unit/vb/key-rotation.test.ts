@@ -1,18 +1,20 @@
 import { PGlite } from '@electric-sql/pglite'
 import { symmetricDecrypt, symmetricEncrypt } from 'better-auth/crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { betterAuthSecret } from '../../../src/app/vb/auth/better-auth/better-auth-secret'
 import { QueryFn, ROTATION_TARGETS, vbKeyRotation } from '../../../scripts/vb-key-rotation'
+import { commonProperties } from '../../../src/app/database/database-connection'
+import { betterAuthSecret } from '../../../src/app/vb/auth/better-auth/better-auth-secret'
 
 const OLD_KEY = '0123456789abcdef0123456789abcdef'
 const NEW_KEY = 'fedcba9876543210fedcba9876543210'
+const SECRET_COLUMNS = ['tokens', 'secrets', 'token', 'clientSecret', 'eventsKey', 'waitingEventsKey']
 const WRONG_KEY = 'ffffffffffffffffffffffffffffffff'
 const db = new PGlite()
 const query: QueryFn = async ({ sql, params }) => (await db.query<Record<string, unknown>>(sql, params)).rows
 
 describe('encryption key rotation', () => {
     beforeAll(async () => {
-        await db.exec(ROTATION_TARGETS.filter((target) => target.shape !== 'better-auth').map((target) => `CREATE TABLE IF NOT EXISTS "${target.table}" ("id" text PRIMARY KEY, "${target.column}" jsonb);`).join('\n'))
+        await db.exec(ROTATION_TARGETS.filter((target) => target.shape !== 'better-auth').map((target) => `CREATE TABLE IF NOT EXISTS "${target.table}" ("id" text PRIMARY KEY); ALTER TABLE "${target.table}" ADD COLUMN "${target.column}" jsonb;`).join('\n'))
         await db.exec('CREATE TABLE "vb_auth_two_factor" ("id" text PRIMARY KEY, "secret" text, "backupCodes" text)')
         const key = betterAuthSecret.derive(OLD_KEY)
         await query({ sql: 'INSERT INTO "vb_auth_two_factor" VALUES ($1, $2, $3)', params: ['t1', await symmetricEncrypt({ key, data: 'totp-secret' }), await symmetricEncrypt({ key, data: '["code-1"]' })] })
@@ -53,6 +55,15 @@ describe('encryption key rotation', () => {
         expect(JSON.stringify(headers)).not.toContain('Bearer')
         expect(vbKeyRotation.decrypt({ encrypted: readHeader(headers), key: NEW_KEY })).toBe('Bearer x')
         expect((await query({ sql: 'SELECT "value" FROM "flag" WHERE "id" = $1', params: ['OTHER_FLAG'] }))[0].value).toEqual({ plain: true })
+    })
+
+    it('covers every secret of our own features', async () => {
+        const encrypted = commonProperties.entities.flatMap((entity) => Object.keys(entity.options.columns)
+            .filter((column) => SECRET_COLUMNS.includes(column) && entity.options.columns[column]?.type === 'jsonb')
+            .map((column) => `${entity.options.name}.${column}`))
+        const covered = ROTATION_TARGETS.map((target) => `${target.table}.${target.column}`)
+        expect(encrypted.length).toBeGreaterThan(8)
+        expect(encrypted.filter((column) => !covered.includes(column))).toEqual([])
     })
 })
 

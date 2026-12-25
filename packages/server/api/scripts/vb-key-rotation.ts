@@ -100,6 +100,13 @@ export const ROTATION_TARGETS: readonly RotationTarget[] = [
     { table: 'event_destination', column: 'headers', shape: 'headers' },
     { table: 'vb_chat_mcp_server', column: 'token', shape: 'single' },
     { table: 'vb_app_login', column: 'clientSecret', shape: 'single' },
+    { table: 'vb_app_login', column: 'eventsKey', shape: 'single' },
+    { table: 'vb_app_login', column: 'waitingEventsKey', shape: 'single' },
+    { table: 'vb_notion_login', column: 'tokens', shape: 'single' },
+    { table: 'vb_slack_workspace', column: 'tokens', shape: 'single' },
+    { table: 'vb_slack_person', column: 'tokens', shape: 'single' },
+    { table: 'vb_library_login', column: 'tokens', shape: 'single' },
+    { table: 'vb_github_app', column: 'secrets', shape: 'single' },
     { table: 'vb_auth_two_factor', column: 'secret', shape: 'better-auth' },
     { table: 'vb_auth_two_factor', column: 'backupCodes', shape: 'better-auth' },
 ]
