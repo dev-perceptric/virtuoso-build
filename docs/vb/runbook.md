@@ -224,6 +224,31 @@ Good to know:
 
 To go back, set `AP_VB_LIBRARY=false` and deploy. Nothing is deleted.
 
+## Turn on Notion in Knowledge
+
+A customer signs in to Notion once and picks pages. Chat and agents then answer from them, and edits come along by themselves.
+
+Before you start: Knowledge is on, and the privacy policy says that we keep a copy of the Notion pages people pick.
+
+1. In Notion's developer site, make a public connection from the company account. It needs "Read content". Automations use the same app, so also give it what those need. Return address: `https://automations.virtuosobuild.com/redirect`.
+2. As the server operator, open Platform Admin, App logins, Notion, and paste the client ID and secret.
+3. Put `AP_VB_NOTION=true` in `vb.env` (or a comma-separated list of company ids) and deploy.
+4. Open App logins, Notion again and scroll to "Faster updates for Knowledge". In the Notion app, open Webhooks, add the address shown there and pick all page, data source and database events. A code appears in our dialog within seconds. Paste it in Notion. The dialog says "Working" after the first event.
+5. Test it: add a page in Knowledge, edit it in Notion, and ask Chat about the new text. It should take a few minutes at most.
+
+Good to know:
+
+- Without step 4 everything works, but changes only come along once a day.
+- The daily check also removes pages that were deleted or are no longer shared. If someone removes our access in Notion altogether, the copy is deleted at that check, and the source asks to connect again.
+- When Notion is down or answers strangely, nothing is deleted. We try again after an hour.
+- One source holds 1,000 pages (`pagesPerNotion`). The first read does about three requests a second, so 1,000 pages take about ten minutes.
+- Everyone who can search the source can read its pages, also people who cannot open them in Notion. The dialog says so.
+- Removing a source deletes the pages, the search data and our copy of the sign-in. It does not end the sign-in at Notion, because the same person's automations may use it. The person can do that in Notion under Settings, Connections.
+- "Set up again" in the dialog throws away the code. Until the new one is pasted in Notion, only the daily check runs.
+- If the client secret changes in Notion, save the new one in App logins right away. Nothing is lost meanwhile.
+
+To go back, set `AP_VB_NOTION=false` and deploy. Pages that were already read stay searchable but no longer change. Remove the sources to delete them.
+
 ## Set up our own app logins
 
 When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:

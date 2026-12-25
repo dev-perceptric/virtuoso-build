@@ -27,6 +27,35 @@ export const vbLibraryApi = {
   }): Promise<LibrarySource> {
     return api.post<LibrarySource>(`${BASE}/sources/files`, input);
   },
+  connectNotion(input: { projectId: string; code: string }) {
+    return api.post<{ id: string }>(`${BASE}/notion/connect`, input);
+  },
+  notionChoices({
+    place,
+    projectId,
+  }: {
+    place: NotionPlace;
+    projectId: string;
+  }) {
+    return 'sourceId' in place
+      ? api.post<NotionChoices>(
+          `${BASE}/sources/${place.sourceId}/notion/choices`,
+          {},
+        )
+      : api.post<NotionChoices>(`${BASE}/notion/choices`, {
+          projectId,
+          loginId: place.loginId,
+        });
+  },
+  addNotion(input: NewNotion & { projectId: string }) {
+    return api.post<LibrarySource>(`${BASE}/sources/notion`, input);
+  },
+  notionConnection(id: string): Promise<NotionConnection> {
+    return api.get<NotionConnection>(`${BASE}/sources/${id}/notion`);
+  },
+  changeNotion({ id, ...change }: NotionChange) {
+    return api.post<LibrarySource>(`${BASE}/sources/${id}/notion`, change);
+  },
   uploadFile({ sourceId, file }: { sourceId: string; file: File }) {
     const form = new FormData();
     form.append('file', file, file.name);
@@ -104,6 +133,38 @@ export const vbLibraryHooks = {
       vbLibraryApi.addWebsite({ ...input, projectId: currentProject() }),
     );
   },
+  useConnectNotion() {
+    return useMutation({
+      mutationFn: (code: string) =>
+        vbLibraryApi.connectNotion({ projectId: currentProject(), code }),
+      meta: { inlineError: true },
+    });
+  },
+  useNotionChoices(place: NotionPlace) {
+    return useQuery({
+      queryKey: [NOTION_CHOICES_KEY, place],
+      queryFn: () =>
+        vbLibraryApi.notionChoices({ place, projectId: currentProject() }),
+      staleTime: 0,
+      gcTime: 0,
+      retry: false,
+      refetchOnWindowFocus: false,
+    });
+  },
+  useAddNotion() {
+    return useSourceMutation((input: NewNotion) =>
+      vbLibraryApi.addNotion({ ...input, projectId: currentProject() }),
+    );
+  },
+  useNotionConnection(id: string) {
+    return useQuery({
+      queryKey: [NOTION_CONNECTION_KEY, id],
+      queryFn: () => vbLibraryApi.notionConnection(id),
+    });
+  },
+  useChangeNotion() {
+    return useSourceMutation(vbLibraryApi.changeNotion);
+  },
   useAddFiles() {
     return useSourceMutation(addFiles);
   },
@@ -168,8 +229,8 @@ function useSourceMutation<Input, Output>(
     meta: { inlineError: true },
     onSettled: () =>
       Promise.all(
-        [SOURCES_KEY, DOCUMENTS_KEY, FIND_KEY].map((key) =>
-          queryClient.invalidateQueries({ queryKey: [key] }),
+        [SOURCES_KEY, DOCUMENTS_KEY, FIND_KEY, NOTION_CONNECTION_KEY].map(
+          (key) => queryClient.invalidateQueries({ queryKey: [key] }),
         ),
       ),
   });
@@ -214,11 +275,17 @@ const SOURCES_KEY = 'vb-library-sources';
 const DOCUMENTS_KEY = 'vb-library-documents';
 const FIND_KEY = 'vb-library-find';
 const PASSAGE_KEY = 'vb-library-passage';
+const NOTION_CHOICES_KEY = 'vb-library-notion-choices';
+const NOTION_CONNECTION_KEY = 'vb-library-notion-connection';
 const BUSY_POLL_MS = 2000;
 
-type LibraryAvailability = { enabled: boolean; findsMeaning: boolean };
+type LibraryAvailability = {
+  enabled: boolean;
+  findsMeaning: boolean;
+  notion: { clientId: string; isLive: boolean } | null;
+};
 
-export type LibraryKind = 'website' | 'files';
+export type LibraryKind = 'website' | 'files' | 'notion';
 export type LibraryScope = 'team' | 'company';
 export type LibraryRefresh = 'daily' | 'weekly' | 'never';
 export type LibraryStatus = 'waiting' | 'reading' | 'ready' | 'failed';
@@ -290,6 +357,33 @@ export type PassageRequest = { documentId: string; pieceId?: string | null };
 export type RefusedFile = { name: string; code: string };
 
 type NewWebsite = { url: string; scope: LibraryScope; refresh: LibraryRefresh };
+
+type NotionPage = { id: string; type: 'page' | 'data_source'; title: string };
+
+export type NotionPlace = { loginId: string } | { sourceId: string };
+
+export type NotionChoices = {
+  workspaceName: string;
+  pages: NotionPage[];
+  chosen: string[];
+  isCutOff: boolean;
+};
+
+export type NotionConnection = {
+  workspaceName: string;
+  connectedBy: string | null;
+  isMine: boolean;
+  pages: NotionPage[];
+};
+
+type NewNotion = {
+  loginId: string;
+  pageIds: string[];
+  name: string;
+  scope: LibraryScope;
+};
+
+type NotionChange = { id: string; loginId?: string; pageIds: string[] };
 
 type NewFiles = {
   sourceId?: string;

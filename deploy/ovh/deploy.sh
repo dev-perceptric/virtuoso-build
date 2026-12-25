@@ -24,6 +24,7 @@ fi
 # AP_VB_COMPANY_SPACES=true, AP_VB_BETTER_AUTH=true (both off when missing, see docs/vb/runbook.md first)
 # AP_SMTP_HOST=..., AP_SMTP_PORT=..., AP_SMTP_USERNAME=..., AP_SMTP_PASSWORD=..., AP_SMTP_SENDER_EMAIL=... (email)
 # AP_VB_LIBRARY=true, AP_VB_EMBED_API_KEY=... (Knowledge, off when missing)
+# AP_VB_NOTION=true (Notion pages in Knowledge, off when missing)
 # AP_FILE_STORAGE_LOCATION=S3, AP_S3_BUCKET=..., AP_S3_ENDPOINT=..., AP_S3_REGION=..., AP_S3_ACCESS_KEY_ID=..., AP_S3_SECRET_ACCESS_KEY=... (original files)
 # BACKUP_S3_BUCKET=..., BACKUP_S3_ENDPOINT=..., BACKUP_S3_REGION=..., BACKUP_S3_ACCESS_KEY_ID=..., BACKUP_S3_SECRET_ACCESS_KEY=... (backup copies off this server)
 [ -f vb.env ] || touch vb.env

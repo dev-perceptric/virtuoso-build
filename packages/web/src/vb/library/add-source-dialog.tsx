@@ -22,8 +22,10 @@ import {
   vbLibraryHooks,
 } from './library-api';
 import { libraryUtils } from './library-utils';
+import { NotionForm } from './notion-pages';
 import { RefreshPicker } from './refresh-picker';
 import { ScopePicker } from './scope-picker';
+import { SourceIcon } from './source-icon';
 
 export function AddSourceDialog({
   open,
@@ -43,9 +45,13 @@ export function AddSourceDialog({
 
 function AddSource({ onDone }: { onDone: () => void }) {
   const [kind, setKind] = useState<LibraryKind | null>(null);
+  const hasNotion = (vbLibraryHooks.useStatus().data?.notion ?? null) !== null;
   const back = () => setKind(null);
   if (kind === 'website') {
     return <WebsiteForm onBack={back} onDone={onDone} />;
+  }
+  if (kind === 'notion') {
+    return <NotionForm onBack={back} onDone={onDone} />;
   }
   if (kind === 'files') {
     return <FilesForm onBack={back} onDone={onDone} />;
@@ -65,6 +71,14 @@ function AddSource({ onDone }: { onDone: () => void }) {
           text={t('Paste a link and we read its pages')}
           onClick={() => setKind('website')}
         />
+        {hasNotion && (
+          <KindButton
+            icon={<SourceIcon kind="notion" className="size-4" />}
+            title={t('Notion')}
+            text={t('Pick the pages to include')}
+            onClick={() => setKind('notion')}
+          />
+        )}
         <KindButton
           icon={<FileText className="size-5" />}
           title={t('Files')}

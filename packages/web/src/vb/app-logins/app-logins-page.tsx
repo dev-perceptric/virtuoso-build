@@ -31,6 +31,7 @@ import { flagsHooks } from '@/hooks/flags-hooks';
 
 import { AppLoginService, vbAppLoginsHooks } from './app-logins-api';
 import { appLoginsUtils } from './app-logins-utils';
+import { NotionUpdates } from './notion-updates';
 
 export function VbAppLoginsPage() {
   const isServerOperator = companyHooks.useIsServerOperator();
@@ -236,7 +237,12 @@ function LoginDialog({
             </p>
           )}
         </form>
+        {service.host === NOTION_HOST && service.clientId !== null && (
+          <NotionUpdates />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
+
+const NOTION_HOST = 'api.notion.com';

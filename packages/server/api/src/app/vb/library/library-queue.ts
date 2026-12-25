@@ -9,21 +9,27 @@ import { vbLibraryEmbedder } from './library-embedder'
 import { vbLibraryIndexer } from './library-indexer'
 import { vbLibraryVectors } from './library-vectors'
 import { VbSourceEntity } from './library.entity'
+import { vbNotionLogins } from './notion/notion-login.service'
+import { NotionItemChange } from './notion/notion-types'
 
 const sourceRepo = repoFactory(VbSourceEntity)
-let queue: Queue | null = null
-let worker: Worker | null = null
+const queues = new Map<string, Queue>()
+let workers: Worker[] = []
 let stopping = false
 
 export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
     async add({ sourceId }: { sourceId: string }): Promise<void> {
-        await (await openQueue()).add(SYNC_JOB, { sourceId }, { jobId: sourceId, removeOnComplete: true, removeOnFail: true, attempts: 1 })
+        await (await openQueue(QUEUE_NAME)).add(SYNC_JOB, { sourceId }, { jobId: sourceId, removeOnComplete: true, removeOnFail: true, attempts: 1 })
+    },
+    async addChange({ eventId, sourceId, change }: ChangeJob & { eventId: string }): Promise<void> {
+        const jobId = `${eventId}-${sourceId}`
+        await (await openQueue(CHANGES_QUEUE_NAME)).add(CHANGE_JOB, { sourceId, change }, { jobId, removeOnComplete: true, removeOnFail: true, attempts: CHANGE_TRIES, backoff: { type: 'exponential', delay: CHANGE_WAIT_MS } })
     },
     async startIndexer(): Promise<void> {
         stopping = false
         await vbLibraryVectors.ensure(log)
-        await (await openQueue()).upsertJobScheduler(SWEEP_JOB, { every: SWEEP_EVERY_MS }, { name: SWEEP_JOB, opts: { removeOnComplete: true, removeOnFail: true } })
-        worker = new Worker(QUEUE_NAME, async (job) => {
+        await (await openQueue(QUEUE_NAME)).upsertJobScheduler(SWEEP_JOB, { every: SWEEP_EVERY_MS }, { name: SWEEP_JOB, opts: { removeOnComplete: true, removeOnFail: true } })
+        const worker = new Worker(QUEUE_NAME, async (job) => {
             if (job.name === SWEEP_JOB) {
                 await this.sweep()
                 return
@@ -45,9 +51,15 @@ export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
                 this.continueReading(parsed.data).catch((error: unknown) => log.warn({ error }, '[vbLibraryQueue] Could not look for files added meanwhile'))
             }
         })
-        await worker.waitUntilReady()
+        const changesWorker = new Worker(CHANGES_QUEUE_NAME, async (job) => {
+            await vbLibraryIndexer(log).applyChange(ChangeJob.parse(job.data))
+        }, { connection: await redisConnections.create(), concurrency: CHANGES_AT_ONCE, lockDuration: LOCK_MS, stalledInterval: LOCK_MS })
+        redisHelper.logErrors({ emitter: changesWorker, source: 'vb-library-changes-worker' })
+        changesWorker.on('failed', (job, error) => log.warn({ error, job: { id: job?.id, attemptsMade: job?.attemptsMade } }, '[vbLibraryQueue] A change could not be read yet'))
+        workers = [worker, changesWorker]
+        await Promise.all(workers.map((started) => started.waitUntilReady()))
         await this.sweep()
-        log.info('[vbLibraryQueue] Ready to read websites and files')
+        log.info('[vbLibraryQueue] Ready to read websites, files and Notion')
     },
     async continueReading({ sourceId }: { sourceId: string }): Promise<void> {
         if (await vbLibraryIndexer(log).hasMoreToRead({ sourceId })) {
@@ -56,34 +68,50 @@ export const vbLibraryQueue = (log: FastifyBaseLogger) => ({
     },
     async sweep(): Promise<void> {
         await sourceRepo().query(STUCK_SQL)
+        await vbNotionLogins(log).removeUnfinished()
         const model = await vbLibraryEmbedder.model()
         const due = returnedRows.ids(await sourceRepo().query(DUE_SQL, [model]))
         await Promise.all(due.map((sourceId) => this.add({ sourceId })))
     },
     async close(): Promise<void> {
         stopping = true
-        await tryCatch(async () => worker?.close())
-        await tryCatch(async () => queue?.close())
-        worker = null
-        queue = null
+        await tryCatch(() => Promise.all(workers.map((worker) => worker.close())))
+        await tryCatch(() => Promise.all([...queues.values()].map((queue) => queue.close())))
+        workers = []
+        queues.clear()
     },
 })
 
-async function openQueue(): Promise<Queue> {
-    if (isNil(queue)) {
-        queue = new Queue(QUEUE_NAME, { connection: await redisConnections.create() })
-        redisHelper.logErrors({ emitter: queue, source: 'vb-library-queue' })
+async function openQueue(name: string): Promise<Queue> {
+    const known = queues.get(name)
+    if (!isNil(known)) {
+        return known
     }
+    const queue = new Queue(name, { connection: await redisConnections.create() })
+    redisHelper.logErrors({ emitter: queue, source: `${name}-queue` })
+    const openedMeanwhile = queues.get(name)
+    if (!isNil(openedMeanwhile)) {
+        await queue.close()
+        return openedMeanwhile
+    }
+    queues.set(name, queue)
     return queue
 }
 
 const QUEUE_NAME = 'vb-library'
+const CHANGES_QUEUE_NAME = 'vb-library-changes'
 const SYNC_JOB = 'sync'
+const CHANGE_JOB = 'change'
 const SWEEP_JOB = 'sweep'
 const SOURCES_AT_ONCE = 2
+const CHANGES_AT_ONCE = 3
+const CHANGE_TRIES = 5
+const CHANGE_WAIT_MS = 15 * 1000
 const SWEEP_EVERY_MS = 5 * 60 * 1000
 const LOCK_MS = 5 * 60 * 1000
 const SyncJob = z.object({ sourceId: z.string() })
+const ChangeJob = z.object({ sourceId: z.string(), change: NotionItemChange })
+type ChangeJob = z.infer<typeof ChangeJob>
 const STUCK_SQL = `
     UPDATE "vb_source" SET "status" = 'failed', "error" = 'interrupted', "nextSyncAt" = now() + interval '1 day', "updated" = now()
     WHERE "status" = 'reading' AND "updated" < now() - interval '30 minutes'

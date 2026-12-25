@@ -35,6 +35,7 @@ beforeAll(async () => {
     await new Promise<void>((resolve) => jwksServer.listen(0, '127.0.0.1', resolve))
     const { port } = addressOf(jwksServer)
     process.env.AP_VB_LIBRARY = 'true'
+    process.env.AP_VB_NOTION = 'true'
     process.env.AP_VB_JWKS_URL = `http://127.0.0.1:${port}/jwks.json`
     signToken = async ({ sub, wid, wname, email, role, per }) => new SignJWT({ wid, wname, email, name: null, role, per })
         .setProtectedHeader({ alg: 'EdDSA', kid: 'test' })
@@ -232,7 +233,14 @@ async function addKnowledge({ platformId, projectId, label }: { platformId: stri
     await databaseConnection().getRepository('vb_piece').save({
         id: pieceId, platformId, projectId, sourceId, documentId, position: 0, heading: `${label} handbook`, content: `${label} salary table`, hash: pieceId,
     })
-    return [sourceId, documentId, pieceId]
+    const [notionSourceId, notionLoginId] = [apId(), apId()]
+    await databaseConnection().getRepository('vb_source').save({
+        id: notionSourceId, platformId, projectId, kind: 'notion', name: `${label} pages`, scope: 'team', refresh: 'daily', status: 'ready', pagesFound: 0, pagesRead: 0,
+    })
+    await databaseConnection().getRepository('vb_notion_login').save({
+        id: notionLoginId, platformId, projectId, sourceId: notionSourceId, userId: apId(), clientId: 'app', botId: label, workspaceId: label, workspaceName: `${label} workspace`, tokens: { iv: '', data: '' }, roots: [],
+    })
+    return [sourceId, documentId, pieceId, notionSourceId, notionLoginId]
 }
 
 async function call({ token, method, url, body }: CallParams): Promise<{ statusCode: number, body: string }> {

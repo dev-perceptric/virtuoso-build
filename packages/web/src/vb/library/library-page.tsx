@@ -1,6 +1,6 @@
 import { Permission } from '@activepieces/core-utils';
 import { t } from 'i18next';
-import { BookOpen, FileText, Globe, Plus } from 'lucide-react';
+import { BookOpen, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -31,6 +31,7 @@ import { AddSourceDialog } from './add-source-dialog';
 import { FindBox } from './find-box';
 import { LibrarySource, vbLibraryHooks } from './library-api';
 import { libraryUtils } from './library-utils';
+import { SourceIcon } from './source-icon';
 import { SourceSheet } from './source-sheet';
 
 export function VbLibraryPage() {
@@ -136,7 +137,7 @@ function NoSources({ onAdd }: { onAdd: (() => void) | undefined }) {
         <EmptyTitle>{t('Give Chat something to read')}</EmptyTitle>
         <EmptyDescription>
           {t(
-            'Add your website or a few files. Then ask Chat about them and get answers with links.',
+            'Add your website, a few files or Notion pages. Then ask Chat about them and get answers with links.',
           )}
         </EmptyDescription>
       </EmptyHeader>
@@ -186,11 +187,7 @@ function SourceTable({
                   className="flex min-w-0 items-center gap-2.5 text-left font-medium"
                   onClick={() => onOpen(source.id)}
                 >
-                  {source.kind === 'website' ? (
-                    <Globe className="size-4 shrink-0 text-gray-11" />
-                  ) : (
-                    <FileText className="size-4 shrink-0 text-gray-11" />
-                  )}
+                  <SourceIcon kind={source.kind} className="size-4" />
                   <span className="max-w-32 truncate sm:max-w-72">
                     {source.name}
                   </span>

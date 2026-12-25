@@ -22,6 +22,7 @@ import {
   vbLibraryHooks,
 } from './library-api';
 import { libraryUtils } from './library-utils';
+import { NotionSettings } from './notion-pages';
 import { RefreshPicker } from './refresh-picker';
 import { ScopePicker } from './scope-picker';
 
@@ -101,6 +102,9 @@ function SourceDetails({
           }
         />
       )}
+      {source.kind === 'notion' && canChange && (
+        <NotionSettings source={source} />
+      )}
       {(update.isError || readAgain.isError) && (
         <p role="alert" className="text-sm text-danger-11">
           {t('That did not work. Try again.')}
@@ -120,9 +124,15 @@ function SourceDetails({
           </Button>
           <ConfirmationDeleteDialog
             title={t('Remove {name}?', { name: source.name })}
-            message={t(
-              'Chat and agents can no longer search it. Everything we read from it is deleted, including uploaded files.',
-            )}
+            message={
+              source.kind === 'notion'
+                ? t(
+                    'Chat and agents can no longer search it. Everything we read from it is deleted. Nothing changes in Notion.',
+                  )
+                : t(
+                    'Chat and agents can no longer search it. Everything we read from it is deleted, including uploaded files.',
+                  )
+            }
             buttonText={t('Remove')}
             entityName={source.name}
             mutationFn={async () => {
@@ -137,7 +147,7 @@ function SourceDetails({
           </ConfirmationDeleteDialog>
         </div>
       )}
-      {(canChange || source.kind === 'website') && (
+      {(canChange || source.kind !== 'files') && (
         <Documents source={source} canChange={canChange} />
       )}
     </div>
@@ -201,7 +211,7 @@ function Documents({
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-sm font-medium">
-        {source.kind === 'website' ? t('Pages') : t('Files')}
+        {source.kind === 'files' ? t('Files') : t('Pages')}
       </h3>
       {isLoadingError ? (
         <DataFetchErrorState

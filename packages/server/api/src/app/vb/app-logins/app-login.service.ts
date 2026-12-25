@@ -46,13 +46,18 @@ export const vbAppLoginService = (log: FastifyBaseLogger) => ({
         await transaction(async (manager) => {
             const repo = loginRepo(manager)
             await repo.update({ tokenHost: host, active: true }, { active: false })
-            await repo.upsert({ id: apId(), tokenHost: host, clientId, clientSecret: secret, active: true }, ['tokenHost', 'clientId'])
+            const known = await repo.findOneBy({ tokenHost: host, clientId })
+            await repo.save({ ...(known ?? { id: apId(), tokenHost: host, clientId }), clientSecret: secret, active: true })
         })
         log.info({ appLogin: { host } }, '[vbAppLoginService#save] App login saved')
     },
     async retire({ host }: { host: string }): Promise<void> {
         await loginRepo().update({ tokenHost: host, active: true }, { active: false })
         log.info({ appLogin: { host } }, '[vbAppLoginService#retire] New sign-ins stop using this app login')
+    },
+    async activeAt({ host }: { host: string }): Promise<ActiveLogin | null> {
+        const login = await loginRepo().findOneBy({ tokenHost: host, active: true })
+        return isNil(login) ? null : { id: login.id, clientId: login.clientId, lastEventAt: login.lastEventAt, isListening: !isNil(login.eventsKey) }
     },
     async secretFor({ tokenUrl, clientId }: { tokenUrl: string, clientId: string }): Promise<string> {
         const host = tokenHost.of(tokenUrl)
@@ -106,6 +111,13 @@ export const AppLoginService = z.object({
     clientId: z.string().nullable(),
 })
 export type AppLoginService = z.infer<typeof AppLoginService>
+
+type ActiveLogin = {
+    id: string
+    clientId: string
+    lastEventAt: string | Date | null
+    isListening: boolean
+}
 
 type AppAtHost = {
     host: string

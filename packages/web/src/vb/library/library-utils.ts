@@ -4,6 +4,7 @@ import { api } from '@/lib/api';
 import { formatUtils } from '@/lib/format-utils';
 
 import type {
+  LibraryKind,
   LibraryRefresh,
   LibraryScope,
   LibrarySource,
@@ -14,10 +15,11 @@ export const libraryUtils = {
     return source.status === 'waiting' || source.status === 'reading';
   },
   percent({
+    kind,
     pagesFound,
     pagesRead,
-  }: Pick<LibrarySource, 'pagesFound' | 'pagesRead'>): number {
-    const goal = Math.min(pagesFound, MAX_PAGES);
+  }: Pick<LibrarySource, 'kind' | 'pagesFound' | 'pagesRead'>): number {
+    const goal = Math.min(pagesFound, MAX_PAGES[kind]);
     return goal === 0 ? 0 : Math.min(99, Math.round((pagesRead / goal) * 100));
   },
   statusText(source: LibrarySource): string {
@@ -26,9 +28,9 @@ export const libraryUtils = {
     }
     if (source.status === 'reading') {
       const percent = libraryUtils.percent(source);
-      return source.kind === 'website'
-        ? t('Reading pages, {percent}%', { percent })
-        : t('Reading files, {percent}%', { percent });
+      return source.kind === 'files'
+        ? t('Reading files, {percent}%', { percent })
+        : t('Reading pages, {percent}%', { percent });
     }
     if (source.status === 'failed') {
       return libraryUtils.problemText(source.error);
@@ -66,6 +68,29 @@ export const libraryUtils = {
       too_many_files: () => t('One source holds up to 50 files.'),
       wrong_file_type: () =>
         t('Use PDF, Word (.docx), text or Markdown files.'),
+      notion_sign_in: () =>
+        t(
+          'Notion no longer lets us in, so its pages were removed. Connect again.',
+        ),
+      notion_not_set_up: () =>
+        t(
+          'The Notion connection is not set up right on this server. Tell the operator.',
+        ),
+      notion_refused: () =>
+        t('Notion did not allow this. Connect again and share the pages.'),
+      notion_unreachable: () =>
+        t('Notion is not answering right now. Try again in a few minutes.'),
+      notion_not_connected: () =>
+        t('The sign-in did not finish. Continue to Notion again.'),
+      notion_other_workspace: () =>
+        t('That is another Notion workspace. Add it as a new source instead.'),
+      notion_no_pages: () =>
+        t('The picked pages are gone or no longer shared. Pick pages again.'),
+      notion_too_big: () =>
+        t(
+          'One source holds up to 1,000 Notion pages, so some were left out. Pick fewer.',
+        ),
+      nothing_chosen: () => t('We can no longer open the pages you picked.'),
       file_too_big: () => t('Files can be up to 20 MB.'),
     };
     return texts[code ?? '']?.() ?? t('Something went wrong. Try again.');
@@ -146,7 +171,11 @@ export const libraryUtils = {
   },
 };
 
-const MAX_PAGES = 200;
+const MAX_PAGES: Record<LibraryKind, number> = {
+  website: 200,
+  files: 200,
+  notion: 1000,
+};
 const MAX_NAME = 100;
 const CITATION = /\s?\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\](?!\()/g;
 const CITATION_LINK = '#source-';

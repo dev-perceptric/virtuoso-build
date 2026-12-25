@@ -8,12 +8,16 @@ import { transaction } from '../../core/db/transaction'
 import { fileService } from '../../file/file.service'
 import { AI_LIMIT_REACHED, AiLimitReachedError } from '../ai/ai-limits'
 import { vbLibraryEmbedder } from './library-embedder'
-import { LIBRARY_LIMITS } from './library-settings'
+import { LIBRARY_LIMITS, vbLibrarySettings } from './library-settings'
 import { librarySplitter } from './library-splitter'
-import { LibraryRefresh, VbDocument, VbSource } from './library-types'
+import { LibraryKind, LibraryRefresh, VbDocument, VbSource } from './library-types'
 import { vbLibraryVectors } from './library-vectors'
 import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from './library.entity'
+import { NotionProblem } from './notion/notion-api'
+import { vbNotionLogins } from './notion/notion-login.service'
+import { NotionItemChange, NotionRoot, VbNotionLogin } from './notion/notion-types'
 import { fileReader } from './readers/file-reader'
+import { KnownItems, NotionPageEvent, notionReader } from './readers/notion-reader'
 import { websiteReader } from './readers/website-reader'
 
 const sourceRepo = repoFactory(VbSourceEntity)
@@ -26,8 +30,12 @@ export const vbLibraryIndexer = (log: FastifyBaseLogger) => ({
         if (isNil(source)) {
             return
         }
+        if (source.kind === 'notion' && !vbLibrarySettings.notionEnabledFor(source.platformId)) {
+            await sourceRepo().update({ id: sourceId }, { nextSyncAt: tomorrow() })
+            return
+        }
         await sourceRepo().update({ id: sourceId }, { status: 'reading', error: null, pagesFound: 0, pagesRead: 0, lastTriedAt: now() })
-        const { data: outcome, error } = await tryCatch(() => source.kind === 'website' ? readWebsite({ source, isStopping, log }) : readFiles({ source, isStopping, log }))
+        const { data: outcome, error } = await tryCatch(() => READERS[source.kind]({ source, isStopping, log }))
         if (!isNil(error)) {
             const isGone = isNil(await sourceRepo().findOneBy({ id: sourceId }))
             if (isGone) {
@@ -37,6 +45,34 @@ export const vbLibraryIndexer = (log: FastifyBaseLogger) => ({
         }
         const hasNewFiles = source.kind === 'files' && isNil(error) && await documentRepo().existsBy({ sourceId, status: 'waiting' })
         await finish({ source, outcome: hasNewFiles ? { status: 'waiting', error: null } : outcome ?? { status: 'failed', error: 'interrupted' }, log })
+    },
+    async applyChange({ sourceId, change }: { sourceId: string, change: NotionItemChange }): Promise<void> {
+        const [source, login] = await Promise.all([sourceRepo().findOneBy({ id: sourceId }), vbNotionLogins(log).ofSource({ sourceId })])
+        if (isNil(source) || isNil(login) || !vbLibrarySettings.notionEnabledFor(source.platformId)) {
+            return
+        }
+        const known = await knownItems({ sourceId })
+        const isInside = known.has(change.id) || (!isNil(change.parentId) && known.has(change.parentId)) || login.roots.some((root) => root.id === change.id)
+        if (!isInside) {
+            return
+        }
+        const events = notionReader.readChanged({
+            api: vbNotionLogins(log).apiFor({ login, isPatient: true }),
+            roots: login.roots,
+            known,
+            changed: [change],
+            limit: Math.max(LIBRARY_LIMITS.pagesPerNotion - known.size, 1),
+        })
+        for await (const event of events) {
+            if (event.type === 'page') {
+                await saveNotionPage({ source, event, wasKnown: known.has(event.id) })
+            }
+            if (event.type === 'gone') {
+                await documentRepo().query(REMOVE_BRANCH_SQL, [sourceId, event.id])
+            }
+        }
+        await meaningOf({ source, log }).finish()
+        await sourceRepo().update({ id: sourceId, status: 'ready' }, { lastSyncedAt: now() })
     },
     async hasMoreToRead({ sourceId }: { sourceId: string }): Promise<boolean> {
         return await sourceRepo().existsBy({ id: sourceId, status: 'waiting' }) || documentRepo().existsBy({ sourceId, status: 'waiting' })
@@ -92,6 +128,123 @@ async function readWebsite({ source, isStopping, log }: ReadParams): Promise<Out
         await documentRepo().delete({ id: In(gone.map((document) => document.id)), sourceId: source.id })
     }
     return { status: 'ready', error: await meaning.finish() }
+}
+
+async function readNotion({ source, isStopping, log }: ReadParams): Promise<Outcome> {
+    const logins = vbNotionLogins(log)
+    const login = await logins.ofSource({ sourceId: source.id })
+    if (isNil(login)) {
+        return { status: 'failed', error: 'notion_sign_in' }
+    }
+    const { data: outcome, error } = await tryCatch(() => readNotionPages({ source, login, isStopping, log }))
+    if (!isNil(error) && !(error instanceof NotionProblem)) {
+        throw error
+    }
+    const current = await logins.ofSource({ sourceId: source.id })
+    if (isNil(current) || current.id !== login.id || !sameRoots(current.roots, login.roots)) {
+        return { status: 'waiting', error: null }
+    }
+    if (!isNil(outcome)) {
+        return outcome
+    }
+    const code = error?.code ?? 'notion_unreachable'
+    log.warn({ librarySource: { id: source.id, error: code } }, '[vbLibraryIndexer] Notion could not be read')
+    if (code === 'notion_sign_in') {
+        await documentRepo().delete({ sourceId: source.id })
+    }
+    return { status: 'failed', error: code === 'notion_not_understood' ? 'notion_unreachable' : code }
+}
+
+async function readNotionPages({ source, login, isStopping, log }: ReadParams & { login: VbNotionLogin }): Promise<Outcome> {
+    const startedAt = now()
+    const meaning = meaningOf({ source, log })
+    const known = await knownItems({ sourceId: source.id })
+    const seen = new Set<string>()
+    const state = { isLibraryFull: false, isTooBig: false }
+    const events = notionReader.readAll({ api: vbNotionLogins(log).apiFor({ login, isPatient: true }), roots: login.roots, known, limit: LIBRARY_LIMITS.pagesPerNotion })
+    for await (const event of events) {
+        if (isStopping()) {
+            return { status: 'waiting', error: null }
+        }
+        if (event.type === 'full') {
+            state.isTooBig = true
+            continue
+        }
+        if (event.type === 'gone') {
+            continue
+        }
+        seen.add(event.id)
+        if (event.type === 'same') {
+            await documentRepo().update({ sourceId: source.id, externalId: event.id }, { parentExternalId: event.parentId })
+        }
+        if (event.type === 'page' && !await saveNotionPage({ source, event, wasKnown: known.has(event.id) })) {
+            state.isLibraryFull = true
+        }
+        await sourceRepo().update({ id: source.id }, { pagesRead: seen.size, pagesFound: Math.max(event.found, seen.size) })
+        await meaning.keepUp()
+    }
+    await documentRepo().query(REMOVE_UNSEEN_SQL, [source.id, [...seen], startedAt])
+    if (seen.size === 0) {
+        return { status: 'failed', error: 'notion_no_pages' }
+    }
+    const problem = await meaning.finish()
+    return { status: 'ready', error: problem ?? (state.isLibraryFull ? 'library_full' : state.isTooBig ? 'notion_too_big' : null) }
+}
+
+async function saveNotionPage({ source, event, wasKnown }: { source: VbSource, event: NotionPageEvent, wasKnown: boolean }): Promise<boolean> {
+    const title = clean(event.title)
+    const text = clean(event.text)
+    const textHash = librarySplitter.hash(text)
+    const about = { url: event.url, parentExternalId: event.parentId, editedAt: event.editedAt, readAt: event.readAt }
+    const known = await documentRepo().findOneBy({ sourceId: source.id, externalId: event.id })
+    if (isNil(known) && wasKnown) {
+        return true
+    }
+    if (!isNil(known) && !isNil(known.readAt) && dayjs(known.readAt).isAfter(event.readAt)) {
+        return true
+    }
+    if (known?.textHash === textHash && known.title === title) {
+        await documentRepo().update({ id: known.id }, about)
+        return true
+    }
+    const documentId = known?.id ?? apId()
+    if (isNil(known)) {
+        const { identifiers } = await documentRepo().createQueryBuilder().insert().values({
+            id: documentId,
+            platformId: source.platformId,
+            projectId: source.projectId,
+            sourceId: source.id,
+            externalId: event.id,
+            externalType: event.itemType,
+            parentExternalId: event.parentId,
+            title,
+            status: 'reading',
+            text: '',
+        }).orIgnore().returning('id').execute()
+        const isInserted = identifiers.some((row) => !isNil(row))
+        if (!isInserted) {
+            return saveNotionPage({ source, event, wasKnown: true })
+        }
+    }
+    const isSaved = await saveText({ source, documentId, title, text, textHash, about })
+    if (!isSaved && isNil(known)) {
+        await documentRepo().delete({ id: documentId, sourceId: source.id })
+    }
+    return isSaved
+}
+
+async function knownItems({ sourceId }: { sourceId: string }): Promise<KnownItems> {
+    const documents = await documentRepo().find({ select: ['id', 'externalId', 'externalType', 'parentExternalId', 'editedAt'], where: { sourceId }, order: { created: 'ASC' } })
+    return new Map(documents.flatMap((document) => isNil(document.externalId) ? [] : [[document.externalId, {
+        type: document.externalType === 'data_source' ? 'data_source' as const : 'page' as const,
+        parentId: document.parentExternalId,
+        editedAt: isNil(document.editedAt) ? null : dayjs(document.editedAt).toISOString(),
+    }]]))
+}
+
+function sameRoots(a: NotionRoot[], b: NotionRoot[]): boolean {
+    const ids = (roots: NotionRoot[]): string => roots.map((root) => root.id).sort().join()
+    return ids(a) === ids(b)
 }
 
 async function readFiles({ source, isStopping, log }: ReadParams): Promise<Outcome> {
@@ -154,13 +307,18 @@ async function savePage({ source, url, title, text, textHash }: { source: VbSour
     return isSaved
 }
 
-async function saveText({ source, documentId, title, text, textHash }: { source: VbSource, documentId: string, title: string, text: string, textHash: string }): Promise<boolean> {
+async function saveText({ source, documentId, title, text, textHash, about = {} }: SaveTextParams): Promise<boolean> {
     const pieces = librarySplitter.split({ title, text })
     const inUse = await pieceRepo().count({ where: { platformId: source.platformId, documentId: Not(documentId) } })
     if (inUse + pieces.length > LIBRARY_LIMITS.piecesPerCompany) {
         return false
     }
     await transaction(async (manager) => {
+        const current = await documentRepo(manager).findOne({ select: ['id', 'readAt'], where: { id: documentId }, lock: { mode: 'pessimistic_write' } })
+        const isOutdated = !isNil(current?.readAt) && !isNil(about.readAt) && dayjs(current.readAt).isAfter(about.readAt)
+        if (isNil(current) || isOutdated) {
+            return
+        }
         const repo = pieceRepo(manager)
         const old = await repo.find({ select: ['id', 'hash', 'position'], where: { documentId } })
         const reusable = new Map(old.map((piece) => [piece.hash, piece]))
@@ -184,7 +342,7 @@ async function saveText({ source, documentId, title, text, textHash }: { source:
         for (let start = 0; start < added.length; start += INSERT_GROUP) {
             await repo.insert(added.slice(start, start + INSERT_GROUP))
         }
-        await documentRepo(manager).update({ id: documentId }, { title, text, textHash, status: 'ready', error: null })
+        await documentRepo(manager).update({ id: documentId }, { ...about, title, text, textHash, status: 'ready', error: null })
     })
     return true
 }
@@ -238,7 +396,7 @@ async function finish({ source, outcome, log }: { source: VbSource, outcome: Out
         status: outcome.status,
         error: outcome.error,
         ...(isRead ? { lastSyncedAt: now() } : {}),
-        nextSyncAt: outcome.status === 'waiting' ? now() : isDone || source.refresh === 'never' ? nextSync(source.refresh) : tomorrow(),
+        nextSyncAt: outcome.status === 'waiting' ? now() : outcome.error === 'notion_unreachable' ? inAnHour() : isDone || source.refresh === 'never' ? nextSync(source.refresh) : tomorrow(),
     })
     log.info({ librarySource: { id: source.id, kind: source.kind, status: outcome.status, error: outcome.error } }, '[vbLibraryIndexer] Finished reading a source')
 }
@@ -262,13 +420,31 @@ function tomorrow(): string {
     return dayjs().add(1, 'day').toISOString()
 }
 
+function inAnHour(): string {
+    return dayjs().add(1, 'hour').toISOString()
+}
+
 function now(): string {
     return dayjs().toISOString()
 }
 
+const READERS: Record<LibraryKind, (params: ReadParams) => Promise<Outcome>> = { website: readWebsite, files: readFiles, notion: readNotion }
 const EMBED_GROUP = 100
 const INSERT_GROUP = 100
 const FILE_PROBLEMS = { no_text: true, library_full: true, could_not_read: true }
+
+const REMOVE_BRANCH_SQL = `
+    WITH RECURSIVE "branch" AS (
+        SELECT "externalId" FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" = $2
+        UNION
+        SELECT "child"."externalId" FROM "vb_document" "child" JOIN "branch" ON "child"."parentExternalId" = "branch"."externalId" WHERE "child"."sourceId" = $1
+    )
+    DELETE FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" IN (SELECT "externalId" FROM "branch")
+`
+const REMOVE_UNSEEN_SQL = `
+    DELETE FROM "vb_document"
+    WHERE "sourceId" = $1 AND "externalId" <> ALL($2::text[]) AND "created" < $3 AND ("readAt" IS NULL OR "readAt" < $3)
+`
 
 type Outcome = {
     status: 'ready' | 'failed' | 'waiting'
@@ -281,6 +457,15 @@ type EmbedParams = {
 }
 
 type ReadParams = EmbedParams & { isStopping: () => boolean }
+
+type SaveTextParams = {
+    source: VbSource
+    documentId: string
+    title: string
+    text: string
+    textHash: string
+    about?: { url?: string, parentExternalId?: string, editedAt?: string | null, readAt?: string }
+}
 
 type PieceRow = {
     id: string

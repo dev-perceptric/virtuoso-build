@@ -10,19 +10,30 @@ import { securityAccess } from '../../core/security/authorization/fastify-securi
 import { fileService } from '../../file/file.service'
 import { attachMultipartFieldsToBody } from '../../helper/multipart-body'
 import { userService } from '../../user/user-service'
+import { vbAppLoginService } from '../app-logins/app-login.service'
 import { vbLibraryEmbedder } from './library-embedder'
 import { vbLibrarySearch } from './library-search'
 import { vbLibrarySettings } from './library-settings'
 import { DocumentView, LibraryMatch, LibraryPassage, LibraryRefresh, LibraryScope, SourceView } from './library-types'
 import { VbSourceEntity } from './library.entity'
 import { vbLibraryService } from './library.service'
+import { vbNotionLogins } from './notion/notion-login.service'
+import { NOTION_HOST, NotionChoices, NotionConnection } from './notion/notion-types'
+import { vbNotionController } from './notion/notion.controller'
 
 export const vbLibraryController: FastifyPluginAsyncZod = async (app) => {
     app.get('/status', StatusRequest, async (req) => {
-        return { enabled: vbLibrarySettings.enabledFor(req.principal.platform.id), findsMeaning: !isNil(await vbLibraryEmbedder.model()) }
+        const platformId = req.principal.platform.id
+        const notion = vbLibrarySettings.notionEnabledFor(platformId) ? await vbAppLoginService(req.log).activeAt({ host: NOTION_HOST }) : null
+        return {
+            enabled: vbLibrarySettings.enabledFor(platformId),
+            findsMeaning: !isNil(await vbLibraryEmbedder.model()),
+            notion: isNil(notion) ? null : { clientId: notion.clientId, isLive: notion.isListening },
+        }
     })
 
     await app.register(librarySources)
+    await app.register(vbNotionController, { prefix: '/notion' })
 }
 
 const librarySources: FastifyPluginAsyncZod = async (app) => {
@@ -41,6 +52,43 @@ const librarySources: FastifyPluginAsyncZod = async (app) => {
         await assertMayShare({ scope, userId: req.principal.id, log: req.log })
         const source = await vbLibraryService(req.log).addWebsite({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, address: url, scope, refresh })
         return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.post('/sources/notion', AddNotionRequest, async (req, reply) => {
+        const { projectId, loginId, pageIds, name, scope } = req.body
+        assertNotion({ platformId: req.principal.platform.id })
+        await assertMayShare({ scope, userId: req.principal.id, log: req.log })
+        const source = await vbLibraryService(req.log).addNotion({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, loginId, pageIds, name, scope })
+        return reply.status(StatusCodes.CREATED).send(source)
+    })
+
+    app.post('/notion/connect', ConnectNotionRequest, async (req) => {
+        const { projectId, code } = req.body
+        assertNotion({ platformId: req.principal.platform.id })
+        const id = await vbNotionLogins(req.log).connect({ reader: { platformId: req.principal.platform.id, projectId }, userId: req.principal.id, code })
+        return { id }
+    })
+
+    app.post('/notion/choices', NotionChoicesRequest, async (req) => {
+        assertNotion({ platformId: req.principal.platform.id })
+        const logins = vbNotionLogins(req.log)
+        const login = await logins.unfinishedOrThrow({ id: req.body.loginId, projectId: req.body.projectId, userId: req.principal.id })
+        return logins.choices({ login })
+    })
+
+    app.get('/sources/:id/notion', NotionConnectionRequest, async (req) => {
+        const login = await vbLibraryService(req.log).notionLoginOrThrow({ id: req.params.id, projectId: req.projectId })
+        return vbNotionLogins(req.log).viewOf({ login, userId: req.principal.id })
+    })
+
+    app.post('/sources/:id/notion/choices', OwnNotionChoicesRequest, async (req) => {
+        await vbLibraryService(req.log).notionLoginOrThrow({ id: req.params.id, projectId: req.projectId })
+        const logins = vbNotionLogins(req.log)
+        return logins.choices({ login: await logins.ofSourceAndUserOrThrow({ sourceId: req.params.id, userId: req.principal.id }) })
+    })
+
+    app.post('/sources/:id/notion', ChangeNotionRequest, async (req) => {
+        return vbLibraryService(req.log).changeNotion({ id: req.params.id, projectId: req.projectId, userId: req.principal.id, ...req.body })
     })
 
     app.post('/sources/files', AddFilesRequest, async (req, reply) => {
@@ -108,6 +156,12 @@ const librarySources: FastifyPluginAsyncZod = async (app) => {
     })
 }
 
+function assertNotion({ platformId }: { platformId: string }): void {
+    if (!vbLibrarySettings.notionEnabledFor(platformId)) {
+        throw new ActivepiecesError({ code: ErrorCode.FEATURE_DISABLED, params: { message: 'Notion is off' } })
+    }
+}
+
 async function assertMayShare({ scope, userId, log }: { scope: LibraryScope, userId: string, log: FastifyBaseLogger }): Promise<void> {
     if (scope === 'team') {
         return
@@ -119,6 +173,7 @@ async function assertMayShare({ scope, userId, log }: { scope: LibraryScope, use
 }
 
 const MAX_FILE_NAME = 200
+const MAX_CHOSEN_PAGES = 500
 const USER = [PrincipalType.USER] as const
 const sourceTable = { type: ProjectResourceType.TABLE, tableName: VbSourceEntity } as const
 const read = Permission.READ_KNOWLEDGE_BASE
@@ -132,10 +187,11 @@ const IdParams = z.object({ id: z.string() })
 const DocumentParams = z.object({ id: z.string(), documentId: z.string() })
 const ProjectQuery = z.object({ projectId: z.string() })
 const SourceName = z.string().trim().min(1).max(100)
+const PageIds = z.array(z.uuid()).min(1).max(MAX_CHOSEN_PAGES)
 
 const StatusRequest = {
     config: { security: securityAccess.publicPlatform(USER) },
-    schema: { response: { [StatusCodes.OK]: z.object({ enabled: z.boolean(), findsMeaning: z.boolean() }) } },
+    schema: { response: { [StatusCodes.OK]: z.object({ enabled: z.boolean(), findsMeaning: z.boolean(), notion: z.object({ clientId: z.string(), isLive: z.boolean() }).nullable() }) } },
 }
 
 const ListRequest = {
@@ -153,6 +209,49 @@ const AddWebsiteRequest = {
             refresh: LibraryRefresh,
         }),
         response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const AddNotionRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), loginId: z.string(), pageIds: PageIds, name: SourceName, scope: LibraryScope }),
+        response: { [StatusCodes.CREATED]: SourceView },
+    },
+}
+
+const ConnectNotionRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), code: z.string().min(1).max(2000) }),
+        response: { [StatusCodes.OK]: z.object({ id: z.string() }) },
+    },
+}
+
+const NotionChoicesRequest = {
+    config: writeFromBody,
+    schema: {
+        body: z.object({ projectId: z.string(), loginId: z.string() }),
+        response: { [StatusCodes.OK]: NotionChoices },
+    },
+}
+
+const NotionConnectionRequest = {
+    config: writeOwn,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: NotionConnection } },
+}
+
+const OwnNotionChoicesRequest = {
+    config: writeOwn,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: NotionChoices } },
+}
+
+const ChangeNotionRequest = {
+    config: writeOwn,
+    schema: {
+        params: IdParams,
+        body: z.object({ loginId: z.string().optional(), pageIds: PageIds }),
+        response: { [StatusCodes.OK]: SourceView },
     },
 }
 

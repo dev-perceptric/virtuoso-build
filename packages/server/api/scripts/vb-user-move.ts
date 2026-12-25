@@ -109,7 +109,7 @@ export enum SkipReason {
     USES_A_PRIVATE_APP = 'uses a custom app that only the operator company has',
 }
 
-const TABLES_WITH_PROJECT = ['variable', 'file', 'event_destination', 'mcp_activity', 'mcp_server', 'mcp_oauth_token', 'mcp_oauth_authorization_code', 'ai_usage_daily', 'vb_ai_usage', 'vb_source', 'vb_document', 'vb_piece', 'user_invitation', 'project_member']
+const TABLES_WITH_PROJECT = ['variable', 'file', 'event_destination', 'mcp_activity', 'mcp_server', 'mcp_oauth_token', 'mcp_oauth_authorization_code', 'ai_usage_daily', 'vb_ai_usage', 'vb_source', 'vb_notion_login', 'vb_document', 'vb_piece', 'user_invitation', 'project_member']
 const TABLES_WITH_PERSON = ['mcp_activity', 'mcp_oauth_token', 'mcp_oauth_authorization_code', 'ai_usage_daily']
 
 const MEMBERS_SQL = `

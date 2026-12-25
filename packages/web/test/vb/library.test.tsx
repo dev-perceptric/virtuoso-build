@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +16,10 @@ const mocks = vi.hoisted(() => ({
   useSources: vi.fn(),
   useFind: vi.fn(),
   usePassage: vi.fn(),
+  useNotionChoices: vi.fn(),
+  useNotionConnection: vi.fn(),
+  addNotion: vi.fn(),
+  openPopup: vi.fn(),
   checkAccess: vi.fn(),
 }));
 
@@ -33,6 +38,14 @@ vi.mock('@/vb/library/library-api', () => {
       useDocuments: () => ({ data: [], isLoadingError: false }),
       useAddWebsite: mutation,
       useAddFiles: mutation,
+      useNotionChoices: mocks.useNotionChoices,
+      useNotionConnection: mocks.useNotionConnection,
+      useConnectNotion: () => ({
+        ...mutation(),
+        mutate: (_code: string, options: { onSuccess: (login: { id: string }) => void }) => options.onSuccess({ id: 'login1' }),
+      }),
+      useAddNotion: () => ({ ...mutation(), error: null, mutate: mocks.addNotion }),
+      useChangeNotion: () => ({ ...mutation(), error: null }),
       useUpdate: mutation,
       useReadAgain: mutation,
       useRemove: mutation,
@@ -45,6 +58,8 @@ vi.mock('@/hooks/authorization-hooks', () => ({
   useAuthorization: () => ({ checkAccess: mocks.checkAccess }),
   useIsPlatformPrivileged: () => true,
 }));
+vi.mock('@/hooks/flags-hooks', () => ({ flagsHooks: { useFlag: () => ({ data: 'https://vb.test/redirect' }) } }));
+vi.mock('@/features/connections/utils/oauth2-utils', () => ({ oauth2Utils: { openOAuth2Popup: mocks.openPopup } }));
 vi.mock('@/features/projects', () => ({
   projectCollectionUtils: {
     useCurrentProject: () => ({ project: { displayName: 'Sales' } }),
@@ -117,6 +132,55 @@ describe('Knowledge page', () => {
   });
 });
 
+describe('Notion', () => {
+  const pages = [
+    { id: 'p1', type: 'page', title: 'Handbook' },
+    { id: 'p2', type: 'page', title: 'Salaries' },
+  ];
+
+  beforeEach(() => {
+    mocks.addNotion.mockReset();
+    mocks.useStatus.mockReturnValue({ data: { enabled: true, findsMeaning: true, notion: { clientId: 'our-notion', isLive: true } } });
+    mocks.openPopup.mockResolvedValue({ code: 'code1' });
+    mocks.useNotionChoices.mockReturnValue({ data: { workspaceName: 'Acme', pages, chosen: [], isCutOff: false }, refetch: vi.fn() });
+    mocks.useNotionConnection.mockReturnValue({ data: { workspaceName: 'Acme', connectedBy: 'Ada Oak', isMine: true, pages: [pages[0]] } });
+  });
+
+  it('is only offered when it is set up', () => {
+    show('/knowledge?add');
+    expect(screen.getByRole('button', { name: /Notion/ })).toBeTruthy();
+    cleanup();
+    mocks.useStatus.mockReturnValue({ data: { enabled: true, findsMeaning: true, notion: null } });
+    show('/knowledge?add');
+    expect(screen.queryByRole('button', { name: /Notion/ })).toBeNull();
+  });
+
+  it('signs in, lets me leave pages out, and says who will see them', async () => {
+    show('/knowledge?add');
+    fireEvent.click(screen.getByRole('button', { name: /Notion/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to Notion' }));
+    const salaries = await screen.findByRole('checkbox', { name: 'Salaries' });
+    const address = new URL(mocks.openPopup.mock.calls[0][0].authorizationUrl);
+    expect(address.origin + address.pathname).toBe('https://api.notion.com/v1/oauth/authorize');
+    expect(Object.fromEntries(address.searchParams)).toMatchObject({ client_id: 'our-notion', owner: 'user', response_type: 'code', redirect_uri: 'https://vb.test/redirect' });
+    expect(address.searchParams.get('state')?.length).toBeGreaterThan(20);
+    fireEvent.click(salaries);
+    expect(screen.getByText('1 of 2 picked')).toBeTruthy();
+    expect(screen.getByText('This includes people who can’t open these pages in Notion.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Start reading' }));
+    expect(mocks.addNotion).toHaveBeenCalledWith({ loginId: 'login1', pageIds: ['p1'], scope: 'team', name: 'Handbook' }, expect.anything());
+  });
+
+  it('asks to connect again when Notion lets us in no longer', () => {
+    mocks.useSources.mockReturnValue({ data: [source({ kind: 'notion', name: 'Handbook', status: 'failed', error: 'notion_sign_in', pages: 0 })] });
+    show();
+    expect(screen.getByText('Notion no longer lets us in, so its pages were removed. Connect again.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Handbook' }));
+    expect(screen.getByRole('button', { name: 'Connect again' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Change pages' })).toBeNull();
+  });
+});
+
 describe('Links in Chat answers', () => {
   it('opens the page a number belongs to', () => {
     showMessage({ text: 'You have 30 days [2]. Not ours [7].', sources: [citation(1), citation(2)] });
@@ -143,8 +207,9 @@ describe('Knowledge texts', () => {
   });
 
   it('never says 100% while it is still reading', () => {
-    expect(libraryUtils.percent({ pagesFound: 0, pagesRead: 0 })).toBe(0);
-    expect(libraryUtils.percent({ pagesFound: 900, pagesRead: 200 })).toBe(99);
+    expect(libraryUtils.percent({ kind: 'website', pagesFound: 0, pagesRead: 0 })).toBe(0);
+    expect(libraryUtils.percent({ kind: 'website', pagesFound: 900, pagesRead: 200 })).toBe(99);
+    expect(libraryUtils.percent({ kind: 'notion', pagesFound: 800, pagesRead: 200 })).toBe(25);
   });
 
   it('has a text for a code it does not know', () => {
@@ -154,9 +219,11 @@ describe('Knowledge texts', () => {
 
 function show(path = '/knowledge') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <VbLibraryPage />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <VbLibraryPage />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 

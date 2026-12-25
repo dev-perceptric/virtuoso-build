@@ -5,11 +5,14 @@ import { FastifyBaseLogger } from 'fastify'
 import { IsNull, Not } from 'typeorm'
 import { z } from 'zod'
 import { repoFactory } from '../../core/db/repo-factory'
+import { transaction } from '../../core/db/transaction'
 import { fileService } from '../../file/file.service'
 import { vbLibraryQueue } from './library-queue'
 import { LIBRARY_LIMITS } from './library-settings'
-import { DocumentView, LibraryReader, LibraryRefresh, LibraryScope, SourceView, VbSource } from './library-types'
+import { DocumentView, LibraryKind, LibraryReader, LibraryRefresh, LibraryScope, SourceView, VbSource } from './library-types'
 import { VbDocumentEntity, VbSourceEntity } from './library.entity'
+import { vbNotionLogins } from './notion/notion-login.service'
+import { VbNotionLogin } from './notion/notion-types'
 import { fileReader } from './readers/file-reader'
 import { pageFetcher } from './readers/page-fetcher'
 
@@ -57,6 +60,45 @@ export const vbLibraryService = (log: FastifyBaseLogger) => ({
         await sourceRepo().insert({ ...newSource({ reader, userId, scope }), id, kind: 'files', url: null, name, refresh: 'never' })
         return this.view({ id, projectId: reader.projectId })
     },
+    async addNotion({ reader, userId, loginId, pageIds, name, scope }: AddNotionParams): Promise<SourceView> {
+        await assertRoom(reader)
+        const logins = vbNotionLogins(log)
+        const login = await logins.unfinishedOrThrow({ id: loginId, projectId: reader.projectId, userId })
+        const roots = await logins.rootsFrom({ login, pageIds })
+        const id = apId()
+        await transaction(async (manager) => {
+            await sourceRepo(manager).insert({ ...newSource({ reader, userId, scope }), id, kind: 'notion', url: null, name, refresh: 'daily' })
+            await logins.attach({ login, sourceId: id, roots, manager })
+        })
+        await vbLibraryQueue(log).add({ sourceId: id })
+        return this.view({ id, projectId: reader.projectId })
+    },
+    async changeNotion({ id, projectId, userId, loginId, pageIds }: OwnSource & { userId: string, loginId?: string, pageIds: string[] }): Promise<SourceView> {
+        const logins = vbNotionLogins(log)
+        const current = await this.notionLoginOrThrow({ id, projectId })
+        const login = isNil(loginId)
+            ? await logins.ofSourceAndUserOrThrow({ sourceId: id, userId })
+            : await logins.unfinishedOrThrow({ id: loginId, projectId, userId })
+        if (login.workspaceId !== current.workspaceId) {
+            throw problem('notion_other_workspace')
+        }
+        const roots = await logins.rootsFrom({ login: { ...login, roots: current.userId === userId ? current.roots : [] }, pageIds })
+        await transaction(async (manager) => {
+            await logins.attach({ login, sourceId: id, roots, manager })
+            await manager.query(KEEP_ONLY_BRANCHES_SQL, [id, roots.map((root) => root.id)])
+            await sourceRepo(manager).update({ id, status: Not('reading') }, { status: 'waiting', error: null })
+        })
+        await vbLibraryQueue(log).add({ sourceId: id })
+        return this.view({ id, projectId })
+    },
+    async notionLoginOrThrow({ id, projectId }: OwnSource): Promise<VbNotionLogin> {
+        await this.getOrThrow({ id, projectId })
+        const login = await vbNotionLogins(log).ofSource({ sourceId: id })
+        if (isNil(login)) {
+            throw new ActivepiecesError({ code: ErrorCode.ENTITY_NOT_FOUND, params: { entityType: 'library_source', entityId: id } })
+        }
+        return login
+    },
     async addFile({ id, projectId, fileName, data }: OwnSource & { fileName: string, data: Buffer }): Promise<SourceView> {
         const source = await this.getOrThrow({ id, projectId })
         if (source.kind !== 'files') {
@@ -95,7 +137,7 @@ export const vbLibraryService = (log: FastifyBaseLogger) => ({
     },
     async update({ id, projectId, change }: OwnSource & { change: { name?: string, scope?: LibraryScope, refresh?: LibraryRefresh } }): Promise<SourceView> {
         const source = await this.getOrThrow({ id, projectId })
-        const refresh = source.kind === 'files' ? 'never' : change.refresh ?? source.refresh
+        const refresh = FIXED_REFRESH[source.kind] ?? change.refresh ?? source.refresh
         await sourceRepo().update({ id, projectId }, {
             name: change.name ?? source.name,
             scope: change.scope ?? source.scope,
@@ -107,6 +149,7 @@ export const vbLibraryService = (log: FastifyBaseLogger) => ({
     async readAgain({ id, projectId }: OwnSource): Promise<SourceView> {
         const source = await this.getOrThrow({ id, projectId })
         if (source.status !== 'reading') {
+            await documentRepo().update({ sourceId: id, editedAt: Not(IsNull()) }, { editedAt: null })
             await documentRepo().update({ sourceId: id, status: 'failed', fileId: Not(IsNull()) }, { status: 'waiting', error: null })
             await sourceRepo().update({ id, projectId }, { status: 'waiting', error: null })
             await vbLibraryQueue(log).add({ sourceId: id })
@@ -179,6 +222,15 @@ function problem(code: string): ActivepiecesError {
     return new ActivepiecesError({ code: ErrorCode.VALIDATION, params: { message: code } })
 }
 
+const FIXED_REFRESH: Partial<Record<LibraryKind, LibraryRefresh>> = { files: 'never', notion: 'daily' }
+const KEEP_ONLY_BRANCHES_SQL = `
+    WITH RECURSIVE "kept" AS (
+        SELECT "externalId" FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" = ANY($2::text[])
+        UNION
+        SELECT "child"."externalId" FROM "vb_document" "child" JOIN "kept" ON "child"."parentExternalId" = "kept"."externalId" WHERE "child"."sourceId" = $1
+    )
+    DELETE FROM "vb_document" WHERE "sourceId" = $1 AND "externalId" NOT IN (SELECT "externalId" FROM "kept")
+`
 const CountRows = z.array(z.object({ sourceId: z.string(), pages: z.coerce.number(), failed: z.coerce.number() }))
 const COUNTS_SQL = `
     SELECT "sourceId", COUNT(*) FILTER (WHERE "status" = 'ready') AS "pages", COUNT(*) FILTER (WHERE "status" = 'failed') AS "failed"
@@ -196,6 +248,15 @@ type AddWebsiteParams = {
     address: string
     scope: LibraryScope
     refresh: LibraryRefresh
+}
+
+type AddNotionParams = {
+    reader: LibraryReader
+    userId: string
+    loginId: string
+    pageIds: string[]
+    name: string
+    scope: LibraryScope
 }
 
 type AddFilesParams = {

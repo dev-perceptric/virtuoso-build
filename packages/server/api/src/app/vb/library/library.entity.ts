@@ -57,8 +57,14 @@ export const VbDocumentEntity = new EntitySchema<VbDocumentSchema>({
         error: { type: String, nullable: true },
         textHash: { type: String, nullable: true },
         text: { type: 'text', nullable: false, default: '' },
+        externalId: { type: String, nullable: true },
+        externalType: { type: String, nullable: true },
+        parentExternalId: { type: String, nullable: true },
+        editedAt: { type: 'timestamp with time zone', nullable: true },
+        readAt: { type: 'timestamp with time zone', nullable: true },
     },
     indices: [
+        { name: 'idx_vb_document_source_id_external_id', columns: ['sourceId', 'externalId'], unique: true },
         { name: 'idx_vb_document_source_id_url', columns: ['sourceId', 'url'], unique: true },
     ],
     relations: {
