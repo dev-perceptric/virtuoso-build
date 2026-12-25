@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { authenticationSession } from '@/lib/authentication-session';
 
+import { chatUtils } from './chat-utils';
+
 export const vbChatApi = {
   list(projectId: string): Promise<ChatConversationSummary[]> {
     return api.get<ChatConversationSummary[]>('/v1/vb/chat/conversations', {
@@ -48,11 +50,21 @@ export const vbChatHooks = {
       enabled: projectId !== null,
     });
   },
-  useConversation(id: string | undefined) {
+  useConversation({
+    id,
+    pollUntil,
+  }: {
+    id: string | undefined;
+    pollUntil: number;
+  }) {
     return useQuery({
       queryKey: [CONVERSATION_KEY, id],
       queryFn: () => vbChatApi.get(id ?? ''),
       enabled: id !== undefined,
+      refetchInterval: (query) =>
+        Date.now() < pollUntil && chatUtils.waitsForFollowUp(query.state.data)
+          ? FOLLOW_UP_POLL_MS
+          : false,
     });
   },
   useCreate() {
@@ -117,6 +129,7 @@ export const vbChatHooks = {
   },
 };
 
+const FOLLOW_UP_POLL_MS = 1500;
 const CONVERSATIONS_KEY = 'vb-chat-conversations';
 const CONVERSATION_KEY = 'vb-chat-conversation';
 const MCP_SERVERS_KEY = 'vb-chat-mcp-servers';
@@ -127,6 +140,7 @@ export type ChatMessage = {
   role: 'user' | 'assistant';
   text: string;
   toolCalls: ChatToolCall[];
+  approvals: string[];
   created: string;
 };
 

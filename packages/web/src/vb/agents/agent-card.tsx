@@ -21,7 +21,7 @@ export function AgentCard({
   return (
     <Link
       to={`/agents/${agent.id}`}
-      className="flex flex-col gap-4 rounded-lg border bg-background p-5 transition-colors hover:border-gray-8"
+      className="flex flex-col gap-4 rounded-lg border bg-gray-1 p-5 transition-colors hover:border-gray-8"
     >
       <div className="flex items-center gap-3">
         <AgentAvatar seed={agent.avatarSeed} />

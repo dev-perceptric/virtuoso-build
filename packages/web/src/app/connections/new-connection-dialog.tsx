@@ -63,6 +63,7 @@ const NewConnectionDialog = React.memo(
             piece={selectedPiece}
             open={connectionDialogOpen}
             isGlobalConnection={isGlobalConnection}
+            canBePrivate={!isGlobalConnection}
             key={`CreateOrEditConnectionDialog-open-${connectionDialogOpen}`}
             setOpen={(open, connection) => {
               setConnectionDialogOpen(open);

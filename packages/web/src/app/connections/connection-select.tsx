@@ -77,7 +77,7 @@ export function ConnectionSelect({
     Permission.WRITE_APP_CONNECTION,
   );
   const {
-    data: connections,
+    data: allConnections,
     isLoading: isLoadingConnections,
     isError: isConnectionsError,
     refetch,
@@ -91,6 +91,13 @@ export function ConnectionSelect({
     extraKeys: [piece.name, authenticationSession.getProjectId()!],
     staleTime: 0,
   });
+  // VB-SEAM: flows run without a person, so private logins are left out
+  const connections = allConnections && {
+    ...allConnections,
+    data: allConnections.data.filter((connection) =>
+      isNil(connection.privateToUserId),
+    ),
+  };
   const selectedConnection = connections?.data?.find(
     (connection) =>
       connection.externalId === connectionTemplate.unwrapExternalId(value),

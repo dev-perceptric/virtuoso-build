@@ -18,6 +18,7 @@ import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { routeLocation } from '@/lib/route-location';
 import { shellHandles } from '@/lib/shell-handle';
 import { vbAgentRoutes } from '@/vb/agents/vb-agent-routes';
+import { vbApprovalRoutes } from '@/vb/approvals/vb-approval-routes';
 import { vbChatRoutes } from '@/vb/chat/vb-chat-routes';
 import { vbAuthRoutes } from '@/vb/vb-sign-in-redirect';
 
@@ -93,6 +94,7 @@ const devRoutes =
 
 const shellRoutes = [
   ...vbChatRoutes(),
+  ...vbApprovalRoutes(),
   ...vbAgentRoutes(),
   ...accountRoutes,
   ...projectRoutes,

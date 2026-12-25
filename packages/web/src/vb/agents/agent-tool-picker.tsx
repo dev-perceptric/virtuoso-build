@@ -18,6 +18,9 @@ import { PieceIconWithPieceName } from '@/features/pieces/components/piece-icon-
 import { piecesHooks } from '@/features/pieces/hooks/pieces-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 
+import { vbApprovalsHooks } from '../approvals/approvals-api';
+
+import { AgentToolRulePicker } from './agent-tool-rule-picker';
 import { AgentTool } from './agents-api';
 
 export function AgentToolPicker({
@@ -46,6 +49,9 @@ export function AgentToolPicker({
         pieceVersion: pieceModel.version,
         actionName,
         fixed: {},
+        rule: isReadAction(pieceModel.actions[actionName]?.classification)
+          ? 'auto'
+          : 'ask',
       },
     ]);
     setPieceName(undefined);
@@ -123,6 +129,7 @@ function ToolCard({
     name: tool.pieceName,
     version: tool.pieceVersion,
   });
+  const rulesOn = vbApprovalsHooks.useEnabled();
   const action = pieceModel?.actions[tool.actionName];
   const actionProps = Object.entries(action?.props ?? {}).filter(
     ([, prop]) => !HIDDEN_PROPS.has(prop.type),
@@ -163,6 +170,14 @@ function ToolCard({
           <Trash2 className="size-4" />
         </Button>
       </div>
+      {rulesOn && action !== undefined && (
+        <AgentToolRulePicker
+          rule={tool.rule}
+          actionName={action.name}
+          classification={action.classification}
+          onChange={(rule) => onChange({ ...tool, rule })}
+        />
+      )}
       {needsConnection && (
         <ConnectionSelect
           pieceName={tool.pieceName}
@@ -228,6 +243,11 @@ function ConnectionSelect({
     request: { projectId, pieceName: [pieceName], limit: CONNECTIONS_LIMIT },
     extraKeys: ['vb-agent-tool', pieceName, projectId],
   });
+  const isPrivate = data?.data.some(
+    (connection) =>
+      connection.externalId === value &&
+      typeof connection.privateToUserId === 'string',
+  );
   return (
     <div className="grid grid-cols-[160px_1fr] items-center gap-3">
       <span className="text-sm">{t('Connection')}</span>
@@ -238,11 +258,20 @@ function ConnectionSelect({
         <SelectContent>
           {(data?.data ?? []).map((connection) => (
             <SelectItem key={connection.id} value={connection.externalId}>
-              {connection.displayName}
+              {typeof connection.privateToUserId === 'string'
+                ? t('{name} (only me)', { name: connection.displayName })
+                : connection.displayName}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
+      {isPrivate && (
+        <p className="col-start-2 text-xs text-gray-11">
+          {t(
+            'Only you can run the agent with this connection. It does not work in flows.',
+          )}
+        </p>
+      )}
     </div>
   );
 }

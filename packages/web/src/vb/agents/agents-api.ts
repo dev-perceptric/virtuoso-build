@@ -51,7 +51,9 @@ export const vbAgentsHooks = {
       queryKey: ['vb-agent-runs', id],
       queryFn: () => vbAgentsApi.runs(id),
       refetchInterval: (query) =>
-        query.state.data?.some((run) => run.status === 'running')
+        query.state.data?.some(
+          (run) => run.status === 'running' || run.status === 'waiting',
+        )
           ? RUNNING_POLL_MS
           : false,
     });
@@ -89,11 +91,14 @@ const RUNNING_POLL_MS = 1500;
 
 export type AgentTier = 'fast' | 'smart';
 
+export type AgentToolRule = 'auto' | 'ask' | 'off';
+
 export type AgentTool = {
   pieceName: string;
   pieceVersion: string;
   actionName: string;
   fixed: Record<string, unknown>;
+  rule?: AgentToolRule;
 };
 
 export type AgentOutputField = {
@@ -125,11 +130,12 @@ export type AgentSummary = VbAgent & {
   pieces: string[];
 };
 
-export type AgentRunStatus = 'running' | 'succeeded' | 'failed';
+export type AgentRunStatus = 'running' | 'waiting' | 'succeeded' | 'failed';
 
 export type TranscriptEntry =
   | { type: 'user'; text: string }
   | { type: 'text'; text: string }
+  | { type: 'approval'; tool: string; approvalId: string }
   | {
       type: 'tool_call';
       tool: string;

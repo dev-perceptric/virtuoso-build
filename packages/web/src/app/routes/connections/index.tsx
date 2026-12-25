@@ -61,6 +61,10 @@ import { ownerColumnHooks } from '@/hooks/owner-column-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { formatUtils } from '@/lib/format-utils';
+import {
+  ConnectionAccessSwitch,
+  useShowsConnectionAccess,
+} from '@/vb/access/connection-access';
 
 function AppConnectionsPage() {
   const navigate = useNavigate();
@@ -165,6 +169,8 @@ function AppConnectionsPage() {
       owners,
     );
 
+  const showsAccess = useShowsConnectionAccess(connections?.data ?? []);
+
   const columns: ColumnDef<
     RowDataWithActions<AppConnectionWithoutSensitiveData>,
     unknown
@@ -172,7 +178,7 @@ function AppConnectionsPage() {
     [
       {
         accessorKey: 'displayName',
-        size: 280,
+        size: showsAccess ? 200 : 280,
         header: ({ column }) => (
           <DataTableColumnHeader
             column={column}
@@ -251,7 +257,7 @@ function AppConnectionsPage() {
       },
       {
         accessorKey: 'updated',
-        size: 150,
+        size: showsAccess ? 120 : 150,
         header: ({ column }) => (
           <DataTableColumnHeader
             column={column}
@@ -294,9 +300,26 @@ function AppConnectionsPage() {
           );
         },
       },
+      // VB-SEAM: private logins
+      ...(showsAccess
+        ? [
+            {
+              id: 'access',
+              size: 150,
+              header: () => <span>{t('Who can use it')}</span>,
+              cell: ({
+                row,
+              }: {
+                row: {
+                  original: RowDataWithActions<AppConnectionWithoutSensitiveData>;
+                };
+              }) => <ConnectionAccessSwitch connection={row.original} />,
+            },
+          ]
+        : []),
       {
         id: 'actions',
-        size: 100,
+        size: showsAccess ? 140 : 100,
         cell: ({ row }) => {
           const isPlatformConnection =
             row.original.scope === AppConnectionScope.PLATFORM;

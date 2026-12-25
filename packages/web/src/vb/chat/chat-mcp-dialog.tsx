@@ -164,7 +164,7 @@ function McpServerForm() {
           )}
         />
         {form.formState.errors.root?.serverError && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-danger-11">
             {form.formState.errors.root.serverError.message}
           </p>
         )}

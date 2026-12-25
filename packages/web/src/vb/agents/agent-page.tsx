@@ -15,6 +15,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { PieceIconWithPieceName } from '@/features/pieces/components/piece-icon-from-name';
 import { cn } from '@/lib/utils';
 
+import { ApprovalCards } from '../approvals/approval-card';
+
 import { AgentAvatar } from './agent-avatar';
 import { agentCardUtils } from './agent-card-utils';
 import { TranscriptEntry, VbAgentRun, vbAgentsHooks } from './agents-api';
@@ -69,7 +71,7 @@ export function VbAgentPage() {
           </Button>
         </div>
         {start.isError && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-danger-11">
             {t('Could not start the agent. Try again.')}
           </p>
         )}
@@ -152,10 +154,15 @@ function RunTranscript({ run }: { run: VbAgentRun }) {
       {run.status === 'running' && (
         <p className="text-sm text-gray-11">{t('Working…')}</p>
       )}
+      {run.status === 'waiting' && (
+        <p className="text-sm text-gray-11">
+          {t('The agent is waiting. It carries on after the answer.')}
+        </p>
+      )}
       {run.status === 'failed' && (
-        <p className="text-sm text-red-600">{`${t('Failed')}: ${
-          run.error ?? t('unknown error')
-        }`}</p>
+        <p className="text-sm text-red-600">{`${t('Failed')}: ${errorText(
+          run.error,
+        )}`}</p>
       )}
       {run.status === 'succeeded' && run.output !== null && (
         <pre className="overflow-x-auto rounded-md bg-gray-2 p-3 text-xs">
@@ -173,6 +180,9 @@ function TranscriptBlock({ entry }: { entry: TranscriptEntry }) {
         {entry.text}
       </div>
     );
+  }
+  if (entry.type === 'approval') {
+    return <ApprovalCards ids={[entry.approvalId]} place="agent" />;
   }
   if (entry.type === 'text') {
     return <p className="whitespace-pre-wrap text-sm">{entry.text}</p>;
@@ -215,9 +225,17 @@ function SettingRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+function errorText(error: string | null): string {
+  if (error === 'interrupted') {
+    return t('The app restarted while the agent was working. Try again.');
+  }
+  return error ?? t('unknown error');
+}
+
 function statusLabel(status: VbAgentRun['status']): string {
   const labels: Record<VbAgentRun['status'], string> = {
     running: t('Running'),
+    waiting: t('Waiting for approval'),
     succeeded: t('Succeeded'),
     failed: t('Failed'),
   };

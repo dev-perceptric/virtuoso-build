@@ -57,6 +57,7 @@ import { platformHooks } from '@/hooks/platform-hooks';
 import { userHooks } from '@/hooks/user-hooks';
 import { authenticationSession } from '@/lib/authentication-session';
 import { cn } from '@/lib/utils';
+import { ApprovalsNavItem } from '@/vb/approvals/approvals-nav-item';
 import { vbAuth } from '@/vb/auth/use-vb-session';
 import { VbWorkspaceSwitcher } from '@/vb/workspace-switcher';
 
@@ -94,6 +95,7 @@ export function AppNav() {
               label={t('Agents')}
             />
           )}
+          <ApprovalsNavItem />
           <ApSidebarItem
             type="link"
             to="/templates"

@@ -56,6 +56,7 @@ import { formUtils } from '@/features/pieces';
 import { flagsHooks } from '@/hooks/flags-hooks';
 import { AdminControl, adminControl } from '@/lib/admin-control';
 import { authenticationSession } from '@/lib/authentication-session';
+import { NewConnectionAccess } from '@/vb/access/connection-access';
 
 import { BasicAuthConnectionSettings } from './basic-secret-connection-settings';
 import { CustomAuthConnectionSettings } from './custom-auth-connection-settings';
@@ -75,6 +76,7 @@ function CreateOrEditConnectionSection({
   showTryAnotherMethodButton,
   projectId: projectIdOverride,
   presentation = 'dialog',
+  canBePrivate = false,
 }: CreateOrEditConnectionSectionProps) {
   const isInline = presentation === 'inline';
   const formSchema = formUtils.buildConnectionSchema(
@@ -251,6 +253,12 @@ function CreateOrEditConnectionSection({
             <div className="mt-3.5">
               <ConnectionSettings selectedAuth={selectedAuth} piece={piece} />
             </div>
+            {/* VB-SEAM: private logins */}
+            {canBePrivate && isNil(reconnectConnection) && (
+              <NewConnectionAccess
+                onChange={(access) => form.setValue('request.access', access)}
+              />
+            )}
           </ScrollArea>
           {errorMessage && (
             <FormError
@@ -416,6 +424,7 @@ function CreateOrEditConnectionDialog({
   isGlobalConnection,
   externalIdComingFromSdk,
   projectId: projectIdOverride,
+  canBePrivate,
 }: ConnectionDialogProps) {
   const { data: piecesOAuth2AppsMap, isPending: loadingPiecesOAuth2AppsMap } =
     oauthAppsQueries.usePiecesOAuth2AppsMap();
@@ -451,6 +460,7 @@ function CreateOrEditConnectionDialog({
             isGlobalConnection={isGlobalConnection}
             externalIdComingFromSdk={externalIdComingFromSdk}
             projectId={projectIdOverride}
+            canBePrivate={canBePrivate}
           />
         )}
       </DialogContent>
@@ -575,6 +585,7 @@ type ConnectionDialogProps = {
   isGlobalConnection: boolean;
   externalIdComingFromSdk?: string | null;
   projectId?: string | null;
+  canBePrivate?: boolean;
 };
 
 type InlineConnectionProps = Omit<ConnectionDialogProps, 'open'>;
@@ -591,6 +602,7 @@ type CreateOrEditConnectionDialogContentProps = {
   ) => void;
   projectId?: string | null;
   presentation?: 'dialog' | 'inline';
+  canBePrivate?: boolean;
 };
 
 type CreateOrEditConnectionSectionProps =

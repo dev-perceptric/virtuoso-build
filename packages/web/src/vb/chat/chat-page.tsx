@@ -11,8 +11,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
+import { ApprovalCards } from '../approvals/approval-card';
+import { Approval } from '../approvals/approvals-api';
+
 import { ChatMessage, vbChatHooks } from './chat-api';
 import { ChatMcpDialog } from './chat-mcp-dialog';
+import { chatUtils } from './chat-utils';
 
 export function VbChatPage() {
   const { conversationId } = useParams<{ conversationId: string }>();
@@ -113,16 +117,23 @@ function ConversationView({
   conversationId: string | undefined;
 }) {
   const navigate = useNavigate();
+  const [pollUntil, setPollUntil] = useState(0);
   const {
     data: conversation,
     isLoadingError,
     refetch,
-  } = vbChatHooks.useConversation(conversationId);
+  } = vbChatHooks.useConversation({ id: conversationId, pollUntil });
   const create = vbChatHooks.useCreate();
   const send = vbChatHooks.useSend();
   const [text, setText] = useState('');
   const [pending, setPending] = useState<string | null>(null);
   const busy = pending !== null;
+
+  const onDecided = (approval: Approval) => {
+    if (approval.source === 'chat') {
+      setPollUntil(Date.now() + FOLLOW_UP_WAIT_MS);
+    }
+  };
 
   const submit = async (value: string) => {
     const message = value.trim();
@@ -175,9 +186,17 @@ function ConversationView({
               <MessageRow
                 key={`${message.created}-${index}`}
                 message={message}
+                onDecided={onDecided}
               />
             ))
           )}
+          {!busy &&
+            Date.now() < pollUntil &&
+            chatUtils.waitsForFollowUp(conversation) && (
+              <p className="animate-pulse text-sm text-gray-11">
+                {t('Working on it…')}
+              </p>
+            )}
           {pending !== null && (
             <>
               <MessageRow
@@ -185,6 +204,7 @@ function ConversationView({
                   role: 'user',
                   text: pending,
                   toolCalls: [],
+                  approvals: [],
                   created: '',
                 }}
               />
@@ -255,7 +275,13 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
   );
 }
 
-function MessageRow({ message }: { message: ChatMessage }) {
+function MessageRow({
+  message,
+  onDecided,
+}: {
+  message: ChatMessage;
+  onDecided?: (approval: Approval) => void;
+}) {
   if (message.role === 'user') {
     return (
       <div className="self-end rounded-lg bg-gray-3 px-4 py-3 text-sm whitespace-pre-wrap">
@@ -286,6 +312,13 @@ function MessageRow({ message }: { message: ChatMessage }) {
         markdown={message.text}
         variant={MarkdownVariant.BORDERLESS}
       />
+      {message.approvals.length > 0 && (
+        <ApprovalCards
+          ids={message.approvals}
+          place="chat"
+          onDecided={onDecided}
+        />
+      )}
     </div>
   );
 }
@@ -293,3 +326,5 @@ function MessageRow({ message }: { message: ChatMessage }) {
 function toolLabel(tool: string): string {
   return tool.replace(/^ap_|^vb_/, '').replace(/_/g, ' ');
 }
+
+const FOLLOW_UP_WAIT_MS = 180_000;

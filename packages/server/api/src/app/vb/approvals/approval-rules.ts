@@ -46,9 +46,16 @@ export const approvalRules = {
             .filter(([name, value]) => name !== AUTH_INPUT && !isEmpty(value))
             .map(([name, value]) => ({
                 label: props[name]?.displayName ?? name,
-                value: typeof value === 'string' ? value : JSON.stringify(value, null, 2),
+                value: detailText(value),
             }))
     },
+}
+
+function detailText(value: unknown): string {
+    if (typeof value === 'boolean') {
+        return value ? 'Yes' : 'No'
+    }
+    return typeof value === 'string' ? value : JSON.stringify(value, null, 2)
 }
 
 function mentionsLogin(value: unknown): boolean {

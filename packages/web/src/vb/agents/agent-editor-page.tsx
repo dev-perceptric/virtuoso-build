@@ -173,7 +173,7 @@ function AgentEditorForm({
         />
       </Field>
       {errorMessage !== null && (
-        <p className="text-sm text-destructive">{errorMessage}</p>
+        <p className="text-sm text-danger-11">{errorMessage}</p>
       )}
       <div className="flex gap-2">
         <Button

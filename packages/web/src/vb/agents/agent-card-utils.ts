@@ -83,7 +83,10 @@ const TIME_UNITS = [
   { seconds: 60, label: 'min' },
 ];
 
-type LastRun = { status: 'running' | 'succeeded' | 'failed'; created: string };
+type LastRun = {
+  status: 'running' | 'waiting' | 'succeeded' | 'failed';
+  created: string;
+};
 
 export type LastRunLabel = {
   ago: string | null;
