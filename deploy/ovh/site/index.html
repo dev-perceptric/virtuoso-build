@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VirtuosoBuild: put AI to work across your whole business</title>
 <meta name="description" content="VirtuosoBuild plugs into the apps your business runs on. Get answers from all of them, give work to AI agents, and set up flows that keep running. 750+ apps.">
-<meta name="theme-color" content="#f6f6f5">
+<meta name="theme-color" content="#fdfcfc">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
+<link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
 <link rel="canonical" href="https://virtuosobuild.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -22,11 +22,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6"/>
-  </filter>
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#130f0c" fill-opacity=".34" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".6" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+  </defs>
 </svg>
 
 <header class="top" id="top">
@@ -83,10 +86,10 @@
 
 <!-- HERO -->
 <section class="hero" aria-labelledby="hero-title">
+  <canvas data-field="rise" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="eye reveal">AI that does the work</p>
         <h1 id="hero-title" class="reveal d1">Put AI to work across your whole business</h1>
       </div>
       <div class="hero-side">
@@ -98,74 +101,39 @@
         <ul class="ticks reveal d3"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free plan</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
       </div>
     </div>
-    <div class="stage art art--hero reveal d4">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
-    <div class="app-win" aria-label="The VirtuosoBuild agents page" role="img">
-      <aside class="app-side">
-        <div class="brand brand-sm"><img src="/assets/img/mark.svg?v=4" alt="" width="22" height="22"><span>Virtuoso<b>Build</b></span></div>
-        <ul class="side-nav">
-          <li><i class="ico ico-chat"></i>Chat</li>
-          <li class="on"><i class="ico ico-agent"></i>Agents</li>
-          <li><i class="ico ico-flow"></i>Flows</li>
-          <li><i class="ico ico-runs"></i>Runs</li>
-          <li><i class="ico ico-table"></i>Tables</li>
-          <li class="sep"></li>
-          <li><i class="ico ico-plug"></i>Connections</li>
-          <li><i class="ico ico-tpl"></i>Templates</li>
-          <li><i class="ico ico-mcp"></i>MCP server</li>
-        </ul>
-      </aside>
-      <div class="app-main">
-        <div class="app-head">
-          <p class="app-title">Agents</p>
-          <span class="sq-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-          <span class="ui-btn ui-brand">New agent</span>
+    <div class="try reveal d4" id="try">
+      <div class="try-bar">
+        <div class="asks" role="group" aria-label="Examples"><button type="button" aria-pressed="true">Close a deal</button><button type="button" aria-pressed="false">Handle invoices</button><button type="button" aria-pressed="false">Send a report</button></div>
+        <button class="try-pause" type="button" aria-label="Pause the demo" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 4v8M10.5 4v8" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      </div>
+      <div class="try-win">
+        <div class="try-chat">
+          <div>
+            <p class="try-me">When a deal closes in HubSpot, add a row to Revenue and post it in #wins.</p>
+            <div class="try-ai"><img src="/assets/img/mark.svg?v=4" alt="" width="24" height="24"><div><p class="try-call"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>VirtuosoBuild</b> Built a flow</p><p class="try-say">Here's your flow. It starts each time a deal closes.</p></div></div>
+          </div>
+          <div class="try-box" aria-hidden="true"><span class="try-typed"><span class="ph">Describe what you want done</span></span><b><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 18V6M6.5 11.5L12 6l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></b></div>
         </div>
-        <div class="app-filters">
-          <span class="field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Search agents</span>
-          <span class="field field-sel">All teams <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span>
-          <span class="muted">12 agents</span>
-        </div>
-        <div class="agent-grid">
-          <div class="agent-card">
-            <span class="bot bot-a" aria-hidden="true"><i></i></span>
-            <div class="agent-top"><b>Support triage</b><span class="ran"><i class="dot"></i>Ran 4 min ago</span></div>
-            <p>Answers the questions you get every day and hands anything tricky to a person.</p>
-            <div class="agent-apps"><img src="/assets/img/logos/zendesk.png" alt="Zendesk" width="22" height="22"><img src="/assets/img/logos/intercom.png" alt="Intercom" width="22" height="22"><img src="/assets/img/logos/slack.png" alt="Slack" width="22" height="22"><img src="/assets/img/logos/openai.png" alt="OpenAI" width="22" height="22"><span>+2</span></div>
-          </div>
-          <div class="agent-card">
-            <span class="bot bot-b" aria-hidden="true"><i></i></span>
-            <div class="agent-top"><b>Invoice intake</b><span class="ran"><i class="dot"></i>Ran 20 min ago</span></div>
-            <p>Pulls invoices from the inbox, matches them to the order, and sends them for approval.</p>
-            <div class="agent-apps"><img src="/assets/img/logos/gmail.png" alt="Gmail" width="22" height="22"><img src="/assets/img/logos/quickbooks.png" alt="QuickBooks" width="22" height="22"><img src="/assets/img/logos/google-drive.png" alt="Google Drive" width="22" height="22"><img src="/assets/img/logos/stripe.png" alt="Stripe" width="22" height="22"><span>+1</span></div>
-          </div>
-          <div class="agent-card">
-            <span class="bot bot-c" aria-hidden="true"><i></i></span>
-            <div class="agent-top"><b>Lead research</b><span class="ran"><i class="dot"></i>Ran 1 hr ago</span></div>
-            <p>Looks up every new demo request, scores it, and gives it to the right rep.</p>
-            <div class="agent-apps"><img src="/assets/img/logos/hubspot.png" alt="HubSpot" width="22" height="22"><img src="/assets/img/logos/linkedin.png" alt="LinkedIn" width="22" height="22"><img src="/assets/img/logos/perplexity-ai.png" alt="Perplexity" width="22" height="22"><span>+3</span></div>
-          </div>
-          <div class="agent-card">
-            <span class="bot bot-d" aria-hidden="true"><i></i></span>
-            <div class="agent-top"><b>Weekly report</b><span class="ran"><i class="dot"></i>Ran Monday</span></div>
-            <p>Pulls numbers from sales, support, and finance, and posts one short summary.</p>
-            <div class="agent-apps"><img src="/assets/img/logos/google-sheets.png" alt="Google Sheets" width="22" height="22"><img src="/assets/img/logos/salesforce.png" alt="Salesforce" width="22" height="22"><img src="/assets/img/logos/microsoft-teams.png" alt="Microsoft Teams" width="22" height="22"></div>
+        <div class="try-flow">
+          <p class="try-h"><b>Your flow</b><span>in VirtuosoBuild</span></p>
+          <div class="try-out">
+            <ol><li><img src="/assets/img/logos/hubspot.png" alt="" width="22" height="22"><b>Deal closed</b><small>HubSpot</small></li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="22" height="22"><b>Add a row to Revenue</b><small>Google Sheets</small></li><li><img src="/assets/img/logos/slack.png" alt="" width="22" height="22"><b>Post to #wins</b><small>Slack</small></li></ol>
+            <p class="chips"><span class="pchip"><i></i>3 steps</span><span class="pchip b"><i></i>Runs on every closed deal</span></p>
           </div>
         </div>
       </div>
     </div>
-    </div>
     <div class="works reveal">
       <p>Plugs into the tools you already pay for</p>
-      <ul class="strip"><li><img src="/assets/img/logos/salesforce.png" alt="Salesforce" width="20" height="20"></li><li><img src="/assets/img/logos/hubspot.png" alt="HubSpot" width="20" height="20"></li><li><img src="/assets/img/logos/slack.png" alt="Slack" width="20" height="20"></li><li><img src="/assets/img/logos/gmail.png" alt="Gmail" width="20" height="20"></li><li><img src="/assets/img/logos/notion.png" alt="Notion" width="20" height="20"></li><li><img src="/assets/img/logos/stripe.png" alt="Stripe" width="20" height="20"></li><li><img src="/assets/img/logos/shopify.png" alt="Shopify" width="20" height="20"></li><li><img src="/assets/img/logos/zendesk.png" alt="Zendesk" width="20" height="20"></li><li><img src="/assets/img/logos/quickbooks.png" alt="QuickBooks" width="20" height="20"></li><li><img src="/assets/img/logos/xero.png" alt="Xero" width="20" height="20"></li><li><img src="/assets/img/logos/google-sheets.png" alt="Google Sheets" width="20" height="20"></li><li><img src="/assets/img/logos/google-drive.png" alt="Google Drive" width="20" height="20"></li><li class="more"><a href="#integrations">+590 more</a></li></ul>
+      <ul class="strip"><li><img src="/assets/img/logos/salesforce.png" alt="Salesforce" width="20" height="20"></li><li><img src="/assets/img/logos/hubspot.png" alt="HubSpot" width="20" height="20"></li><li><img src="/assets/img/logos/slack.png" alt="Slack" width="20" height="20"></li><li><img src="/assets/img/logos/gmail.png" alt="Gmail" width="20" height="20"></li><li><img src="/assets/img/logos/notion.png" alt="Notion" width="20" height="20"></li><li><img src="/assets/img/logos/stripe.png" alt="Stripe" width="20" height="20"></li><li><img src="/assets/img/logos/shopify.png" alt="Shopify" width="20" height="20"></li><li><img src="/assets/img/logos/zendesk.png" alt="Zendesk" width="20" height="20"></li><li><img src="/assets/img/logos/quickbooks.png" alt="QuickBooks" width="20" height="20"></li><li><img src="/assets/img/logos/xero.png" alt="Xero" width="20" height="20"></li><li><img src="/assets/img/logos/google-sheets.png" alt="Google Sheets" width="20" height="20"></li><li><img src="/assets/img/logos/google-drive.png" alt="Google Drive" width="20" height="20"></li><li class="more"><a href="#integrations">See all 750+</a></li></ul>
     </div>
   </div>
 </section>
 
 <!-- STORY -->
-<section class="night story" id="story" aria-labelledby="story-title">
+<section class="story" id="story" aria-labelledby="story-title">
   <div class="story-pin">
-    <div class="story-glow" aria-hidden="true"></div>
+    <canvas data-field="pan" aria-hidden="true"></canvas>
     <div class="windows" aria-hidden="true">
       <div class="win w1"><div class="win-bar"><i></i><i></i><i></i><img src="/assets/img/logos/gmail.png" alt="" width="14" height="14"><span>mail.google.com</span></div><div class="win-body">
         <div class="row hit"><em class="av a1">AC</em><span class="row-t"><b>Acme Co</b><small>Re: Renewal terms for 2027</small></span><time>9:41</time></div>
@@ -202,15 +170,13 @@
       </div></div>
     </div>
     <div class="story-lines" aria-hidden="true">
-      <p class="eye e1">The problem</p>
-      <p class="eye e2">With VirtuosoBuild</p>
       <p class="story-line l1">Your work is spread across a dozen apps.</p>
       <p class="story-line l2">No one has the full picture.</p>
       <div class="story-line l3"><p>So one simple question means opening every tab.</p>
         <div class="story-ask"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Is Acme Co about to churn?</span><small>6 tabs open</small></div>
       </div>
       <div class="answer">
-        <div class="answer-top"><img src="/assets/img/mark-dark.svg?v=4" alt="" width="18" height="18"><b>Chat</b><small>Checked 6 apps in 4s</small></div>
+        <div class="answer-top"><img src="/assets/img/mark.svg?v=4" alt="" width="18" height="18"><b>Chat</b><small>Checked 6 apps in 4s</small></div>
         <p class="answer-q">Is Acme Co about to churn?</p>
         <p class="answer-a">It looks likely, so it's worth acting this week. Here's what I found:</p>
         <ul>
@@ -235,14 +201,14 @@
         <path d="M1110 580 V600 H920 V560"/>
       </svg>
       <div class="eco-center">
-        <div class="brand brand-xl"><img src="/assets/img/mark-dark.svg?v=4" alt="" width="44" height="44"><span>Virtuoso<b>Build</b></span></div>
+        <div class="brand brand-xl"><img src="/assets/img/mark.svg?v=4" alt="" width="44" height="44"><span>Virtuoso<b>Build</b></span></div>
         <h2 id="story-title" class="eco-title">One layer of AI on top of everything</h2>
       </div>
       <span class="node n-apps"><img src="/assets/img/logos/slack.png" alt="Slack" width="18" height="18"><img src="/assets/img/logos/github.png" alt="GitHub" width="18" height="18"><img src="/assets/img/logos/notion.png" alt="Notion" width="18" height="18"><img src="/assets/img/logos/hubspot.png" alt="HubSpot" width="18" height="18"></span>
       <span class="node n-claude"><img src="/assets/img/logos/claude.png" alt="" width="18" height="18">Claude</span>
       <span class="node n-gemini"><img src="/assets/img/logos/google-gemini.png" alt="" width="18" height="18">Gemini</span>
       <span class="node n-log"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Run history</span>
-      <span class="node n-mcp"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>MCP servers</span>
+      <span class="node n-mcp"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Your own tools</span>
       <span class="node n-cursor"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" fill="currentColor"/></svg>Cursor</span>
       <span class="node n-gpt"><img src="/assets/img/logos/openai.png" alt="" width="18" height="18">ChatGPT</span>
       <span class="node n-agents"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="11" r="1.2" fill="currentColor"/><circle cx="15" cy="11" r="1.2" fill="currentColor"/></svg>Agents</span>
@@ -253,20 +219,20 @@
 </section>
 
 <!-- AGENTS -->
-<section class="sunk feat" id="agents" aria-labelledby="agents-title">
+<section class="feat" id="agents" aria-labelledby="agents-title">
   <div class="wrap">
     <div class="feat-grid">
       <div class="feat-copy">
-        <p class="eye rv">Agents</p>
         <h2 id="agents-title" class="rv">Agents that finish what they start.</h2>
         <p class="lede rv">Tell an agent what you need. It works through every step across your apps and only stops to ask you when something is important.</p>
         <ul class="points">
           <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 6h14v9H9l-4 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Just say it</h3><p>Write the job like you would to a coworker. The agent plans the steps and picks the apps.</p></div></li>
-          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 6l4 4-8 8H6v-4zM12 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Every tool within reach</h3><p>It can use any app you have connected and any MCP server you add.</p></div></li>
+          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M14 6l4 4-8 8H6v-4zM12 8l4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Every tool within reach</h3><p>It can use any app you have connected and any outside tool you add.</p></div></li>
           <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>You approve the big calls</h3><p>Require a yes before anything that moves money, contacts customers, or changes live systems. Everything else just runs.</p></div></li>
         </ul>
       </div>
       <div class="demo demo-agent rv">
+      <canvas data-field="pan" aria-hidden="true"></canvas>
       <div class="agent-ui" id="agent-ui" aria-label="An agent paying an invoice, step by step" role="img">
         <div class="thread" id="agent-thread">
           <div class="bubble-me" data-s="1">Pay the invoice in my inbox.</div>
@@ -299,22 +265,22 @@
   <div class="wrap">
     <div class="feat-grid flip">
       <div class="feat-copy">
-        <p class="eye rv">Flow builder</p>
         <h2 id="builder-title" class="rv">Easy to start. Room to grow.</h2>
         <p class="lede rv">Chat writes the first draft of most flows. When a flow gets tricky, the builder lets you shape every step.</p>
         <ul class="points">
-          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 4v8a4 4 0 0 0 4 4h8M6 12a4 4 0 0 1 4-4h8M15 5l3 3-3 3M15 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Handles the hard parts</h3><p>Branches, loops, retries, waits, sub-flows, error paths and sign-offs are all built in.</p></div></li>
-          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Code when you want it</h3><p>Drop TypeScript into the one step that needs it and keep the rest drag-and-drop.</p></div></li>
+          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 4v8a4 4 0 0 0 4 4h8M6 12a4 4 0 0 1 4-4h8M15 5l3 3-3 3M15 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Handles the hard parts</h3><p>Your flow can choose between paths, wait for a reply, try again when something fails, and ask someone to sign off.</p></div></li>
+          <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Change any step yourself</h3><p>Drag steps around and fill in the blanks. If someone on your team codes, they can add their own step too.</p></div></li>
           <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Connect once, use everywhere</h3><p>Set up an app one time and every flow, agent and teammate can use it.</p></div></li>
         </ul>
       </div>
       <div class="demo demo-flow rv">
-      <div class="flow-ui" id="flow-ui" aria-label="A flow: a webhook starts it, OpenAI sorts the lead, then Slack or HubSpot" role="img">
+      <canvas data-field="pan" aria-hidden="true"></canvas>
+      <div class="flow-ui" id="flow-ui" aria-label="A flow: a new form starts it, OpenAI sorts the lead, then Slack or HubSpot" role="img">
         <div class="dot-grid" aria-hidden="true"></div>
         <span class="chip chip-live"><i></i>Live</span>
         <span class="chip chip-test"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Test</span>
         <div class="flow">
-          <div class="fnode n1"><img src="/assets/img/logos/webhook.svg" alt="" width="30" height="30"><div><b>Webhook</b><span>New form sent</span></div><em class="wtag">Trigger</em></div>
+          <div class="fnode n1"><img src="/assets/img/logos/webhook.svg" alt="" width="30" height="30"><div><b>New form</b><span>Someone fills it in</span></div><em class="wtag">Trigger</em></div>
           <i class="wire w-v"></i>
           <div class="fnode n2" id="fn-ai"><img src="/assets/img/logos/openai.png" alt="" width="30" height="30"><div><b>OpenAI</b><span>Sort the lead</span></div><em class="wtag tag-ai">AI</em><svg class="ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
           <div class="branch"><i class="wire w-v"></i><i class="wire w-h"></i><span class="lbl l-left">Hot lead</span><span class="lbl l-right">Just looking</span></div>
@@ -337,12 +303,11 @@
 </section>
 
 <!-- WORKSPACE -->
-<section class="sunk" id="workspace" aria-labelledby="ws-title">
+<section id="workspace" aria-labelledby="ws-title">
   <div class="wrap">
     <div class="center">
-      <p class="eye rv">One workspace</p>
       <h2 id="ws-title" class="rv">People and agents, working side by side.</h2>
-      <p class="lede rv">Chat, the MCP server, tables and approvals live next to your flows. They all share the same apps and the same data.</p>
+      <p class="lede rv">Chat, tables, approvals and your link for Claude and ChatGPT all live next to your flows. They all share the same apps and the same data.</p>
     </div>
     <div class="cards cards-2">
 <article class="card rv">
@@ -359,14 +324,14 @@
         </div></div>
       </article>
 <article class="card rv">
-        <header><h3>MCP server</h3><p>Run your flows and tools from Claude, ChatGPT or Cursor.</p></header>
+        <header><h3>Use it from Claude or ChatGPT</h3><p>Paste in one link, then ask your AI assistant to build a flow or run one for you.</p></header>
         <div class="card-art"><div class="mini">
-          <p class="mini-h"><b>MCP server</b><span class="live"><i class="dot"></i>Live</span></p>
+          <p class="mini-h"><b>Your AI link</b><span class="live"><i class="dot"></i>Live</span></p>
           <p class="url mono"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>automations.virtuosobuild.com<br>/mcp/platform</p>
           <ul class="rows mono-rows">
-            <li><img src="/assets/img/logos/stripe.png" alt="" width="20" height="20"><span class="mono">create_invoice</span></li>
-            <li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20"><span class="mono">find_customer</span></li>
-            <li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20"><span class="mono">post_message</span></li>
+            <li><img src="/assets/img/logos/stripe.png" alt="" width="20" height="20"><span class="mono">Create an invoice</span></li>
+            <li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20"><span class="mono">Find a customer</span></li>
+            <li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20"><span class="mono">Post a message</span></li>
           </ul>
         </div></div>
       </article>
@@ -406,7 +371,7 @@
 <section id="integrations" aria-labelledby="int-title">
   <div class="wrap">
     <div class="split">
-      <div class="rv"><p class="eye">Integrations</p><h2 id="int-title">750+ apps. Ready when you are.</h2></div>
+      <div class="rv"><h2 id="int-title">750+ apps. Ready when you are.</h2></div>
       <div class="r rv"><p class="lede">Covers the tools you use today, with an easy way to add the rest.</p></div>
     </div>
     <ul class="apps-grid" id="apps-grid">
@@ -457,22 +422,22 @@
         <li class="app"><img src="/assets/img/logos/google-gemini.png" alt="" width="28" height="28" loading="lazy"><span>Gemini</span></li>
         <li class="app"><img src="/assets/img/logos/perplexity-ai.png" alt="" width="28" height="28" loading="lazy"><span>Perplexity</span></li>
         <li class="app"><img src="/assets/img/logos/todoist.png" alt="" width="28" height="28" loading="lazy"><span>Todoist</span></li>
-        <li class="app"><img src="/assets/img/logos/http.png" alt="" width="28" height="28" loading="lazy"><span>HTTP request</span></li>
+        <li class="app"><img src="/assets/img/logos/http.png" alt="" width="28" height="28" loading="lazy"><span>Any other app</span></li>
         <li class="app more"><a href="https://automations.virtuosobuild.com/sign-up"><i>+</i><span>See all apps</span></a></li>
     </ul>
     <ul class="mini-points">
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h4l2-5 4 10 2-5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Call any API</h3><p>The HTTP step talks to any REST or GraphQL API and takes care of sign-in and paging.</p></div></li>
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Build it with AI</h3><p>Describe the step you need and AI writes it for you. Or write it in TypeScript yourself.</p></div></li>
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>New apps every month</h3><p>The library keeps growing, so the app you need next is likely already there.</p></div></li>
+      <li class="rv"><div class="hl" data-fig="plug" aria-hidden="true"></div><div><h3>Connect almost anything else</h3><p>If your app isn't listed, you can usually still connect it, as long as it lets other software in (that's called an API).</p></div></li>
+      <li class="rv"><div class="hl" data-fig="terminal" aria-hidden="true"></div><div><h3>Build it with AI</h3><p>Describe the step you need in plain words, and AI writes it for you.</p></div></li>
+      <li class="rv"><div class="hl" data-fig="hub" aria-hidden="true"></div><div><h3>New apps every month</h3><p>The library keeps growing, so the app you need next is likely already there.</p></div></li>
     </ul>
   </div>
 </section>
 
 <!-- COMPANY -->
-<section class="night" id="company" aria-labelledby="company-title">
+<section class="sunk" id="company" aria-labelledby="company-title">
   <div class="wrap">
     <div class="split">
-      <div class="rv"><p class="eye">For the whole company</p><h2 id="company-title">Roll it out to everyone and stay in control.</h2></div>
+      <div class="rv"><h2 id="company-title">Roll it out to everyone and stay in control.</h2></div>
       <div class="r rv"><p class="lede">Projects, roles, run history and your own AI keys come built in from day one.</p><div class="btns"><a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start building</a><a class="btn btn-sec" href="#contact">Talk to sales</a></div></div>
     </div>
     <div class="cards cards-4">
@@ -511,19 +476,15 @@
         </div></div>
       </article>
 <article class="card rv">
-        <header><h3>Run history</h3><p>Look back at any run and see each step's input and output.</p></header>
-        <div class="card-art"><div class="mini mini-code">
+        <header><h3>Run history</h3><p>Look back at any run and see what happened at each step.</p></header>
+        <div class="card-art"><div class="mini">
           <p class="mini-h"><b>Run #48,213</b><span class="live"><i class="dot"></i>Succeeded</span></p>
-<pre class="code"><span class="p">{</span>
-  <span class="key">"flow"</span>: <span class="s">"New lead to Slack"</span>,
-  <span class="key">"trigger"</span>: <span class="s">"webhook"</span>,
-  <span class="key">"steps"</span>: <span class="n">4</span>,
-  <span class="key">"duration"</span>: <span class="s">"2.44s"</span>,
-  <span class="key">"output"</span>: <span class="p">{</span>
-    <span class="key">"channel"</span>: <span class="s">"#sales"</span>,
-    <span class="key">"lead_score"</span>: <span class="n">87</span>
-  <span class="p">}</span>
-<span class="p">}</span></pre>
+          <ul class="steps">
+            <li><img src="/assets/img/logos/typeform.png" alt="" width="20" height="20">New form sent<i class="ck"></i></li>
+            <li><img src="/assets/img/logos/openai.png" alt="" width="20" height="20">Hot lead, 87 of 100<i class="ck"></i></li>
+            <li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20">Added to HubSpot<i class="ck"></i></li>
+            <li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20">Told #sales<i class="ck"></i></li>
+          </ul>
         </div></div>
       </article>
 <article class="card rv">
@@ -577,7 +538,7 @@
 <section id="uses" aria-labelledby="uses-title">
   <div class="wrap">
     <div class="split">
-      <div class="rv"><p class="eye">Solutions</p><h2 id="uses-title">Built for every team.</h2></div>
+      <div class="rv"><h2 id="uses-title">Built for every team.</h2></div>
       <div class="r rv"><p class="lede">These are the first things most teams set up. Each is a flow or agent you can finish in an afternoon.</p></div>
     </div>
     <ul class="depts">
@@ -595,26 +556,28 @@
 </section>
 
 <!-- PRICING -->
-<section class="sunk" id="pricing" aria-labelledby="pricing-title">
+<section id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="center">
-      <p class="eye rv">Pricing</p>
       <h2 id="pricing-title" class="rv">Start free. Upgrade when you need more.</h2>
     </div>
     <div class="plans">
       <div class="plan rv">
+        <div class="hl" data-fig="blocks1" aria-hidden="true"></div>
         <p class="plan-name">Free</p>
         <p class="plan-say">Build and run your first flows.</p>
         <ul><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Flows, agents, and Chat</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li></ul>
         <a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start for free</a>
       </div>
       <div class="plan plan-mid rv">
+        <div class="hl" data-fig="blocks3" aria-hidden="true"></div>
         <p class="plan-name">Team <span class="wtag">Most teams</span></p>
         <p class="plan-say">Shared projects and more runs.</p>
         <ul><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Free</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Roles and shared projects</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Human approvals</li></ul>
         <a class="btn btn-brand" href="#contact">Ask for pricing</a>
       </div>
       <div class="plan rv">
+        <div class="hl" data-fig="blocks10" aria-hidden="true"></div>
         <p class="plan-name">Enterprise</p>
         <p class="plan-say">For the whole company.</p>
         <ul><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Private instance</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Rollout help</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</li></ul>
@@ -628,8 +591,8 @@
 <section id="docs" aria-labelledby="faq-title">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="faq-title" class="rv">Good questions.</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv" id="contact">
         <h3>Talk to a person</h3>
         <p>Tell us what you want off your plate. We will walk your team through it in a 30-minute demo.</p>
@@ -642,7 +605,7 @@
       <details><summary>What kinds of things will my team build?<i aria-hidden="true"></i></summary><p>The repeat work every team has too much of. Reports that write themselves. Invoices sent to the right person. Leads routed in seconds. Tickets sorted before anyone looks.</p></details>
       <details><summary>Do we need a special automation team?<i aria-hidden="true"></i></summary><p>No. Each team builds what it needs. Your engineers stay on the hard problems instead of working through a queue of small requests.</p></details>
       <details><summary>Which AI models does it use?<i aria-hidden="true"></i></summary><p>You choose. Add your own keys for OpenAI, Anthropic and others, and pick a model for each step or agent.</p></details>
-      <details><summary>Can AI tools like Claude or ChatGPT use it?<i aria-hidden="true"></i></summary><p>Yes. VirtuosoBuild has its own MCP server, so Claude, ChatGPT, Cursor and other MCP clients can run the tools and flows you allow.</p></details>
+      <details><summary>Can AI tools like Claude or ChatGPT use it?<i aria-hidden="true"></i></summary><p>Yes. VirtuosoBuild has its own MCP server, which is one link you paste into Claude, ChatGPT or another AI app. After you sign in, it can build and run flows for you, within the limits you set.</p></details>
       <details><summary>Is our data safe?<i aria-hidden="true"></i></summary><p>Yes. App keys are encrypted, each team works in its own project, and you decide who can see and run what.</p></details>
     </div>
   </div>
@@ -650,9 +613,9 @@
 
 <!-- CTA -->
 <section class="cta" aria-labelledby="cta-title">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="cta-title" class="rv">Hand off your first job today.</h2>
       <p class="lede rv">Start with one flow this afternoon, or bring the whole company on board. We will help every step of the way.</p>
       <div class="btns rv">
@@ -661,6 +624,7 @@
       </div>
       <ul class="ticks rv"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>
 
@@ -683,6 +647,7 @@
       <p>© 2026 VirtuosoBuild. All rights reserved.</p>
     </div>
   </div>
+  <div class="fword"><canvas data-field="word" aria-hidden="true"></canvas></div>
 </footer>
 
 <aside class="toast" id="toast" aria-label="Book a demo" hidden>
@@ -694,6 +659,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=6" defer></script>
+<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

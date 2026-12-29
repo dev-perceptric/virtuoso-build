@@ -120,6 +120,7 @@ def hub_page(hub, items):
         f'<span>{html.escape(a["description"])}</span><i>Read the guide</i></a></li>'
         for a in items)
     return f'''<section class="hero page-hero hub-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <p class="eye">{h["eye"]}</p>
     <h1 id="hero-title">{h["h1"]}</h1>
@@ -183,6 +184,7 @@ Every guide below links to a plain Markdown copy of the page. The HTML version i
 def not_found_page():
     links = ''.join(f'<li><a href="{hub}">{h["title"]}</a></li>' for hub, h in HUBS.items())
     return f'''<section class="hero page-hero hub-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <p class="eye">Page not found</p>
     <h1 id="hero-title">We couldn't find that page.</h1>

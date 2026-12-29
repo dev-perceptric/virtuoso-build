@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Finance teams | VirtuosoBuild</title>
 <meta name="description" content="Connect your accounting and payment tools to match transactions against the ledger. Payments go out only after the approver you choose signs off, and every run records what moved and who approved it.">
-<meta name="theme-color" content="#f6f6f5">
+<meta name="theme-color" content="#fdfcfc">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
+<link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
 <link rel="canonical" href="https://virtuosobuild.com/solutions/finance/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -22,11 +22,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6"/>
-  </filter>
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#130f0c" fill-opacity=".34" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".6" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+  </defs>
 </svg>
 
 <header class="top" id="top">
@@ -82,6 +85,7 @@
 <main id="main">
 
 <section class="hero page-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -102,8 +106,8 @@
 
 <section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="show-band art art--hero reveal d4">
-      <div class="wash"></div><div class="paint"></div>
+    <div class="show-band reveal d4">
+      <canvas data-field="pan"></canvas>
       <div class="mini show-win"><p class="mini-h"><b>Payment approvals</b><span>2 open</span></p><div class="ask"><p><img src="/assets/img/logos/quickbooks.png" alt="" width="18" height="18" loading="lazy"><b>Pay $4,200 to Maple Studio?</b></p><small>Matched to PO-1183 · under Q3 budget</small><p class="ask-btns"><span class="ui-btn ui-brand ui-xs">Approve</span><span class="ui-btn ui-line ui-xs">Reject</span></p></div><div class="ask ask-dim"><p><img src="/assets/img/logos/xero.png" alt="" width="18" height="18" loading="lazy"><b>Post the March accrual journal?</b></p><small>Prepared by the close flow · 1 hr ago</small></div></div>
     </div>
   </div>
@@ -123,22 +127,22 @@
 <section aria-labelledby="s4-title">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="s4-title" class="rv">Common questions.</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
         <a class="btn btn-brand" href="/contact/">Book a demo</a>
       </div>
     </div>
-    <div class="faq-list rv"><details open><summary>Can we require sign-off before a payment goes out?<i aria-hidden="true"></i></summary><p>Yes. Add an approval step and the flow pauses until the person you name approves it.</p></details><details><summary>Is there a record of what happened?<i aria-hidden="true"></i></summary><p>Yes. Every run saves each step's input and output, along with who approved it.</p></details><details><summary>Will it ever pay something without asking?<i aria-hidden="true"></i></summary><p>Only if you set it up that way. Most finance teams require approval for every payment step.</p></details><details><summary>Will it work with our apps?<i aria-hidden="true"></i></summary><p>Most likely. There are 750+ apps ready to connect, and the HTTP step can reach almost any app that has an API.</p></details></div>
+    <div class="faq-list rv"><details open><summary>Can we require sign-off before a payment goes out?<i aria-hidden="true"></i></summary><p>Yes. Add an approval step and the flow pauses until the person you name approves it.</p></details><details><summary>Is there a record of what happened?<i aria-hidden="true"></i></summary><p>Yes. Every run saves each step's input and output, along with who approved it.</p></details><details><summary>Will it ever pay something without asking?<i aria-hidden="true"></i></summary><p>Only if you set it up that way. Most finance teams require approval for every payment step.</p></details><details><summary>Will it work with our apps?<i aria-hidden="true"></i></summary><p>Most likely. There are 750+ apps ready to connect, and you can usually connect others too, as long as they let outside software in (that's called an API).</p></details></div>
   </div>
 </section>
 
 <section class="cta" aria-labelledby="s5-title">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="s5-title" class="rv">Close the month with less stress.</h2>
       <p class="lede rv">Pick the one task your team repeats every week. It's usually the best place to start, since you'll feel the time come back right away.</p>
       <div class="btns rv">
@@ -147,6 +151,7 @@
       </div>
       <ul class="ticks rv"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>
 
@@ -169,6 +174,7 @@
       <p>© 2026 VirtuosoBuild. All rights reserved.</p>
     </div>
   </div>
+  <div class="fword"><canvas data-field="word" aria-hidden="true"></canvas></div>
 </footer>
 
 <aside class="toast" id="toast" aria-label="Book a demo" hidden>
@@ -180,6 +186,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=6" defer></script>
+<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

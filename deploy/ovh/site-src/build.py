@@ -107,6 +107,7 @@ def ticks(items):
 def hero(b):
     second = b.get('second', ('Talk to sales', '/contact/'))
     return f'''<section class="hero page-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -128,7 +129,7 @@ def hero(b):
 
 def head_split(b, sid):
     return f'''<div class="split">
-      <div class="rv"><p class="eye">{b["eye"]}</p><h2 id="{sid}">{b["h2"]}</h2></div>
+      <div class="rv"><h2 id="{sid}">{b["h2"]}</h2></div>
       <div class="r rv"><p class="lede">{b["lede"]}</p></div>
     </div>'''
 
@@ -172,8 +173,8 @@ def faq(b, n):
     return f'''<section aria-labelledby="{sid}">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="{sid}" class="rv">{b.get("h2", "Good questions.")}</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
@@ -188,9 +189,9 @@ def faq(b, n):
 def cta(b, n):
     sid = f's{n}-title'
     return f'''<section class="cta" aria-labelledby="{sid}">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="{sid}" class="rv">{b["h2"]}</h2>
       <p class="lede rv">{b["lede"]}</p>
       <div class="btns rv">
@@ -199,6 +200,7 @@ def cta(b, n):
       </div>
       {ticks(["Free to start", "No credit card", "750+ apps"]).replace("reveal d3", "rv")}
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>'''
 
@@ -219,8 +221,8 @@ def contact_block(b, n):
 def show(b):
     return f'''<section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="show-band art art--hero reveal d4">
-      <div class="wash"></div><div class="paint"></div>
+    <div class="show-band reveal d4">
+      <canvas data-field="pan"></canvas>
       {mock(b["mock"], "show-win")}
     </div>
   </div>

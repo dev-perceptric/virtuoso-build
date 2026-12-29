@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Workflows | VirtuosoBuild</title>
 <meta name="description" content="Build automations without writing code. Pick a trigger, add the apps and steps you need, and publish.">
-<meta name="theme-color" content="#f6f6f5">
+<meta name="theme-color" content="#fdfcfc">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
+<link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
 <link rel="canonical" href="https://virtuosobuild.com/product/workflows/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -22,11 +22,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6"/>
-  </filter>
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#130f0c" fill-opacity=".34" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".6" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+  </defs>
 </svg>
 
 <header class="top" id="top">
@@ -82,6 +85,7 @@
 <main id="main">
 
 <section class="hero page-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -102,21 +106,21 @@
 
 <section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="show-band art art--hero reveal d4">
-      <div class="wash"></div><div class="paint"></div>
+    <div class="show-band reveal d4">
+      <canvas data-field="pan"></canvas>
       <div class="mini show-win"><p class="mini-h"><b>New lead to Slack</b><span class="live"><i class="dot"></i>Live</span></p><ul class="steps"><li><img src="/assets/img/logos/webhook.svg" alt="" width="18" height="18" loading="lazy">New form sent<i class="ck"></i><em>0.02s</em></li><li><img src="/assets/img/logos/openai.png" alt="" width="18" height="18" loading="lazy">Sort the lead<i class="ck"></i><em>1.10s</em></li><li class="mid">Hot lead</li><li><img src="/assets/img/logos/hubspot.png" alt="" width="18" height="18" loading="lazy">Create the deal<i class="ck"></i><em>0.36s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Tell sales<i class="ck"></i><em>0.12s</em></li></ul></div>
     </div>
   </div>
 </section>
 
 <section class="points-sec" aria-label="Highlights">
-  <div class="wrap"><ul class="pts"><li class="rv"><h3>750+ apps and an HTTP step</h3><p>Build from the integrations, and use code or HTTP for anything else.</p></li><li class="rv"><h3>Branches and loops</h3><p>Send the run down different paths, and repeat steps for every item in a list.</p></li><li class="rv"><h3>Every run is kept</h3><p>Each run keeps its inputs and outputs, so you can retry the step that failed.</p></li></ul></div>
+  <div class="wrap"><ul class="pts"><li class="rv"><h3>750+ apps, plus your own</h3><p>Pick from the list, and connect most other apps too.</p></li><li class="rv"><h3>Branches and loops</h3><p>Send the run down different paths, and repeat steps for every item in a list.</p></li><li class="rv"><h3>Every run is kept</h3><p>Each run keeps its inputs and outputs, so you can retry the step that failed.</p></li></ul></div>
 </section>
 
 <section class="" aria-labelledby="s3-title">
   <div class="wrap">
     <h2 id="s3-title" class="rv bento-h">What else the builder does.</h2>
-    <div class="cards bento"><article class="card rv"><header><h3>Any trigger</h3><p>A webhook, a schedule, an event in one of your apps, or a manual run.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Triggers</b><span>4 kinds</span></p><ul class="rows"><li><img src="/assets/img/logos/webhook.svg" alt="" width="24" height="24" loading="lazy"><span><b>Webhook</b><small>Any system can start it</small></span></li><li><img src="/assets/img/logos/google-calendar.png" alt="" width="24" height="24" loading="lazy"><span><b>Schedule</b><small>Every Monday at 9:00</small></span></li><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>App event</b><small>New payment</small></span></li><li><span><b>Manual</b><small>Run it from a button</small></span></li></ul></div></div></article><article class="card rv"><header><h3>Test every step</h3><p>Run one step on real data and read its output before you publish.</p></header><div class="card-art"><div class="mini mini-code"><p class="mini-h"><b>Test result</b><span class="live"><i class="dot"></i>Passed</span></p><pre class="code">{
+    <div class="cards bento"><article class="card rv"><header><h3>Any trigger</h3><p>A set time, something happening in one of your apps, or a click from you.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Triggers</b><span>4 kinds</span></p><ul class="rows"><li><img src="/assets/img/logos/webhook.svg" alt="" width="24" height="24" loading="lazy"><span><b>Webhook</b><small>Any system can start it</small></span></li><li><img src="/assets/img/logos/google-calendar.png" alt="" width="24" height="24" loading="lazy"><span><b>Schedule</b><small>Every Monday at 9:00</small></span></li><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>App event</b><small>New payment</small></span></li><li><span><b>Manual</b><small>Run it from a button</small></span></li></ul></div></div></article><article class="card rv"><header><h3>Test every step</h3><p>Run one step on real data and read its output before you publish.</p></header><div class="card-art"><div class="mini mini-code"><p class="mini-h"><b>Test result</b><span class="live"><i class="dot"></i>Passed</span></p><pre class="code">{
   &quot;lead&quot;: &quot;Wren Labs&quot;,
   &quot;score&quot;: 87,
   &quot;label&quot;: &quot;hot&quot;
@@ -131,8 +135,8 @@
 <section aria-labelledby="s4-title">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="s4-title" class="rv">Common questions.</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
@@ -144,9 +148,9 @@
 </section>
 
 <section class="cta" aria-labelledby="s5-title">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="s5-title" class="rv">Build your first flow by lunch.</h2>
       <p class="lede rv">Pick one job your team does by hand every week. Starting small helps, since a quick win makes the next flow easier.</p>
       <div class="btns rv">
@@ -155,6 +159,7 @@
       </div>
       <ul class="ticks rv"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>
 
@@ -177,6 +182,7 @@
       <p>© 2026 VirtuosoBuild. All rights reserved.</p>
     </div>
   </div>
+  <div class="fword"><canvas data-field="word" aria-hidden="true"></canvas></div>
 </footer>
 
 <aside class="toast" id="toast" aria-label="Book a demo" hidden>
@@ -188,6 +194,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=6" defer></script>
+<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

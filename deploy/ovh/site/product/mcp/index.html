@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCP server | VirtuosoBuild</title>
 <meta name="description" content="One MCP server for all of VirtuosoBuild. Connect Claude, ChatGPT, Cursor or 11 other AI apps and run your tools and flows from there.">
-<meta name="theme-color" content="#f6f6f5">
+<meta name="theme-color" content="#fdfcfc">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
+<link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
 <link rel="canonical" href="https://virtuosobuild.com/product/mcp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -22,11 +22,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6"/>
-  </filter>
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#130f0c" fill-opacity=".34" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".6" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+  </defs>
 </svg>
 
 <header class="top" id="top">
@@ -82,14 +85,15 @@
 <main id="main">
 
 <section class="hero page-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
         <p class="eye reveal">MCP server</p>
-        <h1 id="hero-title" class="reveal d1">One MCP server for all of VirtuosoBuild.</h1>
+        <h1 id="hero-title" class="reveal d1">Run your business apps from Claude or ChatGPT.</h1>
       </div>
       <div class="hero-side">
-        <p class="lede reveal d2">Connect Claude, ChatGPT, Cursor or any MCP app, and it can run the tools and flows you allow. MCP is a shared standard that lets AI assistants use outside tools. It's included on every plan.</p>
+        <p class="lede reveal d2">Paste one link into your AI assistant and tell it what you need. It can build an automation for you, test it and run it. The link is called an MCP server, which is a standard way for AI assistants to use other tools.</p>
         <div class="btns reveal d3">
           <a class="btn btn-brand btn-lg" href="https://automations.virtuosobuild.com/sign-up">Start for free</a>
           <a class="btn btn-sec btn-lg" href="/contact/">Talk to sales</a>
@@ -102,9 +106,9 @@
 
 <section class="show-sec" aria-hidden="true">
   <div class="wrap">
-    <div class="show-band art art--hero reveal d4">
-      <div class="wash"></div><div class="paint"></div>
-      <div class="mini show-win"><p class="mini-h"><b>MCP server</b><span class="live"><i class="dot"></i>Live</span></p><p class="url mono"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>automations.virtuosobuild.com/mcp/platform</p><ul class="rows mono-rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="20" height="20" loading="lazy"><span class="mono">create_invoice</span></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20" loading="lazy"><span class="mono">find_customer</span></li><li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20" loading="lazy"><span class="mono">post_message</span></li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="20" height="20" loading="lazy"><span class="mono">add_row</span></li><li><img src="/assets/img/logos/gmail.png" alt="" width="20" height="20" loading="lazy"><span class="mono">send_email</span></li></ul></div>
+    <div class="show-band reveal d4">
+      <canvas data-field="pan"></canvas>
+      <div class="mini show-win"><p class="mini-h"><b>MCP server</b><span class="live"><i class="dot"></i>Live</span></p><p class="url mono"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>automations.virtuosobuild.com/mcp/platform</p><ul class="rows mono-rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="20" height="20" loading="lazy"><span class="mono">Create an invoice</span></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="20" height="20" loading="lazy"><span class="mono">Find a customer</span></li><li><img src="/assets/img/logos/slack.png" alt="" width="20" height="20" loading="lazy"><span class="mono">Post a message</span></li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="20" height="20" loading="lazy"><span class="mono">Add a row</span></li><li><img src="/assets/img/logos/gmail.png" alt="" width="20" height="20" loading="lazy"><span class="mono">Send an email</span></li></ul></div>
     </div>
   </div>
 </section>
@@ -116,29 +120,29 @@
 <section class="" aria-labelledby="s3-title">
   <div class="wrap">
     <h2 id="s3-title" class="rv bento-h">What your assistant can do with it.</h2>
-    <div class="cards bento"><article class="card rv"><header><h3>Run a whole flow</h3><p>Ask for the weekly report and the saved flow runs from start to finish.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Run #48,213</b><span>2.44s</span></p><ul class="steps"><li><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy">Charge in Stripe<i class="ck"></i><em>1.20s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send the receipt<i class="ck"></i><em>0.38s</em></li><li class="mid">Picked up from the last finished step</li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="18" height="18" loading="lazy">Add to revenue sheet<i class="ck"></i><em>0.21s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Tell the account owner<i class="ck"></i><em>0.12s</em></li></ul></div></div></article><article class="card rv"><header><h3>Look things up</h3><p>Find a customer, an order or a ticket across your apps.</p></header><div class="card-art"><div class="mini mini-tall"><p class="chat-me">What plan is Wren Labs on, and do they have open tickets?</p><p class="chat-ai">Wren Labs is on Team. They have one open ticket about a billing question from Tuesday.</p><p class="chat-input"><span>Ask for something else</span><i></i></p></div></div></article><article class="card rv"><header><h3>Take actions</h3><p>Create an invoice, post a message, or add a row to a table.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Tools</b><span>5 on</span></p><ul class="rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>create_invoice</b><small>Writes</small></span><em>On</em></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="24" height="24" loading="lazy"><span><b>find_customer</b><small>Reads</small></span><em>On</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="24" height="24" loading="lazy"><span><b>post_message</b><small>Writes</small></span><em>On</em></li><li><img src="/assets/img/logos/postgres.png" alt="" width="24" height="24" loading="lazy"><span><b>run_query</b><small>Reads</small></span><em>Off</em></li></ul></div></div></article><article class="card rv"><header><h3>Ask before writing</h3><p>A flow that changes live data can wait for a person to approve it first.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Waiting for you</b><span>1 open</span></p><div class="ask"><p><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy"><b>Refund $2,480 to Northaven?</b></p><small>Duplicate charge found by the refund flow · earlier today</small><p class="ask-btns"><span class="ui-btn ui-brand ui-xs">Approve</span><span class="ui-btn ui-line ui-xs">Reject</span></p></div><div class="ask ask-dim"><p><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy"><b>Send the Q3 report to the board?</b></p><small>Asked by the Weekly report agent · 1 hr ago</small></div></div></div></article><article class="card rv"><header><h3>Connect any MCP app</h3><p>Use the same link in every assistant your team likes.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Clients</b><span>Any MCP app</span></p><div class="tiles"><span class="tile"><img src="/assets/img/logos/claude.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/openai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/google-gemini.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/slack.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/notion.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/linear.png" alt="" width="22" height="22" loading="lazy"></span></div></div></div></article><article class="card rv"><header><h3>Each team stays separate</h3><p>Tool settings are set per project, so each team decides what its assistant can do.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Projects</b><span>3 projects</span></p><ul class="rows"><li><span class="av av1">S</span><span><b>Sales</b><small>Edit and run</small></span><em>On</em></li><li><span class="av av2">F</span><span><b>Finance</b><small>View only</small></span><em>On</em></li><li><span class="av av3">S</span><span><b>Support</b><small>Edit and run</small></span><em>On</em></li></ul></div></div></article></div>
+    <div class="cards bento"><article class="card rv"><header><h3>Build an automation</h3><p>Describe the job in your own words, and your assistant puts the flow together.</p></header><div class="card-art"><div class="mini mini-tall"><p class="chat-me">When someone fills in our contact form, tell sales in Slack.</p><p class="chat-ai">Done. I built the flow and tested it. Want me to turn it on?</p><p class="chat-input"><span>Ask for something else</span><i></i></p></div></div></article><article class="card rv"><header><h3>Run a whole flow</h3><p>Ask for the weekly report and the saved flow runs from start to finish.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Run #48,213</b><span>2.44s</span></p><ul class="steps"><li><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy">Charge in Stripe<i class="ck"></i><em>1.20s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send the receipt<i class="ck"></i><em>0.38s</em></li><li class="mid">Picked up from the last finished step</li><li><img src="/assets/img/logos/google-sheets.png" alt="" width="18" height="18" loading="lazy">Add to revenue sheet<i class="ck"></i><em>0.21s</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="18" height="18" loading="lazy">Tell the account owner<i class="ck"></i><em>0.12s</em></li></ul></div></div></article><article class="card rv"><header><h3>Look things up</h3><p>Find a customer, an order or a ticket across your apps.</p></header><div class="card-art"><div class="mini mini-tall"><p class="chat-me">What plan is Wren Labs on, and do they have open tickets?</p><p class="chat-ai">Wren Labs is on Team. They have one open ticket about a billing question from Tuesday.</p><p class="chat-input"><span>Ask for something else</span><i></i></p></div></div></article><article class="card rv"><header><h3>Take actions</h3><p>Create an invoice, post a message, or add a row to a table.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Tools</b><span>3 on</span></p><ul class="rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>Create an invoice</b><small>Can change</small></span><em>On</em></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="24" height="24" loading="lazy"><span><b>Find a customer</b><small>Can look</small></span><em>On</em></li><li><img src="/assets/img/logos/slack.png" alt="" width="24" height="24" loading="lazy"><span><b>Post a message</b><small>Can change</small></span><em>On</em></li><li><img src="/assets/img/logos/postgres.png" alt="" width="24" height="24" loading="lazy"><span><b>Look up data</b><small>Can look</small></span><em>Off</em></li></ul></div></div></article><article class="card rv"><header><h3>Ask you first</h3><p>A flow that changes live data can wait for a person to approve it first.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Waiting for you</b><span>1 open</span></p><div class="ask"><p><img src="/assets/img/logos/stripe.png" alt="" width="18" height="18" loading="lazy"><b>Refund $2,480 to Northaven?</b></p><small>Duplicate charge found by the refund flow · earlier today</small><p class="ask-btns"><span class="ui-btn ui-brand ui-xs">Approve</span><span class="ui-btn ui-line ui-xs">Reject</span></p></div><div class="ask ask-dim"><p><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy"><b>Send the Q3 report to the board?</b></p><small>Asked by the Weekly report agent · 1 hr ago</small></div></div></div></article><article class="card rv"><header><h3>Each team stays separate</h3><p>Tool settings are set per project, so each team decides what its assistant can do.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Projects</b><span>3 projects</span></p><ul class="rows"><li><span class="av av1">S</span><span><b>Sales</b><small>Edit and run</small></span><em>On</em></li><li><span class="av av2">F</span><span><b>Finance</b><small>View only</small></span><em>On</em></li><li><span class="av av3">S</span><span><b>Support</b><small>Edit and run</small></span><em>On</em></li></ul></div></div></article></div>
   </div>
 </section>
 
 <section aria-labelledby="s4-title">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="s4-title" class="rv">Common questions.</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
         <a class="btn btn-brand" href="/contact/">Book a demo</a>
       </div>
     </div>
-    <div class="faq-list rv"><details open><summary>Which apps can connect?<i aria-hidden="true"></i></summary><p>Any app that supports MCP. The setup page walks you through 14 of them, including Claude, ChatGPT, Claude Code, Cursor, VS Code and Gemini CLI.</p></details><details><summary>Is it safe to let an assistant use our tools?<i aria-hidden="true"></i></summary><p>The assistant has to sign in first, and you choose per project whether it can edit flows, run them or delete things. Flows that change live data can ask a person first.</p></details><details><summary>Do I have to build anything?<i aria-hidden="true"></i></summary><p>No. The server is already running. Copy the link, sign in from your AI app, and you're set.</p></details><details><summary>Does it cost extra?<i aria-hidden="true"></i></summary><p>No. The MCP server is included on every plan.</p></details></div>
+    <div class="faq-list rv"><details open><summary>Which apps can connect?<i aria-hidden="true"></i></summary><p>Any AI app that supports MCP. The setup page walks you through 14 of them, including Claude, ChatGPT, Claude Code, Cursor, VS Code and Gemini CLI.</p></details><details><summary>Is it safe to let an assistant use our tools?<i aria-hidden="true"></i></summary><p>The assistant has to sign in first, and you choose per project whether it can edit flows, run them or delete things. Flows that change live data can ask a person first.</p></details><details><summary>Do I have to build anything?<i aria-hidden="true"></i></summary><p>No. It's already running. Copy the link, sign in from your AI app, and you're set.</p></details><details><summary>Does it cost extra?<i aria-hidden="true"></i></summary><p>No. The MCP server is included on every plan.</p></details></div>
   </div>
 </section>
 
 <section class="cta" aria-labelledby="s5-title">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="s5-title" class="rv">Bring your tools into your assistant.</h2>
       <p class="lede rv">Turn on a few tools, paste the link into Claude or ChatGPT, and try asking it to do a real task.</p>
       <div class="btns rv">
@@ -147,6 +151,7 @@
       </div>
       <ul class="ticks rv"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>
 
@@ -169,6 +174,7 @@
       <p>© 2026 VirtuosoBuild. All rights reserved.</p>
     </div>
   </div>
+  <div class="fword"><canvas data-field="word" aria-hidden="true"></canvas></div>
 </footer>
 
 <aside class="toast" id="toast" aria-label="Book a demo" hidden>
@@ -180,6 +186,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=6" defer></script>
+<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

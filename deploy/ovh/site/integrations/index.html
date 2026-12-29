@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Integrations | VirtuosoBuild</title>
 <meta name="description" content="Automate the apps you already use. Move data, send messages and update records across 750+ apps without glue code.">
-<meta name="theme-color" content="#f6f6f5">
+<meta name="theme-color" content="#fdfcfc">
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/IBMPlexSansVariable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/IBMPlexSerif-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
+<link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
 <link rel="canonical" href="https://virtuosobuild.com/integrations/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -22,11 +22,14 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="wc" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".009 .016" numOctaves="4" seed="11" result="n"/>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>
-    <feGaussianBlur in="d" stdDeviation="6"/>
-  </filter>
+  <defs>
+    <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#130f0c" fill-opacity=".34" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h4v4H0z"/><path fill="#1348dc" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-soft" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#1348dc" d="M0 0h4v4H0z"/><path fill="#fff" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+    <pattern id="dither-white-shade" width="4" height="4" patternUnits="userSpaceOnUse"><path fill="#fff" fill-opacity=".6" d="M0 0h1v1H0zM2 2h1v1H2z"/></pattern>
+  </defs>
 </svg>
 
 <header class="top" id="top">
@@ -82,6 +85,7 @@
 <main id="main">
 
 <section class="hero page-hero" aria-labelledby="hero-title">
+  <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-grid">
       <div>
@@ -103,7 +107,7 @@
 <section id="integrations" aria-labelledby="int-title">
   <div class="wrap">
     <div class="split">
-      <div class="rv"><p class="eye">Integrations</p><h2 id="int-title">750+ apps. Ready when you are.</h2></div>
+      <div class="rv"><h2 id="int-title">750+ apps. Ready when you are.</h2></div>
       <div class="r rv"><p class="lede">Covers the tools you use today, with an easy way to add the rest.</p></div>
     </div>
     <ul class="apps-grid" id="apps-grid">
@@ -154,13 +158,13 @@
         <li class="app"><img src="/assets/img/logos/google-gemini.png" alt="" width="28" height="28" loading="lazy"><span>Gemini</span></li>
         <li class="app"><img src="/assets/img/logos/perplexity-ai.png" alt="" width="28" height="28" loading="lazy"><span>Perplexity</span></li>
         <li class="app"><img src="/assets/img/logos/todoist.png" alt="" width="28" height="28" loading="lazy"><span>Todoist</span></li>
-        <li class="app"><img src="/assets/img/logos/http.png" alt="" width="28" height="28" loading="lazy"><span>HTTP request</span></li>
+        <li class="app"><img src="/assets/img/logos/http.png" alt="" width="28" height="28" loading="lazy"><span>Any other app</span></li>
         <li class="app more"><a href="https://automations.virtuosobuild.com/sign-up"><i>+</i><span>See all apps</span></a></li>
     </ul>
     <ul class="mini-points">
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h4l2-5 4 10 2-5h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Call any API</h3><p>The HTTP step talks to any REST or GraphQL API and takes care of sign-in and paging.</p></div></li>
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>Build it with AI</h3><p>Describe the step you need and AI writes it for you. Or write it in TypeScript yourself.</p></div></li>
-      <li class="rv"><span class="k" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 5l-2 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>New apps every month</h3><p>The library keeps growing, so the app you need next is likely already there.</p></div></li>
+      <li class="rv"><div class="hl" data-fig="plug" aria-hidden="true"></div><div><h3>Connect almost anything else</h3><p>If your app isn't listed, you can usually still connect it, as long as it lets other software in (that's called an API).</p></div></li>
+      <li class="rv"><div class="hl" data-fig="terminal" aria-hidden="true"></div><div><h3>Build it with AI</h3><p>Describe the step you need in plain words, and AI writes it for you.</p></div></li>
+      <li class="rv"><div class="hl" data-fig="hub" aria-hidden="true"></div><div><h3>New apps every month</h3><p>The library keeps growing, so the app you need next is likely already there.</p></div></li>
     </ul>
   </div>
 </section>
@@ -168,7 +172,7 @@
 <section class="sunk" aria-labelledby="s2-title">
   <div class="wrap">
     <h2 id="s2-title" class="rv bento-h">What every integration gives you.</h2>
-    <div class="cards bento"><article class="card rv"><header><h3>Triggers and actions</h3><p>Start a flow when something happens, then act in any app.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>New order to thank-you</b><span class="live"><i class="dot"></i>Live</span></p><ul class="steps"><li><img src="/assets/img/logos/shopify.png" alt="" width="18" height="18" loading="lazy">New order<i class="ck"></i><em>0.10s</em></li><li><img src="/assets/img/logos/airtable.png" alt="" width="18" height="18" loading="lazy">Add to customers<i class="ck"></i><em>0.32s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send thank-you<i class="ck"></i><em>0.41s</em></li></ul></div></div></article><article class="card rv"><header><h3>Connect once</h3><p>Sign in one time. Keys are encrypted and shared across your project.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Connections</b><span class="live"><i class="dot"></i>Encrypted</span></p><ul class="rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>Stripe</b><small>prod/stripe</small></span><em>••••8f21</em></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="24" height="24" loading="lazy"><span><b>HubSpot</b><small>sales/hubspot</small></span><em>••••4b0c</em></li><li><img src="/assets/img/logos/postgres.png" alt="" width="24" height="24" loading="lazy"><span><b>Postgres</b><small>data/warehouse</small></span><em>••••1d55</em></li></ul></div></div></article><article class="card rv"><header><h3>AI built in</h3><p>Ask, summarize, sort and pull data out of text with the model you choose.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>AI providers</b><span>4 ready</span></p><div class="tiles"><span class="tile"><img src="/assets/img/logos/openai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/claude.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/google-gemini.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/perplexity-ai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/openai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/claude.png" alt="" width="22" height="22" loading="lazy"></span></div></div></div></article><article class="card rv"><header><h3>Anything with an API</h3><p>The HTTP step reaches any REST or GraphQL endpoint.</p></header><div class="card-art"><div class="mini mini-code"><p class="mini-h"><b>HTTP request</b><span>POST</span></p><pre class="code">POST https://api.example.com/v1/orders
+    <div class="cards bento"><article class="card rv"><header><h3>Triggers and actions</h3><p>Start a flow when something happens, then act in any app.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>New order to thank-you</b><span class="live"><i class="dot"></i>Live</span></p><ul class="steps"><li><img src="/assets/img/logos/shopify.png" alt="" width="18" height="18" loading="lazy">New order<i class="ck"></i><em>0.10s</em></li><li><img src="/assets/img/logos/airtable.png" alt="" width="18" height="18" loading="lazy">Add to customers<i class="ck"></i><em>0.32s</em></li><li><img src="/assets/img/logos/gmail.png" alt="" width="18" height="18" loading="lazy">Send thank-you<i class="ck"></i><em>0.41s</em></li></ul></div></div></article><article class="card rv"><header><h3>Connect once</h3><p>Sign in one time. Keys are encrypted and shared across your project.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>Connections</b><span class="live"><i class="dot"></i>Encrypted</span></p><ul class="rows"><li><img src="/assets/img/logos/stripe.png" alt="" width="24" height="24" loading="lazy"><span><b>Stripe</b><small>prod/stripe</small></span><em>••••8f21</em></li><li><img src="/assets/img/logos/hubspot.png" alt="" width="24" height="24" loading="lazy"><span><b>HubSpot</b><small>sales/hubspot</small></span><em>••••4b0c</em></li><li><img src="/assets/img/logos/postgres.png" alt="" width="24" height="24" loading="lazy"><span><b>Postgres</b><small>data/warehouse</small></span><em>••••1d55</em></li></ul></div></div></article><article class="card rv"><header><h3>AI built in</h3><p>Ask, summarize, sort and pull data out of text with the model you choose.</p></header><div class="card-art"><div class="mini"><p class="mini-h"><b>AI providers</b><span>4 ready</span></p><div class="tiles"><span class="tile"><img src="/assets/img/logos/openai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/claude.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/google-gemini.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/perplexity-ai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/openai.png" alt="" width="22" height="22" loading="lazy"></span><span class="tile"><img src="/assets/img/logos/claude.png" alt="" width="22" height="22" loading="lazy"></span></div></div></div></article><article class="card rv"><header><h3>Anything with an API</h3><p>If an app lets outside software in, you can usually connect it.</p></header><div class="card-art"><div class="mini mini-code"><p class="mini-h"><b>HTTP request</b><span>POST</span></p><pre class="code">POST https://api.example.com/v1/orders
 Authorization: Bearer ••••
 
 { &quot;sku&quot;: &quot;VB-204&quot;, &quot;qty&quot;: 3 }</pre></div></div></article></div>
@@ -178,22 +182,22 @@ Authorization: Bearer ••••
 <section aria-labelledby="s3-title">
   <div class="wrap faq">
     <div class="faq-side">
-      <p class="eye rv">Questions</p>
       <h2 id="s3-title" class="rv">Common questions.</h2>
+      <div class="hl" data-fig="query" aria-hidden="true"></div>
       <div class="contact rv">
         <h3>Talk to a person</h3>
         <p>Tell us what you'd like off your plate, and we'll walk your team through it in a 30-minute demo.</p>
         <a class="btn btn-brand" href="/contact/">Book a demo</a>
       </div>
     </div>
-    <div class="faq-list rv"><details open><summary>What if my app isn't on the list?<i aria-hidden="true"></i></summary><p>You can still connect it. The HTTP step talks to almost any app with an API, and a code step covers anything unusual.</p></details><details><summary>Are my app logins safe?<i aria-hidden="true"></i></summary><p>Yes. Each connection is encrypted, and you choose which projects can use it.</p></details><details><summary>Do I have to connect an app more than once?<i aria-hidden="true"></i></summary><p>No. Connect it one time, and every flow and agent in that project can use it.</p></details></div>
+    <div class="faq-list rv"><details open><summary>What if my app isn't on the list?<i aria-hidden="true"></i></summary><p>You can still connect it. Most apps let outside software in through something called an API, and there's a step made for that.</p></details><details><summary>Are my app logins safe?<i aria-hidden="true"></i></summary><p>Yes. Each connection is encrypted, and you choose which projects can use it.</p></details><details><summary>Do I have to connect an app more than once?<i aria-hidden="true"></i></summary><p>No. Connect it one time, and every flow and agent in that project can use it.</p></details></div>
   </div>
 </section>
 
 <section class="cta" aria-labelledby="s4-title">
-  <div class="wrap">
-    <div class="cta-band art art--cta">
-      <div class="wash" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div>
+  <canvas data-field="white" aria-hidden="true"></canvas>
+  <div class="wrap cta-in">
+    <div>
       <h2 id="s4-title" class="rv">Connect your first two apps.</h2>
       <p class="lede rv">Pick two apps you switch between all day. Connecting them is often the fastest way to find your first flow.</p>
       <div class="btns rv">
@@ -202,6 +206,7 @@ Authorization: Bearer ••••
       </div>
       <ul class="ticks rv"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Free to start</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>No credit card</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>750+ apps</li></ul>
     </div>
+    <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
 </section>
 
@@ -224,6 +229,7 @@ Authorization: Bearer ••••
       <p>© 2026 VirtuosoBuild. All rights reserved.</p>
     </div>
   </div>
+  <div class="fword"><canvas data-field="word" aria-hidden="true"></canvas></div>
 </footer>
 
 <aside class="toast" id="toast" aria-label="Book a demo" hidden>
@@ -235,6 +241,7 @@ Authorization: Bearer ••••
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=6" defer></script>
+<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

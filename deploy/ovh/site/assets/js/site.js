@@ -5,14 +5,6 @@
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   var hdr = document.getElementById('top');
-  function island() {
-    var y = window.scrollY;
-    if (y > 120) hdr.classList.add('island');
-    else if (y < 60) hdr.classList.remove('island');
-  }
-  window.addEventListener('scroll', island, { passive: true });
-  island();
-
   var strip = document.querySelector('.works .strip');
   if (strip && !reduce) {
     var more = strip.querySelector('.more');
@@ -186,6 +178,89 @@
         setTimeout(step, speed + Math.random() * speed * 0.6);
       })();
     });
+  }
+
+  var tryIt = document.getElementById('try');
+  if (tryIt) {
+    var LOGOS = '/assets/img/logos/';
+    var EXAMPLES = [
+      { me: 'When a deal closes in HubSpot, add a row to Revenue and post it in #wins.', say: "Here's your flow. It starts each time a deal closes.", when: 'Runs on every closed deal',
+        steps: [['hubspot', 'Deal closed', 'HubSpot'], ['google-sheets', 'Add a row to Revenue', 'Google Sheets'], ['slack', 'Post to #wins', 'Slack']] },
+      { me: 'Match new invoices in my inbox to orders in QuickBooks, and ask me before paying.', say: "Here's your flow. It stops and waits for your yes before any money moves.", when: 'Waits for your approval',
+        steps: [['gmail', 'New invoice arrives', 'Gmail'], ['quickbooks', 'Match it to the order', 'QuickBooks'], ['slack', 'Ask you to approve', 'Slack']] },
+      { me: 'Every Monday, gather our numbers from Stripe and Zendesk and post one short report.', say: "Here's your flow. The report will be in Slack every Monday.", when: 'Runs every Monday',
+        steps: [['stripe', 'Get the sales numbers', 'Stripe'], ['zendesk', 'Count the open tickets', 'Zendesk'], ['openai', 'Write a short summary', 'OpenAI'], ['slack', 'Post the report', 'Slack']] }
+    ];
+    var q = function (sel) { return tryIt.querySelector(sel); };
+    var tabs = Array.prototype.slice.call(tryIt.querySelectorAll('.asks button'));
+    var pauseBtn = q('.try-pause');
+    var box = q('.try-typed');
+    var sendBtn = q('.try-box b');
+    var tryVisible = false, paused = false, turn = 0, now = 0;
+    var fill = function (i) {
+      var ex = EXAMPLES[i];
+      now = i;
+      tabs.forEach(function (t, k) { t.setAttribute('aria-pressed', String(k === i)); });
+      q('.try-me').textContent = ex.me;
+      q('.try-say').textContent = ex.say;
+      q('.try-out ol').innerHTML = ex.steps.map(function (s) {
+        return '<li><img src="' + LOGOS + s[0] + '.png" alt="" width="22" height="22"><b>' + s[1] + '</b><small>' + s[2] + '</small></li>';
+      }).join('');
+      q('.chips').innerHTML = '<span class="pchip"><i></i>' + ex.steps.length + ' steps</span><span class="pchip b"><i></i>' + ex.when + '</span>';
+    };
+    var parts = function () {
+      return [q('.try-me'), q('.try-ai')].concat(Array.prototype.slice.call(tryIt.querySelectorAll('.try-out li, .chips')));
+    };
+    var rest = function () {
+      box.innerHTML = '<span class="ph">Describe what you want done</span>';
+      sendBtn.classList.remove('on');
+      parts().forEach(function (el) { el.classList.remove('off'); });
+    };
+    var play = async function (i) {
+      var mine = ++turn;
+      var alive = function () { return mine === turn && tryVisible && !paused; };
+      while (alive()) {
+        fill(i);
+        parts().forEach(function (el) { el.classList.add('off'); });
+        var t = document.createElement('span');
+        var c = document.createElement('i');
+        c.className = 'caret';
+        box.replaceChildren(t, c);
+        await wait(400);
+        sendBtn.classList.add('on');
+        await typeInto(t, EXAMPLES[i].me, 24, alive);
+        await wait(350);
+        if (!alive()) break;
+        box.innerHTML = '<span class="ph">Describe what you want done</span>';
+        sendBtn.classList.remove('on');
+        var list = parts();
+        for (var n = 0; n < list.length && alive(); n++) {
+          list[n].classList.remove('off');
+          await wait(n === 0 ? 700 : 380);
+        }
+        await wait(5000);
+        i = (i + 1) % EXAMPLES.length;
+      }
+      if (mine === turn) rest();
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        if (reduce || paused) { turn++; fill(i); rest(); } else play(i);
+      });
+    });
+    if (!reduce) {
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener('click', function () {
+        paused = !paused;
+        pauseBtn.setAttribute('aria-label', paused ? 'Play the demo' : 'Pause the demo');
+        pauseBtn.querySelector('path').setAttribute('d', paused ? 'M5.5 3.5l6 4.5-6 4.5z' : 'M5.5 4v8M10.5 4v8');
+        if (paused) { turn++; fill(now); rest(); } else play(now);
+      });
+      visibility(tryIt, function (v) {
+        tryVisible = v;
+        if (v && !paused) play(now);
+      });
+    }
   }
 
   var agentUI = document.getElementById('agent-ui');
