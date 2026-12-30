@@ -7,11 +7,13 @@ import { StatusCodes } from 'http-status-codes'
 import { z } from 'zod'
 import { ProjectResourceType } from '../../core/security/authorization/common'
 import { securityAccess } from '../../core/security/authorization/fastify-security'
+import { FlowEntity } from '../../flows/flow/flow.entity'
 import { attachMultipartFieldsToBody } from '../../helper/multipart-body'
 import { vbChatAccess } from './chat-access'
+import { vbChatAutomations } from './chat-automations'
 import { vbChatFiles } from './chat-files'
 import { vbChatRatings } from './chat-ratings'
-import { ChatCandidate, ChatConversationSummary, ChatConversationView, ChatFile, ChatMcpServerInput, ChatRatingsSummary, ChatRatingValue, ChatStatus, VbChatConversation, VbChatMcpServer } from './chat-types'
+import { ChatAutomation, ChatCandidate, ChatConversationSummary, ChatConversationView, ChatFile, ChatMcpServerInput, ChatRatingsSummary, ChatRatingValue, ChatStatus, VbChatConversation, VbChatMcpServer } from './chat-types'
 import { VbChatConversationEntity, VbChatMcpServerEntity } from './chat.entity'
 import { vbChatService } from './chat.service'
 import { vbSharedChats } from './shared-chats'
@@ -92,6 +94,19 @@ export const vbChatController: FastifyPluginAsyncZod = async (app) => {
         return reply.status(StatusCodes.NO_CONTENT).send()
     })
 
+    app.get('/automations/:id', GetAutomationRequest, async (req) => {
+        return vbChatAutomations(req.log).view({ flowId: req.params.id, projectId: req.projectId, platformId: req.principal.platform.id })
+    })
+
+    app.post('/automations/:id/connection', ConnectAutomationRequest, async (req) => {
+        return vbChatAutomations(req.log).connect({ flowId: req.params.id, projectId: req.projectId, platformId: req.principal.platform.id, userId: req.principal.id, ...req.body })
+    })
+
+    app.post('/automations/:id/test', TestAutomationRequest, async (req, reply) => {
+        const run = await vbChatAutomations(req.log).test({ flowId: req.params.id, projectId: req.projectId, platformId: req.principal.platform.id, userId: req.principal.id })
+        return reply.status(StatusCodes.CREATED).send(run)
+    })
+
     app.get('/mcp-servers', ListMcpServersRequest, async (req) => {
         return vbChatService(req.log).listMcpServers({ projectId: req.query.projectId })
     })
@@ -128,6 +143,7 @@ const IdParams = z.object({ id: z.string() })
 const MessageParams = z.object({ id: z.string(), messageId: z.string() })
 const ProjectQuery = z.object({ projectId: z.string() })
 const fromQuery = { security: securityAccess.project(USER, Permission.WRITE_FLOW, { type: ProjectResourceType.QUERY }) }
+const fromAutomation = { security: securityAccess.project(USER, Permission.WRITE_FLOW, { type: ProjectResourceType.TABLE, tableName: FlowEntity }) }
 const fromConversation = { security: securityAccess.project(USER, Permission.WRITE_FLOW, conversationTable) }
 
 const StatusRequest = {
@@ -220,6 +236,25 @@ const DownloadRequest = {
 const DeleteConversationRequest = {
     config: fromConversation,
     schema: { params: IdParams },
+}
+
+const GetAutomationRequest = {
+    config: fromAutomation,
+    schema: { params: IdParams, response: { [StatusCodes.OK]: ChatAutomation } },
+}
+
+const ConnectAutomationRequest = {
+    config: fromAutomation,
+    schema: {
+        params: IdParams,
+        body: z.object({ pieceName: z.string().min(1), externalId: z.string().min(1) }),
+        response: { [StatusCodes.OK]: ChatAutomation },
+    },
+}
+
+const TestAutomationRequest = {
+    config: fromAutomation,
+    schema: { params: IdParams, response: { [StatusCodes.CREATED]: z.object({ runId: z.string() }) } },
 }
 
 const ListMcpServersRequest = {

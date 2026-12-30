@@ -363,6 +363,18 @@ export type ChatFile = { id: string; name: string; size: number };
 
 export type ChatRatingValue = 'up' | 'down';
 
+export type ChatCardQuestion = {
+  question: string;
+  options: { label: string; detail?: string }[];
+  many: boolean;
+  allowOther: boolean;
+};
+
+export type ChatCard =
+  | { type: 'connect'; pieceName: string; appName: string; why: string }
+  | { type: 'questions'; questions: ChatCardQuestion[] }
+  | { type: 'automation'; flowId: string; name: string };
+
 export type ChatMessage = {
   id: string;
   position: number;
@@ -376,6 +388,7 @@ export type ChatMessage = {
   toolCalls: ChatToolCall[];
   approvals: string[];
   sources: LibraryCitation[];
+  cards: ChatCard[];
   foundNothing: boolean;
   via: 'app' | 'slack';
   created: string;

@@ -11,7 +11,14 @@ import { ApprovalCards } from '../approvals/approval-card';
 import { Approval } from '../approvals/approvals-api';
 
 import { AnswerRating } from './answer-rating';
-import { ChatFile, ChatMessage, ChatPerson, vbChatApi } from './chat-api';
+import {
+  ChatCard,
+  ChatFile,
+  ChatMessage,
+  ChatPerson,
+  vbChatApi,
+} from './chat-api';
+import { ChatCards } from './chat-cards';
 import { ChatSources } from './chat-sources';
 import { chatUtils } from './chat-utils';
 import { useSmoothText } from './use-smooth-text';
@@ -73,7 +80,16 @@ function QuestionRow({ message, room }: MessageRowProps) {
   );
 }
 
-function AnswerRow({ message, room, onDecided, onStop }: MessageRowProps) {
+function AnswerRow({
+  message,
+  room,
+  cards,
+  isLast,
+  isBusy,
+  onAsk,
+  onDecided,
+  onStop,
+}: MessageRowProps) {
   const isWriting = message.status === 'writing';
   const { shown, isCatchingUp } = useSmoothText({
     text: message.text,
@@ -146,6 +162,15 @@ function AnswerRow({ message, room, onDecided, onStop }: MessageRowProps) {
             })}
           </Note>
         ))}
+      {isSettled && cards.length > 0 && (
+        <ChatCards
+          cards={cards}
+          isMine={asker === null}
+          isOpen={isLast && !isBusy}
+          isBusy={isBusy}
+          onAsk={onAsk}
+        />
+      )}
       {room.canRate &&
         isSettled &&
         message.status !== 'failed' &&
@@ -229,6 +254,10 @@ export type ChatRoom = {
 type MessageRowProps = {
   message: ChatMessage;
   room: ChatRoom;
+  cards: ChatCard[];
+  isLast: boolean;
+  isBusy: boolean;
+  onAsk: (text: string) => void;
   onDecided?: (approval: Approval) => void;
   onStop?: (messageId: string) => void;
 };

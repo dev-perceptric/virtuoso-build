@@ -62,6 +62,7 @@ export const VbChatMessageEntity = new EntitySchema<VbChatMessageSchema>({
         toolCalls: { type: 'jsonb', nullable: false, default: [] },
         approvals: { type: 'jsonb', nullable: false, default: [] },
         sources: { type: 'jsonb', nullable: false, default: [] },
+        cards: { type: 'jsonb', nullable: false, default: [] },
         foundNothing: { type: Boolean, nullable: false, default: false },
         via: { type: String, nullable: false, default: 'app' },
     },

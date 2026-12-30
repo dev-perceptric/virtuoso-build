@@ -1,6 +1,7 @@
 import { t } from 'i18next';
 
 import type {
+  ChatCard,
   ChatConversation,
   ChatConversationSummary,
   ChatMessage,
@@ -11,6 +12,26 @@ export const chatUtils = {
   waitsForFollowUp(conversation: ChatConversation | undefined): boolean {
     const last = conversation?.messages.at(-1);
     return last?.role === 'assistant' && last.approvals.length > 0;
+  },
+  currentCards({
+    message,
+    messages,
+  }: {
+    message: ChatMessage;
+    messages: ChatMessage[];
+  }): ChatCard[] {
+    const later = messages.filter(
+      ({ position }) => position > message.position,
+    );
+    return message.cards.filter(
+      (card) =>
+        card.type !== 'automation' ||
+        !later.some(({ cards }) =>
+          cards.some(
+            (next) => next.type === 'automation' && next.flowId === card.flowId,
+          ),
+        ),
+    );
   },
   isWriting(conversation: ChatConversation | undefined): boolean {
     return (
@@ -108,6 +129,10 @@ export const chatUtils = {
       vb_search_slack: t('Searched Slack'),
       vb_open_page: t('Opened a page'),
       vb_read_chat_file: t('Read a file'),
+      vb_ask_to_connect: t('Asked for a login'),
+      vb_ask_questions: t('Asked you something'),
+      vb_show_automation: t('Showed an automation'),
+      ap_build_flow: t('Built an automation'),
     };
     return labels[tool] ?? plainName(tool);
   },
@@ -121,6 +146,8 @@ export const chatUtils = {
       vb_open_page: t('Opening a page…'),
       vb_read_chat_file: t('Reading a file…'),
       ap_run_action: t('Working in an app…'),
+      ap_build_flow: t('Building the automation…'),
+      ap_research_pieces: t('Finding the right apps…'),
     };
     return labels[tool] ?? `${plainName(tool)}…`;
   },

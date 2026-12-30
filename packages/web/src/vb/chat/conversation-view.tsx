@@ -110,6 +110,10 @@ export function ConversationView({
                   people: conversation.people,
                   canRate: status.isOn,
                 }}
+                isBusy={isBusy || myAnswer !== undefined}
+                onAsk={(text) => {
+                  onAsk({ ...NO_EXTRAS, text }).catch(() => undefined);
+                }}
                 onDecided={onDecided}
                 onStop={conversation.userId === myId ? onStop : undefined}
               />
@@ -186,20 +190,32 @@ function ConversationHeader({
 function Timeline({
   conversation,
   room,
+  isBusy,
+  onAsk,
   onDecided,
   onStop,
 }: {
   conversation: ChatConversation;
   room: ChatRoom;
+  isBusy: boolean;
+  onAsk: (text: string) => void;
   onDecided: (approval: Approval) => void;
   onStop: ((messageId: string) => void) | undefined;
 }) {
+  const lastId = conversation.messages.at(-1)?.id;
   return chatUtils.timeline(conversation).map((item) =>
     item.kind === 'message' ? (
       <MessageRow
         key={item.message.id}
         message={item.message}
         room={room}
+        cards={chatUtils.currentCards({
+          message: item.message,
+          messages: conversation.messages,
+        })}
+        isLast={item.message.id === lastId}
+        isBusy={isBusy}
+        onAsk={onAsk}
         onDecided={onDecided}
         onStop={onStop}
       />
@@ -233,7 +249,7 @@ function NoAccess() {
 
 function EmptyState({ onPick }: { onPick: (text: string) => void }) {
   const ideas = [
-    t('Which apps are connected to this project?'),
+    t('When someone fills in my form, save it and email me'),
     t('Summarize my unread emails from today'),
     t('Find the 5 newest leads and post them in Slack'),
     t('Every Monday, email me a report of last week’s runs'),
@@ -246,7 +262,7 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
         </h1>
         <p className="text-sm text-gray-11">
           {t(
-            'Chat looks things up and gets work done in the apps your team has connected.',
+            'Say what you want done. Chat builds it and asks here for anything it needs.',
           )}
         </p>
       </div>

@@ -326,7 +326,7 @@ function showMessage(message: Partial<ChatMessage>) {
   return render(
     <MemoryRouter>
       <ChatSources
-        message={{ role: 'assistant', text: '', toolCalls: [], approvals: [], sources: [], foundNothing: false, created: '', ...message }}
+        message={{ role: 'assistant', text: '', toolCalls: [], approvals: [], sources: [], cards: [], foundNothing: false, created: '', ...message }}
       />
     </MemoryRouter>,
   );

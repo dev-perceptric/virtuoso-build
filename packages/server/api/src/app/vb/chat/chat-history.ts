@@ -2,14 +2,14 @@ import { isNil } from '@activepieces/core-utils'
 import { ModelMessage } from 'ai'
 import { vbChatCitations } from './chat-citations'
 import { ChatPlace } from './chat-place'
-import { ChatMessage, ChatPerson } from './chat-types'
+import { ChatCard, ChatMessage, ChatPerson } from './chat-types'
 
 export const vbChatHistory = {
     forAsker({ messages, askerId, people, place }: { messages: ChatMessage[], askerId: string, people: ChatPerson[], place: ChatPlace }): ModelMessage[] {
         const nameOf = new Map(people.map((person) => [person.userId, person.name]))
         return messages
             .filter((message) => place.isPrivate || message.via === 'slack')
-            .filter((message) => message.status !== 'writing' && message.text.length > 0)
+            .filter((message) => message.status !== 'writing' && (message.text.length > 0 || message.cards.length > 0))
             .map((message): ModelMessage => {
                 const text = textOf(message)
                 if (!isNil(message.userId) && message.userId !== askerId) {
@@ -33,5 +33,16 @@ function textOf(message: ChatMessage): string {
     const text = message.role === 'assistant' && message.sources.length > 0 ? vbChatCitations.withoutNumbers(message.text) : message.text
     const files = message.files.map((file) => `[Attached file: ${JSON.stringify(file.name)}, fileId ${file.id}]`)
     const ending = message.status === 'stopped' ? ['[The person stopped this answer here]'] : []
-    return [text, ...files, ...ending].join('\n')
+    return [text, ...files, ...message.cards.map(noteOf), ...ending].join('\n')
+}
+
+function noteOf(card: ChatCard): string {
+    switch (card.type) {
+        case 'connect':
+            return `[You showed a card to connect ${card.appName} (${card.pieceName})]`
+        case 'questions':
+            return `[You showed a card that asked: ${card.questions.map(({ question }) => question).join(' ')}]`
+        case 'automation':
+            return `[You showed the card of the automation ${JSON.stringify(card.name)}, flowId ${card.flowId}]`
+    }
 }

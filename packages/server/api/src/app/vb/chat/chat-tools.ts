@@ -21,10 +21,11 @@ import { vbSafeActions } from '../approvals/safe-actions'
 import { FIND_TOOL, LIBRARY_CHAT_NOTE, LIBRARY_TOOL_SPECS, LibraryTurn, vbLibraryTools } from '../library/library-tools'
 import { LibraryCitation } from '../library/library-types'
 import { vbSlackSearch } from '../slack/slack-search'
+import { vbChatCardTools } from './chat-card-tools'
 import { CitationBook, vbChatCitations } from './chat-citations'
 import { vbChatFiles } from './chat-files'
 import { ChatPlace, vbChatPlace } from './chat-place'
-import { ChatToolCall } from './chat-types'
+import { ChatCard, ChatToolCall } from './chat-types'
 import { VbChatMcpServerEntity, VbChatMcpServerRow } from './chat.entity'
 import { safeFetch } from './safe-fetch'
 
@@ -34,6 +35,10 @@ export const vbChatTools = {
     async forTurn({ projectId, platformId, userId, conversationId, turnId, place, log }: ForTurnParams): Promise<ChatToolBox> {
         const calls: ChatToolCall[] = []
         const approvals: string[] = []
+        const record = (call: ChatToolCall): void => {
+            calls.push(call)
+        }
+        const cards = place.type === 'app' && !isNil(conversationId) ? vbChatCardTools.forTurn({ projectId, platformId, log, record }) : null
         const params: ToolParams = {
             projectId,
             platformId,
@@ -41,9 +46,9 @@ export const vbChatTools = {
             loginUserId: vbChatPlace.loginUser({ place, userId }),
             log,
             asks: vbSafeActions.enabledFor(platformId),
-            record: (call) => {
-                calls.push(call)
-            },
+            record,
+            canBuild: !isNil(cards),
+            afterTool: async (call) => cards?.afterTool(call),
             ask: async (request) => {
                 const approval = await vbApprovalService(log).request({ ...request, projectId, userId, source: 'chat', conversationId, turnId, slackThreadId: place.type === 'slack' ? place.threadId : null })
                 approvals.push(approval.id)
@@ -64,12 +69,13 @@ export const vbChatTools = {
         const slack = isNil(conversationId) ? null : await vbSlackSearch.forTurn({ platformId, userId, onlyPublic: !place.isPrivate, book, record: params.record, log })
         const files = isNil(conversationId) || !place.isPrivate ? null : await vbChatFiles(log).toolFor({ conversationId, record: params.record })
         return {
-            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools, ...slack?.tools, ...files?.tools },
-            notes: [...(isNil(library) ? [] : [LIBRARY_CHAT_NOTE]), ...(isNil(slack) ? [] : [slack.note]), ...(isNil(files) ? [] : [files.note])],
+            tools: { ...outside.tools, ...builtIn, ...agents, ...library?.tools, ...slack?.tools, ...files?.tools, ...cards?.tools },
+            notes: [...(isNil(cards) ? [] : [vbChatCardTools.note]), ...(isNil(library) ? [] : [LIBRARY_CHAT_NOTE]), ...(isNil(slack) ? [] : [slack.note]), ...(isNil(files) ? [] : [files.note])],
             citationsIn: book.citationsIn,
             foundNothing: () => library?.turn.foundNothing() ?? false,
             calls: () => [...calls],
             approvals: () => [...approvals],
+            cards: () => cards?.cards() ?? [],
             close: outside.close,
         }
     },
@@ -100,11 +106,11 @@ export const vbChatTools = {
     },
 }
 
-async function allowedDefinitions({ projectId, userId, loginUserId, log }: { projectId: string, userId: string, loginUserId: string | null, log: FastifyBaseLogger }): Promise<McpToolDefinition[]> {
+async function allowedDefinitions({ projectId, userId, loginUserId, canBuild, log }: { projectId: string, userId: string, loginUserId: string | null, canBuild?: boolean, log: FastifyBaseLogger }): Promise<McpToolDefinition[]> {
     const server = await mcpServerService(log).getByProjectId(projectId)
     const checker = await resolvePermissionChecker({ userId, projectId, log })
     return inAppChatTools({ ...server, projectId }, userId, log, loginUserId)
-        .filter((definition) => CHAT_TOOL_NAMES.includes(definition.title) && !(server.disabledTools ?? []).includes(definition.title))
+        .filter((definition) => (CHAT_TOOL_NAMES.includes(definition.title) || (canBuild === true && vbChatCardTools.buildingTools.includes(definition.title))) && !(server.disabledTools ?? []).includes(definition.title))
         .map((definition) => ({
             ...definition,
             execute: checker.wrapExecute({
@@ -139,6 +145,9 @@ async function builtInTools(params: ToolParams): Promise<ToolSet> {
             const waiting = data === WAITING_RESULT
             if (!waiting) {
                 params.record({ tool: definition.title, ok: isNil(error) && !isNil(data) && data.isError !== true })
+            }
+            if (!isNil(data) && !waiting) {
+                await params.afterTool({ name: definition.title, input, result: data })
             }
             return isNil(data) ? { error: 'tool_failed' } : textOf(data)
         },
@@ -377,7 +386,9 @@ type ToolParams = {
     loginUserId: string | null
     asks: boolean
     log: FastifyBaseLogger
+    canBuild: boolean
     record: (call: ChatToolCall) => void
+    afterTool: (call: { name: string, input: Record<string, unknown>, result: McpToolResult }) => Promise<void>
     ask: (request: AskRequest) => Promise<McpToolResult>
     showApprovals: (approvalIds: string[]) => Promise<void>
 }
@@ -399,5 +410,6 @@ type ChatToolBox = {
     foundNothing: () => boolean
     calls: () => ChatToolCall[]
     approvals: () => string[]
+    cards: () => ChatCard[]
     close: () => Promise<void>
 }

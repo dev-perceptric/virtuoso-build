@@ -25,6 +25,7 @@ export const vbChatMessages = {
             toolCalls: rest.toolCalls ?? [],
             approvals: rest.approvals ?? [],
             sources: rest.sources ?? [],
+            cards: rest.cards ?? [],
             foundNothing: rest.foundNothing ?? false,
             via: rest.via ?? 'app',
         }
@@ -75,9 +76,9 @@ export const vbChatMessages = {
         return returnedRows.count(result) === 1
     },
     async finish({ conversationId, message, status }: { conversationId: string, message: NewChatMessage, status: ChatMessageStatus }): Promise<void> {
-        const { id, text, toolCalls, approvals, sources, foundNothing } = sanitizeObjectForPostgresql(message)
+        const { id, text, toolCalls, approvals, sources, cards, foundNothing } = sanitizeObjectForPostgresql(message)
         await transaction(async (manager) => {
-            const result: unknown = await manager.query(FINISH_SQL, [text, status, JSON.stringify(toolCalls), JSON.stringify(approvals), JSON.stringify(sources), foundNothing, id])
+            const result: unknown = await manager.query(FINISH_SQL, [text, status, JSON.stringify(toolCalls), JSON.stringify(approvals), JSON.stringify(sources), foundNothing, id, JSON.stringify(cards)])
             if (returnedRows.count(result) === 1) {
                 await copyToOldColumn({ conversationId, messages: [message], manager })
             }
@@ -117,7 +118,7 @@ const ATTACH_SQL = `
 `
 const FINISH_SQL = `
     UPDATE "vb_chat_message" SET "text" = $1, "status" = CASE WHEN "status" = 'stopped' THEN "status" ELSE $2 END, "doing" = NULL,
-        "toolCalls" = $3, "approvals" = $4, "sources" = $5, "foundNothing" = $6, "updated" = now()
+        "toolCalls" = $3, "approvals" = $4, "sources" = $5, "foundNothing" = $6, "cards" = $8, "updated" = now()
     WHERE "id" = $7 RETURNING "id"
 `
 const STOP_SQL = `

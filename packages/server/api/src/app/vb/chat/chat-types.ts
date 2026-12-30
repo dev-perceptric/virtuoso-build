@@ -20,6 +20,50 @@ export const ChatFile = z.object({
 })
 export type ChatFile = z.infer<typeof ChatFile>
 
+export const ChatCardOption = z.object({
+    label: z.string(),
+    detail: z.string().optional(),
+})
+export type ChatCardOption = z.infer<typeof ChatCardOption>
+
+export const ChatCardQuestion = z.object({
+    question: z.string(),
+    options: z.array(ChatCardOption),
+    many: z.boolean(),
+    allowOther: z.boolean(),
+})
+export type ChatCardQuestion = z.infer<typeof ChatCardQuestion>
+
+export const ChatCard = z.discriminatedUnion('type', [
+    z.object({ type: z.literal('connect'), pieceName: z.string(), appName: z.string(), why: z.string() }),
+    z.object({ type: z.literal('questions'), questions: z.array(ChatCardQuestion) }),
+    z.object({ type: z.literal('automation'), flowId: z.string(), name: z.string() }),
+])
+export type ChatCard = z.infer<typeof ChatCard>
+
+export const ChatAutomationStep = z.object({
+    name: z.string(),
+    label: z.string(),
+    appName: z.string().nullable(),
+    pieceName: z.string().nullable(),
+    needs: z.enum(['connection', 'setup']).nullable(),
+    problem: z.string().nullable(),
+})
+export type ChatAutomationStep = z.infer<typeof ChatAutomationStep>
+
+export const ChatAutomation = z.object({
+    id: z.string(),
+    versionId: z.string(),
+    name: z.string(),
+    isOn: z.boolean(),
+    hasChanges: z.boolean(),
+    isReady: z.boolean(),
+    testBy: z.enum(['run', 'form', 'editor']),
+    steps: z.array(ChatAutomationStep),
+    missingApps: z.array(z.object({ pieceName: z.string(), appName: z.string() })),
+})
+export type ChatAutomation = z.infer<typeof ChatAutomation>
+
 export const ChatMessage = z.object({
     id: z.string(),
     created: z.string(),
@@ -32,6 +76,7 @@ export const ChatMessage = z.object({
     toolCalls: z.array(ChatToolCall),
     approvals: z.array(z.string()),
     sources: z.array(LibraryCitation),
+    cards: z.array(ChatCard),
     foundNothing: z.boolean(),
     via: z.enum(['app', 'slack']),
     files: z.array(ChatFile),
@@ -120,7 +165,7 @@ export const ChatMcpServerInput = z.object({
 })
 export type ChatMcpServerInput = z.infer<typeof ChatMcpServerInput>
 
-export const ChatTurnResult = ChatMessage.pick({ text: true, toolCalls: true, approvals: true, sources: true, foundNothing: true })
+export const ChatTurnResult = ChatMessage.pick({ text: true, toolCalls: true, approvals: true, sources: true, cards: true, foundNothing: true })
 export type ChatTurnResult = z.infer<typeof ChatTurnResult>
 
 export type VbChatMessage = Omit<ChatMessage, 'files' | 'myRating' | 'position'> & {

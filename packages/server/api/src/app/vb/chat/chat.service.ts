@@ -212,7 +212,7 @@ async function runTurn({ projectId, userId, conversationId, history, place, note
     const answer = await (isNil(live) ? answerAtOnce(request) : answerLive({ request, live, calls: box.calls }))
     await box.close()
     const text = answer.text.trim()
-    const soFar = { toolCalls: box.calls(), approvals: box.approvals(), sources: box.citationsIn(text), foundNothing: false }
+    const soFar = { toolCalls: box.calls(), approvals: box.approvals(), sources: box.citationsIn(text), cards: box.cards(), foundNothing: false }
     if (answer.stopped) {
         return { ...soFar, text, failed: false, stopped: true }
     }
@@ -223,7 +223,7 @@ async function runTurn({ projectId, userId, conversationId, history, place, note
         log.warn({ error: answer.error, project: { id: projectId } }, '[vbChatService#runTurn] Model call failed')
         return { ...soFar, text: afterText({ text, ending: MODEL_FAILED_TEXT }), failed: true, stopped: false }
     }
-    return { ...soFar, text: text.length > 0 ? text : EMPTY_ANSWER_TEXT, foundNothing: box.foundNothing(), failed: false, stopped: false }
+    return { ...soFar, text: text.length > 0 || soFar.cards.length > 0 ? text : EMPTY_ANSWER_TEXT, foundNothing: box.foundNothing(), failed: false, stopped: false }
 }
 
 async function answerAtOnce(request: AnswerRequest): Promise<WrittenAnswer> {
@@ -328,7 +328,7 @@ const EMPTY_ANSWER_TEXT = 'I finished, but I have nothing to add.'
 const HISTORY_LIMIT = 40
 const MAX_STEPS = 25
 const TITLE_LENGTH = 60
-const FAILED_TURN: Omit<TurnOutcome, 'text'> = { toolCalls: [], approvals: [], sources: [], foundNothing: false, failed: true, stopped: false }
+const FAILED_TURN: Omit<TurnOutcome, 'text'> = { toolCalls: [], approvals: [], sources: [], cards: [], foundNothing: false, failed: true, stopped: false }
 
 type Owner = {
     projectId: string

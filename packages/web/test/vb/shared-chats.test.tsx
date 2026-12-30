@@ -51,6 +51,9 @@ vi.mock('@/vb/ai-use/ai-limit-notice', () => ({ AiLimitNotice: () => null }));
 vi.mock('@/vb/approvals/approval-card', () => ({
   ApprovalCards: () => <p>approval card</p>,
 }));
+vi.mock('@/app/connections/create-edit-connection-dialog', () => ({
+  CreateOrEditConnectionDialog: () => null,
+}));
 vi.mock('@/vb/chat/chat-mcp-dialog', () => ({ ChatMcpDialog: () => null }));
 
 const MAYA = person({ userId: 'maya', name: 'Maya Stone', kind: 'owner' });
@@ -242,5 +245,5 @@ function conversation(values: Partial<ChatConversation>): ChatConversation {
 }
 
 function message(values: Partial<ChatMessage>): ChatMessage {
-  return { id: 'm', position: 1, userId: 'maya', status: 'done', doing: null, files: [], myRating: null, role: 'assistant', text: '', toolCalls: [], approvals: [], sources: [], foundNothing: false, via: 'app', created: '2026-01-01T00:00:00.000Z', ...values };
+  return { id: 'm', position: 1, userId: 'maya', status: 'done', doing: null, files: [], myRating: null, role: 'assistant', text: '', toolCalls: [], approvals: [], sources: [], cards: [], foundNothing: false, via: 'app', created: '2026-01-01T00:00:00.000Z', ...values };
 }
