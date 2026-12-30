@@ -28,6 +28,8 @@ export const INVITATION_TOKEN_QUERY_PARAM = 'invitationToken';
 /**State param is for oauth2 flow, it is used to redirect to the page after login*/
 export const STATE_QUERY_PARAM = 'state';
 export const LOGIN_QUERY_PARAM = 'activepiecesLogin';
+export const MODE_QUERY_PARAM = 'mode';
+export const SIGN_UP_MODE = 'signup';
 export const PROVIDER_NAME_QUERY_PARAM = 'providerName';
 
 export const useDefaultRedirectPath = () => {
@@ -51,11 +53,21 @@ export const pendingRedirect = {
   },
 };
 
+// VB-SEAM: only addresses inside this app count, so a link can't send people to
+// another website after they sign in.
+export const safeRedirectPath = (from: string | null): string =>
+  from !== null && /^\/(?![/\\])/.test(from) ? from : '/';
+
+export const templateIdFromPath = (from: string | null): string | null =>
+  /^\/templates\/([A-Za-z0-9_-]+)\/?(?:[?#]|$)/.exec(from ?? '')?.[1] ?? null;
+
 export const useRedirectAfterLogin = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const defaultRedirectPath = useDefaultRedirectPath();
-  const from = searchParams.get(FROM_QUERY_PARAM) ?? defaultRedirectPath;
+  const from = safeRedirectPath(
+    searchParams.get(FROM_QUERY_PARAM) ?? defaultRedirectPath,
+  );
   return () => navigate(from);
 };
 

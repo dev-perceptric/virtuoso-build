@@ -51,6 +51,8 @@ import { authenticationSession } from '@/lib/authentication-session';
 import { formatUtils } from '@/lib/format-utils';
 import {
   INVITATION_TOKEN_QUERY_PARAM,
+  MODE_QUERY_PARAM,
+  SIGN_UP_MODE,
   useRedirectAfterLogin,
 } from '@/lib/navigation-utils';
 import { cn } from '@/lib/utils';
@@ -67,6 +69,7 @@ import {
   useThirdPartyAvailability,
 } from '../third-party-logins';
 
+import { ChosenFlow } from './chosen-flow';
 import { TurnstileWidget, useTurnstileSiteKey } from './turnstile-widget';
 import { useCaptcha } from './use-captcha';
 
@@ -105,8 +108,11 @@ export function AuthDrawerBody({ initialMode }: AuthDrawerBodyProps) {
   // with the search intact. The address is the invitee's, and they have no
   // account yet, so the card opens on sign-up with the field already filled.
   const invitedEmail = searchParams.get('email') ?? '';
+  const wantsSignUp =
+    invitedEmail.length > 0 ||
+    searchParams.get(MODE_QUERY_PARAM) === SIGN_UP_MODE;
   const [mode, setMode] = useState<AuthMode>(
-    invitedEmail.length > 0 ? 'signup' : initialMode,
+    wantsSignUp ? 'signup' : initialMode,
   );
   const [emailForCode, setEmailForCode] = useState('');
   const [checkEmailNote, setCheckEmailNote] = useState(false);
@@ -313,6 +319,7 @@ function AuthStep({
               : t('Welcome back')
           }
         />
+        <ChosenFlow />
         {showThirdParty && (
           <>
             <ThirdPartyLogin
@@ -348,6 +355,7 @@ function AuthStep({
               : t('Sign in with password')
           }
         />
+        <ChosenFlow />
         {effectiveMode === 'signup' ? (
           <SignUpForm
             showCheckYourEmailNote={checkEmailNote}
@@ -393,6 +401,7 @@ function AuthStep({
       <h1 className={cn(AUTH_TITLE_CLASS, 'mb-6')}>
         {t('Dream big. Automate the rest.')}
       </h1>
+      <ChosenFlow />
       {/* Google leads: it is one tap against typing an address and waiting for
           a code. SAML is enterprise plumbing — it lives with the quiet links
           below so it never competes with the primary path. */}
