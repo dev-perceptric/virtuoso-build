@@ -216,7 +216,9 @@ function McpAuthorizePage() {
               icon={<Workflow className="h-4 w-4 text-accent-11" />}
               text={
                 isLimited
-                  ? t('See automations and runs, and build drafts')
+                  ? t(
+                      'See automations and runs, edit drafts, and turn automations off',
+                    )
                   : t('Build, test, and manage automations')
               }
             />

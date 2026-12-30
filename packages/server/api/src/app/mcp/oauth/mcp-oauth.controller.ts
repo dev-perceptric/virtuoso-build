@@ -11,6 +11,7 @@ import { telemetry, telemetryDedupe } from '../../helper/telemetry.utils'
 import { projectRepo } from '../../project/project-repo'
 import { vbPlanRules } from '../../vb/billing/plans/plan-rules'
 import { agentHelpers, CONVERSATION_ID_HEADER } from '../../vb/ce/agents'
+import { connectAccess } from '../../vb/mcp/connect-access'
 import { vbConnectServer } from '../../vb/mcp/connect-server'
 import { mcpServerService } from '../mcp-service'
 import { INTERNAL_CHAT_CLIENT_ID, mcpOAuthTokenService } from './token/mcp-oauth-token.service'
@@ -115,7 +116,7 @@ function unauthorized({ req, reply, scope, isConnect, message, invalidToken }: {
     message: string
     invalidToken?: boolean
 }): FastifyReply {
-    const projectPath = isConnect ? vbConnectServer.path : 'mcp'
+    const projectPath = isConnect ? connectAccess.path : 'mcp'
     const resourcePath = scope === McpServerType.PLATFORM ? 'mcp/platform' : projectPath
     const resourceMetadataUrl = domainHelper.getPublicUrlFromRequest({
         req,
@@ -143,7 +144,7 @@ async function resolveIdentity({ token, scope, isConnect, log }: { token: string
         return { status: authenticated.status }
     }
     const { payload } = authenticated
-    if (!isConnect && vbConnectServer.isLimited(payload.scopes)) {
+    if (!isConnect && connectAccess.isLimited(payload.scopes)) {
         return { status: 'invalid' }
     }
     const { projectId } = payload

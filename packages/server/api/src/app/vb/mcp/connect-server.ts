@@ -11,9 +11,6 @@ import { mcpUsageTracker, withCallBilling } from '../../mcp/mcp-usage-tracker'
 import { activepiecesTools, ALL_CONTROLLABLE_TOOL_NAMES, LOCKED_TOOL_NAMES } from '../../mcp/tools'
 import { CONNECT_TOOLS, connectWords } from './connect-tools'
 
-const CONNECT_PATH = 'mcp/connect'
-const CONNECT_SCOPE = 'mcp:connect'
-const INTERNAL_NAMES = new Set<string>([...LOCKED_TOOL_NAMES, ...ALL_CONTROLLABLE_TOOL_NAMES])
 const INSTRUCTIONS = `VirtuosoBuild turns a plain description of a job into an automation across business apps.
 
 This connection can look up automations, runs, connected apps and tables, build and edit automation drafts, turn an automation off, and manage table records. It does not publish or run automations, and it does not act in connected apps. A person tests and publishes a draft in VirtuosoBuild.
@@ -21,17 +18,6 @@ This connection can look up automations, runs, connected apps and tables, build 
 To build an automation: find_apps, then get_app_fields and list_connected_apps, then build_automation, then check_automation.`
 
 export const vbConnectServer = {
-    path: CONNECT_PATH,
-    isConnectResource(resource: string | null): boolean {
-        return resource?.replace(/\/+$/, '').endsWith(`/${CONNECT_PATH}`) ?? false
-    },
-    limitScopes({ scopes, resource }: { scopes: string[], resource: string | null }): string[] {
-        const others = scopes.filter((scope) => scope !== CONNECT_SCOPE)
-        return vbConnectServer.isConnectResource(resource) ? [...others, CONNECT_SCOPE] : others
-    },
-    isLimited(scopes: string[] | undefined): boolean {
-        return scopes?.includes(CONNECT_SCOPE) ?? false
-    },
     async build({ mcp, projectId, userId, platformId, clientId, log }: BuildParams): Promise<McpServer> {
         const [platformDisabledTools, permissions, billing] = await Promise.all([
             mcpServerService(log).listPlatformDisabledTools({ platformId }),
@@ -78,7 +64,7 @@ function publicSchema(shape: McpToolDefinition['inputSchema']): PublicSchema {
 }
 
 function publicText(text: string): string {
-    return connectWords.publicText({ text, internalNames: INTERNAL_NAMES })
+    return connectWords.publicText({ text, internalNames: new Set<string>([...LOCKED_TOOL_NAMES, ...ALL_CONTROLLABLE_TOOL_NAMES]) })
 }
 
 const publicSchemaShape = z.looseObject({
