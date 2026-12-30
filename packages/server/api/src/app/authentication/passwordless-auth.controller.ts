@@ -8,6 +8,7 @@ import { networkUtils } from '../helper/network-utils'
 import { rejectedPromiseHandler } from '../helper/promise-handler'
 import { telemetry } from '../helper/telemetry.utils'
 import { platformUtils } from '../platform/platform.utils'
+import { signUpSource } from '../vb/sign-up-source/sign-up-source'
 import { authenticationSideEffects } from './authentication-side-effects'
 import { turnstile } from './lib/turnstile'
 import { passwordlessAuthService } from './passwordless-auth.service'
@@ -42,6 +43,8 @@ export const passwordlessAuthController: FastifyPluginAsyncZod = async (
                 method: SignUpMethod.EMAIL_CODE,
                 attribution: request.body.attribution,
             }), request.log)
+            // VB-SEAM: remember which page the sign-up came from
+            rejectedPromiseHandler(signUpSource.save({ userId: response.id, attribution: request.body.attribution }), request.log)
         }
 
         authenticationSideEffects(request.log).onSignIn({

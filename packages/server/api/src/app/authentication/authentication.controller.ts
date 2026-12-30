@@ -11,6 +11,7 @@ import { AppSystemProp } from '../helper/system/system-props'
 import { telemetry } from '../helper/telemetry.utils'
 import { platformUtils } from '../platform/platform.utils'
 import { userService } from '../user/user-service'
+import { signUpSource } from '../vb/sign-up-source/sign-up-source'
 import { authenticationSideEffects } from './authentication-side-effects'
 import { authenticationService } from './authentication.service'
 import { turnstile } from './lib/turnstile'
@@ -47,6 +48,8 @@ export const authenticationController: FastifyPluginAsyncZod = async (
                 method: SignUpMethod.PASSWORD,
                 attribution,
             }), request.log)
+            // VB-SEAM: remember which page the sign-up came from
+            rejectedPromiseHandler(signUpSource.save({ userId: response.id, attribution }), request.log)
         }
 
         return response
@@ -72,6 +75,8 @@ export const authenticationController: FastifyPluginAsyncZod = async (
                 method: SignUpMethod.PASSWORD,
                 attribution: request.body.attribution,
             }), request.log)
+            // VB-SEAM: remember which page the sign-up came from
+            rejectedPromiseHandler(signUpSource.save({ userId: response.id, attribution: request.body.attribution }), request.log)
         }
 
         authenticationSideEffects(request.log).onSignIn({
@@ -116,6 +121,8 @@ export const authenticationController: FastifyPluginAsyncZod = async (
                 method: attributionUtils.signUpMethodFromProvider({ provider }),
                 attribution: request.body.attribution,
             }), request.log)
+            // VB-SEAM: remember which page the sign-up came from
+            rejectedPromiseHandler(signUpSource.save({ userId: response.id, attribution: request.body.attribution }), request.log)
             rejectedPromiseHandler(telemetry(request.log).trackUser({
                 userId: response.id,
                 platformId: response.platformId,

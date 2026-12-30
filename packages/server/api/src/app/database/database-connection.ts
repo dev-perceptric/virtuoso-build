@@ -59,6 +59,7 @@ import { VbLibraryLoginEntity } from '../vb/library/connections/library-login.en
 import { VbGithubAppEntity } from '../vb/library/github/github-app.entity'
 import { VbDocumentEntity, VbPieceEntity, VbSourceEntity } from '../vb/library/library.entity'
 import { VbNotionLoginEntity } from '../vb/library/notion/notion-login.entity'
+import { VbSignUpSourceEntity } from '../vb/sign-up-source/sign-up-source.entity'
 import { VbSlackPersonEntity, VbSlackThreadEntity, VbSlackWorkspaceEntity } from '../vb/slack/slack.entity'
 import { WaitpointEntity } from '../waitpoints/waitpoint-entity'
 import { WaitpointSignalEntity } from '../waitpoints/waitpoint-signal-entity'
@@ -144,6 +145,7 @@ function getEntities(): EntitySchema<unknown>[] {
         VbDocumentEntity,
         VbPieceEntity,
         VbAppLoginEntity,
+        VbSignUpSourceEntity,
         VbAuthAccountEntity,
         VbAuthSessionEntity,
         VbAuthTwoFactorEntity,

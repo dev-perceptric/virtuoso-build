@@ -413,6 +413,31 @@ A new price is only for companies that pick the plan from then on. Change what a
 
 To go back, set `AP_VB_PAID_PLANS=false` and deploy. All limits from plans stop at once. **Stripe keeps charging** companies that pay, so cancel those subscriptions in Stripe if it stays off.
 
+## See what the automation pages bring in
+
+Each page at `virtuosobuild.com/automations/` links to sign-up with its own page name. New accounts keep that name in `vb_sign_up_source`. These queries only read.
+
+Sign-ups by page:
+
+```sql
+SELECT "page", count(*) AS sign_ups
+FROM "vb_sign_up_source"
+WHERE "source" = 'automation-page'
+GROUP BY "page"
+ORDER BY sign_ups DESC;
+```
+
+Flows added from each ready-made template:
+
+```sql
+SELECT t."name", count(*) AS flows_added
+FROM "flow" f
+JOIN "template" t ON t."id" = f."templateId"
+WHERE t."type" = 'OFFICIAL'
+GROUP BY t."name"
+ORDER BY flows_added DESC;
+```
+
 ## Set up our own app logins
 
 When someone connects Gmail, Slack or Notion, the sign-in page names the app that asks. To show VirtuosoBuild there:
