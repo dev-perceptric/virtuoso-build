@@ -52,6 +52,15 @@ The GitHub repo needs one secret, `OVH_SSH_KEY`: the same deploy key RiseLocale 
 
 Pieces that sign in with OAuth need our own OAuth app for each one (client ID and secret entered when a user makes a connection, with `AP_CLOUD_AUTH_ENABLED=false`). Any piece on the allowlist that has no OAuth app yet should come off the list before launch.
 
+## Show the terms and privacy links
+
+The sign-up and sign-in pages show no legal links until these are set. Publish the reviewed pages first, then add both lines to `deploy/ovh/settings.env` and deploy:
+
+| Key | Example |
+|---|---|
+| `AP_VB_TERMS_URL` | `https://virtuosobuild.com/terms/` |
+| `AP_VB_PRIVACY_URL` | `https://virtuosobuild.com/privacy/` |
+
 ## Turn on email
 
 Password reset and invitation emails start once these are in `/docker/vb-automations/vb.env` and the deploy has run again. Until then the "Forgot your password?" link stays hidden, and invitations show a link to copy.

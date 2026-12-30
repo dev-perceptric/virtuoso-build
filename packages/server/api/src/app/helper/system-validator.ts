@@ -385,6 +385,8 @@ const systemPropValidators: Record<SystemProp, EnvValidator> = {
     [AppSystemProp.VB_PLATFORM_ID]: stringValidator,
     [AppSystemProp.VB_SAFE_ACTIONS]: stringValidator,
     [AppSystemProp.VB_WEB_URL]: urlValidator,
+    [AppSystemProp.VB_TERMS_URL]: urlValidator,
+    [AppSystemProp.VB_PRIVACY_URL]: urlValidator,
     [AppSystemProp.VB_AGENT_URL]: urlValidator,
 
     // Embed

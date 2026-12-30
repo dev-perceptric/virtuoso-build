@@ -219,13 +219,13 @@ export const flagService = (log: FastifyBaseLogger) => ({
             },
             {
                 id: ApFlagId.PRIVACY_POLICY_URL,
-                value: 'https://www.activepieces.com/privacy',
+                value: system.get(AppSystemProp.VB_PRIVACY_URL) || null,
                 created,
                 updated,
             },
             {
                 id: ApFlagId.TERMS_OF_SERVICE_URL,
-                value: 'https://www.activepieces.com/terms',
+                value: system.get(AppSystemProp.VB_TERMS_URL) || null,
                 created,
                 updated,
             },
