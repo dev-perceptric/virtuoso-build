@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { securityAccess } from '../../../core/security/authorization/fastify-security'
 import { JwtAudience, jwtUtils } from '../../../helper/jwt-utils'
 import { userIdentityHelper } from '../../../helper/user-identity-helper'
+import { vbConnectServer } from '../../../vb/mcp/connect-server'
 import { mcpAccess } from '../../mcp-access'
 import { mcpOAuthCodeService } from './mcp-oauth-code.service'
 
@@ -43,7 +44,8 @@ export const mcpOAuthApproveController: FastifyPluginAsyncZod = async (app) => {
             redirectUri: authRequest.redirectUri,
             codeChallenge: authRequest.codeChallenge,
             codeChallengeMethod: authRequest.codeChallengeMethod,
-            scopes: authRequest.scopes,
+            // VB-SEAM: a sign-in for the limited MCP server only works there
+            scopes: vbConnectServer.limitScopes({ scopes: authRequest.scopes, resource: authRequest.resource }),
             state: authRequest.state ?? undefined,
             nonce: authRequest.nonce,
         })

@@ -32,7 +32,7 @@ import { PermissionItem } from './permission-item';
 function McpAuthorizePage() {
   const [searchParams] = useSearchParams();
   const authRequestId = searchParams.get('authRequestId');
-  const { clientName, isPlatformScoped, expiresAt } =
+  const { clientName, isPlatformScoped, isLimited, expiresAt } =
     decodeJwtPayload(authRequestId);
   const [selectedProjectId, setSelectedProjectId] = useState<
     string | undefined
@@ -214,12 +214,29 @@ function McpAuthorizePage() {
           <div className="flex flex-col gap-3">
             <PermissionItem
               icon={<Workflow className="h-4 w-4 text-accent-11" />}
-              text={t('Build, test, and manage automations')}
+              text={
+                isLimited
+                  ? t('See automations and runs, and build drafts')
+                  : t('Build, test, and manage automations')
+              }
             />
             <PermissionItem
               icon={<Lock className="h-4 w-4 text-accent-11" />}
-              text={t('Use connections and execute flows')}
+              text={
+                isLimited
+                  ? t(
+                      'See app names and options, and add, change or delete table records',
+                    )
+                  : t('Use connections and execute flows')
+              }
             />
+            {isLimited && (
+              <p className="text-sm text-gray-11">
+                {t(
+                  "It can't publish or run automations, or send anything from your apps.",
+                )}
+              </p>
+            )}
           </div>
 
           <Separator />
@@ -314,6 +331,7 @@ function decodeJwtPayload(token: string | null): AuthRequestSummary {
   const fallback: AuthRequestSummary = {
     clientName: t('Unknown app'),
     isPlatformScoped: false,
+    isLimited: false,
     expiresAt: null,
   };
   try {
@@ -330,6 +348,8 @@ function decodeJwtPayload(token: string | null): AuthRequestSummary {
       isPlatformScoped:
         payload.resource?.replace(/\/+$/, '').endsWith('/mcp/platform') ??
         false,
+      isLimited:
+        payload.resource?.replace(/\/+$/, '').endsWith('/mcp/connect') ?? false,
       expiresAt: payload.exp ?? null,
     };
   } catch {
@@ -349,6 +369,7 @@ function authorizeFailureMessage(error: unknown): string {
 type AuthRequestSummary = {
   clientName: string;
   isPlatformScoped: boolean;
+  isLimited: boolean;
   expiresAt: number | null;
 };
 

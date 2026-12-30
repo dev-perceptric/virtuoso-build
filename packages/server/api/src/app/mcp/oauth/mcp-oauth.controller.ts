@@ -11,6 +11,7 @@ import { telemetry, telemetryDedupe } from '../../helper/telemetry.utils'
 import { projectRepo } from '../../project/project-repo'
 import { vbPlanRules } from '../../vb/billing/plans/plan-rules'
 import { agentHelpers, CONVERSATION_ID_HEADER } from '../../vb/ce/agents'
+import { vbConnectServer } from '../../vb/mcp/connect-server'
 import { mcpServerService } from '../mcp-service'
 import { INTERNAL_CHAT_CLIENT_ID, mcpOAuthTokenService } from './token/mcp-oauth-token.service'
 
@@ -18,11 +19,16 @@ export const mcpOAuthHttpController: FastifyPluginAsyncZod = async (app) => {
     registerMcpEndpoint(app, McpServerType.PROJECT)
 }
 
+// VB-SEAM: the limited MCP server for public connector directories
+export const mcpConnectHttpController: FastifyPluginAsyncZod = async (app) => {
+    registerMcpEndpoint(app, McpServerType.PROJECT, { isConnect: true })
+}
+
 export const mcpPlatformHttpController: FastifyPluginAsyncZod = async (app) => {
     registerMcpEndpoint(app, McpServerType.PLATFORM)
 }
 
-function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: McpServerType): void {
+function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: McpServerType, { isConnect }: { isConnect: boolean } = { isConnect: false }): void {
     app.addContentTypeParser(
         'application/json',
         { parseAs: 'string' },
@@ -53,21 +59,21 @@ function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: M
         const [type, token] = authHeader?.split(' ') ?? []
 
         if (type !== 'Bearer' || isNil(token)) {
-            return unauthorized({ req, reply, scope, message: 'Authorization: Bearer <token> required' })
+            return unauthorized({ req, reply, scope, isConnect, message: 'Authorization: Bearer <token> required' })
         }
 
-        const result = await resolveIdentity({ token, scope, log: req.log })
+        const result = await resolveIdentity({ token, scope, isConnect, log: req.log })
         if (result.status === 'unavailable') {
             return revocationCheckUnavailable(reply)
         }
         if (result.status === 'invalid') {
-            return unauthorized({ req, reply, scope, message: 'Invalid or expired access token', invalidToken: true })
+            return unauthorized({ req, reply, scope, isConnect, message: 'Invalid or expired access token', invalidToken: true })
         }
 
         const { identity } = result
         const { mcp, userId, platformId } = await resolveMcpAndUser({ identity, log: req.log })
         if (isNil(mcp)) {
-            return unauthorized({ req, reply, scope, message: 'Invalid project or token.', invalidToken: true })
+            return unauthorized({ req, reply, scope, isConnect, message: 'Invalid project or token.', invalidToken: true })
         }
         // VB-SEAM: outside AI apps stop too while the company's plan needs attention
         await vbPlanRules.assertCanWrite({ platformId: identity.platformId })
@@ -82,7 +88,9 @@ function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: M
             : mcp
         const isInAppChat = isInAppChatIdentity(identity)
         const isOwnChatConversation = isInAppChat && !isNil(conversation) && conversation.platformId === identity.platformId
-        const { server } = await mcpServerService(req.log).buildServer({ mcp: serverMcp, userId, platformId, clientKey: identity.clientKey, clientId: identity.clientId, isInAppChat })
+        const server = isConnect && identity.type === McpServerType.PROJECT
+            ? await vbConnectServer.build({ mcp, projectId: identity.projectId, userId: identity.userId, platformId: identity.platformId, clientId: identity.clientId, log: req.log })
+            : (await mcpServerService(req.log).buildServer({ mcp: serverMcp, userId, platformId, clientKey: identity.clientKey, clientId: identity.clientId, isInAppChat })).server
 
         const transport = new StreamableHTTPServerTransport({
             sessionIdGenerator: undefined,
@@ -99,14 +107,16 @@ function registerMcpEndpoint(app: Parameters<FastifyPluginAsyncZod>[0], scope: M
     })
 }
 
-function unauthorized({ req, reply, scope, message, invalidToken }: {
+function unauthorized({ req, reply, scope, isConnect, message, invalidToken }: {
     req: FastifyRequest
     reply: FastifyReply
     scope: McpServerType
+    isConnect: boolean
     message: string
     invalidToken?: boolean
 }): FastifyReply {
-    const resourcePath = scope === McpServerType.PLATFORM ? 'mcp/platform' : 'mcp'
+    const projectPath = isConnect ? vbConnectServer.path : 'mcp'
+    const resourcePath = scope === McpServerType.PLATFORM ? 'mcp/platform' : projectPath
     const resourceMetadataUrl = domainHelper.getPublicUrlFromRequest({
         req,
         path: `/.well-known/oauth-protected-resource/${resourcePath}`,
@@ -127,12 +137,15 @@ function revocationCheckUnavailable(reply: FastifyReply): FastifyReply {
     })
 }
 
-async function resolveIdentity({ token, scope, log }: { token: string, scope: McpServerType, log: FastifyBaseLogger }): Promise<IdentityResult> {
+async function resolveIdentity({ token, scope, isConnect, log }: { token: string, scope: McpServerType, isConnect: boolean, log: FastifyBaseLogger }): Promise<IdentityResult> {
     const authenticated = await mcpOAuthTokenService.authenticate({ token, log })
     if (authenticated.status !== 'ok') {
         return { status: authenticated.status }
     }
     const { payload } = authenticated
+    if (!isConnect && vbConnectServer.isLimited(payload.scopes)) {
+        return { status: 'invalid' }
+    }
     const { projectId } = payload
     const clientKey = payload.clientKey ?? null
     const isPlatformToken = isNil(projectId)

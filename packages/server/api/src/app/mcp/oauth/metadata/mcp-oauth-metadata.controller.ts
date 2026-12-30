@@ -1,6 +1,7 @@
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
 import { securityAccess } from '../../../core/security/authorization/fastify-security'
 import { domainHelper } from '../../../helper/domain-helper'
+import { vbConnectServer } from '../../../vb/mcp/connect-server'
 import { MCP_OAUTH_SUPPORTED_SCOPES } from '../mcp-oauth-scopes'
 import { authorizationServerMetadata } from './mcp-oauth-metadata'
 
@@ -23,7 +24,7 @@ export const mcpOAuthMetadataController: FastifyPluginAsyncZod = async (app) => 
     }
 }
 
-const RESOURCE_PATHS = ['mcp', 'mcp/platform']
+const RESOURCE_PATHS = ['mcp', 'mcp/platform', vbConnectServer.path]
 
 const PublicMetadataRequest = {
     config: { security: securityAccess.public() },

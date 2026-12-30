@@ -24,7 +24,7 @@ import { networkUtils } from './helper/network-utils'
 import { rejectedPromiseHandler } from './helper/promise-handler'
 import { system } from './helper/system/system'
 import { AppSystemProp } from './helper/system/system-props'
-import { mcpOAuthHttpController, mcpPlatformHttpController } from './mcp/oauth/mcp-oauth.controller'
+import { mcpConnectHttpController, mcpOAuthHttpController, mcpPlatformHttpController } from './mcp/oauth/mcp-oauth.controller'
 import { mcpOAuthRootModule } from './mcp/oauth/mcp-oauth.module'
 import { platformAdminApi } from './mcp/platform-admin/platform-admin-api'
 
@@ -40,6 +40,7 @@ export const setupServer = async (): Promise<FastifyInstance> => {
         await app.register(mcpOAuthRootModule)
         await app.register(mcpOAuthHttpController, { prefix: '/mcp' })
         await app.register(mcpPlatformHttpController, { prefix: '/mcp/platform' })
+        await app.register(mcpConnectHttpController, { prefix: '/mcp/connect' })
         await app.register(oidcDiscoveryController)
     }
 
