@@ -8,7 +8,11 @@ import articles
 from mocks import mock
 from pages import PAGES
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
+ROOT = os.environ.get('SITE_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
+AUTOMATION_GROUPS = {
+    '/integrations/': articles.GROUPS, '/solutions/sales/': ['Sales'], '/solutions/support/': ['Support'], '/solutions/finance/': ['Payments'],
+    '/solutions/operations/': ['Operations'], '/solutions/marketing/': ['Marketing'],
+}
 SIGN_UP = 'https://automations.virtuosobuild.com/sign-up'
 CHECK = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 10.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
@@ -278,14 +282,18 @@ def main():
                           articles.head_extras('/', 'VirtuosoBuild', 'Put AI to work across your whole business.'))
     open(index_path, 'w').write(home_head + absolute_assets(body) + foot)
     urls = [('/', None)]
+    posts = articles.load()
     for path, page in PAGES.items():
-        blocks = ''.join('\n\n' + RENDER[b['type']](b, n, src) for n, b in enumerate(page['blocks']))
+        rendered = ['\n\n' + RENDER[b['type']](b, n, src) for n, b in enumerate(page['blocks'])]
+        automations = [a for a in posts if a.get('group') in AUTOMATION_GROUPS.get(path, [])]
+        if automations:
+            rendered.insert(-1, '\n\n' + articles.automation_links(automations))
+        blocks = ''.join(rendered)
         title = page['title'] + ' | VirtuosoBuild'
         out = page_head(head, title, page['desc'], articles.head_extras(path, title, page['desc'])) + '<main id="main">' + blocks + '\n\n' + foot
         write(os.path.join(ROOT, path.strip('/'), 'index.html'), out)
         urls.append((path, None))
 
-    posts = articles.load()
     for a in articles.hidden():
         shutil.rmtree(os.path.join(ROOT, a['url'].strip('/')), ignore_errors=True)
         twin = os.path.join(ROOT, a['md_url'].lstrip('/'))
@@ -298,7 +306,7 @@ def main():
     dropped = []
     for a in posts:
         conv = articles.Converter(known, ROOT)
-        body_html = conv.convert(a['body'])
+        body_html = articles.render_body(a, conv)
         dropped += [(a['id'], d) for d in conv.dropped]
         hub = articles.hub_of(a['url'])
         crumbs = [('Home', '/'), (articles.HUBS[hub]['title'], hub), (a['title'], a['url'])]
@@ -322,7 +330,7 @@ def main():
         write(os.path.join(ROOT, 'mcp/guides/index.html'), open(os.path.join(ROOT, 'mcp/index.html')).read().replace(
             '<link rel="canonical" href="https://virtuosobuild.com/mcp/">', '<link rel="canonical" href="https://virtuosobuild.com/mcp/">\n<meta name="robots" content="noindex, follow">'))
     nf = page_head(head, 'Page not found | VirtuosoBuild', "We couldn't find that page.", '<meta name="robots" content="noindex">\n')
-    write(os.path.join(ROOT, '404.html'), nf + '<main id="main">' + articles.not_found_page() + '\n\n' + foot)
+    write(os.path.join(ROOT, '404.html'), nf + '<main id="main">' + articles.not_found_page([h for h, items in hubs.items() if items]) + '\n\n' + foot)
     write(os.path.join(ROOT, 'llms.txt'), articles.llms_txt(list(PAGES.items()), posts))
 
     sitemap = ''.join(f'<url><loc>https://virtuosobuild.com{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in urls)

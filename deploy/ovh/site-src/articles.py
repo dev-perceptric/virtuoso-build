@@ -6,11 +6,15 @@ import struct
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import flows
+
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content')
 TOOLS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools.json')
 SITE_URL = 'https://virtuosobuild.com'
 PUBLISH_ZONE = ZoneInfo('America/New_York')
 PUBLISH_HOUR = 9
+GROUPS = ['Sales', 'Support', 'Payments', 'Operations', 'Marketing']
+FLOW_MARK = '{{flow}}'
 
 HUBS = {
     '/how-to/': {
@@ -34,6 +38,13 @@ HUBS = {
         'lede': 'Plain-English guides to MCP: what it is, how to connect Claude, ChatGPT and other assistants, and how to keep them safe.',
         'desc': 'Plain-English MCP guides: what an MCP server is and how to connect Claude, ChatGPT and other AI apps to your business tools safely.',
     },
+    '/automations/': {
+        'title': 'Automations',
+        'eye': 'Automations',
+        'h1': 'Ready-made automations for the apps you already use.',
+        'lede': 'Pick a job, open the flow and connect your own accounts. Each guide shows what goes where, so you can check it before you turn it on.',
+        'desc': 'Ready-made automations with step-by-step guides. Open a flow in VirtuosoBuild, connect your apps and test it before you turn it on.',
+    },
 }
 
 
@@ -52,6 +63,8 @@ def build_now():
 
 
 def is_live(a, now=None):
+    if os.environ.get('SHOW_DRAFTS'):
+        return True
     if a.get('status', 'published') == 'draft':
         return False
     if not a.get('publish_date'):
@@ -87,9 +100,32 @@ def render_markdown(text, known, root):
     return Converter(known, root).convert(text)
 
 
+def render_body(a, converter):
+    return converter.convert(a['body']).replace(f'<p>{FLOW_MARK}</p>', expand_flow(a) if a.get('template') else '')
+
+
+def expand_flow(a):
+    template = flows.load_template(a['template'])
+    url = html.escape(flows.use_url(a['template'], page_slug(a)))
+    return (f'<div class="flow-box">{flows.picture(template)}'
+            f'<div class="flow-go"><a class="btn btn-brand btn-lg" href="{url}">Use this flow</a>'
+            f'<p>Free to start. The flow is added switched off, so you can test it first.</p></div></div>')
+
+
+def flow_as_markdown(a):
+    listed = '\n'.join(f'{n}. {s["name"]}' for n, s in enumerate(flows.steps(flows.load_template(a['template'])), 1))
+    return f'{listed}\n\n[Use this flow]({flows.use_url(a["template"], page_slug(a))})'
+
+
+def page_slug(a):
+    return a['url'].strip('/').split('/')[-1]
+
+
 def related(a, posts):
     others = [o for o in posts if o['url'] != a['url']]
     same = [o for o in others if hub_of(o['url']) == hub_of(a['url'])]
+    if a.get('group'):
+        same.sort(key=lambda o: o.get('group') != a['group'])
     picks = (same + [o for o in others if o not in same])[:4]
     if not picks:
         return ''
@@ -113,12 +149,29 @@ def article_page(a, body_html, posts=()):
 </article>'''
 
 
-def hub_page(hub, items):
-    h = HUBS[hub]
+def guide_cards(items):
     cards = ''.join(
         f'<li><a class="guide-card" href="{a["url"]}"><b>{html.escape(a["title"])}</b>'
         f'<span>{html.escape(a["description"])}</span><i>Read the guide</i></a></li>'
         for a in items)
+    return f'<ul class="guides">{cards}</ul>'
+
+
+def grouped_cards(items):
+    named = [(g, [a for a in items if a.get('group') == g]) for g in GROUPS]
+    return ''.join(f'<h2 class="hub-group">{g}</h2>{guide_cards(found)}' for g, found in named if found)
+
+
+def automation_links(items):
+    return f'''<section class="hub-list" aria-labelledby="automations-title">
+  <div class="wrap"><h2 class="hub-group" id="automations-title">Ready-made automations</h2>{guide_cards(items[:6])}
+  <p class="hub-more"><a href="/automations/">See all automations</a></p></div>
+</section>'''
+
+
+def hub_page(hub, items):
+    h = HUBS[hub]
+    cards = grouped_cards(items) if hub == '/automations/' else guide_cards(items)
     return f'''<section class="hero page-hero hub-hero" aria-labelledby="hero-title">
   <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
@@ -129,7 +182,7 @@ def hub_page(hub, items):
 </section>
 
 <section class="hub-list" aria-label="{html.escape(h["title"])}">
-  <div class="wrap"><ul class="guides">{cards}</ul></div>
+  <div class="wrap">{cards}</div>
 </section>'''
 
 
@@ -153,12 +206,13 @@ def head_extras(path, title, desc, jsonld=None, md_url=None, kind='website', cru
 
 
 def markdown_twin(a):
+    body = a["body"].replace(FLOW_MARK, flow_as_markdown(a)) if a.get('template') else a["body"]
     return f'''# {a["title"]}
 
 URL: {SITE_URL}{a["url"]}
 Updated: {a["updated"]}
 
-{a["body"].strip()}
+{body.strip()}
 '''
 
 
@@ -181,8 +235,8 @@ Every guide below links to a plain Markdown copy of the page. The HTML version i
 {product}{guides}'''
 
 
-def not_found_page():
-    links = ''.join(f'<li><a href="{hub}">{h["title"]}</a></li>' for hub, h in HUBS.items())
+def not_found_page(hubs):
+    links = ''.join(f'<li><a href="{hub}">{HUBS[hub]["title"]}</a></li>' for hub in hubs)
     return f'''<section class="hero page-hero hub-hero" aria-labelledby="hero-title">
   <canvas data-field="pan" aria-hidden="true"></canvas>
   <div class="wrap">
