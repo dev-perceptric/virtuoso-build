@@ -5,6 +5,7 @@ import shutil
 import sys
 
 import articles
+import automation_checks
 from mocks import mock
 from pages import PAGES
 
@@ -270,7 +271,15 @@ def write(path, text):
     open(path, 'w', encoding='utf-8').write(text)
 
 
+def check_automations():
+    pages = [a for a in articles.load() + articles.hidden() if a['url'].startswith('/automations/')]
+    found = automation_checks.problems(pages)
+    if found:
+        sys.exit('Automation pages need fixing:\n' + '\n'.join(found))
+
+
 def main():
+    check_automations()
     index_path = os.path.join(ROOT, 'index.html')
     src = open(index_path).read()
     src = re.sub(r'<link rel="canonical".*?(?=</head>)', '', src, flags=re.S)

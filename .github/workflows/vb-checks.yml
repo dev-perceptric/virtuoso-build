@@ -12,6 +12,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - name: Website tests
+        run: cd deploy/ovh/site-src && python3 -m unittest discover -s tests -t .
+      - name: Ready-made flows match the live app
+        run: python3 deploy/ovh/site-src/check_live_apps.py
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest

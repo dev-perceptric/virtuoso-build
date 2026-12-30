@@ -62,6 +62,16 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn('/automations/', open(os.path.join(site, '404.html')).read())
         self.assertNotIn('/automations/', open(os.path.join(site, 'integrations/index.html')).read())
 
+    def test_build_stops_on_a_bad_page(self):
+        path = os.path.join(HERE, 'content/automations/zz-test-page.md')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        self.addCleanup(os.remove, path)
+        with open(path, 'w') as f:
+            f.write('---\nid: ZZ\ntitle: T\ndescription: D\nurl: /automations/zz-test-page/\nstatus: draft\n---\nText')
+        done = subprocess.run([sys.executable, 'build.py'], cwd=HERE, capture_output=True, text=True, env={**os.environ, 'SITE_ROOT': '/nonexistent'})
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('/automations/zz-test-page/: no template', done.stderr)
+
     def test_drafts_can_be_previewed(self):
         if not any(a['url'].startswith('/automations/') for a in articles.hidden()):
             self.skipTest('no draft automation pages yet')
