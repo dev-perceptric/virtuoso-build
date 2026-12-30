@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios';
 
 import { queryClient } from '@/app/query-client';
 import { flagsHooks } from '@/hooks/flags-hooks';
+import { acquisitionUtils } from '@/lib/acquisition-utils';
 import { API_URL, api } from '@/lib/api';
 
 const BASE_PATH = '/v1/vb/auth';
@@ -21,7 +22,9 @@ export const betterAuthApi = {
     return { needsCode: response.twoFactorRedirect === true };
   },
   openApp(): Promise<AuthenticationResponse> {
-    return post('/token');
+    return post('/token', {
+      attribution: acquisitionUtils.getAcquisitionParams(),
+    });
   },
   verifyCode({ code, isBackupCode }: VerifyCodeRequest): Promise<unknown> {
     return isBackupCode

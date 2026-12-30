@@ -29,7 +29,7 @@ Plan a little extra time for this one. Zendesk needs its own rule before it will
 
 ## Set up the flow
 
-1. Open the flow and choose **Use Template**. Connect Zendesk in the **New Ticket** step. You can leave **Organization** empty to include all customers.
+1. Open the flow and choose **Use Template**. Connect Zendesk in the **New Ticket** step. You can leave **Organization** empty to include all customers. Then choose **Use Mock Data**, which loads a sample ticket, so the later steps have ticket details to pick from.
 2. Look at the step called **Is it urgent?** It's already set to continue when the ticket's priority is urgent, so there's nothing to change here yet.
 3. In **Create Issue**, connect Jira and choose a **Project** and **Issue Type**. Jira then shows the fields your project uses. Put the ticket's `subject` in Summary and its `url` in Description, so whoever picks it up can jump back to the customer.
 4. In the Slack step, connect your workspace and select a **Channel**. Private channels show up once the app has been invited to them.

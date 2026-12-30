@@ -4,6 +4,7 @@ import { t } from 'i18next';
 import {
   FROM_QUERY_PARAM,
   INVITATION_TOKEN_QUERY_PARAM,
+  safeRedirectPath,
 } from '@/lib/navigation-utils';
 
 const DONE_PARAM = 'google';
@@ -57,9 +58,6 @@ export const googleReturn = {
     if (!isNil(invitation)) {
       return `/invitation?${new URLSearchParams({ token: invitation })}`;
     }
-    const from = search.get(FROM_QUERY_PARAM);
-    return !isNil(from) && from.startsWith('/') && !from.startsWith('//')
-      ? from
-      : '/';
+    return safeRedirectPath(search.get(FROM_QUERY_PARAM));
   },
 };

@@ -54,11 +54,12 @@ This lead is made up.
 
 - **The email is missing.** Check that the form has an email question, then test again. Without an address, the flow stops at Mailchimp and the Slack alert isn't sent.
 - **Mailchimp says a field is required.** Your audience may ask for extra details, such as a first name. You can fill them in under **Merge Fields**, or turn on **Skip Merge Validation** to save the contact without them.
+- **The Slack alert has a blank name or campaign.** Some forms ask for first and last name separately, and practice leads don't belong to a campaign. If your form does that, pick `first_name` and `last_name` in the Slack **Message** box instead.
 - **You can't find the person among your subscribers.** They may not have confirmed yet. Someone who was already in the audience also keeps the status they had before.
 
 ## Tag people by campaign
 
-In the Mailchimp step, add `campaign_name` to **Tags**. Every contact then carries the name of the campaign that brought them in. Later on, you can send the open day crowd something different from the people who asked for a price.
+In the Mailchimp step, add `campaign_name` to **Tags**. Every contact then carries the name of the campaign that brought them in. It's best for forms you only use in ads, because a lead that didn't come from an ad has no campaign name to add. Later on, you can send the open day crowd something different from the people who asked for a price.
 
 ## Your next step
 

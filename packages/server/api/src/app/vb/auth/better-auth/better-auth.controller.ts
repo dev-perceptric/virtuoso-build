@@ -1,5 +1,5 @@
 import { ActivepiecesError, ErrorCode, isNil } from '@activepieces/core-utils'
-import { PrincipalType, UserIdentityProvider } from '@activepieces/shared'
+import { AttributionParams, PrincipalType, UserIdentityProvider } from '@activepieces/shared'
 import { fromNodeHeaders } from 'better-auth/node'
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { FastifyPluginAsyncZod } from 'fastify-type-provider-zod'
@@ -11,8 +11,10 @@ import { userIdentityService } from '../../../authentication/user-identity/user-
 import { securityAccess } from '../../../core/security/authorization/fastify-security'
 import { authnRateLimit } from '../../../core/security/rate-limit'
 import { networkUtils } from '../../../helper/network-utils'
+import { rejectedPromiseHandler } from '../../../helper/promise-handler'
 import { platformUtils } from '../../../platform/platform.utils'
 import { userService } from '../../../user/user-service'
+import { signUpSource } from '../../sign-up-source/sign-up-source'
 import { betterAuthServer } from './better-auth'
 
 export const betterAuthController: FastifyPluginAsyncZod = async (app) => {
@@ -22,7 +24,7 @@ export const betterAuthController: FastifyPluginAsyncZod = async (app) => {
         }
     })
 
-    app.post('/token', PublicRequest, async (request) => {
+    app.post('/token', TokenRequest, async (request) => {
         const session = await readSession(request)
         const identity = isNil(session) ? null : await userIdentityService(request.log).getOneOrFail({ id: session.user.id })
         if (isNil(session) || isNil(identity) || (session.session.tokenVersion ?? null) !== (identity.tokenVersion ?? null)) {
@@ -32,6 +34,9 @@ export const betterAuthController: FastifyPluginAsyncZod = async (app) => {
             identity,
             predefinedPlatformId: await platformUtils.getPlatformIdForRequest(request),
         })
+        if (signedUp && !isNil(response.platformId)) {
+            rejectedPromiseHandler(signUpSource.save({ userId: response.id, attribution: request.body?.attribution }), request.log)
+        }
         authenticationSideEffects(request.log).onSignIn({ response, signedUp, method: identity.provider, ip: networkUtils.clientIp(request) })
         return response
     })
@@ -126,10 +131,13 @@ const PASSWORD_PATHS = ['sign-in/email', 'two-factor/enable', 'two-factor/disabl
 
 const WildcardParams = z.object({ '*': z.string() })
 
-const PublicRequest = {
+const TokenRequest = {
     config: {
         security: securityAccess.public(),
         rateLimit: authnRateLimit,
+    },
+    schema: {
+        body: z.object({ attribution: AttributionParams.optional() }).nullish(),
     },
 }
 

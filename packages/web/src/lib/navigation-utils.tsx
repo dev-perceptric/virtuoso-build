@@ -55,8 +55,15 @@ export const pendingRedirect = {
 
 // VB-SEAM: only addresses inside this app count, so a link can't send people to
 // another website after they sign in.
-export const safeRedirectPath = (from: string | null): string =>
-  from !== null && /^\/(?![/\\])/.test(from) ? from : '/';
+export const safeRedirectPath = (from: string | null): string => {
+  if (from === null || !from.startsWith('/') || !URL.canParse(from, HERE)) {
+    return '/';
+  }
+  const { origin, pathname, search, hash } = new URL(from, HERE);
+  return origin === HERE && !pathname.startsWith('//')
+    ? `${pathname}${search}${hash}`
+    : '/';
+};
 
 export const templateIdFromPath = (from: string | null): string | null =>
   /^\/templates\/([A-Za-z0-9_-]+)\/?(?:[?#]|$)/.exec(from ?? '')?.[1] ?? null;
@@ -71,4 +78,6 @@ export const useRedirectAfterLogin = () => {
   return () => navigate(from);
 };
 
+// Stands in for this app's own address when a path is parsed
+const HERE = 'https://app.invalid';
 const PENDING_REDIRECT_KEY = 'redirectAfterEmailVerification';

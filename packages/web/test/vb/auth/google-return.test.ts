@@ -38,6 +38,8 @@ describe('googleReturn', () => {
     expect(next({ from: '/flows' })).toBe('/flows');
     expect(next({ from: '//evil.test' })).toBe('/');
     expect(next({ from: 'https://evil.test' })).toBe('/');
+    expect(next({ from: '/\\evil.test' })).toBe('/');
+    expect(next({ from: '/\t/evil.test' })).toBe('/');
     expect(next({})).toBe('/');
   });
 });

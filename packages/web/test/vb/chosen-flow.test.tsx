@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -16,6 +22,7 @@ import {
 const mocks = vi.hoisted(() => ({
   getTemplate: vi.fn(),
   getToken: vi.fn(),
+  emailCodes: false,
 }));
 
 vi.mock('i18next', () => ({
@@ -38,6 +45,8 @@ vi.mock('@/hooks/flags-hooks', () => ({
         USER_CREATED: true,
         EMAIL_AUTH_ENABLED: true,
         EDITION: 'ce',
+        EMAIL_CODE_AUTH_ENABLED: mocks.emailCodes,
+        SMTP_CONFIGURED: mocks.emailCodes,
       }[id],
     }),
     useWebsiteBranding: () => ({ websiteName: 'VirtuosoBuild', logos: {} }),
@@ -85,6 +94,7 @@ beforeEach(() => {
       disconnect() {}
     },
   );
+  mocks.emailCodes = false;
   mocks.getToken.mockReturnValue(null);
   mocks.getTemplate.mockResolvedValue({ id: 'vbtplabc', name: 'Deal alerts' });
 });
@@ -113,6 +123,11 @@ describe('safeRedirectPath', () => {
     expect(safeRedirectPath('https://evil.test')).toBe('/');
     expect(safeRedirectPath('//evil.test')).toBe('/');
     expect(safeRedirectPath('/\\evil.test')).toBe('/');
+    expect(safeRedirectPath('/\t/evil.test')).toBe('/');
+    expect(safeRedirectPath('/\n/evil.test')).toBe('/');
+    expect(safeRedirectPath('/..//evil.test')).toBe('/');
+    expect(safeRedirectPath('javascript:alert(1)')).toBe('/');
+    expect(safeRedirectPath('/flows?x=1#top')).toBe('/flows?x=1#top');
   });
 });
 
@@ -147,6 +162,15 @@ describe('signing up from an automation page', () => {
     mocks.getToken.mockReturnValue('token');
     open('/sign-up?from=/templates/vbtplabc');
     expect(await screen.findByText('at /templates/vbtplabc')).toBeTruthy();
+  });
+
+  it('lets someone with a password switch to sign-in', async () => {
+    mocks.emailCodes = true;
+    open('/sign-up?from=/templates/vbtplabc');
+    fireEvent.click(await screen.findByText(/use password/i));
+    expect(await screen.findByText('Create your account')).toBeTruthy();
+    fireEvent.click(screen.getByText('Sign in'));
+    expect(await screen.findByText('Sign in with password')).toBeTruthy();
   });
 
   it('remembers the flow while an email is confirmed', () => {

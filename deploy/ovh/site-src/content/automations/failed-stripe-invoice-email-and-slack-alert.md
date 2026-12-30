@@ -49,7 +49,7 @@ The amount isn't in the ready-made messages because it's easy to misread 1500 as
 
 - **Customers may hear from you twice.** Stripe can send its own emails when a card payment fails. Look at [Stripe's customer email settings](https://docs.stripe.com/billing/revenue-recovery/customer-emails) and decide which message you'd like people to get.
 - **You see several drafts for one invoice.** Stripe can retry a failed payment, and each failed try starts the flow again. The attempt number in Slack tells you which one you're looking at.
-- **The flow stops at the email step.** This usually means the Stripe customer has no email address saved. Add one in Stripe, and the next alert should go through.
+- **A draft has nobody in the To line.** This usually means the Stripe customer has no email address saved. You can type one into the draft, and it helps to add it in Stripe too, so the next draft is ready to send.
 
 ## Write one draft per invoice
 

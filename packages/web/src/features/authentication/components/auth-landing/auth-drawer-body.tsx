@@ -364,6 +364,7 @@ function AuthStep({
         ) : (
           <SignInForm onForgotPassword={() => setStep('reset')} />
         )}
+        {!firstUser && <ModeSwitch mode={mode} onSwitch={setMode} />}
       </DrawerShell>
     );
   }

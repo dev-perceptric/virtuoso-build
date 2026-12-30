@@ -3,6 +3,7 @@ import { isNil } from '@activepieces/core-utils'
 import { FastifyInstance } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
 import { databaseConnection } from '../../src/app/database/database-connection'
+import { VbSignUpSourceEntity } from '../../src/app/vb/sign-up-source/sign-up-source.entity'
 import { setupTestEnvironment } from '../helpers/test-setup'
 
 const { sendOtp } = vi.hoisted(() => ({ sendOtp: vi.fn() }))
@@ -206,6 +207,19 @@ describe('Google sign-in', () => {
         const again = newBrowser()
         await googleSignIn({ browser: again, profile: { sub: 'g-1', email: 'lin@initech.test', email_verified: true, name: 'Lin Chen' } })
         expect((await again.post('/token')).json<Account>().id).toBe(account.json<Account>().id)
+    })
+
+    it('remembers which page a new Google person came from', async () => {
+        const browser = newBrowser()
+        await googleSignIn({ browser, profile: { sub: 'g-page', email: 'page@acme.test', email_verified: true, name: 'Page Person', given_name: 'Page', family_name: 'Person' } })
+        const attribution = { utm_source: 'automation-page', utm_content: 'hubspot-page' }
+        const account = await browser.post('/token', { attribution })
+        expect(account.statusCode).toBe(StatusCodes.OK)
+        const userId = account.json<Account>().id
+        await vi.waitFor(async () => {
+            const rows = await databaseConnection().getRepository(VbSignUpSourceEntity).findBy({ userId })
+            expect(rows).toMatchObject([{ source: 'automation-page', page: 'hubspot-page' }])
+        })
     })
 
     it('does not take over an account that has a password until its owner links Google', async () => {
