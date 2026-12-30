@@ -1,0 +1,86 @@
+{
+  "name": "Facebook lead: Mailchimp contact and Slack alert",
+  "summary": "Add new Facebook leads to Mailchimp and alert the team.",
+  "description": "When someone fills in your Facebook lead form, add them to a Mailchimp audience as pending, so they confirm by email first, and post the lead in Slack.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Facebook lead: Mailchimp contact and Slack alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Someone fills in your lead form",
+        "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-facebook-leads",
+          "pieceVersion": "0.5.7",
+          "triggerName": "new_lead",
+          "input": {
+            "auth": "{{connections['facebook-leads']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add them to your audience",
+          "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-mailchimp",
+            "pieceVersion": "0.7.1",
+            "actionName": "add_member_to_list",
+            "input": {
+              "auth": "{{connections['mailchimp']}}",
+              "email_address": "{{trigger['data']['email']}}",
+              "status_if_new": "pending"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Tell the team",
+            "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "New Facebook lead: *{{trigger['data']['full_name']}}*\nEmail: {{trigger['data']['email']}}\nCampaign: {{trigger['campaign_name']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

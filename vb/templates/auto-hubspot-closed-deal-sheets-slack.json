@@ -1,0 +1,87 @@
+{
+  "name": "HubSpot closed deal: sheet row and Slack message",
+  "summary": "Log each closed deal in Google Sheets and tell the team in Slack.",
+  "description": "When a HubSpot deal reaches the stage you pick, such as Closed Won, add a row to a Google Sheet and post the news in Slack.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "HubSpot closed deal: sheet row and Slack message",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "A deal reaches your closed stage",
+        "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-hubspot",
+          "pieceVersion": "0.16.1",
+          "triggerName": "deal-stage-updated",
+          "input": {
+            "auth": "{{connections['hubspot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add the deal to your sheet",
+          "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Share the news with your team",
+            "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "Deal closed: *{{trigger['properties']['dealname']}}*\nAmount: {{trigger['properties']['amount']}}\nClose date: {{trigger['properties']['closedate']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

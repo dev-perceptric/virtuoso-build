@@ -1,0 +1,117 @@
+{
+  "name": "Urgent Zendesk ticket: Jira issue and Slack alert",
+  "summary": "Turn urgent support tickets into Jira issues and alert the team.",
+  "description": "When a new Zendesk ticket is marked urgent, create a Jira issue and post the ticket link in Slack. Other tickets are left alone.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Urgent Zendesk ticket: Jira issue and Slack alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "A new ticket comes in",
+        "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zendesk",
+          "pieceVersion": "0.6.2",
+          "triggerName": "new_ticket",
+          "input": {
+            "auth": "{{connections['zendesk']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "Is it urgent?",
+          "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Urgent",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['priority']}}",
+                      "secondValue": "urgent",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create a Jira issue",
+              "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-jira-cloud",
+                "pieceVersion": "0.7.4",
+                "actionName": "create_issue",
+                "input": {
+                  "auth": "{{connections['jira-cloud']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Alert the team",
+                "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "Urgent Zendesk ticket #{{trigger['id']}}: *{{trigger['subject']}}*\n{{trigger['url']}}\nA Jira issue is ready for it."
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

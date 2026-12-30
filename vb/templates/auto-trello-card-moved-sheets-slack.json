@@ -1,0 +1,87 @@
+{
+  "name": "Trello card moved: sheet row and Slack message",
+  "summary": "Log each card that reaches a list and tell the team.",
+  "description": "When a Trello card moves to the list you pick, such as Done, add a row to a Google Sheet and post the card link in Slack.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Trello card moved: sheet row and Slack message",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "A card moves to your list",
+        "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-trello",
+          "pieceVersion": "0.10.0",
+          "triggerName": "card_moved_to_list",
+          "input": {
+            "auth": "{{connections['trello']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add the card to your sheet",
+          "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Tell the team",
+            "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "Card moved: *{{trigger['name']}}*\n{{trigger['url']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -26,8 +26,8 @@ beforeAll(async () => {
 const templates = vbOfficialTemplates.files()
 
 describe('VirtuosoBuild official templates', () => {
-    it('ships 10 templates', () => {
-        expect(templates).toHaveLength(10)
+    it('ships 15 templates', () => {
+        expect(templates).toHaveLength(15)
     })
 
     it.each(templates.map((template) => [template.slug, template]))('%s imports with no validation errors', async (_slug, template) => {
@@ -64,7 +64,7 @@ describe('VirtuosoBuild official templates', () => {
     it('serves the categories of the templates', async () => {
         const res = await app.inject({ method: 'GET', url: '/api/v1/templates/categories' })
         expect(res.statusCode).toBe(StatusCodes.OK)
-        expect(res.json<{ value: string[] }>().value).toEqual(expect.arrayContaining(['Sales', 'Commerce', 'Developers']))
+        expect(res.json<{ value: string[] }>().value).toEqual(expect.arrayContaining(['Sales', 'Support', 'Payments', 'Operations', 'Marketing']))
     })
 })
 
