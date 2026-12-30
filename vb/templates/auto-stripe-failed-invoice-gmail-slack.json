@@ -1,6 +1,6 @@
 {
   "name": "Failed Stripe invoice: email draft and Slack alert",
-  "summary": "Draft a friendly payment email and let the team know.",
+  "summary": "Prepare a customer email and notify your team.",
   "description": "When a Stripe invoice payment fails, save an email to the customer as a Gmail draft and post the invoice link in Slack. You read the draft before you send it.",
   "tags": [],
   "metadata": null,
@@ -18,7 +18,7 @@
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "An invoice payment fails",
+        "displayName": "Invoice payment fails",
         "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
         "settings": {
           "pieceName": "@activepieces/piece-stripe",
@@ -33,7 +33,7 @@
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Draft an email to the customer",
+          "displayName": "Prepare a customer email in Gmail",
           "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
           "settings": {
             "pieceName": "@activepieces/piece-gmail",
@@ -44,9 +44,9 @@
               "receiver": [
                 "{{trigger['customer_email']}}"
               ],
-              "subject": "A quick note about your payment",
+              "subject": "Action needed: your recent payment",
               "body_type": "html",
-              "body": "<p>Hello,</p><p>Your latest payment to us didn't go through. This can happen when a card expires or a bank asks for an extra check.</p><p>You can see the invoice and pay it here: <a href=\"{{trigger['hosted_invoice_url']}}\">view your invoice</a>.</p><p>If you've already paid, thank you, and you can ignore this email. If you need a hand, reply here and we'll help.</p>",
+              "body": "<p>Hello,</p><p>We weren't able to process your recent payment. This can happen when a card has expired or your bank needs further confirmation.</p><p>You can review and pay your invoice securely here: <a href=\"{{trigger['hosted_invoice_url']}}\">View invoice</a>.</p><p>If you've already paid, thank you, and no further action is needed. If you have any questions, please reply to this email and we'll be glad to help.</p><p>Kind regards</p>",
               "draft": true
             },
             "propertySettings": {},
@@ -63,7 +63,7 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Tell the team",
+            "displayName": "Notify the team in Slack",
             "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
             "settings": {
               "pieceName": "@activepieces/piece-slack",
@@ -71,7 +71,7 @@
               "actionName": "send_channel_message",
               "input": {
                 "auth": "{{connections['slack']}}",
-                "text": "Payment failed for {{trigger['customer_email']}}\nAttempt: {{trigger['attempt_count']}}\nInvoice: {{trigger['hosted_invoice_url']}}\nAn email draft is waiting in Gmail."
+                "text": "Invoice payment failed\nCustomer: {{trigger['customer_email']}}\nAttempt: {{trigger['attempt_count']}}\nInvoice: {{trigger['hosted_invoice_url']}}\nA customer email is ready to review in Gmail drafts."
               },
               "propertySettings": {},
               "errorHandlingOptions": {

@@ -41,9 +41,9 @@ HUBS = {
     '/automations/': {
         'title': 'Automations',
         'eye': 'Automations',
-        'h1': 'Ready-made automations for the apps you already use.',
-        'lede': 'Pick a job, open the flow and connect your own accounts. Each guide shows what goes where, so you can check it before you turn it on.',
-        'desc': 'Ready-made automations with step-by-step guides. Open a flow in VirtuosoBuild, connect your apps and test it before you turn it on.',
+        'h1': 'Ready-made automations for the tools your team relies on.',
+        'lede': 'Choose a workflow and connect your accounts, then review each step before you publish. Every guide includes clear setup instructions and a flow you can use straight away.',
+        'desc': 'Ready-made automations with step-by-step guides. Open a flow in VirtuosoBuild, connect your apps and test it before you publish.',
     },
 }
 
@@ -109,7 +109,7 @@ def expand_flow(a):
     url = html.escape(flows.use_url(a['template'], page_slug(a)))
     return (f'<div class="flow-box">{flows.picture(template)}'
             f'<div class="flow-go"><a class="btn btn-brand btn-lg" href="{url}">Use this flow</a>'
-            f'<p>Free to start. The flow is added switched off, so you can test it first.</p></div></div>')
+            f'<p>Free to start. The flow stays off until you publish it, so you can test it first.</p></div></div>')
 
 
 def flow_as_markdown(a):

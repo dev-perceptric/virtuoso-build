@@ -1,7 +1,7 @@
 {
   "name": "Urgent Zendesk ticket: Jira issue and Slack alert",
-  "summary": "Turn urgent support tickets into Jira issues and alert the team.",
-  "description": "When a new Zendesk ticket is marked urgent, create a Jira issue and post the ticket link in Slack. Other tickets are left alone.",
+  "summary": "Turn urgent support tickets into Jira issues and notify your team.",
+  "description": "When a new Zendesk ticket is marked urgent, create a Jira issue and post the ticket link in Slack. Other tickets are not affected.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
@@ -18,7 +18,7 @@
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "A new ticket comes in",
+        "displayName": "New ticket is created",
         "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
         "settings": {
           "pieceName": "@activepieces/piece-zendesk",
@@ -33,7 +33,7 @@
           "name": "step_1",
           "type": "ROUTER",
           "valid": true,
-          "displayName": "Is it urgent?",
+          "displayName": "Ticket priority",
           "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
           "settings": {
             "executionType": "EXECUTE_FIRST_MATCH",
@@ -86,7 +86,7 @@
                 "name": "step_3",
                 "type": "PIECE",
                 "valid": false,
-                "displayName": "Alert the team",
+                "displayName": "Notify the team in Slack",
                 "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
                 "settings": {
                   "pieceName": "@activepieces/piece-slack",
@@ -94,7 +94,7 @@
                   "actionName": "send_channel_message",
                   "input": {
                     "auth": "{{connections['slack']}}",
-                    "text": "Urgent Zendesk ticket #{{trigger['id']}}: *{{trigger['subject']}}*\n{{trigger['url']}}\nA Jira issue is ready for it."
+                    "text": "New urgent ticket #{{trigger['id']}}: *{{trigger['subject']}}*\n{{trigger['url']}}\nA Jira issue has been created."
                   },
                   "propertySettings": {},
                   "errorHandlingOptions": {

@@ -1,7 +1,7 @@
 ---
 id: VB-A004
-title: "Trello card moved to Google Sheets and Slack: ready-made flow"
-description: "Keep a log of finished Trello cards in Google Sheets and tell your team in Slack. Open the ready-made flow, pick your board and list, then test it."
+title: "Record completed Trello cards in Google Sheets and Slack"
+description: "Keep a searchable record of completed Trello cards in Google Sheets and update your team in Slack. Includes a ready-made flow and setup steps."
 url: /automations/trello-card-moved-to-google-sheets-and-slack/
 updated: 2026-12-30
 status: draft
@@ -11,53 +11,53 @@ group: Operations
 cta: "Start free"
 ---
 
-# Log finished Trello cards in Google Sheets and tell your team in Slack
+# Record completed Trello cards in Google Sheets and Slack
 
-Trello is great for seeing what's happening now, but it's harder to look back at what got done last month. With this flow, each card you move to a list such as Done is written to a Google Sheet, and a short message with the card link goes to Slack.
+Build a reliable history of completed work from the Trello board you already use. When a card moves to a list such as Done, this flow records it in a Google Sheet and shares the card link in Slack. You can then review past work at any time, and your team stays informed as each task is completed.
 
 {{flow}}
 
-## Gather these first
+## What you'll need
 
-**Your Trello key and token.** Trello asks for both, and finding them takes a few clicks:
+**A Trello API key and token.** Trello uses these two values to authorize the connection:
 
-1. Go to [Trello's Power-Up admin page](https://trello.com/power-ups/admin) and create a new Power-Up. It's only there to hold your key, so any name works.
+1. Open [Trello's Power-Up admin page](https://trello.com/power-ups/admin) and create a new Power-Up. It's needed only to issue your key, so you can give it any name.
 2. On its API key page, generate a key and copy it.
-3. On the same page, follow the **Token** link, approve access and copy the token. There's also a box called Secret, which looks similar. You won't need that one.
+3. On the same page, select the **Token** link, approve access and copy the token. The page also shows a Secret field, which isn't used for this connection.
 
-**A spreadsheet with a header row.** Type Card, Link, Last activity and Due into the first four cells. Each finished card will become one row underneath.
+**A Google Sheet** with these column headings in row 1: Card, Link, Last activity, Due. Each completed card is added as a new row.
 
-**A Slack channel** where a steady trickle of updates is welcome.
+**A Slack channel** for progress updates.
 
-## Connect your board, sheet and channel
+## Set up the flow
 
-1. Press **Use Template** and open **Card Moved to List**. Add your Trello key and token, then select the **Board** and the **List** that means "finished" for your team.
-2. Use **Test Trigger** to bring in cards that are already in that list. If it's empty, drop a practice card there first.
-3. Go to **Add Row**, sign in to Google and find your spreadsheet and tab. Match the four headings to the card details shown below.
-4. Open the last step, sign in to Slack and set the **Channel**. The list shows channels the app has joined, so add it with `/invite` if yours is missing.
-5. Try **Test Flow** and look at the results. When they seem right, press **Publish**, then move a real card across to see it work on its own.
+1. Choose **Use Template**, open **Card Moved to List** and enter your Trello key and token. Then select the **Board** and the **List** that represents completed work.
+2. Choose **Test Trigger** to load cards already in that list. If the list is empty, add a sample card first.
+3. In **Add Row**, connect Google Sheets and select your spreadsheet and worksheet. Match each column to the corresponding Trello field in the table below.
+4. In the final step, connect Slack and select a **Channel**. If the channel isn't listed, use `/invite` in Slack to add the app to it.
+5. Choose **Test Flow** and review the results. Once they're correct, choose **Publish** and move a card to confirm that the flow runs automatically.
 
-## Matching card details to columns
+## Field reference
 
-The sample card below is made up.
+The examples below are sample data.
 
-| Column | Trello detail | Sample |
+| Sheet column | Trello field | Example |
 |---|---|---|
-| Card | `name` | Update the holiday opening hours |
+| Card | `name` | Update holiday opening hours |
 | Link | `url` | trello.com/c/abc123 |
 | Last activity | `dateLastActivity` | 2026-12-04T09:12:00Z |
 | Due | `due` | 2026-12-05T17:00:00Z |
 
-## Small surprises with Trello
+## Troubleshooting
 
-- **New cards don't trigger it.** A card has to move in from another list on the same board. One that's created directly in Done won't be logged, so it helps to start cards further left.
-- **A card can show up more than once.** If someone moves it back to fix something and then finishes it again, you'll have two rows. Sorting by the Link column brings them together.
-- **People appear as codes.** Trello sends member IDs where you might expect names. If you'd like to track who did the work, putting a name in the card title is an easy way round it.
+- **A new card isn't recorded.** The flow runs when a card moves from another list on the same board. Cards created directly in the completed list aren't included, so create them in an earlier list.
+- **A card is recorded more than once.** Each time a card returns to the completed list, a new row is added. Sorting by the Link column groups these entries together.
+- **Members appear as ID codes.** Trello provides member IDs in place of names. If you need to report on who completed the work, consider including the person's name in the card title.
 
-## Watch a different list instead
+## Optional: track an earlier stage
 
-The same flow is handy at the start of the work too. Make a copy, point it at a list like Ready for review, and choose the Slack channel your reviewers use. They'll see each card as it arrives, and you can take out the Google Sheets step if you don't need a record.
+You can use the same flow for other stages, such as Ready for review. Create a copy, select the relevant list and choose the Slack channel your reviewers use. If you don't need a record of that stage, remove the Google Sheets step.
 
-## Your next step
+## Next step
 
-Pick one board to begin with, ideally a small one, and let the flow run for a week. By then you'll have a real log to look through, and you'll know which columns you'd like to add. Your future self will thank you at the next monthly review.
+Start with one board and let the flow run for a week. You'll have a useful record to review, along with a clear idea of any other details worth capturing. From there, extending it to more boards is a manageable step.

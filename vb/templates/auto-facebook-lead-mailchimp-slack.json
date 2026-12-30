@@ -1,7 +1,7 @@
 {
   "name": "Facebook lead: Mailchimp contact and Slack alert",
-  "summary": "Add new Facebook leads to Mailchimp and alert the team.",
-  "description": "When someone fills in your Facebook lead form, add them to a Mailchimp audience as pending, so they confirm by email first, and post the lead in Slack.",
+  "summary": "Add new Facebook leads to Mailchimp and notify your team.",
+  "description": "When someone submits your Facebook lead form, add them to a Mailchimp audience as pending, so they confirm by email first, and post the lead in Slack.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
@@ -18,7 +18,7 @@
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "Someone fills in your lead form",
+        "displayName": "New lead form is submitted",
         "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
         "settings": {
           "pieceName": "@activepieces/piece-facebook-leads",
@@ -33,7 +33,7 @@
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Add them to your audience",
+          "displayName": "Add the contact to Mailchimp",
           "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
           "settings": {
             "pieceName": "@activepieces/piece-mailchimp",
@@ -58,7 +58,7 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Tell the team",
+            "displayName": "Notify the team in Slack",
             "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
             "settings": {
               "pieceName": "@activepieces/piece-slack",

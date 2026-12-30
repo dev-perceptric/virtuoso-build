@@ -1,7 +1,7 @@
 ---
 id: VB-A002
-title: "Urgent Zendesk ticket to Jira and Slack: ready-made flow"
-description: "Turn new urgent Zendesk tickets into Jira issues and alert your team in Slack. Includes the Zendesk webhook text to copy and a flow you can open."
+title: "Create Jira issues from urgent Zendesk tickets"
+description: "Create a Jira issue and a Slack alert for each new urgent Zendesk ticket. Includes a ready-made flow and the Zendesk webhook settings to copy."
 url: /automations/urgent-zendesk-ticket-to-jira-and-slack/
 updated: 2026-12-30
 status: draft
@@ -11,36 +11,35 @@ group: Support
 cta: "Start free"
 ---
 
-# Turn urgent Zendesk tickets into Jira issues and Slack alerts
+# Create Jira issues from urgent Zendesk tickets
 
-This flow looks at every new Zendesk ticket and picks out the urgent ones. For those, it creates a Jira issue and posts the ticket link in Slack, so support and engineering can start from the same place. Other tickets stay in Zendesk as usual.
+Bring urgent support tickets to your technical team as soon as they're created. This flow checks the priority of each new Zendesk ticket. When a ticket is urgent, it creates a Jira issue and sends the ticket link to Slack, so support and engineering work from the same information. All other tickets continue through Zendesk as usual.
 
 {{flow}}
 
-## Before you start
+## What you'll need
 
-You'll need a few things from each tool:
+- **Zendesk administrator access**, because part of the setup takes place in Admin Center. You'll also need your organization name, which is the first part of your Zendesk web address. Depending on the connection method, Zendesk may ask for your email address and an API token, which is a secure key that lets one app access another.
+- **A Jira Cloud account**, including your site address, email address and an API token. Decide which project should receive these issues.
+- **A Slack channel** that your on-call team monitors.
 
-- **Zendesk:** an admin login, because part of the setup happens in Admin Center. The connection asks for your organization name, which is the first part of your Zendesk web address. Depending on how you connect, it may also ask for your email and an API token (a long password made for apps).
-- **Jira Cloud:** your site address, your email and an API token, plus a project where these issues should go.
-- **Slack:** the channel your on-call people watch.
-
-Plan a little extra time for this one. Zendesk needs its own rule before it will send tickets out, and that's the part people tend to find fiddly.
+Zendesk needs its own rule before it can send tickets to the flow. This part takes a little longer than the rest, and the steps below guide you through it.
 
 ## Set up the flow
 
-1. Open the flow and choose **Use Template**. Connect Zendesk in the **New Ticket** step. You can leave **Organization** empty to include all customers. Then choose **Use Mock Data**, which loads a sample ticket, so the later steps have ticket details to pick from.
-2. Look at the step called **Is it urgent?** It's already set to continue when the ticket's priority is urgent, so there's nothing to change here yet.
-3. In **Create Issue**, connect Jira and choose a **Project** and **Issue Type**. Jira then shows the fields your project uses. Put the ticket's `subject` in Summary and its `url` in Description, so whoever picks it up can jump back to the customer.
-4. In the Slack step, connect your workspace and select a **Channel**. Private channels show up once the app has been invited to them.
-5. Choose **Publish**. This creates a webhook in Zendesk, which is an address Zendesk can send ticket details to.
+1. Open the flow, choose **Use Template** and connect Zendesk in the **New Ticket** step. Leave **Organization** blank to include all customers.
+2. Choose **Use Mock Data** to load a sample ticket. This makes its details available in the steps that follow.
+3. Review the **Ticket priority** step. It's already configured to continue when the priority is urgent, so no changes are needed.
+4. In **Create Issue**, connect Jira, then select a **Project** and **Issue Type**. Jira displays the fields for that project. Add the ticket's `subject` to Summary and its `url` to Description, so the assignee can open the original request.
+5. In the Slack step, connect your workspace and select a **Channel**. Private channels appear after the app has been invited to them.
+6. Choose **Publish**. This registers a webhook in Zendesk, which is a web address that receives ticket details automatically.
 
-## Tell Zendesk what to send
+## Configure the Zendesk trigger
 
-1. In Zendesk, open **Admin Center**, then **Objects and rules**, **Business rules** and **Triggers**.
-2. Add a trigger that runs when a ticket is created.
-3. For its action, choose to notify an active webhook, and pick the one whose name starts with **Activepieces New Ticket Webhook**. Activepieces is the open-source project VirtuosoBuild is built on, which is why you'll see that name.
-4. Paste this into the JSON body. Zendesk replaces each part in double braces with the real ticket details.
+1. In Zendesk, open **Admin Center**, then go to **Objects and rules**, **Business rules** and **Triggers**.
+2. Create a trigger that runs when a ticket is created.
+3. For the action, choose to notify an active webhook and select the one whose name begins with **Activepieces New Ticket Webhook**. VirtuosoBuild is built on Activepieces, an open-source project, which is why this name appears.
+4. Enter the following JSON body. Zendesk replaces each value in double braces with details from the ticket.
 
 ```
 {
@@ -53,29 +52,29 @@ Plan a little extra time for this one. Zendesk needs its own rule before it will
 }
 ```
 
-Save it, then create a test ticket with the priority set to Urgent. It's kind to warn your Slack channel first.
+Save the trigger, then create a test ticket with its priority set to Urgent. It helps to let your team know beforehand, so the alert isn't mistaken for a real incident.
 
-## Where each ticket detail ends up
+## Field reference
 
-These values are invented for the example.
+The examples below are sample data.
 
-| Ticket detail | Example | Used in |
+| Zendesk field | Example | Where it's used |
 |---|---|---|
 | `id` | 4182 | Slack message |
-| `subject` | Checkout page won't load | Jira Summary and Slack message |
-| `priority` | Urgent | The "Is it urgent?" check |
-| `url` | yourcompany.zendesk.com/agent/tickets/4182 | Jira Description and Slack message |
+| `subject` | Checkout page won't load | Jira Summary, Slack message |
+| `priority` | Urgent | Ticket priority check |
+| `url` | yourcompany.zendesk.com/agent/tickets/4182 | Jira Description, Slack message |
 
-## Common snags
+## Troubleshooting
 
-- **Nothing happens when a ticket arrives.** The most likely cause is the Zendesk trigger. Check that it's active and points to the right webhook. If you turn the flow off and on again, a fresh webhook is made, so you'll need to choose it in the trigger again.
-- **Urgent tickets are skipped.** Customers usually can't set a priority themselves, so many tickets start with none and get marked urgent later. The variation below covers those.
-- **One ticket fails while others work.** Quotation marks in a subject can sometimes break the JSON text. Try a test ticket with quotes in its subject. If it fails, take the subject line out of the JSON body and rely on the link.
+- **New tickets don't start the flow.** Confirm that the Zendesk trigger is active and uses the correct webhook. Turning the flow off and on creates a new webhook, which you'll need to select in the trigger again.
+- **Some urgent tickets are missed.** Tickets often arrive without a priority and are marked urgent later. The option below covers these cases.
+- **An individual ticket fails.** Quotation marks in a subject can sometimes make the JSON invalid. Test with a subject that contains quotation marks. If it fails, remove the subject from the JSON body and use the ticket link instead.
 
-## Catch tickets that become urgent later
+## Optional: include tickets marked urgent later
 
-Add a second Zendesk trigger that runs when a ticket is updated and its priority changes to Urgent. Use the same webhook and the same JSON body. The flow handles both kinds in the same way, so you don't have to build another one.
+Create a second Zendesk trigger that runs when a ticket is updated and its priority changes to Urgent. Use the same webhook and JSON body. The existing flow processes both types of ticket, so you won't need a second one.
 
-## Your next step
+## Next step
 
-Get the Jira and Slack steps connected first, then set aside ten quiet minutes for the Zendesk part. One successful test ticket tells you the whole chain works, and your team will be glad to have it the next time something breaks.
+Connect Jira and Slack first, then complete the Zendesk trigger and send one test ticket. When the issue and the alert both appear, your team is ready to respond to urgent requests from one place.

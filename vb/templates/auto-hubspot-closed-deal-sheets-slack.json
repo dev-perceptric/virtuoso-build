@@ -1,7 +1,7 @@
 {
   "name": "HubSpot closed deal: sheet row and Slack message",
-  "summary": "Log each closed deal in Google Sheets and tell the team in Slack.",
-  "description": "When a HubSpot deal reaches the stage you pick, such as Closed Won, add a row to a Google Sheet and post the news in Slack.",
+  "summary": "Log each closed deal in Google Sheets and notify your team in Slack.",
+  "description": "When a HubSpot deal reaches the stage you pick, such as Closed Won, add a row to a Google Sheet and notify your team in Slack.",
   "tags": [],
   "metadata": null,
   "author": "VirtuosoBuild",
@@ -18,7 +18,7 @@
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "A deal reaches your closed stage",
+        "displayName": "Deal reaches the closed stage",
         "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
         "settings": {
           "pieceName": "@activepieces/piece-hubspot",
@@ -33,7 +33,7 @@
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Add the deal to your sheet",
+          "displayName": "Record the deal in Google Sheets",
           "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
           "settings": {
             "pieceName": "@activepieces/piece-google-sheets",
@@ -59,7 +59,7 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Share the news with your team",
+            "displayName": "Notify the team in Slack",
             "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
             "settings": {
               "pieceName": "@activepieces/piece-slack",

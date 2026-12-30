@@ -1,6 +1,6 @@
 {
   "name": "Trello card moved: sheet row and Slack message",
-  "summary": "Log each card that reaches a list and tell the team.",
+  "summary": "Log each card that reaches a list and notify your team.",
   "description": "When a Trello card moves to the list you pick, such as Done, add a row to a Google Sheet and post the card link in Slack.",
   "tags": [],
   "metadata": null,
@@ -18,7 +18,7 @@
         "name": "trigger",
         "type": "PIECE_TRIGGER",
         "valid": false,
-        "displayName": "A card moves to your list",
+        "displayName": "Card moves to the selected list",
         "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
         "settings": {
           "pieceName": "@activepieces/piece-trello",
@@ -33,7 +33,7 @@
           "name": "step_1",
           "type": "PIECE",
           "valid": false,
-          "displayName": "Add the card to your sheet",
+          "displayName": "Record the card in Google Sheets",
           "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
           "settings": {
             "pieceName": "@activepieces/piece-google-sheets",
@@ -59,7 +59,7 @@
             "name": "step_2",
             "type": "PIECE",
             "valid": false,
-            "displayName": "Tell the team",
+            "displayName": "Notify the team in Slack",
             "lastUpdatedDate": "2026-12-30T00:00:00.000Z",
             "settings": {
               "pieceName": "@activepieces/piece-slack",
