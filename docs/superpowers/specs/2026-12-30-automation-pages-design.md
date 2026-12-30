@@ -1,6 +1,6 @@
 # VirtuosoBuild automation pages: design
 
-Status: draft, waiting for approval. Nothing here has been built.
+Status: approved on December 30, 2026. Nothing here has been built yet.
 
 ## What this is for
 
