@@ -4,7 +4,6 @@ title: "Create Jira issues from urgent Zendesk tickets"
 description: "Create a Jira issue and a Slack alert for each new urgent Zendesk ticket. Includes a ready-made flow and the Zendesk webhook settings to copy."
 url: /automations/urgent-zendesk-ticket-to-jira-and-slack/
 updated: 2026-12-30
-status: draft
 schema: TechArticle
 template: auto-zendesk-urgent-ticket-jira-slack
 group: Support

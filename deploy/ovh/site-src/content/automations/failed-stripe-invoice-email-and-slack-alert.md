@@ -4,7 +4,6 @@ title: "Follow up on failed Stripe payments with Gmail and Slack"
 description: "Prepare a customer email in Gmail and alert your team in Slack when a Stripe invoice payment fails. You review each email before it's sent."
 url: /automations/failed-stripe-invoice-email-and-slack-alert/
 updated: 2026-12-30
-status: draft
 schema: TechArticle
 template: auto-stripe-failed-invoice-gmail-slack
 group: Payments

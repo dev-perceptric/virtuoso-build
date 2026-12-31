@@ -4,7 +4,6 @@ title: "Record completed Trello cards in Google Sheets and Slack"
 description: "Keep a searchable record of completed Trello cards in Google Sheets and update your team in Slack. Includes a ready-made flow and setup steps."
 url: /automations/trello-card-moved-to-google-sheets-and-slack/
 updated: 2026-12-30
-status: draft
 schema: TechArticle
 template: auto-trello-card-moved-sheets-slack
 group: Operations

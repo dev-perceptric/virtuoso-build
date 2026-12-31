@@ -4,7 +4,6 @@ title: "Send Facebook leads to Mailchimp and Slack"
 description: "Add new Facebook leads to Mailchimp, request email confirmation and notify your team in Slack. Includes a ready-made flow and setup steps."
 url: /automations/facebook-lead-to-mailchimp-and-slack/
 updated: 2026-12-30
-status: draft
 schema: TechArticle
 template: auto-facebook-lead-mailchimp-slack
 group: Marketing

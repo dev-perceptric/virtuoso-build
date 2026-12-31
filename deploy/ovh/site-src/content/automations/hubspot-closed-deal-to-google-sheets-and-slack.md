@@ -4,7 +4,6 @@ title: "Log closed HubSpot deals in Google Sheets and Slack"
 description: "Record every closed HubSpot deal in Google Sheets and notify your team in Slack. Includes a ready-made flow, setup steps and field details."
 url: /automations/hubspot-closed-deal-to-google-sheets-and-slack/
 updated: 2026-12-30
-status: draft
 schema: TechArticle
 template: auto-hubspot-closed-deal-sheets-slack
 group: Sales
