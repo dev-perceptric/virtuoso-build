@@ -12,7 +12,7 @@ def team(slug, name, h1, lede, pains, jobs, faqs, cta_h2):
              'items': [{'h3': t, 'p': p, 'try': tr, 'logos': lg} for t, p, tr, lg in jobs]},
             {'type': 'faq', 'items': faqs},
             {'type': 'cta', 'h2': cta_h2,
-             'lede': "Pick the one task your team repeats every week. It's usually the best place to start, since you'll feel the time come back right away."},
+             'lede': "Pick the one task your team repeats every week. It's usually the best place to start, since the time savings are easy to see."},
         ],
     }
 
@@ -111,8 +111,8 @@ PAGES = {
                 ("Can an agent make mistakes?", "It can, like any new teammate. That's why you can require approval before risky steps and read a full log of every run."),
                 ("Which AI models can agents use?", "You pick. Add your own keys for OpenAI, Anthropic or Google and choose a model for each agent."),
             ] + COMMON_FAQ},
-            {'type': 'cta', 'h2': 'Give your first agent a job.',
-             'lede': "Start with something small and low-risk, like a daily summary. Once you trust how it works, hand it bigger jobs."},
+            {'type': 'cta', 'h2': 'Put your first agent to work.',
+             'lede': "Start with something small and low-risk, like a daily summary. Once you're confident in how it works, you can give it larger tasks."},
         ],
     },
     '/product/workflows/': {
@@ -142,7 +142,7 @@ PAGES = {
                 ("Can I test before going live?", "Yes. You can test each step with real data, then publish once you're happy with it."),
                 ("Can flows use AI?", "Yes. Add an AI step to sort, summarize or write, using your own model keys."),
             ] + COMMON_FAQ},
-            {'type': 'cta', 'h2': 'Build your first flow by lunch.',
+            {'type': 'cta', 'h2': 'Build your first flow today.',
              'lede': "Pick one job your team does by hand every week. It helps to start small, since a quick win makes the next flow easier."},
         ],
     },
@@ -215,16 +215,16 @@ PAGES = {
                  {'h3': 'Marketing', 'href': '/solutions/marketing/', 'p': 'Launch campaigns without waiting on engineers.', 'logos': ['Mailchimp', 'WordPress']},
                  {'h3': 'Sales', 'href': '/solutions/sales/', 'p': 'Follow up with every lead the same day.', 'logos': ['Salesforce', 'HubSpot']},
                  {'h3': 'Customer support', 'href': '/solutions/support/', 'p': 'Reply faster with the full story in front of you.', 'logos': ['Zendesk', 'Intercom']},
-                 {'h3': 'Operations', 'href': '/solutions/operations/', 'p': 'Take the weekly busywork off your plate.', 'logos': ['Google Sheets', 'Slack']},
+                 {'h3': 'Operations', 'href': '/solutions/operations/', 'p': 'Automate recurring weekly work.', 'logos': ['Google Sheets', 'Slack']},
                  {'h3': 'Finance', 'href': '/solutions/finance/', 'p': 'Move approvals out of the spreadsheet.', 'logos': ['QuickBooks', 'Xero']},
                  {'h3': 'HR', 'href': '/solutions/hr/', 'p': 'Give every new hire a smooth first week.', 'logos': ['Google Calendar', 'Slack']},
              ]},
             {'type': 'cards', 'sunk': True, 'h2': 'For the teams that keep things running.',
-             'lede': 'These teams usually start by cutting glue code and manual access requests.',
+             'lede': 'These teams usually start by reducing connection code and manual access requests.',
              'items': [
-                 {'h3': 'Engineering', 'href': '/solutions/engineering/', 'p': 'Stop babysitting small scripts and glue code.', 'logos': ['GitHub', 'Linear']},
+                 {'h3': 'Engineering', 'href': '/solutions/engineering/', 'p': 'Replace small scripts and custom connection code.', 'logos': ['GitHub', 'Linear']},
                  {'h3': 'IT', 'href': '/solutions/it/', 'p': 'Give and remove access on time, every time.', 'logos': ['Microsoft Teams', 'Jira']},
-                 {'h3': 'Internal tools', 'href': '/solutions/internal-tools/', 'p': 'Ship the small tool your team needs without a dev team.', 'logos': ['Airtable', 'Typeform']},
+                 {'h3': 'Internal tools', 'href': '/solutions/internal-tools/', 'p': 'Build the small tools your team needs without a development team.', 'logos': ['Airtable', 'Typeform']},
              ]},
             {'type': 'cta', 'h2': 'Start with one team.',
              'lede': 'Most companies begin with one team and one job. Once it works, other teams usually ask for their own.'},
@@ -273,7 +273,7 @@ PAGES = {
         [("Will customers get AI answers without a person checking?", "Only if you want that. Many teams start with drafts that a person approves, then let simple answers go out on their own later.")] + COMMON_FAQ,
         'Answer faster, starting this week.'),
     '/solutions/operations/': team(
-        'operations', 'Operations', 'Take the weekly busywork off your plate.',
+        'operations', 'Operations', 'Automate recurring weekly work.',
         "Operations keeps everything moving, which usually means a lot of copying, checking and chasing. VirtuosoBuild does the repeat parts on a schedule.",
         [('Reports by hand', 'Someone builds the same weekly report from scratch every Monday.'),
          ('Data out of sync', 'Two systems disagree, and someone has to fix it by hand.'),
@@ -285,7 +285,7 @@ PAGES = {
          ('Order follow-up', 'When an order ships, update the customer record and send a thank-you.', 'Orders', ['Shopify', 'Gmail']),
          ('Daily checks', 'Look for missing data each morning and flag it to the team.', 'Checks', ['Postgres', 'Slack'])],
         [("Can flows run on a schedule?", "Yes. Run them every hour, every morning, every Monday, or on any schedule you like.")] + COMMON_FAQ,
-        'Get your Mondays back.'),
+        'Spend less time on recurring work.'),
     '/solutions/finance/': team(
         'finance', 'Finance', 'Move approvals out of the spreadsheet.',
         "Finance work needs care, and that often means slow, manual steps. VirtuosoBuild handles the matching and chasing, and always asks before money moves.",
@@ -327,7 +327,7 @@ PAGES = {
          ('Database checks', 'Run a query each morning and flag odd numbers.', 'Checks', ['Postgres', 'MySQL']),
          ('Custom API steps', 'Call any internal API with the HTTP step or a short code step.', 'HTTP', ['HTTP', 'Webhook'])],
         [("Can we write code when we need to?", "Yes. Add a TypeScript code step anywhere in a flow, and keep the rest visual so others can follow it.")] + COMMON_FAQ,
-        'Hand off the glue work.'),
+        'Simplify how your systems connect.'),
     '/solutions/it/': team(
         'it', 'IT', 'Give and remove access on time.',
         "Access requests are simple but constant, and a missed one is a real risk. VirtuosoBuild runs each request the same way, with approvals and a record of every step.",
@@ -370,7 +370,7 @@ PAGES = {
              'items': [('Start with one team', 'Pick a team with clear repeat work and set up their first flows.', '1', 'pilot team'),
                        ('Set roles and projects', 'Give each team its own project and decide who can build or view.', '3', 'simple roles'),
                        ('Open it up', 'Share what worked and let more teams build their own.', 'All', 'teams on one platform')]},
-            {'type': 'cards', 'sunk': True, 'h2': 'Dig into the details.',
+            {'type': 'cards', 'sunk': True, 'h2': 'Explore the details.',
              'lede': 'These pages explain how we keep your data safe and where VirtuosoBuild runs.',
              'items': [
                  {'h3': 'Security', 'href': '/enterprise/security/', 'p': 'Encrypted connections, private projects and clear roles.'},
@@ -452,12 +452,12 @@ PAGES = {
         'title': 'Talk to sales',
         'desc': 'Book a 30-minute demo of VirtuosoBuild with our team.',
         'blocks': [
-            {'type': 'hero', 'eye': 'Talk to sales', 'h1': "Let's find your first win.",
-             'lede': "Tell us what you'd like off your plate, and we'll show you how VirtuosoBuild handles it in a 30-minute demo.",
+            {'type': 'hero', 'eye': 'Talk to sales', 'h1': "Let's plan your first automation.",
+             'lede': "Tell us which work you'd like to automate, and we'll show you how VirtuosoBuild handles it in a 30-minute demo.",
              'cta': 'Email hello@virtuosobuild.com', 'cta_href': 'mailto:hello@virtuosobuild.com?subject=VirtuosoBuild%20demo',
              'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['30-minute demo', 'Tailored to your team', 'No pressure']},
             {'type': 'steps', 'sunk': True, 'h2': 'Here is how the demo works.',
-             'lede': "It's a friendly chat about your team's work. You don't need to prepare anything.",
+             'lede': "It's a short conversation about your team's work, and you don't need to prepare anything.",
              'items': [('Send us a note', 'Tell us your team and one job you would like to hand off.', '1', 'short email'),
                        ('Meet for 30 minutes', 'We show that job running in VirtuosoBuild with apps you use.', '30', 'minutes'),
                        ('Plan next steps', 'If it fits, we help you set up your first flows.', '1', 'clear plan')]},
@@ -591,16 +591,16 @@ NEW = {
               R('Projects', '3 projects', [('S', 'Sales', 'Edit and run', 'On'), ('F', 'Finance', 'View only', 'On'), ('S', 'Support', 'Edit and run', 'On')]))],
         [("Which apps can connect?", "Any AI app that supports MCP. The setup page walks you through 14 of them, including Claude, ChatGPT, Claude Code, Cursor, VS Code and Gemini CLI."),
          ("Is it safe to let an assistant use our tools?", "The assistant has to sign in first, and you choose per project whether it can edit flows, run them or delete things. Flows that change live data can ask a person first."),
-         ("Do I have to build anything?", "No. It's already running. Copy the link, sign in from your AI app, and you're set."),
+         ("Do I have to build anything?", "No. It's already running. Copy the link and sign in from your AI app to start using it."),
          ("Does it cost extra?", "No. The MCP server is included on every plan.")],
-        'Bring your tools into your assistant.', "Turn on a few tools, paste the link into Claude or ChatGPT, and try asking it to do a real task."),
+        'Bring your tools into your assistant.', "Turn on a few tools, paste the link into Claude or ChatGPT, and ask it to complete a real task."),
 
     '/integrations/': {
         'title': 'Integrations',
         'desc': 'Automate the apps you already use. Move data, send messages and update records across 750+ apps without glue code.',
         'blocks': [
             {'type': 'hero', 'eye': 'Integrations', 'h1': 'Automate the apps you already use.',
-             'lede': "Move data, send messages and update records between 750+ apps without writing glue code. Connect each app once, and every flow and agent in your project can use it."},
+             'lede': "Move data, send messages and update records between 750+ apps without writing connection code. Connect each app once, and every flow and agent in your project can use it."},
             {'type': 'reuse', 'id': 'integrations'},
             {'type': 'bento', 'sunk': True, 'h2': 'What every integration gives you.', 'items': [
                 card('Triggers and actions', 'Start a flow when something happens, then act in any app.',
@@ -622,13 +622,13 @@ NEW = {
     },
 
     '/product/agents/': page(
-        'AI agents', 'Build an AI agent that works in your apps. You set the goal and pick the tools. It decides the steps and asks before anything important.',
-        'AI agents', "Meet the agent you've been wishing for",
+        'AI agents', 'Build an AI agent that works in your apps. You set the goal and pick the tools. It plans the steps and asks for approval before important actions.',
+        'AI agents', "Meet the agent your team has been waiting for",
         "Set the goal, then choose the apps, flows and files it can use. You decide which steps need your approval, so you can hand over more as your trust grows.",
         A('Agent run', 'Needs you', [('QuickBooks', 'Pay $4,200 to Maple Studio?', 'Invoice #INV-2043 matched to PO-1183 · under Q3 budget'), ('Gmail', 'Reply to Maple with the payment date?', 'Drafted by the agent · waiting')]),
         [('Tools you choose', 'Any app action, one of your own flows, an MCP server, or files for it to read.'),
          ('The model you pick', 'Add your own key for OpenAI, Anthropic or Gemini and choose a model per agent.'),
-         ('A person where it counts', 'Put an approval in front of any step that matters before it runs.')],
+         ('Approval where it matters', 'Put an approval in front of any step that matters before it runs.')],
         'How you decide what an agent can do.',
         [card('Locked inputs', "Set the values the agent can't change, and let it fill in the rest.",
               R('Send invoice', 'Tool', [('', 'Currency', 'Locked to USD', 'Locked'), ('', 'Approver', 'Locked to finance@', 'Locked'), ('', 'Amount', 'Agent decides', 'Open')])),
@@ -642,10 +642,10 @@ NEW = {
               C('Onboard Piera as a new customer.', 'I ran your "New customer" flow: account created, welcome email sent, and a kickoff call booked for Thursday.',
                 built=[('HubSpot', 'Created the account'), ('Gmail', 'Sent the welcome email'), ('Google Calendar', 'Booked the kickoff call')]))],
         [("What's the difference between an agent and a flow?", "A flow follows the same steps every time, which is great for steady jobs. An agent decides the steps as it goes, which helps when each case is a bit different."),
-         ("Can we use our own models and keep the keys in one place?", "Yes. An admin adds the provider keys once, and builders just pick a model. They never see the key itself."),
+         ("Can we use our own models and keep the keys in one place?", "Yes. An admin adds the provider keys once, and builders choose a model. They never see the key itself."),
          ("Can an agent make mistakes?", "It can, like any new teammate. That's why you can require approval before risky steps and read a full log of every run."),
          ("Can Claude or ChatGPT build flows for us?", "Yes. Connect your project's MCP server, and your assistant can run and build with the tools you allow.")],
-        'Give your first agent a job.', "Start with something small and low-risk, like a daily summary. Once you trust how it works, hand it bigger jobs."),
+        'Put your first agent to work.', "Start with something small and low-risk, like a daily summary. Once you're confident in how it works, you can give it larger tasks."),
 
     '/product/tables/': page(
         'Tables', 'Store your data with no database to set up. Flows create, find and update rows, and agents read the same data.',
@@ -675,7 +675,7 @@ NEW = {
     '/product/workflows/': page(
         'Workflows', 'Build automations without writing code. Pick a trigger, add the apps and steps you need, and publish.',
         'Workflows', 'Build automations without writing code.',
-        "Pick a trigger, add the apps and steps you need, and publish. Runs are saved as they go, so a hiccup doesn't lose work, and every run is kept so you can check it and retry.",
+        "Pick a trigger, add the apps and steps you need, and publish. Runs are saved as they go, so an interruption doesn't lose work, and every run is kept so you can check it and retry.",
         S('New lead to Slack', 'Live', [('Webhook', 'New form sent', '0.02s'), ('OpenAI', 'Sort the lead', '1.10s'), ('mid', 'Hot lead'), ('HubSpot', 'Create the deal', '0.36s'), ('Slack', 'Tell sales', '0.12s')], live=True),
         [('750+ apps, plus your own', 'Pick from the list, and connect most other apps too.'),
          ('Branches and loops', 'Send the run down different paths, and repeat steps for every item in a list.'),
@@ -694,19 +694,19 @@ NEW = {
                 built=[('HubSpot', 'Deal closed in HubSpot'), ('Google Sheets', 'Add a row to Revenue'), ('Slack', 'Post to #wins in Slack')])),
          card('Draft and publish', 'Publishing locks a version. Editing a live flow opens a new draft.',
               R('Versions', 'Live: v4', [('', 'v5 draft', 'Edited 2 min ago', 'Draft'), ('', 'v4', 'Published Monday', 'Live'), ('', 'v3', 'Published last week', '')])),
-         card('Alerts when it fails', 'Failed steps retry on their own. If a run still fails, you hear about it.',
+         card('Alerts when it fails', 'Failed steps retry on their own. If a run still fails, you get an alert.',
               A('Alerts', '1 new', [('Slack', 'Run #48,214 failed at "Charge in Stripe"', 'Card declined · retried twice')]))],
         [("When a run fails, how do we find out what happened?", "You get an alert, and you can open the run to see each step's input, output and the exact error. Then you can retry it from the step that failed."),
          ("Can other systems start a flow?", "Yes. Give them the flow's webhook link and any system that can send a request can start it."),
          ("Do I need to know how to code?", "No. Most flows are built by picking a trigger and adding steps. Code is there for the rare step that needs it."),
          ("Can I test before going live?", "Yes. Test each step on real data, then publish once you're happy with it.")],
-        'Build your first flow by lunch.', "Pick one job your team does by hand every week. Starting small helps, since a quick win makes the next flow easier."),
+        'Build your first flow today.', "Pick one job your team does by hand every week. Starting small helps, since a quick win makes the next flow easier."),
 }
 
 
 def team_page(slug, name, eye, h1, lede, show, pts, bento_h2, cards, faqs, cta_h2):
     return page(f'{name} teams', lede, eye, h1, lede, show, pts, bento_h2, cards, faqs, cta_h2,
-                "Pick the one task your team repeats every week. It's usually the best place to start, since you'll feel the time come back right away.")
+                "Pick the one task your team repeats every week. It's usually the best place to start, since the time savings are easy to see.")
 
 
 NO_CODE_FAQ = ("Do we need an engineer to build one?", "No. You connect a trigger to the steps you want, add an AI step or a branch, and publish. Chat can also build the first draft for you.")
@@ -744,7 +744,7 @@ NEW.update({
     '/solutions/support/': team_page('support', 'Customer support', 'For support teams', 'Route and answer tickets as they arrive.',
         "Connect your help desk and every ticket is read and routed when it arrives. A chat page handles questions with a known answer, and refunds or exceptions go to a person to decide.",
         C('We were charged twice on the March invoice. Can you refund the second one?', "I can see both charges on the 4 March invoice. I've asked the team to approve the refund, and you'll get an email as soon as it goes out.", meta='Support chat · waiting for approval'),
-        [('Tickets read on arrival', 'Each new ticket is tagged and sent to the right queue.'), ('Answers for the easy ones', 'A chat page handles questions that have a known answer.'), ('A person decides the rest', 'Refunds and exceptions wait for someone on your team.')],
+        [('Tickets read on arrival', 'Each new ticket is tagged and sent to the right queue.'), ('Answers to common questions', 'A chat page handles questions that have a known answer.'), ('A person decides the rest', 'Refunds and exceptions wait for someone on your team.')],
         'What happens before a person opens the ticket.',
         [card('A person decides', 'The flow pauses whenever someone needs to make the call.', APPROVAL),
          card('A chat page', 'Answer the common questions directly, and pass the rest on.', C('How do I change my billing email?', 'Go to Settings, then Billing, and edit the email at the top. Want me to send you a link?')),
@@ -763,11 +763,11 @@ NEW.update({
         [card('Systems in sync', 'Keep two tools matching each other without a nightly script.', T('Sync status', 'Today', [('HubSpot to Sheets', 'Synced', '214 rows'), ('Shopify to Airtable', 'Synced', '58 rows'), ('Stripe to Xero', 'Synced', '31 rows')])),
          card('Weekly reporting', 'The weekly numbers are gathered and sent out on a schedule.', B('Weekly runs', '128k', '+18%', [('Sales', '41k'), ('Support', '33k')])),
          card('Queue tracking', 'Track where each handoff stands, in tables.', T('Handoffs', '24 open', [('Vendor contract', 'Open', 'Legal'), ('New office setup', 'Open', 'IT'), ('Q3 budget', 'Done', 'Finance')])),
-         card('Runs that pick up again', 'A hiccup mid-run picks up from the last finished step.', RUN),
+         card('Runs that pick up again', 'If a run is interrupted, it continues from the last finished step.', RUN),
          card('Reusable steps', 'Build a set of steps once and call it from any flow.', R('Shared flows', '6', [('', 'Notify the owner', 'Used in 14 flows', ''), ('', 'Look up a customer', 'Used in 9 flows', ''), ('', 'Log to the ops table', 'Used in 21 flows', '')])),
          card('Reporting tools', 'Pull numbers from your database, sheets and apps.', AP('Data sources', 'Connected', ['Postgres', 'MySQL', 'Google Sheets', 'Excel', 'Airtable', 'Stripe']))],
         [("Can I chain several tools in one flow?", "Yes. One flow can call as many apps as you need, in order or down separate branches, and reuse steps you built elsewhere."), ("What happens if a step fails partway through?", "You can open the run, see the error, and retry from the step that failed. Steps that fail also retry on their own first."), ("Can flows run on a schedule?", "Yes. Every hour, every morning, every Monday, or any schedule you like.")] + COMMON_FAQ[1:],
-        'Get your Mondays back.'),
+        'Spend less time on recurring work.'),
 
     '/solutions/finance/': team_page('finance', 'Finance', 'For finance teams', 'Approve payments, reconcile the books.',
         "Connect your accounting and payment tools to match transactions against the ledger. Payments go out only after the approver you choose signs off, and every run records what moved and who approved it.",
@@ -813,10 +813,10 @@ NEW.update({
          card('Code steps', 'Write TypeScript in any step, and keep the rest visual for everyone else.', CODE_STEP),
          card('HTTP step', 'Call any REST or GraphQL endpoint, with sign-in and paging handled.', CODE('HTTP request', 'POST', 'POST https://api.internal.dev/deploys\nAuthorization: Bearer ••••\n\n{ "service": "billing", "env": "prod" }')),
          card('Loops and branches', 'Work through a list or split on a condition in the same flow.', T('Router', 'First match', [('Sev 1', 'Page', 'On-call'), ('Sev 2', 'Ticket', 'Linear'), ('Everything else', 'Log', 'Table')])),
-         card('Approvals before prod', 'Anything that touches production can wait for a person to approve.', A('Waiting for you', '1 open', [('GitHub', 'Roll back billing to v1.42?', 'Error rate up 4x since the last deploy')])),
+         card('Approvals before production', 'Anything that touches production can wait for a person to approve.', A('Waiting for you', '1 open', [('GitHub', 'Roll back billing to v1.42?', 'Error rate up 4x since the last deploy')])),
          card('Runs you can debug', 'Read each step\'s input and output, and retry from where it failed.', RUN)],
         [("Can we write code when we need to?", "Yes. Add a TypeScript code step anywhere in a flow, and keep the rest visual so others can follow it."), ("Can our agents call flows we build?", "Yes. Turn them on as tools in your project's MCP server, and any MCP app can call them."), ("Can we reach internal APIs?", "Yes. The HTTP step and code steps can call any API your flow can reach.")] + COMMON_FAQ[1:],
-        'Hand off the glue work.'),
+        'Simplify how your systems connect.'),
 
     '/solutions/it/': team_page('it', 'IT', 'For IT teams', 'Access on and off, on time.',
         "Give and remove access the same way every time. Scope who can build and run by role and project, keep app logins encrypted, and keep a record of every change.",
@@ -843,20 +843,20 @@ NEW.update({
          card('Who can use it', 'Projects and roles decide who can open it and who can edit it.', ROLES),
          card('Approval queues', 'Route each request to the right person and track the answer.', APPROVAL),
          card('Every use logged', 'Read any run step by step, and retry it if it failed.', RUN)],
-        [("Is this a replacement for a real dev team?", "It's a quick way to build small internal apps: a form, a table and a flow, with nothing to set up. For bigger custom software, it works alongside your stack."), ("Do non-engineers need help building these?", "Usually not. Most tools are built by connecting a trigger to steps, and Chat can set up the first draft."), ("Where does the data live?", "In Tables inside your project, so only the people in that project can see it.")] + COMMON_FAQ[1:],
+        [("Does this replace a development team?", "It's a quick way to build small internal apps: a form, a table and a flow, with nothing to set up. For bigger custom software, it works alongside your stack."), ("Do non-engineers need help building these?", "Usually not. Most tools are built by connecting a trigger to steps, and Chat can set up the first draft."), ("Where does the data live?", "In Tables inside your project, so only the people in that project can see it.")] + COMMON_FAQ[1:],
         'Build the tool your team keeps asking for.'),
 
     '/enterprise/ai-governance/': {
         'title': 'AI governance',
         'desc': 'Decide who can build, what AI can reach, and what needs a yes. Every action is recorded.',
         'blocks': [
-            {'type': 'hero', 'eye': 'AI governance', 'h1': 'Move fast, break nothing.',
-             'lede': "Decide who can build, what each agent can reach, and which steps need a person to say yes. Every run is recorded, so you can always see what happened.",
+            {'type': 'hero', 'eye': 'AI governance', 'h1': 'Move quickly, with the right controls.',
+             'lede': "Decide who can build, what each agent can reach, and which steps need approval. Every run is recorded, so you can always see what happened.",
              'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Your own AI keys', 'Approval gates', 'Full run history']},
             {'type': 'show', 'mock': APPROVAL},
             {'type': 'points', 'items': [('Use the models you pay for', 'Add your OpenAI, Anthropic or Gemini key once, then choose the models each team uses.'),
                                          ('Grant one action, not the whole app', 'Pick the exact tools an agent can call, and lock the inputs it must not change.'),
-                                         ('Choose which steps need a yes', 'Mark the steps that need sign-off. Everything else runs without pausing.')]},
+                                         ('Choose which steps need approval', 'Mark the steps that need sign-off. Everything else runs without pausing.')]},
             {'type': 'steps', 'h2': 'Start with one team. Grow to the whole company.',
              'lede': "You don't need a big launch. Most companies grow from one team to many over a few weeks.",
              'items': [('Adopt', 'Give one team a project of its own, with only the apps you approve.', '1', 'pilot team'),
@@ -883,7 +883,7 @@ NEW.update({
         'title': 'Security',
         'desc': 'An agent can work in your apps without ever holding a login. App keys are encrypted, runs are recorded, and teams stay separate.',
         'blocks': [
-            {'type': 'hero', 'eye': 'Security', 'h1': 'Serious security for serious agents.',
+            {'type': 'hero', 'eye': 'Security', 'h1': 'Security for agents that work in your systems.',
              'lede': "An agent can work in your apps without ever seeing a login. App keys are encrypted, every run is on the record, and each team's work stays in its own project.",
              'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Encrypted connections', 'Private projects', 'Run history']},
             {'type': 'show', 'mock': CODE('Connection', 'Encrypted', '{\n  "app": "salesforce",\n  "displayName": "Salesforce prod",\n  "status": "ACTIVE",\n  "value": "[encrypted]"\n}', live=True)},
@@ -895,7 +895,7 @@ NEW.update({
                 card('Always encrypted', 'Keys are encrypted on disk, and traffic is encrypted in transit.', R('Connections', 'Encrypted', [('Stripe', 'Stripe', 'prod/stripe', '••••8f21'), ('HubSpot', 'HubSpot', 'sales/hubspot', '••••4b0c'), ('Postgres', 'Postgres', 'data/warehouse', '••••1d55')], live=True)),
                 card('Never training data', 'Your flows, runs and prompts never train a model, ours or anyone else\'s.', AP('Your AI keys', 'You choose', ['OpenAI', 'Claude', 'Gemini', 'Perplexity', 'OpenAI', 'Claude'])),
                 card('A record of every run', 'Each step is saved with what went in and what came out.', RUN),
-                card('Approvals on risky steps', 'Steps that move money or touch customers can wait for a yes.', APPROVAL),
+                card('Approvals on risky steps', 'Steps that move money or affect customers can wait for approval.', APPROVAL),
                 card('Roles and projects', 'Choose who builds, who runs and who can only view.', ROLES),
             ]},
             {'type': 'faq', 'h2': 'Where a review usually starts.', 'items': [

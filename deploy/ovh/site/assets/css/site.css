@@ -187,7 +187,8 @@ canvas[data-field]{position:absolute;inset:0;width:100%;height:100%;pointer-even
 .story-lines>*{grid-area:1/1}
 .story-line{font:400 clamp(32px,4.2vw,56px)/1.08 var(--head);letter-spacing:-.045em;color:var(--ink);max-width:16ch;text-wrap:balance;opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .5s,transform .7s var(--ease),filter .6s;text-shadow:0 0 18px var(--paper),0 0 40px var(--paper)}
 .story[data-phase="1"] .l1,.story[data-phase="2"] .l2,.story[data-phase="3"] .l3{opacity:1;transform:none;filter:none}
-.story .l3{display:flex;flex-direction:column;align-items:center;gap:30px;max-width:18ch}
+.story .l2{max-width:19ch}
+.story .l3{display:flex;flex-direction:column;align-items:center;gap:30px;max-width:20ch}
 .story .l3 p{font:inherit}
 .story-ask{display:inline-flex;align-items:center;gap:10px;padding:11px 12px 11px 16px;border:1px solid #b9c8f5;border-radius:10px;background:#fff;box-shadow:0 0 0 6px rgba(19,72,220,.12),0 20px 60px -20px rgba(19,72,220,.6);font:400 16px/1.2 var(--body);letter-spacing:0;color:var(--ink);white-space:nowrap;text-shadow:none}
 .story-ask svg{color:var(--brand)}
@@ -265,7 +266,7 @@ canvas[data-field]{position:absolute;inset:0;width:100%;height:100%;pointer-even
 .eco-center{position:absolute;left:50%;top:44%;translate:-50% -50%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;width:68%}
 .brand-xl{display:flex;align-items:center;gap:12px;font:700 32px/1.2 var(--head);letter-spacing:-.04em}
 .brand-xl img{width:36px;height:36px}
-.eco-title{font:400 clamp(30px,4.2vw,54px)/1.08 var(--head);letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
+.eco-title{max-width:14ch;font:400 clamp(30px,4.2vw,54px)/1.08 var(--head);letter-spacing:-.045em;color:var(--ink);text-wrap:balance}
 .node{position:absolute;translate:-50% -50%;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:7px 12px;font-size:13.5px;font-weight:500;color:var(--ink);white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .5s var(--ease)}
 .node img{width:18px;height:18px;border-radius:4px;background:#fff;padding:1px}
 .node svg{color:var(--accent)}

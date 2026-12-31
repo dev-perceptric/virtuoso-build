@@ -8,7 +8,7 @@ Every guide below links to a plain Markdown copy of the page. The HTML version i
 
 - [Chat](https://virtuosobuild.com/product/chat/): Give your automation a chat page. People ask in their own words and the answer comes back in the same thread.
 - [MCP server](https://virtuosobuild.com/product/mcp/): One MCP server for all of VirtuosoBuild. Connect Claude, ChatGPT, Cursor or 11 other AI apps and run your tools and flows from there.
-- [AI agents](https://virtuosobuild.com/product/agents/): Build an AI agent that works in your apps. You set the goal and pick the tools. It decides the steps and asks before anything important.
+- [AI agents](https://virtuosobuild.com/product/agents/): Build an AI agent that works in your apps. You set the goal and pick the tools. It plans the steps and asks for approval before important actions.
 - [Workflows](https://virtuosobuild.com/product/workflows/): Build automations without writing code. Pick a trigger, add the apps and steps you need, and publish.
 - [Tables](https://virtuosobuild.com/product/tables/): Store your data with no database to set up. Flows create, find and update rows, and agents read the same data.
 - [Integrations](https://virtuosobuild.com/integrations/): Automate the apps you already use. Move data, send messages and update records across 750+ apps without glue code.
