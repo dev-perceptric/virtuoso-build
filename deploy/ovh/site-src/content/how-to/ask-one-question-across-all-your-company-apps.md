@@ -7,7 +7,7 @@ ai_prompt: "How do I ask one question across all my company apps?"
 primary_keyword: "ask one question across all your company apps"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # How to ask one question across all your company apps and get one answer with AI
@@ -109,4 +109,4 @@ You can sign up for the free trial without a credit card (as of December 2026), 
 
 ## Try it free with two of your company apps
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect the two apps you switch between most, and once your admin has added an AI model, ask Chat something you'd normally open both of them to answer. Happy asking!
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect the two apps you switch between most, and once your admin has added an AI model, ask Chat something you'd normally open both of them to answer. Happy asking!

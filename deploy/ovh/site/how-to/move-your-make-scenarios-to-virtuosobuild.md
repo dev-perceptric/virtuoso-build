@@ -160,6 +160,6 @@ Yes. Nothing changes in Make until you switch a scenario off, so you can rebuild
 
 ## Start your Make migration with one scenario
 
-Pick the scenario you rely on most and rebuild it first, since that's where a side-by-side test tells you the most. [Start free](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running next to it today. If you're also moving off Zapier, the [Zapier migration guide](/how-to/move-your-zapier-zaps-to-virtuosobuild/) walks through the same process for zaps, and [Workflows](/product/workflows/) covers what else the flow builder does.
+Pick the scenario you rely on most and rebuild it first, since that's where a side-by-side test tells you the most. [Start free trial](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running next to it today. If you're also moving off Zapier, the [Zapier migration guide](/how-to/move-your-zapier-zaps-to-virtuosobuild/) walks through the same process for zaps, and [Workflows](/product/workflows/) covers what else the flow builder does.
 
 Good luck with the move. More guides like this are in [How-to](/how-to/).

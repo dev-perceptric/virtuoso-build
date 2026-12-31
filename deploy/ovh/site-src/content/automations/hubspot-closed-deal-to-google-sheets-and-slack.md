@@ -7,7 +7,7 @@ updated: 2026-12-30
 schema: TechArticle
 template: auto-hubspot-closed-deal-sheets-slack
 group: Sales
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # Log closed HubSpot deals in Google Sheets and Slack

@@ -7,7 +7,7 @@ ai_prompt: "How do I give Claude access to my business apps safely?"
 primary_keyword: "how to give claude access to your business apps safely"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # How to give Claude access to your business apps safely: a 12-step MCP setup
@@ -140,6 +140,6 @@ No. As of December 2026, the MCP server is included on every VirtuosoBuild plan.
 
 ## Start small: connect Claude to one project first
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 
 Have fun setting it up. Starting small usually brings the first win sooner, and it gives everyone time to trust the setup.

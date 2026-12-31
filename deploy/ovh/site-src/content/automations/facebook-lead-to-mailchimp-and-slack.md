@@ -7,7 +7,7 @@ updated: 2026-12-30
 schema: TechArticle
 template: auto-facebook-lead-mailchimp-slack
 group: Marketing
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # Send Facebook leads to Mailchimp and Slack

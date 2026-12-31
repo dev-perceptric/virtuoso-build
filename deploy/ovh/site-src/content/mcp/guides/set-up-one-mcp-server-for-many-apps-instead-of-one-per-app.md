@@ -7,7 +7,7 @@ ai_prompt: "How do I set up one MCP server for many apps instead of one per app?
 primary_keyword: "how to set up one mcp server for many apps instead of one per app"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-29
 ---
 
@@ -161,6 +161,6 @@ No. As of December 2026, the MCP server is included on every plan, including the
 
 ## Try one MCP server for all your apps for free
 
-A good first test is two apps you already use, one AI client and only View switched on. [Start free](https://automations.virtuosobuild.com/sign-up), connect those two apps in a project, add the server address to your assistant and ask it which apps it can reach. When you're ready to plan for a whole team, [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/) cover the controls in more detail.
+A good first test is two apps you already use, one AI client and only View switched on. [Start free trial](https://automations.virtuosobuild.com/sign-up), connect those two apps in a project, add the server address to your assistant and ask it which apps it can reach. When you're ready to plan for a whole team, [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/) cover the controls in more detail.
 
 Enjoy having one address to manage instead of a dozen.

@@ -9,7 +9,7 @@ Once VirtuosoBuild is connected to Claude, you can describe a job in your own wo
 
 ## What you need first
 
-- **A VirtuosoBuild account.** You can [start free](https://automations.virtuosobuild.com/sign-up).
+- **A VirtuosoBuild account.** You can [start a free trial](https://automations.virtuosobuild.com/sign-up).
 - **A Claude account.** Custom connectors work on every Claude plan, and the Free plan allows one. On Team and Enterprise plans, an Owner adds the connector first, and then each person signs in with their own account.
 - **At least one connected app, if your automation needs one.** You can do this later, but it helps to connect it now so Claude can offer your real channels, sheets and folders. In VirtuosoBuild, open **Connections** and choose **New Connection**.
 

@@ -7,7 +7,7 @@ updated: 2026-12-30
 schema: TechArticle
 template: auto-trello-card-moved-sheets-slack
 group: Operations
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # Record completed Trello cards in Google Sheets and Slack

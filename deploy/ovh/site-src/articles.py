@@ -109,7 +109,7 @@ def expand_flow(a):
     url = html.escape(flows.use_url(a['template'], page_slug(a)))
     return (f'<div class="flow-box">{flows.picture(template)}'
             f'<div class="flow-go"><a class="btn btn-brand btn-lg" href="{url}">Use this flow</a>'
-            f'<p>Free to start. The flow stays off until you publish it, so you can test it first.</p></div></div>')
+            f'<p>Try it with a free trial. The flow stays off until you publish it, so you can test it first.</p></div></div>')
 
 
 def flow_as_markdown(a):

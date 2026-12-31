@@ -131,6 +131,6 @@ For ChatGPT Business, Enterprise and Edu, OpenAI says it doesn't use information
 
 ## Start small: connect ChatGPT to one VirtuosoBuild project first
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want ChatGPT to see, and add the plugin with only View switched on. Once your team is comfortable with what ChatGPT looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want ChatGPT to see, and add the plugin with only View switched on. Once your team is comfortable with what ChatGPT looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 
 Enjoy the first answers. A small, view-only start usually earns trust fastest, and it's easy to widen from there.

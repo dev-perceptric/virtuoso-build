@@ -7,7 +7,7 @@ updated: 2026-12-30
 schema: TechArticle
 template: auto-zendesk-urgent-ticket-jira-slack
 group: Support
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # Create Jira issues from urgent Zendesk tickets

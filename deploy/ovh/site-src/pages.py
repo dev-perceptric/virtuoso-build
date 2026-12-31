@@ -362,7 +362,7 @@ PAGES = {
         'blocks': [
             {'type': 'hero', 'eye': 'Enterprise', 'h1': 'Roll it out to everyone and stay in control.',
              'lede': "Projects, roles, run history and your own AI keys come built in from day one. That way each team can build what it needs while you keep a clear view of everything.",
-             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'),
+             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'),
              'ticks': ['Rollout help', 'Priority support', 'Private instance']},
             {'type': 'reuse', 'id': 'company'},
             {'type': 'steps', 'h2': 'How a company rollout usually goes.',
@@ -387,7 +387,7 @@ PAGES = {
         'blocks': [
             {'type': 'hero', 'eye': 'Security', 'h1': 'Your data stays yours.',
              'lede': "Automation touches important systems, so safety is built into every part of VirtuosoBuild. Here's how we protect your apps, your data and your team.",
-             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'),
+             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'),
              'ticks': ['Encrypted connections', 'Private projects', 'Run history']},
             {'type': 'cards', 'h2': 'Safety in every layer.',
              'lede': 'Each of these is on for every account from the first day.',
@@ -414,7 +414,7 @@ PAGES = {
         'blocks': [
             {'type': 'hero', 'eye': 'Hosting', 'h1': 'We run it, so you can focus on the work.',
              'lede': "VirtuosoBuild is fully managed. We handle servers, updates and uptime, and larger teams can get a private instance set up just for them.",
-             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'),
+             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'),
              'ticks': ['Fully managed', 'Automatic updates', 'Private instance option']},
             {'type': 'cards', 'h2': 'Two ways to run VirtuosoBuild.',
              'lede': "Most teams start on our cloud. It's the quickest way to get going, and you can move to a private instance later.",
@@ -428,15 +428,15 @@ PAGES = {
                 ("How do updates work?", "We roll out updates for you, so you always have the newest apps and features without any work on your side."),
             ]},
             {'type': 'cta', 'h2': 'Start on the cloud today.',
-             'lede': "It's free to start and takes about a minute. If you need a private instance later, we'll help you move."},
+             'lede': "You can begin with a free trial, and signing up takes about a minute. If you need a private instance later, we'll help you move."},
         ],
     },
     '/pricing/': {
         'title': 'Pricing',
-        'desc': 'Start with a free trial, then choose Starter at $20, Pro at $100 or Business at $200 a month, based on how much you use.',
+        'desc': 'Choose Starter at $20, Pro at $100 or Business at $200 a month, based on how much you use. Every plan starts with a free trial.',
         'blocks': [
             {'type': 'hero', 'eye': 'Pricing', 'h1': 'Choose the plan that fits your usage.',
-             'lede': "Start with a free trial, then pick a monthly plan. The main difference between plans is how much you can use, so it's easy to move up as you automate more."},
+             'lede': "Every plan starts with a free trial. The main difference between plans is how much you can use, so it's easy to move up as you automate more."},
             {'type': 'reuse', 'id': 'pricing'},
             {'type': 'faq', 'items': [
                 ("Do I need a credit card for the free trial?", "No. You can sign up, build flows and agents, and use Chat without adding a card."),
@@ -456,7 +456,7 @@ PAGES = {
             {'type': 'hero', 'eye': 'Talk to sales', 'h1': "Let's plan your first automation.",
              'lede': "Tell us which work you'd like to automate, and we'll show you how VirtuosoBuild handles it in a 30-minute demo.",
              'cta': 'Email hello@virtuosobuild.com', 'cta_href': 'mailto:hello@virtuosobuild.com?subject=VirtuosoBuild%20demo',
-             'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['30-minute demo', 'Tailored to your team', 'No pressure']},
+             'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['30-minute demo', 'Tailored to your team', 'No pressure']},
             {'type': 'steps', 'sunk': True, 'h2': 'Here is how the demo works.',
              'lede': "It's a short conversation about your team's work, and you don't need to prepare anything.",
              'items': [('Send us a note', 'Tell us your team and one job you would like to hand off.', '1', 'short email'),
@@ -569,7 +569,7 @@ NEW = {
          ("Can someone who doesn't code build the flow behind it?", "Yes. They can describe what they want in Chat, and it builds a real flow using the apps and tables already connected in your project. Anyone can open it in the builder later to review or change it."),
          ("Who can open a published chat page?", "Anyone with the link, so it helps to treat the link like a key. Only published flows open, and project roles decide who can edit the flow behind it."),
          ("What if the answer takes a while?", "Chat replies work best for quick answers. For longer jobs, it's a good idea to reply right away and send the full result by email or Slack when it's ready.")],
-        'Give your team a chat page to use.', "Publish a flow and share the link. It's free to start, and there's no front end to build."),
+        'Give your team a chat page to use.', "Publish a flow and share the link. You can begin with a free trial, and there's no front end to build."),
 
     '/product/mcp/': page(
         'MCP server', 'One MCP server for all of VirtuosoBuild. Connect Claude, ChatGPT, Cursor or 11 other AI apps and run your tools and flows from there.',
@@ -853,7 +853,7 @@ NEW.update({
         'blocks': [
             {'type': 'hero', 'eye': 'AI governance', 'h1': 'Move quickly, with the right controls.',
              'lede': "Decide who can build, what each agent can reach, and which steps need approval. Every run is recorded, so you can always see what happened.",
-             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Your own AI keys', 'Approval gates', 'Full run history']},
+             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Your own AI keys', 'Approval gates', 'Full run history']},
             {'type': 'show', 'mock': APPROVAL},
             {'type': 'points', 'items': [('Use the models you pay for', 'Add your OpenAI, Anthropic or Gemini key once, then choose the models each team uses.'),
                                          ('Grant one action, not the whole app', 'Pick the exact tools an agent can call, and lock the inputs it must not change.'),
@@ -886,7 +886,7 @@ NEW.update({
         'blocks': [
             {'type': 'hero', 'eye': 'Security', 'h1': 'Security for agents that work in your systems.',
              'lede': "An agent can work in your apps without ever seeing a login. App keys are encrypted, every run is on the record, and each team's work stays in its own project.",
-             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start for free', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Encrypted connections', 'Private projects', 'Run history']},
+             'cta': 'Talk to sales', 'cta_href': '/contact/', 'second': ('Start free trial', 'https://automations.virtuosobuild.com/sign-up'), 'ticks': ['Encrypted connections', 'Private projects', 'Run history']},
             {'type': 'show', 'mock': CODE('Connection', 'Encrypted', '{\n  "app": "salesforce",\n  "displayName": "Salesforce prod",\n  "status": "ACTIVE",\n  "value": "[encrypted]"\n}', live=True)},
             {'type': 'points', 'items': [('No one can read a login', 'An agent names a connection and the key is used inside the step, never shown.'),
                                          ('Runs are recorded', 'Every step keeps its input and output, so you can check what happened.'),

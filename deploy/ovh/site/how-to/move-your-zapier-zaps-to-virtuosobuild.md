@@ -138,6 +138,6 @@ Failed steps try again on their own. If the run still fails, you get an alert an
 
 ## Start your Zapier migration with one zap
 
-Pick your busiest zap and rebuild it first, since that's where a side-by-side test tells you the most. [Start free](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running alongside it today.
+Pick your busiest zap and rebuild it first, since that's where a side-by-side test tells you the most. [Start free trial](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running alongside it today.
 
 Good luck with the move. More guides like this are in [How-to](/how-to/).

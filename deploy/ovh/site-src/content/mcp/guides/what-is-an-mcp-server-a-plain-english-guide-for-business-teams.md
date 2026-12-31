@@ -7,7 +7,7 @@ ai_prompt: "What is an MCP server?"
 primary_keyword: "what is an mcp server a plain english guide for business teams"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # What is an MCP server? A plain-English guide for business teams, with examples
@@ -148,6 +148,6 @@ The MCP server supplies the tools, and an agent is an AI that uses tools to work
 
 ## Try an MCP server on your own business apps for free
 
-A good way to understand MCP is to see it answer a real question from your own data. [Start free](https://automations.virtuosobuild.com/sign-up), leave only **View** on, add the server address to Claude or ChatGPT and ask it something you'd normally go digging for. You can read more about how it works on the [MCP server page](/product/mcp/).
+A good way to understand MCP is to see it answer a real question from your own data. [Start free trial](https://automations.virtuosobuild.com/sign-up), leave only **View** on, add the server address to Claude or ChatGPT and ask it something you'd normally go digging for. You can read more about how it works on the [MCP server page](/product/mcp/).
 
 Have fun with your first question.
