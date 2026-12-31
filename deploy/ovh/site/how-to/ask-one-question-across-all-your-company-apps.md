@@ -96,7 +96,7 @@ Yes. VirtuosoBuild has an [MCP server](/product/mcp/) at one address for the who
 
 ### Is Chat free?
 
-You can sign up for the free plan without a credit card (as of December 2026), and Chat is in the sidebar. Chat still needs a platform admin to add an AI model before it answers, and that model's costs come from its provider. See [pricing](/pricing/) for what each plan includes.
+You can sign up for the free trial without a credit card (as of December 2026), and Chat is in the sidebar. Chat still needs a platform admin to add an AI model before it answers, and that model's costs come from its provider. See [pricing](/pricing/) for what each plan includes.
 
 ## Try it free with two of your company apps
 

@@ -79,7 +79,7 @@
           "name": "Does the multi-app MCP server cost extra in VirtuosoBuild?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. As of December 2026, the MCP server is included on every plan, including the free plan. Choosing which apps a client can reach is part of the Enterprise plan."
+            "text": "No. As of December 2026, the MCP server is included on every plan, including the free trial. Choosing which apps a client can reach is part of the Enterprise plan."
           }
         }
       ]

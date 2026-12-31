@@ -23,7 +23,7 @@ A few words you'll see below. A **scenario** is an automation in Make, and a **f
 
 ## What you need before you move your Make scenarios
 
-- **A VirtuosoBuild account.** The free plan lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
+- **A VirtuosoBuild account.** The free trial lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
 - **Access to your Make account,** so you can export blueprints and read each module's settings.
 - **A login for every app your scenarios use.** A blueprint doesn't carry your logins, so you'll sign in to each app once in VirtuosoBuild.
 - **A test channel, sheet or inbox** for the side-by-side run, so the real one doesn't get every message twice.

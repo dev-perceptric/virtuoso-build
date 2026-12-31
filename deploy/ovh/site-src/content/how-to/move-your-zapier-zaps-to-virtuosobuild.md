@@ -22,7 +22,7 @@ A few words you'll see below. A **zap** is an automation in Zapier, and a **flow
 
 ## What you need before you move your Zapier zaps
 
-- **A VirtuosoBuild account.** The free plan lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
+- **A VirtuosoBuild account.** The free trial lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
 - **Access to your Zapier account,** so you can list your zaps and read each step.
 - **A login for every app your zaps use.** You'll sign in to each app once in VirtuosoBuild.
 - **A test channel, sheet or inbox** for the side-by-side run, so you don't get double messages in the real one.

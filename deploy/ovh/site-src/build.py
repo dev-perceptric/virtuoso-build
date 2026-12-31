@@ -125,7 +125,7 @@ def hero(b):
           <a class="btn btn-brand btn-lg" href="{b.get("cta_href", SIGN_UP)}">{b.get("cta", "Start for free")}</a>
           <a class="btn btn-sec btn-lg" href="{second[1]}">{second[0]}</a>
         </div>
-        {ticks(b.get("ticks", ["Free plan", "No credit card", "750+ apps"]))}
+        {ticks(b.get("ticks", ["Free trial", "No credit card", "750+ apps"]))}
       </div>
     </div>
   </div>

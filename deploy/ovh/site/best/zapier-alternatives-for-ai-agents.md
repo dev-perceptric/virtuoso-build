@@ -26,7 +26,7 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 | Make | Visual builders who want agents inside scenarios | Free plan, then paid plans by monthly credits | Make's cloud | Make AI Agents; Make MCP server and MCP client |
 | n8n | Technical teams that want to self-host | Cloud plans by monthly executions; free self-hosted Community Edition | n8n cloud or self-hosted | AI Agent node; MCP Server Trigger and MCP Client Tool nodes |
 | Activepieces | Open-source self-hosting with a no-code builder | Free self-hosted edition, plus cloud plans | Activepieces cloud or self-hosted | Built-in agents; MCP server on every plan, per Activepieces |
-| VirtuosoBuild | Managed workflows, agents and an MCP server in one place | Free plan, Team plan (ask for pricing), Enterprise | VirtuosoBuild's managed cloud; private instance on Enterprise | AI agents; approval steps in flows; one MCP server address for the platform, included on every plan |
+| VirtuosoBuild | Managed workflows, agents and an MCP server in one place | Free trial, then $20, $100 or $200 a month; Enterprise is custom | VirtuosoBuild's managed cloud; private instance on Enterprise | AI agents; approval steps in flows; one MCP server address for the platform, included on every plan |
 | Workato | Large companies with IT-run integration programs | Platform edition fee plus usage fee | Workato's cloud | Agent Studio; pre-built MCP servers from the Business MCP edition up |
 | Power Automate | Companies standardized on Microsoft 365 | Per-user and per-bot licenses | Microsoft's cloud, plus desktop automation | Agents in Copilot Studio, which supports MCP |
 | Pipedream | Developers building agents into their own product | Credit-based, charged on compute | Pipedream's cloud | MCP server for 3,000+ apps through Pipedream Connect |
@@ -93,9 +93,9 @@ You decide what a connected assistant can do in each project. On the MCP page's 
 
 VirtuosoBuild agents work from instructions you write in plain words. When you create one, you pick the apps and the actions it may use, and you can add output fields for it to fill in when it finishes. The agent form has no approval setting. When a person should say yes first, you add an approval step to a flow, such as Slack **Request Approval in a Channel** or Gmail **Request Approval in Email**. You bring your own AI keys, so model costs go straight to your provider. A platform admin adds the AI model before Chat can answer, so plan that step into your first day.
 
-- **Pricing model (as of December 2026):** a Free plan with flows, agents, Chat and 750+ apps, no credit card needed. The Team plan adds roles, shared projects, human approvals and more runs; ask for pricing. Enterprise adds a private instance, rollout help and priority support.
+- **Pricing model (as of December 2026):** a free trial with no credit card, then Starter at $20, Pro at $100 or Business at $200 a month, with 1x, 5x and 10x usage. Enterprise is priced to fit and adds a private instance, rollout help and priority support.
 - **Hosting:** VirtuosoBuild's fully managed cloud. Enterprise customers can ask for a private instance.
-- **Good to know:** VirtuosoBuild has 750+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. Human approvals are listed under the Team plan. You can't self-host it; if you need that, look at n8n or Activepieces. See [pricing](/pricing/), [MCP server](/product/mcp/), [AI agents](/product/agents/) and [workflows](/product/workflows/).
+- **Good to know:** VirtuosoBuild has 750+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. You can't self-host it; if you need that, look at n8n or Activepieces. See [pricing](/pricing/), [MCP server](/product/mcp/), [AI agents](/product/agents/) and [workflows](/product/workflows/).
 
 ### Workato: best for large companies with IT-run integration programs
 
@@ -201,7 +201,7 @@ In most of these tools, yes. Zapier, Make, n8n and VirtuosoBuild let you limit w
 
 ## Try VirtuosoBuild free as your Zapier alternative
 
-If a managed tool with workflows, agents and an MCP server in one place sounds right, [start free on VirtuosoBuild](https://automations.virtuosobuild.com/sign-up). The Free plan needs no credit card, so you can build your first agent and see how it fits before you talk to anyone. Larger teams can read about [Enterprise](/enterprise/) or browse more [buyer guides](/best/).
+If a managed tool with workflows, agents and an MCP server in one place sounds right, [start free on VirtuosoBuild](https://automations.virtuosobuild.com/sign-up). The free trial needs no credit card, so you can build your first agent and see how it fits before you talk to anyone. Larger teams can read about [Enterprise](/enterprise/) or browse more [buyer guides](/best/).
 
 Good luck with the search, and we hope your first agent saves you an afternoon this week.
 
