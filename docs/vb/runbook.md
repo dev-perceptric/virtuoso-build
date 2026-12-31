@@ -392,6 +392,16 @@ Get it ready while the switch is off. Companies see nothing yet.
 1. Make a Stripe account for the company and copy the **test** secret key (Developers, API keys).
 2. As the server operator, open Platform Admin, "Plans and payments", press "Add key" and paste it. We make the address for Stripe's messages, the products, the prices and the payment pages in Stripe by ourselves. The key is stored encrypted and is never shown again.
 3. Add the plans. Make one free plan the start plan: every company without a paid plan gets its limits, **also companies that already exist**. Without a start plan those companies have no plan limits. The start plan is a free trial of 14 days unless you change "Free trial, in days". Leave that empty for a free plan that never ends. A trial starts when a new company signs up, and for companies that already exist when paid plans are switched on for them.
+
+   | Plan | US dollars per month | AI per month, in US dollars | People | Knowledge pages |
+   | --- | --- | --- | --- | --- |
+   | Free trial (start plan, 14 days) | 0 | 5 | empty | empty |
+   | Starter (1x) | 20 | 10 | empty | empty |
+   | Pro (5x) | 100 | 50 | empty | empty |
+   | Business (10x) | 200 | 100 | empty | empty |
+
+   Empty means no limit. The pricing page promises 1x, 5x and 10x, so keep the AI amounts in that ratio.
+
 4. Give existing companies a bigger plan by hand where needed ("Give a plan"). Nobody is charged for that.
 5. Put `AP_VB_PAID_PLANS` in `vb.env` with the id of one test company, and deploy. With `true` it is on for everyone except our own company, which never has limits.
 6. In that company, try all of these with Stripe's test cards: pay with `4242 4242 4242 4242`, move to a bigger plan, move to a smaller plan, cancel, "Keep my plan", and pay with `4000 0000 0000 0341` (it works when added and fails when charged). Check on "Plans and payments" that Stripe's last message is recent.
