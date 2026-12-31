@@ -50,7 +50,7 @@ export function PlansPanel({ hasStripe }: { hasStripe: boolean }) {
       ) : data.length === 0 ? (
         <p className="p-5 text-sm text-gray-11">
           {t(
-            'No plans yet. Start with a free one that every new company gets.',
+            'No plans yet. Start with a free trial that every new company gets.',
           )}
         </p>
       ) : (
@@ -70,7 +70,9 @@ export function PlansPanel({ hasStripe }: { hasStripe: boolean }) {
             ].join(' · ')}
           >
             <span className="text-sm tabular-nums">
-              {plan.priceCents === 0
+              {plan.trialDays !== null
+                ? t('Free for {count} days', { count: plan.trialDays })
+                : plan.priceCents === 0
                 ? t('Free')
                 : t('{price} a month', {
                     price: plansUtils.price(plan.priceCents),
@@ -211,6 +213,23 @@ function PlanDialog({
             checked={form.isStart}
             onChange={(isStart) => set({ isStart })}
           />
+          {form.isStart && (
+            <div className="flex flex-col gap-2">
+              <TextField
+                id="trial"
+                label={t('Free trial, in days')}
+                value={form.trialDays}
+                placeholder={t('No end')}
+                isNumber
+                onChange={(trialDays) => set({ trialDays })}
+              />
+              <p className="text-sm text-gray-11">
+                {t(
+                  'After this, a company picks a paid plan to continue. Leave it empty for a free plan that never ends. Trials that have started keep their end date.',
+                )}
+              </p>
+            </div>
+          )}
           {!form.isStart && (
             <SwitchField
               id="offered"

@@ -40,7 +40,7 @@ export const vbPlanSweep = (log: FastifyBaseLogger) => ({
                 if (isStale) {
                     await vbCompanyPlans(log).refresh({ platformId })
                 }
-                await vbCompanyPlans(log).checkPeople({ platformId })
+                await vbCompanyPlans(log).check({ platformId })
             })
             if (!isNil(error)) {
                 log.warn({ error, platform: { id: platformId } }, '[vbPlanSweep#run] Could not check the plan of a company')

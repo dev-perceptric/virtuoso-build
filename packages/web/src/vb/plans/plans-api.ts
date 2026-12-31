@@ -175,9 +175,11 @@ const STATUS_STALE_MS = 60_000;
 export type PlanStatus = {
   isOn: boolean;
   isReadOnly: boolean;
-  problem: 'payment' | 'people' | null;
+  problem: PlanProblem | null;
   graceEndsAt: string | null;
 };
+
+export type PlanProblem = 'payment' | 'people' | 'trial';
 
 export type Plan = {
   id: string;
@@ -188,6 +190,7 @@ export type Plan = {
   aiUsd: number;
   pages: number | null;
   isStart: boolean;
+  trialDays: number | null;
 };
 
 export type OwnPlan = Plan & {
@@ -231,7 +234,7 @@ export type CompanyWithPlan = {
   hasSubscription: boolean;
   priceCents: number | null;
   cancelAt: string | null;
-  problem: 'payment' | 'people' | null;
+  problem: PlanProblem | null;
   graceEndsAt: string | null;
   isReadOnly: boolean;
 };

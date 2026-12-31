@@ -8,8 +8,8 @@ import { userService } from '../../../user/user-service'
 import { emailService } from '../../ce/email'
 import { returnedRows } from '../../db/returned-rows'
 import { vbPlanRules } from './plan-rules'
-import { PlanNotice } from './plan-types'
-import { VbCompanyPlanEntity } from './plan.entities'
+import { PLAN_RULES, PlanNotice } from './plan-types'
+import { VbCompanyPlan, VbCompanyPlanEntity } from './plan.entities'
 
 const companyPlanRepo = repoFactory(VbCompanyPlanEntity)
 
@@ -19,14 +19,25 @@ export const vbPlanAlert = (log: FastifyBaseLogger) => ({
         if (isNil(company?.problem) || isNil(company.graceEndsAt) || !await vbPlanRules.applyTo({ platformId })) {
             return
         }
-        const notice = vbPlanRules.isLocked(company) ? 'read_only' : company.problem
-        if (company.told === notice || !await claim({ platformId, notice })) {
+        const notice = noticeOf(company)
+        if (isNil(notice) || company.told === notice || !await claim({ platformId, notice })) {
             return
         }
         log.info({ platform: { id: platformId }, notice: { kind: notice } }, '[vbPlanAlert#tell] Telling admins about their plan')
         rejectedPromiseHandler(emailAdmins({ platformId, notice, until: dayjs(company.graceEndsAt).format('D MMMM YYYY'), log }), log)
     },
 })
+
+function noticeOf(company: VbCompanyPlan): PlanNotice | null {
+    const isLocked = vbPlanRules.isLocked(company)
+    if (company.problem !== 'trial') {
+        return isLocked ? 'read_only' : company.problem
+    }
+    if (isLocked) {
+        return 'trial_over'
+    }
+    return dayjs(company.graceEndsAt).isAfter(dayjs().add(PLAN_RULES.trialReminderDays, 'day')) ? null : 'trial_ending'
+}
 
 async function emailAdmins({ platformId, notice, until, log }: EmailAdminsParams): Promise<void> {
     const admins = await userService(log).getByPlatformRole(platformId, PlatformRole.ADMIN)

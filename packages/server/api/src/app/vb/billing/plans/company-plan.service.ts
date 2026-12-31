@@ -27,11 +27,11 @@ export const vbCompanyPlans = (log: FastifyBaseLogger) => ({
         if (!await vbPlanRules.applyTo({ platformId })) {
             return NO_PLAN_RULES
         }
-        const company = await companyPlanRepo().findOneBy({ platformId })
-        if (company?.problem !== 'people') {
+        const [company, plan] = await Promise.all([companyPlanRepo().findOneBy({ platformId }), vbPlanRules.planOf({ platformId })])
+        if (company?.problem !== 'people' && isOnTrial({ company, plan }) === (company?.problem === 'trial')) {
             return statusOf(company)
         }
-        await this.checkPeople({ platformId })
+        await this.check({ platformId })
         return statusOf(await companyPlanRepo().findOneBy({ platformId }))
     },
     async view({ platformId }: CompanyParams): Promise<CompanyPlanView> {
@@ -62,7 +62,7 @@ export const vbCompanyPlans = (log: FastifyBaseLogger) => ({
     },
     async choose({ platformId, planId, userId }: ChooseParams): Promise<string | null> {
         const [isOn, plan] = await Promise.all([vbPlanRules.applyTo({ platformId }), planRepo().findOneBy({ id: planId })])
-        if (!isOn || isNil(plan) || !(plan.isStart || plan.isOffered)) {
+        if (!isOn || isNil(plan) || hasTrial(plan) || !(plan.isStart || plan.isOffered)) {
             throw notFound(planId)
         }
         return exclusively({
@@ -132,14 +132,15 @@ export const vbCompanyPlans = (log: FastifyBaseLogger) => ({
             },
         })
     },
-    async checkPeople({ platformId }: CompanyParams): Promise<void> {
+    async check({ platformId }: CompanyParams): Promise<void> {
         await exclusively({
             platformId,
             log,
             fn: async () => {
                 const company = await companyPlanRepo().findOneBy({ platformId })
+                const isTrial = isOnTrial({ company, plan: await vbPlanRules.planOf({ platformId }) })
                 const isTooMany = await hasTooManyPeople({ platformId, log })
-                if (isTooMany || !isNil(company?.problem)) {
+                if (isTrial || isTooMany || !isNil(company?.problem)) {
                     await change({ company: company ?? await rowOf({ platformId }), next: {}, log })
                 }
             },
@@ -297,11 +298,13 @@ async function change({ company, next, log }: { company: VbCompanyPlan, next: Co
     const { platformId } = company
     const planned = { ...company, ...next }
     await companyPlanRepo().update({ id: company.id }, { ...next, problem: company.problem })
-    const problem = planned.problem === 'payment' ? 'payment' : await hasTooManyPeople({ platformId, log }) ? 'people' : null
+    const trialEndsAt = await trialEndOf(planned)
+    const problem = planned.problem === 'payment' ? 'payment' : !isNil(trialEndsAt) ? 'trial' : await hasTooManyPeople({ platformId, log }) ? 'people' : null
     const isSameProblem = problem === company.problem
     await companyPlanRepo().update({ id: company.id }, {
         problem,
-        graceEndsAt: isNil(problem) ? null : isSameProblem ? company.graceEndsAt : dayjs().add(PLAN_RULES.graceDays, 'day').toISOString(),
+        ...(isNil(trialEndsAt) ? {} : { trialEndsAt }),
+        graceEndsAt: isNil(problem) ? null : problem === 'trial' ? trialEndsAt : isSameProblem ? company.graceEndsAt : dayjs().add(PLAN_RULES.graceDays, 'day').toISOString(),
         told: isSameProblem ? company.told : null,
     })
     if (planned.planId !== company.planId || planned.source !== company.source) {
@@ -314,6 +317,19 @@ async function change({ company, next, log }: { company: VbCompanyPlan, next: Co
         await companyPlanRepo().query(READ_AGAIN_SQL, [platformId])
     }
     await vbPlanAlert(log).tell({ platformId })
+}
+
+async function trialEndOf(company: VbCompanyPlan): Promise<string | null> {
+    const plan = await vbPlanRules.planOf({ platformId: company.platformId })
+    return isOnTrial({ company, plan }) ? dayjs(company.trialEndsAt ?? dayjs().add(plan?.trialDays ?? 0, 'day')).toISOString() : null
+}
+
+function isOnTrial({ company, plan }: { company: VbCompanyPlan | null, plan: VbPlan | null }): boolean {
+    return hasTrial(plan) && company?.source !== 'stripe'
+}
+
+function hasTrial(plan: VbPlan | null): boolean {
+    return !isNil(plan) && plan.isStart && !isNil(plan.trialDays)
 }
 
 async function hasTooManyPeople({ platformId, log }: { platformId: string, log: FastifyBaseLogger }): Promise<boolean> {
@@ -386,7 +402,7 @@ const COMPANIES_SQL = `
     LEFT JOIN "vb_company_plan" "company" ON "company"."platformId" = "platform"."id"
     LEFT JOIN "vb_plan" "plan" ON "plan"."id" = "company"."planId"
     WHERE "platform"."id" <> (SELECT "id" FROM "platform" ORDER BY "created" ASC LIMIT 1)
-    ORDER BY "company"."problem" IS NULL, "company"."priceCents" DESC NULLS LAST, "platform"."name" ASC
+    ORDER BY COALESCE("company"."problem", 'trial') = 'trial', "company"."priceCents" DESC NULLS LAST, "platform"."name" ASC
     LIMIT $1
 `
 const Counted = z.tuple([z.object({ count: z.coerce.number() })])
