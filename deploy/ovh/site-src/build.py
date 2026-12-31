@@ -288,7 +288,7 @@ def main():
     foot = absolute_assets(relink(foot))
     home_head = page_head(head, re.search(r'<title>(.*?)</title>', head).group(1),
                           html.unescape(re.search(r'<meta name="description" content="([^"]*)">', head).group(1)),
-                          articles.head_extras('/', 'VirtuosoBuild', 'Put AI to work across your whole business.'))
+                          articles.head_extras('/', "Build the AI agent you've always wanted", 'Describe the job in plain words. Your agent works across 750+ apps and asks before anything important.'))
     open(index_path, 'w').write(home_head + absolute_assets(body) + foot)
     urls = [('/', None)]
     posts = articles.load()

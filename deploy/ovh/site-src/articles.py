@@ -226,7 +226,7 @@ def llms_txt(pages, articles):
                 f'- [{a["title"]}]({SITE_URL}{a["md_url"]}): {a["description"]}\n' for a in items)
     return f'''# VirtuosoBuild
 
-> VirtuosoBuild connects the apps a business runs on to AI. Chat answers questions across connected apps, AI agents do multi-step work, flows automate repeat tasks, and a built-in MCP server lets Claude, ChatGPT, Cursor and other AI apps use the same tools.
+> VirtuosoBuild lets you build the AI agent you've always wanted. It connects the apps a business runs on to AI. Chat answers questions across connected apps, AI agents do multi-step work, flows automate repeat tasks, and a built-in MCP server lets Claude, ChatGPT, Cursor and other AI apps use the same tools.
 
 Every guide below links to a plain Markdown copy of the page. The HTML version is at the same address without `.md`.
 

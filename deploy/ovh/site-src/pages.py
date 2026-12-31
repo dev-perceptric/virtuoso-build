@@ -622,9 +622,9 @@ NEW = {
     },
 
     '/product/agents/': page(
-        'AI agents', 'Let your AI agent work in your apps. You set the goal and pick the tools. It decides the steps and asks before anything important.',
-        'AI agents', 'Let your AI agent work in your apps.',
-        "You set the goal and choose which apps, flows and files the agent can use. It works out the steps and carries them out. Anything you'd like to check first waits for your approval.",
+        'AI agents', 'Build an AI agent that works in your apps. You set the goal and pick the tools. It decides the steps and asks before anything important.',
+        'AI agents', "Meet the agent you've been wishing for",
+        "Set the goal, then choose the apps, flows and files it can use. You decide which steps need your approval, so you can hand over more as your trust grows.",
         A('Agent run', 'Needs you', [('QuickBooks', 'Pay $4,200 to Maple Studio?', 'Invoice #INV-2043 matched to PO-1183 · under Q3 budget'), ('Gmail', 'Reply to Maple with the payment date?', 'Drafted by the agent · waiting')]),
         [('Tools you choose', 'Any app action, one of your own flows, an MCP server, or files for it to read.'),
          ('The model you pick', 'Add your own key for OpenAI, Anthropic or Gemini and choose a model per agent.'),

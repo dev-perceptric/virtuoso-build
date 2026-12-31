@@ -184,11 +184,13 @@
   if (tryIt) {
     var LOGOS = '/assets/img/logos/';
     var EXAMPLES = [
-      { me: 'When a deal closes in HubSpot, add a row to Revenue and post it in #wins.', say: "Here's your flow. It starts each time a deal closes.", when: 'Runs on every closed deal',
-        steps: [['hubspot', 'Deal closed', 'HubSpot'], ['google-sheets', 'Add a row to Revenue', 'Google Sheets'], ['slack', 'Post to #wins', 'Slack']] },
-      { me: 'Match new invoices in my inbox to orders in QuickBooks, and ask me before paying.', say: "Here's your flow. It stops and waits for your yes before any money moves.", when: 'Waits for your approval',
-        steps: [['gmail', 'New invoice arrives', 'Gmail'], ['quickbooks', 'Match it to the order', 'QuickBooks'], ['slack', 'Ask you to approve', 'Slack']] },
-      { me: 'Every Monday, gather our numbers from Stripe and Zendesk and post one short report.', say: "Here's your flow. The report will be in Slack every Monday.", when: 'Runs every Monday',
+      { me: "Sort today's support tickets and draft replies to the easy ones.", say: "I'm on it. I'll draft the easy replies and send you the ones that need a person.", when: 'Hard ones go to you',
+        steps: [['zendesk', "Read today's tickets", 'Zendesk'], ['notion', 'Look up the answers', 'Notion'], ['zendesk', 'Draft replies to the easy ones', 'Zendesk'], ['slack', 'Send you the hard ones', 'Slack']] },
+      { me: 'Match new invoices in my inbox to orders in QuickBooks, and ask me before paying.', say: "I'm on it. I'll stop and wait for your yes before any money moves.", when: 'Waits for your approval',
+        steps: [['gmail', 'Find the new invoices', 'Gmail'], ['quickbooks', 'Match them to orders', 'QuickBooks'], ['slack', 'Ask you to approve', 'Slack']] },
+      { me: 'Check my new leads and tell the right rep in Slack.', say: "I'm on it. Each rep will hear about the leads that fit them.", when: 'Every lead gets checked',
+        steps: [['hubspot', 'Read the new leads', 'HubSpot'], ['openai', 'Score each one', 'OpenAI'], ['slack', 'Tell the right rep', 'Slack']] },
+      { me: "Gather this week's numbers from Stripe and Zendesk and write one short report.", say: "I'm on it. You'll find the report in Slack when it's done.", when: 'One short report',
         steps: [['stripe', 'Get the sales numbers', 'Stripe'], ['zendesk', 'Count the open tickets', 'Zendesk'], ['openai', 'Write a short summary', 'OpenAI'], ['slack', 'Post the report', 'Slack']] }
     ];
     var q = function (sel) { return tryIt.querySelector(sel); };
