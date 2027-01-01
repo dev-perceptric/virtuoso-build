@@ -8,6 +8,7 @@ primary_keyword: "what is an mcp server a plain english guide for business teams
 updated: 2026-12-20
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "What is an MCP server?"
 ---
 
 # What is an MCP server? A plain-English guide for business teams, with examples

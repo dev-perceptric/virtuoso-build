@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=16">
+<link rel="stylesheet" href="/assets/css/site.css?v=17">
 <link rel="canonical" href="https://virtuosobuild.com/mcp/guides/give-claude-access-to-your-business-apps-safely/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -87,9 +87,16 @@
 
 <main id="main"><article class="post" aria-labelledby="post-title">
   <div class="wrap">
-    <div class="post-body">
+    <header class="post-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/mcp/">MCP guides</a></nav>
       <h1 id="post-title">How to give Claude access to your business apps safely: a 12-step MCP setup</h1>
+      <p class="post-sub">Add one MCP server to Claude as a custom connector, sign in with OAuth so Claude never sees a password, and start with view-only tools.</p>
+      <p class="post-meta">Updated <time datetime="2026-12-20">December 20, 2026</time><span aria-hidden="true">•</span>11 min read</p>
+      <div class="cover cover-mcp" aria-hidden="true"><div class="cover-in"><p><b>VirtuosoBuild</b><span>MCP guides</span></p><strong>Connect Claude safely</strong></div></div>
+    </header>
+    <div class="post-grid">
+      <div class="post-left"><nav class="toc" aria-label="On this page"><ol><li><a href="#mcp-connectors-and-tools-the-words-you-ll-see">MCP, connectors and tools: the words you'll see</a></li><li><a href="#what-you-need-to-connect-claude-to-your-business-apps">What you need to connect Claude to your business apps</a></li><li><a href="#why-giving-claude-access-to-your-business-apps-needs-a-safety-plan">Why giving Claude access to your business apps needs a safety plan</a></li><li><a href="#other-ways-to-connect-claude-to-your-business-apps-and-what-each-does-well">Other ways to connect Claude to your business apps, and what each does well</a></li><li><a href="#how-to-give-claude-access-to-your-business-apps-safely-step-by-step">How to give Claude access to your business apps safely, step by step</a></li><li><a href="#limits-of-connecting-claude-to-your-apps-through-an-mcp-server">Limits of connecting Claude to your apps through an MCP server</a></li><li><a href="#faq-giving-claude-access-to-your-business-apps">FAQ: giving Claude access to your business apps</a></li><li><a href="#start-small-connect-claude-to-one-project-first">Start small: connect Claude to one project first</a></li></ol></nav></div>
+      <div class="post-body">
       <p>The safest way to give Claude access to your business apps is through one MCP server you control, where you start Claude on view-only tools, connect only the apps you want it to reach, and keep anything that changes live data behind a person's approval. With VirtuosoBuild, you add one server address to Claude as a custom connector, sign in through your browser so Claude never sees a password, and choose which groups of tools Claude can use in each project.</p>
 <p>This guide walks through both sides of the setup and notes which controls need the Enterprise plan.</p>
 <p><em>Last updated 20 December 2026. VirtuosoBuild screens were checked in the live app on that date, and the Claude steps follow Anthropic's help pages as we read them the same day.</em></p>
@@ -126,6 +133,8 @@
 <p><a href="https://automations.virtuosobuild.com/sign-up" rel="noopener">Start free trial</a>, connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see <a href="/enterprise/ai-governance/">AI governance</a> and <a href="/enterprise/security/">Security</a>.</p>
 <p>Have fun setting it up. Starting small usually brings the first win sooner, and it gives everyone time to trust the setup.</p>
       <aside class="related" aria-labelledby="related-title"><h2 id="related-title">More guides</h2><ul><li><a href="/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/">What is an MCP server? A plain-English guide for business teams, with examples</a></li><li><a href="/mcp/guides/give-chatgpt-access-to-your-company-tools/">How to give ChatGPT access to your company tools safely: an 11-step MCP setup</a></li><li><a href="/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/">How to set up one MCP server for many apps instead of one per app: setup and trade-offs</a></li><li><a href="/mcp/guides/use-virtuosobuild-in-claude/">How to use VirtuosoBuild in Claude: setup, examples and limits</a></li></ul></aside>
+      </div>
+      <div class="post-right"><aside class="trial-card" aria-labelledby="trial-title"><h2 id="trial-title">Build your first AI agent</h2><p>Connect your apps, describe the job and approve each step before it happens.</p><a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free trial</a><small>No credit card required.</small></aside></div>
     </div>
   </div>
 </article>
@@ -177,7 +186,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=9" defer></script>
 <script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

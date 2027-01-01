@@ -8,6 +8,7 @@ primary_keyword: "ai agent that qualifies inbound leads in hubspot"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Qualify HubSpot leads"
 status: draft
 ---
 

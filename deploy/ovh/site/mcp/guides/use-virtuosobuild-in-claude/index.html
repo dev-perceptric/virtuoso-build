@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=16">
+<link rel="stylesheet" href="/assets/css/site.css?v=17">
 <link rel="canonical" href="https://virtuosobuild.com/mcp/guides/use-virtuosobuild-in-claude/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -86,11 +86,17 @@
 
 <main id="main"><article class="post" aria-labelledby="post-title">
   <div class="wrap">
-    <div class="post-body">
+    <header class="post-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/mcp/">MCP guides</a></nav>
       <h1 id="post-title">How to use VirtuosoBuild in Claude: setup, examples and limits</h1>
+      <p class="post-sub">Add VirtuosoBuild to Claude, sign in once, and describe the job you want off your plate.</p>
+      <p class="post-meta">Updated <time datetime="2026-12-30">December 30, 2026</time><span aria-hidden="true">•</span>4 min read</p>
+      <div class="cover cover-mcp" aria-hidden="true"><div class="cover-in"><p><b>VirtuosoBuild</b><span>MCP guides</span></p><strong>VirtuosoBuild in Claude</strong></div></div>
+    </header>
+    <div class="post-grid">
+      <div class="post-left"><nav class="toc" aria-label="On this page"><ol><li><a href="#what-you-need-first">What you need first</a></li><li><a href="#connect-virtuosobuild-to-claude">Connect VirtuosoBuild to Claude</a></li><li><a href="#things-to-ask-claude">Things to ask Claude</a></li><li><a href="#what-claude-can-and-can-t-do-here">What Claude can and can't do here</a></li><li><a href="#your-data">Your data</a></li><li><a href="#disconnect-at-any-time">Disconnect at any time</a></li><li><a href="#if-something-doesn-t-work">If something doesn't work</a></li><li><a href="#want-claude-to-run-things-too">Want Claude to run things too?</a></li></ol></nav></div>
+      <div class="post-body">
       <p>Once VirtuosoBuild is connected to Claude, you can describe a job in your own words and get a working draft of the automation back. You can also ask what's running, find out why something failed, and look things up in your tables. Setup usually takes a few minutes.</p>
-<p><em>Last updated 30 December 2026.</em></p>
 <h2 id="what-you-need-first">What you need first</h2>
 <ul><li><strong>A VirtuosoBuild account.</strong> You can <a href="https://automations.virtuosobuild.com/sign-up" rel="noopener">start a free trial</a>.</li><li><strong>A Claude account.</strong> Custom connectors work on every Claude plan, and the Free plan allows one. On Team and Enterprise plans, an Owner adds the connector first, and then each person signs in with their own account.</li><li><strong>At least one connected app, if your automation needs one.</strong> You can do this later, but it helps to connect it now so Claude can offer your real channels, sheets and folders. In VirtuosoBuild, open <strong>Connections</strong> and choose <strong>New Connection</strong>.</li></ul>
 <p>A <strong>connector</strong> is what Claude calls a service it can use. An <strong>automation</strong> is a job that runs by itself: something starts it, and then it works through its steps.</p>
@@ -116,6 +122,8 @@
 <p>There's a second address with more tools, including testing, publishing and running actions in your apps. It suits people who are comfortable giving Claude more reach. Our guide to <a href="/mcp/guides/give-claude-access-to-your-business-apps-safely/">giving Claude access to your business apps safely</a> walks through it step by step.</p>
 <p>A good first try is one small job you do every week. Describe it to Claude, open the draft, and see how close it gets. Enjoy getting that time back!</p>
       <aside class="related" aria-labelledby="related-title"><h2 id="related-title">More guides</h2><ul><li><a href="/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/">What is an MCP server? A plain-English guide for business teams, with examples</a></li><li><a href="/mcp/guides/give-claude-access-to-your-business-apps-safely/">How to give Claude access to your business apps safely: a 12-step MCP setup</a></li><li><a href="/mcp/guides/give-chatgpt-access-to-your-company-tools/">How to give ChatGPT access to your company tools safely: an 11-step MCP setup</a></li><li><a href="/mcp/guides/set-up-one-mcp-server-for-many-apps-instead-of-one-per-app/">How to set up one MCP server for many apps instead of one per app: setup and trade-offs</a></li></ul></aside>
+      </div>
+      <div class="post-right"><aside class="trial-card" aria-labelledby="trial-title"><h2 id="trial-title">Build your first AI agent</h2><p>Connect your apps, describe the job and approve each step before it happens.</p><a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free trial</a><small>No credit card required.</small></aside></div>
     </div>
   </div>
 </article>
@@ -167,7 +175,7 @@
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=9" defer></script>
 <script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

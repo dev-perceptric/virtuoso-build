@@ -8,6 +8,7 @@ primary_keyword: "audit what an ai assistant did through mcp"
 updated: 2027-01-01
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "Audit your AI assistant"
 status: draft
 ---
 

@@ -5,8 +5,6 @@ Updated: 2026-12-20
 
 To build an AI agent that triages your Gmail inbox, create an agent in VirtuosoBuild under **Agents > New agent**, write its job in plain words and give it Gmail tools that only read. Then build a flow that starts on Gmail's **New Email** trigger, hands each email to the agent with **Run Agent**, adds the label the agent picks and asks for approval in Slack before anything gets archived.
 
-*Last updated: December 20, 2026*
-
 You'll end up with an inbox that sorts itself into labels you choose, and no email leaves it until a person says yes.
 
 ![The New agent form in VirtuosoBuild with fields for Name, Description, Instructions, Model, Tools, Output fields and Max steps, and a Save agent button](/assets/img/guides/agent-new.webp)

@@ -8,6 +8,7 @@ primary_keyword: "self-host an mcp server for your company"
 updated: 2027-01-01
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "Self-host an MCP server"
 status: draft
 ---
 
@@ -97,7 +98,7 @@ Keep prompt injection in mind too. A tool that reads emails or web pages may ret
 
 ## The ongoing work of running your own MCP server
 
-These are our planning estimates for one modest server. Yours may differ.
+Use these as planning estimates for one modest server. Yours may differ.
 
 | Task | How often | Rough time |
 |---|---|---|
@@ -111,7 +112,7 @@ The MCP standard is still moving as well, with a revision dated July 28, 2026. P
 
 ## Where VirtuosoBuild fits if you don't want to run a server
 
-VirtuosoBuild is our product, and it isn't something you self-host. We run the [MCP server](/product/mcp/) for you: one address, 750+ apps, sign-in with OAuth, and tool settings for each project. If you need separation from other customers, Enterprise includes a private instance that we host.
+VirtuosoBuild is a managed automation platform with a built-in [MCP server](/product/mcp/), so it isn't something you self-host. You get one address, 750+ apps, sign-in with OAuth, and tool settings for each project. If you need separation from other customers, Enterprise includes a managed private instance.
 
 If your data can't leave your own network, a self-hosted route from this guide is the right answer. Many companies end up with both, using a hosted server for cloud apps and a small one of their own for internal systems.
 

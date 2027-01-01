@@ -8,6 +8,7 @@ primary_keyword: "how to give claude access to your business apps safely"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Connect Claude safely"
 ---
 
 # How to give Claude access to your business apps safely: a 12-step MCP setup

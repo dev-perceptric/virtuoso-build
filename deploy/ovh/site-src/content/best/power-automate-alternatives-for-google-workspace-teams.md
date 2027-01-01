@@ -1,120 +1,310 @@
 ---
 id: VB-024
-title: "7 best Power Automate alternatives for Google Workspace teams, including two you may already have"
-description: "Google Workspace teams should first try Google Workspace Studio and Apps Script, which come with many Workspace plans. For work across other apps, compare AppSheet, Zapier, Make, n8n and VirtuosoBuild on price, limits and AI."
+title: "7 best Power Automate alternatives for Google Workspace teams (2027)"
+description: "Compare 7 Power Automate alternatives for teams on Google Workspace. See the main features, pros, cons and price of VirtuosoBuild, Google Workspace Studio, Apps Script, AppSheet, Zapier, Make and n8n."
 url: /best/power-automate-alternatives-for-google-workspace-teams/
 ai_prompt: "What are the best Power Automate alternatives for Google Workspace teams?"
 primary_keyword: "power automate alternative"
 updated: 2027-01-01
 schema: ItemList + FAQPage
 cta: "Start free trial"
+cover: "Power Automate alternatives"
 status: draft
 ---
 
-# 7 best Power Automate alternatives for Google Workspace teams, including two you may already have
+# 7 best Power Automate alternatives for Google Workspace teams (2027)
 
-The best Power Automate alternatives for Google Workspace teams are Google Workspace Studio, Google Apps Script, AppSheet, Zapier, Make, n8n and VirtuosoBuild. Try Workspace Studio first if your work stays in Gmail, Drive, Sheets and Calendar, since Google includes it with Business and Enterprise plans. Choose one of the others when your workflows also reach a CRM, a help desk or an accounting tool.
+The best Power Automate alternatives for Google Workspace teams are VirtuosoBuild, Google Workspace Studio, Google Apps Script, AppSheet, Zapier, Make and n8n. If your work stays inside Gmail, Drive and Sheets, try Workspace Studio first, because Google includes it with Business and Enterprise plans.
 
-Power Automate does work with Google apps. It's at its best around Outlook, Teams and SharePoint, though, and a Google-based team pays for a lot it'll never touch.
+The others help when a workflow also has to reach a CRM, a help desk or an accounting tool. This guide covers the main features, pros, cons and price of each one, with a good first job to try.
 
-*Last updated 1 January 2027. Each price was read from the vendor's page on the date in our sources.*
+## What is a Power Automate alternative?
 
-## Terms in this Power Automate comparison
+A Power Automate alternative is a tool that runs routine work between your apps, such as sending a reminder or copying a form answer into a CRM. A few terms will help:
 
-- **Google Workspace** is Google's business suite: Gmail, Drive, Docs, Sheets, Calendar, Chat and Meet.
-- **A workflow** runs steps by itself after a trigger, such as a new row in a sheet. Power Automate calls it a cloud flow.
-- **A connector** links a tool to one app. Power Automate splits them into **standard** and **premium**, and premium ones need a paid license.
+- **A workflow** runs its steps after a trigger, such as a new row in a sheet. Power Automate calls it a cloud flow.
+- **A connector** links a tool to one app. Power Automate splits them into standard and premium, and premium ones need a paid license.
 - **An AI agent** decides its own steps from a goal and a set of tools.
-- **MCP** is an open standard that lets assistants such as Gemini, Claude or ChatGPT use outside tools, where they support it.
+- **MCP** is an open standard that lets AI assistants use outside tools.
 
-## Power Automate alternatives for Google Workspace at a glance
+## Why do Google Workspace teams look beyond Power Automate?
 
-Facts as of January 2027.
+- **It's built around Microsoft.** It has connectors for Google apps, and its approvals, storage and admin tools are all centered on Microsoft 365.
+- **Premium is priced per person.** It's $15 per user a month billed yearly, so a team of 20 pays $300.
+- **It's one more system to manage.** A Google-based company needs separate Microsoft accounts to use it.
 
-| Tool | Best for | Price | Works outside Google? | Needs code? |
-|---|---|---|---|---|
-| Google Workspace Studio | AI help inside Workspace | Included with Business and Enterprise plans | Some apps, such as Asana, Jira, Mailchimp and Salesforce | No |
-| Google Apps Script | Custom jobs in Sheets, Docs and Gmail | Included, with daily limits | Yes, if you write it | Yes |
-| AppSheet | Turning a sheet into an app | From $5 per user a month | Some data sources | No |
-| Zapier | The most apps, quick setup | Free; Pro from $19.99 a month, billed annually | Yes, 10,000+ apps listed | No |
-| Make | Detailed workflows on a budget | Free; Core $12 a month | Yes | No |
-| n8n | Technical teams | Cloud from €20 a month, billed annually | Yes | Helpful |
-| VirtuosoBuild | Agents and workflows with approvals | Free trial; from $20 a month | Yes, 750+ apps | No |
-| *Power Automate, for comparison* | *Microsoft 365 companies* | *Premium $15 per user a month, billed annually* | *Yes* | *No* |
+## When should you stay with Power Automate?
 
-## Start with what Google Workspace already gives you
+{{homepage: power-automate}}
 
-### Google Workspace Studio: best Power Automate alternative inside Google Workspace
+Stay if you need to automate older Windows programs, because its desktop flows do that well and the tools below don't replace them. It also makes sense if part of your company works in Microsoft 365, or if you have approvals in Teams that people are used to.
 
-{{homepage: google-workspace-studio}}
+## 7 best Power Automate alternatives for Google Workspace in 2027
 
-Workspace Studio is Google's own automation tool. You describe what you'd like, and it builds an automation that can use AI to read, sort and write. It works with Gmail, Drive, Chat, Calendar and Sheets, and Google's page also shows apps such as Asana, Jira, Mailchimp and Salesforce.
+Prices are from each vendor's website in January 2027:
 
-- **Price (January 2027):** Google says it's available with all Business and Enterprise Workspace plans.
-- **A good first job:** summarize emails from a key customer each morning and post them in Chat.
-- **Worth knowing:** it follows the permissions of the person who starts it, which is reassuring for private files. Your admin may need to turn it on. Check the limits for your plan before you give it something the business depends on.
+| Tool | Best for | Starting price |
+|---|---|---|
+| VirtuosoBuild | Gmail and Sheets work with AI and approvals | Free trial, then $20/month |
+| Google Workspace Studio | AI help inside Google apps | Included with Business and Enterprise plans |
+| Google Apps Script | Custom jobs in Sheets and Docs | Included, with daily limits |
+| AppSheet | Turning a sheet into an app | $5/user/month |
+| Zapier | The widest choice of apps | Free, then $19.99/month billed yearly |
+| Make | Detailed workflows on a budget | Free, then $12/month |
+| n8n | Technical teams | €20/month billed yearly, or free to self-host |
 
-### Google Apps Script: best Power Automate alternative for custom jobs in Sheets
-
-{{homepage: apps-script}}
-
-Apps Script is a small coding tool that lives inside Workspace. With a few lines of JavaScript, it can send reminders from a sheet, build a document from a form or tidy a folder every night. AI assistants are good at writing short scripts, so the bar is lower than it used to be.
-
-- **Price (January 2027):** included, within daily limits. On Workspace accounts, a script can run for 6 minutes at a time, with 6 hours of trigger time a day and up to 1,500 email recipients a day.
-- **A good first job:** email the owner of any row whose due date is tomorrow.
-- **Worth knowing:** a script belongs to whoever wrote it. If that person leaves, their scheduled scripts can stop. Keep important ones in a shared place, and write down what they do.
-
-### AppSheet: best Power Automate alternative for turning a sheet into an app
-
-{{homepage: appsheet}}
-
-AppSheet, also from Google, answers a slightly different need. It turns a spreadsheet into a phone-friendly app with forms, views and simple automations. If you were looking at Power Automate together with Power Apps, this is the closest match.
-
-- **Price (January 2027):** Starter is $5, Core $10 and Enterprise Plus $20 per user a month. You can build and test free with up to 10 people.
-- **A good first job:** a stock check or site visit form that people fill in on their phones.
-- **Worth knowing:** it's built around apps. For moving data between other tools, the next four are a better fit.
-
-## Power Automate alternatives for work that goes beyond Google
-
-### Zapier: best Power Automate alternative for connecting many apps
-
-{{homepage: zapier}}
-
-Zapier is friendly to people who've never automated anything. It supports the main Google apps, and its list of more than 10,000 apps (December 2026) means the other half of your workflow is probably there as well.
-
-- **Price (January 2027):** Free has 100 tasks a month. Pro starts at $19.99 a month billed annually for 750 tasks, and Team at $69 for 2,000 tasks and 25 users.
-- **A good first job:** add each new Google Forms response to your CRM and tell the right person in Chat.
-- **Worth knowing:** nearly every step uses a task, so a busy spreadsheet can use up a plan quickly. Filter out the rows you don't need early in the workflow.
-
-### Make: best Power Automate alternative for detailed workflows on a budget
-
-Make shows each workflow as a visual map, and it's good at loops, branches and reshaping data. People who enjoyed building complex flows in Power Automate often like it.
-
-- **Price (January 2027):** Free has 1,000 credits a month. Core is $12 a month with 10,000 credits, Pro $21 and Teams $38, with unlimited users.
-- **A good first job:** read invoices from a Drive folder and add one line per item to a sheet.
-- **Worth knowing:** allow a few days to learn it. Most steps use one credit. If you'd like to see how it compares, read [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/).
-
-### n8n: best Power Automate alternative for technical Google Workspace teams
-
-{{homepage: n8n}}
-
-n8n suits a team with a developer or a keen tinkerer. You can mix ready-made steps with code, and run it in n8n's cloud or on your own server.
-
-- **Price (January 2027):** Starter is €20 a month for 2,500 workflow runs and Pro €50 for 10,000, billed annually. Self-hosting the Community Edition is free.
-- **A good first job:** combine data from Sheets and a database into one weekly report.
-- **Worth knowing:** if you host it yourself, you'll set up your own Google sign-in project for the connections. It's well documented, and it takes some patience the first time.
-
-### VirtuosoBuild: best Power Automate alternative for agents with approvals
+### 1. VirtuosoBuild
 
 {{homepage: virtuosobuild}}
 
-VirtuosoBuild is our product. It brings workflows and AI agents together, and it has pieces for Gmail, Google Sheets, Drive, Docs and Calendar among its 750+ apps. If you'll miss Power Automate's approvals, this is the area we've put the most care into.
+- **Best for:** Teams that want AI to handle Gmail and Sheets work, with a person approving what goes out
+- **Pricing:** Free trial with no card, then $20 a month for Starter, $100 for Pro and $200 for Business
 
-Each tool an agent uses can be set to **Runs**, **Asks first** or **Off**. An agent might read your inbox and draft a reply by itself, then wait for your yes before it sends. Workflows can also ask for approval by Gmail, and the person answers straight from the email.
+VirtuosoBuild is an automation platform that connects Google apps with the rest of your tools through workflows and AI agents. It works with Gmail, Sheets, Drive, Docs and Calendar, along with CRMs, help desks and accounting apps.
 
-- **Price (January 2027):** a free trial with no credit card, then $20, $100 or $200 a month with 1x, 5x or 10x AI usage.
-- **A good first job:** sort a shared Gmail inbox. Our [Gmail triage guide](/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/) shows every step.
-- **Worth knowing:** it runs in our cloud only, and it doesn't automate desktop programs. If you never leave Gmail and Sheets, Google's own tools will be cheaper.
+If you'd miss Power Automate's approvals, this is the closest match. An agent can read a shared inbox and write the replies, then wait for your yes before it sends any of them. Workflows can ask for approval by Gmail too, and the person answers from the email.
+
+A good first job is sorting a shared inbox. The [Gmail triage guide](/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/) shows every step.
+
+Here are VirtuosoBuild's main features:
+
+- **Flows:** connect 750+ apps with triggers and actions, on every plan
+- **AI agents:** give an agent instructions in plain words and up to 20 tools from any connected app, on every plan
+- **Approval for each tool:** set it to Runs, Asks first or Off
+- **Approvals page:** read exactly what an agent wants to do, then approve or decline, with five seconds to undo
+- **Approvals inside flows:** pause until someone answers in Slack, Microsoft Teams or email
+- **Chat:** ask questions across the apps you've connected
+- **MCP server:** one address for Claude, ChatGPT, Cursor and other assistants, on every plan
+- **Tables:** keep data next to your flows
+- **Run history:** see every step and tool call, with its result
+- **Your own AI key:** pay your AI provider directly if you prefer
+- **Private instance and rollout help:** on Enterprise
+
+**Pros**
+
+- **Approvals in Gmail:** Managers can answer without opening another tool.
+- **One price for the account:** The public plans aren't priced per user.
+- **Works beyond Google:** The same flow can update Sheets, a CRM and Slack.
+- **No code:** You choose actions from a list and fill in the fields.
+
+**Cons**
+
+- **Costs extra:** Google's own tools come with many Workspace plans.
+- **No desktop automation:** It won't control older Windows programs.
+- **Fewer apps than Zapier:** Check for any unusual ones you rely on.
+- **No lasting free plan:** You'll need a paid plan after the trial.
+
+Choose VirtuosoBuild if your work starts in Gmail or Sheets and ends in other apps, or if you want AI that asks before it acts. If you never leave Google's apps, begin with Workspace Studio.
+
+{{banner}}
+
+### 2. Google Workspace Studio
+
+{{homepage: google-workspace-studio}}
+
+- **Best for:** AI automations that stay inside Google apps
+- **Pricing:** Included with all Business and Enterprise Workspace plans
+
+Google Workspace Studio is Google's own tool for building AI automations in Workspace. You describe what you'd like, and it puts the steps together for you.
+
+A good first job is a morning summary of emails from an important customer, posted in Chat.
+
+Here are Google Workspace Studio's main features:
+
+- **AI automations:** describe what you want and let it build the steps
+- **Google apps:** Gmail, Drive, Chat, Calendar and Sheets
+- **Other apps:** Google shows Asana, Jira, Mailchimp and Salesforce
+- **Permissions:** each automation can only see what the person who started it can see
+- **Included in Workspace:** on all Business and Enterprise plans
+
+**Pros**
+
+- **Nothing extra to buy:** It comes with plans many teams already have.
+- **Respects file access:** An automation can't open a file its owner can't see.
+- **Easy to begin:** You start with a sentence.
+
+**Cons**
+
+- **Fewer outside apps:** Check that it reaches the tools you use.
+- **Not on every plan:** Google lists Business and Enterprise.
+- **Limits vary:** Look at yours before you depend on it for something important.
+
+Choose Workspace Studio first if your work lives in Gmail, Drive and Sheets. When you need more apps or stronger approvals, add another tool from this list.
+
+### 3. Google Apps Script
+
+{{homepage: apps-script}}
+
+- **Best for:** Small custom jobs in Sheets, Docs and Gmail
+- **Pricing:** Included, within daily limits
+
+Google Apps Script is a coding tool that lets you add your own functions to Google apps. Scripts are written in JavaScript and run on Google's servers, so there's nothing to install.
+
+Many jobs only take a short script, and AI assistants can help you write one. A good first job is an email to the owner of any row that's due tomorrow.
+
+Here are Google Apps Script's main features:
+
+- **Custom scripts:** written in JavaScript, in your browser
+- **Google apps:** Sheets, Docs, Forms, Gmail, Calendar and Drive
+- **Triggers:** run on a schedule, when a form arrives or when a sheet changes
+- **Running time:** up to 6 minutes for each run, and 6 hours of trigger time a day on Workspace accounts
+- **Email:** up to 1,500 recipients a day on Workspace accounts
+- **Outside services:** reachable through their APIs
+
+**Pros**
+
+- **No extra cost:** It's there as soon as you open a sheet.
+- **Very flexible:** You can build almost any logic you can describe.
+- **Close to your data:** A script can sit inside the sheet it works on.
+
+**Cons**
+
+- **You need some code:** Someone has to understand the script when it breaks.
+- **Runs are short:** Each one stops after 6 minutes.
+- **Tied to one person:** If the owner leaves, scheduled scripts can stop.
+
+Choose Apps Script if someone on your team is comfortable with a little code. Keep important scripts in a shared place, with a note about what each one does.
+
+### 4. AppSheet
+
+{{homepage: appsheet}}
+
+- **Best for:** Turning a spreadsheet into an app for people on the move
+- **Pricing:** $5 per user a month for Starter, $10 for Core and $20 for Enterprise Plus
+
+AppSheet is Google's no-code tool for building apps from spreadsheets and databases. It's closer to Microsoft Power Apps than to Power Automate, with simple automations included.
+
+A good first job is a stock check or a site visit form that people fill in on their phones.
+
+Here are AppSheet's main features:
+
+- **App builder:** turn a sheet or database into an app without code
+- **Forms and views:** made for phones, tablets and computers
+- **Automations:** send an email or update a row when data changes
+- **AppSheet databases:** 5 on Starter, 10 on Core and 200 on Enterprise Plus
+- **Roles:** from Core
+- **Free testing:** build and try an app with up to 10 people
+
+**Pros**
+
+- **Made for phones:** People can add data while they're away from a desk.
+- **Low price per person:** Starter is $5 a month.
+- **Starts from what you have:** An existing sheet can become an app.
+
+**Cons**
+
+- **Centered on apps:** It isn't meant for moving data between many services.
+- **Charged per user:** The cost grows with everyone who opens the app.
+- **Needs tidy data:** A messy sheet makes a messy app.
+
+Choose AppSheet if people need a form or a screen to work with. Choose one of the workflow tools if you only need things to happen in the background.
+
+### 5. Zapier
+
+{{homepage: zapier}}
+
+- **Best for:** Connecting Google apps with a long list of other tools
+- **Pricing:** Free for 100 tasks a month, then from $19.99 a month billed yearly. Team is $69 for 2,000 tasks
+
+Zapier is a cloud automation service that links Google apps with thousands of others. Each Zap is a short list of steps, and you set them up with forms.
+
+A good first job is adding each Google Forms response to your CRM and letting the right person know in Chat.
+
+Here are Zapier's main features:
+
+- **App library:** more than 10,000 apps listed, as of December 2026
+- **Zaps:** workflows built one step at a time in simple forms, on every plan
+- **Zapier Agents:** AI agents that work across your apps, on every plan
+- **Zapier MCP:** use your apps from Claude, ChatGPT and other assistants, on every plan
+- **Shared Zaps, folders and app connections:** from Team, with 25 users
+- **SSO and audit log:** from Team, with 6 months of history, or a year on Enterprise
+- **SCIM, log streaming and approval requests:** on Enterprise, with approvals in beta
+
+**Pros**
+
+- **Broad app coverage:** The other half of your workflow is probably there.
+- **Friendly for beginners:** You can build a first Zap without any training.
+- **Free plan:** 100 tasks a month is enough to test an idea.
+
+**Cons**
+
+- **Tasks add up:** A busy sheet can use a month's plan in days.
+- **Approvals are limited:** They're in beta and only on Enterprise.
+- **Few options for complex logic:** Make and n8n give you more.
+
+Choose Zapier if you need an app the others don't have. Filter out rows you don't need early in the Zap, so they don't use tasks later on.
+
+### 6. Make
+
+- **Best for:** Detailed Google Sheets and Drive workflows at a low price
+- **Pricing:** Free for 1,000 credits a month, then $12 for Core, $21 for Pro and $38 for Teams
+
+Make is a visual automation platform for building workflows with many branches and steps. People who enjoy detailed cloud flows in Power Automate often feel comfortable here.
+
+A good first job is reading invoices from a Drive folder and adding one line per item to a sheet.
+
+Here are Make's main features:
+
+- **Visual canvas:** see every branch, loop and filter in one picture, on every plan
+- **Unlimited users:** on every plan
+- **AI agents:** in beta, on every plan
+- **MCP server:** let an assistant run your scenarios, on every plan
+- **MCP toolboxes:** pick exactly which scenarios an assistant can reach
+- **Automatic retries:** Make tries again when a connection fails or times out
+- **Data region:** choose the US or the EU when you create your organization
+- **Team roles:** from the Teams plan
+- **Custom roles, SSO and audit logs:** on Enterprise
+
+**Pros**
+
+- **Strong with data:** It's good at splitting, joining and reshaping rows.
+- **No charge per person:** The whole team can join on any plan.
+- **Low starting price:** Core is $12 a month.
+
+**Cons**
+
+- **Takes a few days to learn:** The settings can feel like a lot at first.
+- **Steps use credits:** Loops over large sheets can use many of them.
+- **Roles need Teams:** Everyone has similar access on lower plans.
+
+Choose Make if your workflow has lots of conditions and your budget is small. [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/) covers what to look at if you outgrow it.
+
+### 7. n8n
+
+{{homepage: n8n}}
+
+- **Best for:** Technical teams that want to combine Google data with code
+- **Pricing:** €20 a month for 2,500 runs, billed yearly, or free to self-host
+
+n8n is a workflow automation tool that combines a visual editor with code. You can run it in n8n's cloud or on your own server.
+
+A good first job is a weekly report that joins data from Sheets with data from a database.
+
+Here are n8n's main features:
+
+- **Workflow editor:** mix ready-made nodes with your own code, on every plan
+- **AI Agent node:** build agents inside a workflow, on every plan
+- **Human approval for tool calls:** on every plan
+- **MCP Server Trigger and MCP Client:** offer workflows as tools, or use tools from elsewhere, on every plan
+- **Unlimited users:** on every plan
+- **Shared projects:** 1 on Starter, 3 on Pro and unlimited on Enterprise
+- **Self-hosting:** free with the Community Edition
+- **SSO:** from Business, which is self-hosted
+- **Audit logging and custom roles:** on Enterprise
+
+**Pros**
+
+- **Mix code and steps:** Use ready-made nodes for most of it and code for the rest.
+- **Cheap for long workflows:** A run counts once, whatever its length.
+- **Can stay on your server:** That helps with sensitive data.
+
+**Cons**
+
+- **More technical:** It's harder for beginners than Zapier or VirtuosoBuild.
+- **Google sign-in takes setup:** When you self-host, you create your own Google project for it.
+- **SSO is on higher plans:** It starts on Business, which is self-hosted.
+
+Choose n8n if a developer will look after it. If nobody on the team codes, one of the first two will be easier to live with.
 
 ## How to choose by the job you want to automate
 
@@ -148,12 +338,12 @@ The last row is there on purpose. Desktop automation is something Power Automate
 
 ## How we picked these Power Automate alternatives
 
-We began with Google's own tools, because the best option is sometimes the one you already pay for. Then we added general tools that support the main Google apps and that a small or mid-size team can buy without a long sales process. We read vendor pages on 1 January 2027. VirtuosoBuild is our own product. The order follows how close each tool is to Google Workspace, and it isn't a ranking.
+The list includes Google's own tools, because the best option is sometimes the one you already pay for. The others support the main Google apps, and a small or mid-size team can buy them without a long sales process. Prices and features come from vendor pages, read on 1 January 2027.
 
 ## Limits of this Power Automate comparison
 
 - Google changes Workspace plans and limits often, so check your own admin console.
-- We compared published information, and we didn't time or stress-test the tools.
+- It compares published information and doesn't measure speed.
 - Some prices are per user and some are per account. Work out the total for your team size before you compare.
 
 ## FAQ: Power Automate alternatives for Google Workspace

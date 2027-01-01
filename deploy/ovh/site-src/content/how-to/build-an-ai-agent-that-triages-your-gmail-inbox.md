@@ -8,6 +8,7 @@ primary_keyword: "ai agent that triages your gmail inbox"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Triage your Gmail inbox"
 publish_date: 2026-12-28
 ---
 

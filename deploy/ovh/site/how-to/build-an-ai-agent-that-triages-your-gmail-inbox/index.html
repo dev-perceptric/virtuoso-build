@@ -9,7 +9,7 @@
 <link rel="icon" href="/assets/img/favicon.svg?v=4" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=16">
+<link rel="stylesheet" href="/assets/css/site.css?v=17">
 <link rel="canonical" href="https://virtuosobuild.com/how-to/build-an-ai-agent-that-triages-your-gmail-inbox/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="VirtuosoBuild">
@@ -87,11 +87,17 @@
 
 <main id="main"><article class="post" aria-labelledby="post-title">
   <div class="wrap">
-    <div class="post-body">
+    <header class="post-head">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/how-to/">How-to guides</a></nav>
       <h1 id="post-title">How to build an AI agent that triages your Gmail inbox: instructions, tools and approvals</h1>
+      <p class="post-sub">Create an agent in VirtuosoBuild with plain-words instructions and read-only Gmail tools, then run it from a flow that starts on each new Gmail email.</p>
+      <p class="post-meta">Updated <time datetime="2026-12-20">December 20, 2026</time><span aria-hidden="true">•</span>12 min read</p>
+      <div class="cover cover-how-to" aria-hidden="true"><div class="cover-in"><p><b>VirtuosoBuild</b><span>How-to guides</span></p><strong>Triage your Gmail inbox</strong></div></div>
+    </header>
+    <div class="post-grid">
+      <div class="post-left"><nav class="toc" aria-label="On this page"><ol><li><a href="#agents-flows-triggers-and-approval-steps-key-terms-for-gmail-triage">Agents, flows, triggers and approval steps: key terms for Gmail triage</a></li><li><a href="#what-you-need-to-build-an-ai-agent-that-triages-your-gmail-inbox">What you need to build an AI agent that triages your Gmail inbox</a></li><li><a href="#how-the-gmail-triage-agent-and-its-flow-work-together">How the Gmail triage agent and its flow work together</a></li><li><a href="#the-gmail-triage-agent-s-instructions-written-in-plain-words">The Gmail triage agent's instructions, written in plain words</a></li><li><a href="#tools-and-output-fields-to-give-your-gmail-triage-agent">Tools and output fields to give your Gmail triage agent</a></li><li><a href="#how-to-build-the-gmail-triage-agent-in-virtuosobuild-step-by-step">How to build the Gmail triage agent in VirtuosoBuild, step by step</a></li><li><a href="#how-to-run-the-triage-agent-on-every-new-gmail-email-with-a-flow">How to run the triage agent on every new Gmail email with a flow</a></li><li><a href="#which-gmail-triage-steps-wait-for-approval-in-slack">Which Gmail triage steps wait for approval in Slack</a></li><li><a href="#what-the-gmail-triage-agent-will-do-with-sample-emails">What the Gmail triage agent will do with sample emails</a></li><li><a href="#how-to-check-what-your-gmail-triage-agent-did-on-each-run">How to check what your Gmail triage agent did on each run</a></li><li><a href="#limits-of-an-ai-agent-that-triages-your-gmail-inbox">Limits of an AI agent that triages your Gmail inbox</a></li><li><a href="#faq-building-an-ai-agent-to-triage-your-gmail-inbox">FAQ: building an AI agent to triage your Gmail inbox</a></li><li><a href="#start-a-free-trial-and-build-your-gmail-triage-agent">Start a free trial and build your Gmail triage agent</a></li></ol></nav></div>
+      <div class="post-body">
       <p>To build an AI agent that triages your Gmail inbox, create an agent in VirtuosoBuild under <strong>Agents &gt; New agent</strong>, write its job in plain words and give it Gmail tools that only read. Then build a flow that starts on Gmail's <strong>New Email</strong> trigger, hands each email to the agent with <strong>Run Agent</strong>, adds the label the agent picks and asks for approval in Slack before anything gets archived.</p>
-<p><em>Last updated: December 20, 2026</em></p>
 <p>You'll end up with an inbox that sorts itself into labels you choose, and no email leaves it until a person says yes.</p>
 <figure><img src="/assets/img/guides/agent-new.webp" alt="The New agent form in VirtuosoBuild with fields for Name, Description, Instructions, Model, Tools, Output fields and Max steps, and a Save agent button" width="1600" height="1000" loading="lazy" decoding="async"></figure>
 <h2 id="agents-flows-triggers-and-approval-steps-key-terms-for-gmail-triage">Agents, flows, triggers and approval steps: key terms for Gmail triage</h2>
@@ -179,6 +185,8 @@ message ID, sender, subject and body.
 <h2 id="start-a-free-trial-and-build-your-gmail-triage-agent">Start a free trial and build your Gmail triage agent</h2>
 <p><a href="https://automations.virtuosobuild.com/sign-up" rel="noopener">Start free trial</a>, connect Gmail and Slack, and paste the instructions above into a new agent. Begin with a test filter, so you can watch a few emails get sorted before you hand it your whole inbox. You can read more about <a href="/product/agents/">AI agents</a> and how teams <a href="/enterprise/ai-governance/">govern AI</a> in VirtuosoBuild. Happy sorting!</p>
       <aside class="related" aria-labelledby="related-title"><h2 id="related-title">More guides</h2><ul><li><a href="/how-to/ask-one-question-across-all-your-company-apps/">How to ask one question across all your company apps and get one answer with AI</a></li><li><a href="/how-to/move-your-zapier-zaps-to-virtuosobuild/">How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide</a></li><li><a href="/how-to/move-your-make-scenarios-to-virtuosobuild/">How to move your Make scenarios to VirtuosoBuild: a 7-step guide for routers, iterators and data stores</a></li><li><a href="/mcp/guides/what-is-an-mcp-server-a-plain-english-guide-for-business-teams/">What is an MCP server? A plain-English guide for business teams, with examples</a></li></ul></aside>
+      </div>
+      <div class="post-right"><aside class="trial-card" aria-labelledby="trial-title"><h2 id="trial-title">Build your first AI agent</h2><p>Connect your apps, describe the job and approve each step before it happens.</p><a class="btn btn-brand" href="https://automations.virtuosobuild.com/sign-up">Start free trial</a><small>No credit card required.</small></aside></div>
     </div>
   </div>
 </article>
@@ -230,7 +238,7 @@ message ID, sender, subject and body.
   <button class="toast-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </aside>
 
-<script src="/assets/js/site.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=9" defer></script>
 <script src="/assets/js/fx.js?v=1" defer></script>
 </body>
 </html>

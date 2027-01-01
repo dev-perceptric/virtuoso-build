@@ -5,8 +5,6 @@ Updated: 2026-12-30
 
 Once VirtuosoBuild is connected to Claude, you can describe a job in your own words and get a working draft of the automation back. You can also ask what's running, find out why something failed, and look things up in your tables. Setup usually takes a few minutes.
 
-*Last updated 30 December 2026.*
-
 ## What you need first
 
 - **A VirtuosoBuild account.** You can [start a free trial](https://automations.virtuosobuild.com/sign-up).

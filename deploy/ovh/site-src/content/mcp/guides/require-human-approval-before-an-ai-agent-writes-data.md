@@ -8,6 +8,7 @@ primary_keyword: "require human approval before an ai agent writes data"
 updated: 2027-01-01
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "Human approval for AI agents"
 status: draft
 ---
 

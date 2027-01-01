@@ -8,6 +8,7 @@ primary_keyword: "give each team its own mcp server"
 updated: 2027-01-01
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "An MCP server for each team"
 status: draft
 ---
 
@@ -62,7 +63,7 @@ Then pick an owner for each row. The owner decides which tools are added, and he
 
 VirtuosoBuild has one MCP address, `https://automations.virtuosobuild.com/mcp/platform`. What an assistant can reach there depends on **projects**. A project is a separate space with its own flows, tables, app connections and MCP tool settings.
 
-Before you begin, a note on plans: personal projects belong to one person. Shared team projects with members and roles need to be available on your account. If you don't see them, [talk to us about an Enterprise setup](/enterprise/), which also covers private instances.
+Before you begin, a note on plans: personal projects belong to one person. Shared team projects with members and roles need to be available on your account. If you don't see them, [ask about an Enterprise setup](/enterprise/), which also covers private instances.
 
 1. **Create a project for each team.** Name it plainly, such as "Sales AI tools", so nobody has to guess.
 2. **Connect that team's apps inside it.** Use an account with the rights that team should have. If finance's spreadsheet login can only view files, its assistant can only view them too.
@@ -95,7 +96,7 @@ If you need full separation, here's an outline for a technical team:
 4. Send their logs to one place.
 5. Control which servers people can add in their assistants. Claude Code, for example, lets admins allow or deny servers by address ([Claude Code docs](https://code.claude.com/docs/en/managed-mcp), read January 1, 2027).
 
-If you'd rather not run servers, an Enterprise private instance from VirtuosoBuild is another route, where we run a separate copy for your company.
+If you'd rather not run servers, an Enterprise private instance from VirtuosoBuild is another route, with a separate copy managed for your company.
 
 ## Common mistakes when every team gets MCP tools
 

@@ -8,6 +8,7 @@ primary_keyword: "ai agent that onboards new hires"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Onboard new hires with AI"
 status: draft
 ---
 

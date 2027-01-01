@@ -8,6 +8,7 @@ primary_keyword: "ai agent that writes crm notes after every sales call"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "CRM notes after every call"
 status: draft
 ---
 

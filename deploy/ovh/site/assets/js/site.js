@@ -431,4 +431,17 @@
       });
     }
   }
+
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    var heads = tocLinks.map(function (a) { return document.getElementById(a.hash.slice(1)); });
+    var mark = function () {
+      var now = 0;
+      heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 140) now = i; });
+      tocLinks.forEach(function (a, i) { a.classList.toggle('on', i === now); });
+    };
+    var seen = new IntersectionObserver(mark, { rootMargin: '-100px 0px -60% 0px' });
+    heads.forEach(function (h) { if (h) seen.observe(h); });
+    mark();
+  }
 })();

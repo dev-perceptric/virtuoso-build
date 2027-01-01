@@ -5,8 +5,6 @@ Updated: 2026-12-20
 
 To ask one question across all your company apps, connect each app once in VirtuosoBuild, then open **Chat** and type the question the way you'd ask a coworker. Chat looks the facts up in each connected app and puts them together into one answer, as long as a platform admin has added an AI model for it to run on.
 
-*Last updated: 20 December 2026.*
-
 ![The VirtuosoBuild Chat home screen with the question "What can I help with?", a New chat button and suggested prompts](/assets/img/guides/chat-home.webp)
 
 ## Chat, connections, actions and flows: key terms

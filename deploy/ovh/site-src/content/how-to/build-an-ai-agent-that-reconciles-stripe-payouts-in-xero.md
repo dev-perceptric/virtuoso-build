@@ -8,6 +8,7 @@ primary_keyword: "ai agent that reconciles stripe payouts in xero"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Stripe payouts in Xero"
 status: draft
 ---
 

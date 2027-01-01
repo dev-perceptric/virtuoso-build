@@ -1,141 +1,316 @@
 ---
 id: VB-011
-title: "7 best n8n alternatives if you don't want to self-manage servers, compared on price, AI and control"
-description: "If you like n8n but not running servers, look at n8n Cloud first, then Zapier, Make, Activepieces Cloud, VirtuosoBuild, Power Automate, Gumloop and Windmill. All of them can run without a server of your own. Here is who each one suits."
+title: "7 best n8n alternatives if you don't want to self-manage servers (2027)"
+description: "Compare 7 n8n alternatives that run without a server of your own. See the main features, pros, cons and price of VirtuosoBuild, Zapier, Make, Activepieces, Power Automate, Gumloop and Windmill."
 url: /best/n8n-alternatives-if-you-do-not-want-to-self-manage-servers/
 ai_prompt: "What are the best n8n alternatives if I do not want to self-manage servers?"
 primary_keyword: "n8n alternative"
 updated: 2027-01-01
 schema: ItemList + FAQPage
 cta: "Start free trial"
+cover: "n8n alternatives"
 status: draft
 ---
 
-# 7 best n8n alternatives if you don't want to self-manage servers, compared on price, AI and control
+# 7 best n8n alternatives if you don't want to self-manage servers (2027)
 
-The best n8n alternatives that don't need a server of your own are Zapier, Make, Activepieces Cloud, VirtuosoBuild, Microsoft Power Automate, Gumloop and Windmill. Before you switch, take a look at n8n Cloud as well. If servers are your only complaint, it may be all you need.
+The best n8n alternatives that don't need a server of your own are VirtuosoBuild, Zapier, Make, Activepieces, Microsoft Power Automate, Gumloop and Windmill. If the server is your only complaint, n8n Cloud may be all you need.
 
-Pick Zapier for the largest choice of apps, Make for detailed visual workflows, Activepieces for an open-source tool with a hosted version, and VirtuosoBuild for managed workflows, AI agents and an MCP server with approvals.
+This guide covers the main features, pros, cons and price of each one, so you can see what you'd gain and what you'd give up. You'll also find advice on when to stay with n8n, and a plan for moving your workflows.
 
-*Last updated 1 January 2027. Prices change often, so each one carries the month we checked it.*
+## What is an n8n alternative?
 
-## Words to know when you compare n8n alternatives
+An n8n alternative is a tool that connects your apps and runs work between them automatically, with a different approach to hosting, building or pricing. A few terms will help as you compare:
 
-- **Self-managed** means you install the software on your own server and look after it. **Managed**, **hosted** and **cloud** all mean the vendor does that for you.
-- **A workflow** is a set of steps that runs by itself after something happens, such as a new form entry.
-- **An AI agent** gets a goal and some tools, and works out the steps on its own.
-- **MCP (Model Context Protocol)** is an open standard that lets assistants like Claude and ChatGPT use outside tools. A product with an **MCP server** can be used from those assistants.
-- **A usage unit** is what the vendor counts on your bill. n8n counts an execution, which is one full run of a workflow. Zapier and Make count steps inside the run.
+- **Self-managed** means you run the software on your own server. **Hosted**, **managed** and **cloud** mean the vendor does it for you.
+- **A workflow** is a set of steps that starts by itself when something happens, such as a new form entry.
+- **An AI agent** gets a goal and some tools, then works out the steps.
+- **MCP** (Model Context Protocol) is an open standard that lets assistants such as Claude and ChatGPT use outside tools.
 
-## What you take on when you self-manage n8n
+## Why do people leave self-managed n8n?
 
-n8n's free Community Edition is generous, and many teams start there. The software costs nothing, and the work around it is where the time goes:
+n8n's Community Edition is free, and the work around it is where the time goes:
 
-- Installing updates, and testing your workflows after each one
-- Backing up the database and the key that protects your saved passwords
-- Keeping the server patched, online and behind HTTPS
-- Noticing when something stops at 2 a.m.
-- Passing all this on when the person who set it up leaves
+- **Updates:** someone installs each version and checks that the workflows still run.
+- **Backups:** the database and the key that protects your saved passwords both need a safe copy.
+- **Security:** the server has to stay patched, online and behind HTTPS.
+- **Cover:** if the person who set it up leaves, somebody else has to learn it.
 
-If someone on your team enjoys that work and has time for it, self-hosting is a good deal. If it has landed on a marketer or an office manager, a hosted tool will likely cost less than their hours.
+That's a fair trade for a team with an engineer who has the time. If it's landed on a marketer or an office manager, a hosted tool often costs less than their hours.
 
-## n8n alternatives without server management, at a glance
-
-Facts from each vendor's own pages, January 2027 unless noted.
-
-| Tool | Best for | Entry price | What it counts | AI agents and MCP |
-|---|---|---|---|---|
-| n8n Cloud | Keeping the n8n you know | €20 a month, billed annually | Workflow runs | Agents, MCP trigger and client, approval for tool calls |
-| Zapier | The widest choice of apps | Free; Pro from $19.99, billed annually | Steps (tasks) | Zapier Agents and Zapier MCP |
-| Make | Detailed visual workflows | Free; Core $12 a month | Steps (credits) | AI agents (beta) and an MCP server |
-| Activepieces Cloud | Open source with a hosted option | Free; Plus $20 a month | Runs plus AI use (credits) | Agents and an MCP server |
-| VirtuosoBuild | Managed flows, agents and MCP with approvals | Free trial; Starter $20 a month | Monthly AI usage by plan | Agents with per-tool approvals, one MCP server |
-| Power Automate | Microsoft 365 companies | Premium $15 per user a month, billed annually | Users, or capacity per flow | Agents through Copilot Studio |
-| Gumloop | AI-heavy work | Pro $37 a month (December 2026) | Credits | Agents, and its own MCP server |
-| Windmill | Developers who write scripts | Free to self-host; cloud plan billed by usage | Seats and compute | Code-first platform for workflows, apps and agents |
-
-## Look at n8n Cloud before you leave n8n
+## When should you stay with n8n?
 
 {{homepage: n8n}}
 
-n8n runs a hosted version of the same product. Your workflows can be exported and imported, and there's nothing new to learn.
+n8n Cloud is the same core product, run by n8n. Your workflows can be exported and imported, so it's the smallest change on this page. Starter is €20 a month for 2,500 workflow runs and Pro is €50 for 10,000, both billed yearly, with unlimited users on each.
 
-- **Pricing (January 2027):** Starter is €20 a month for 2,500 runs and Pro is €50 a month for 10,000, both billed annually. Every plan has unlimited users. There's a 14-day trial.
-- **Worth knowing:** the Business plan, at €667 a month, is for self-hosting only. If you need its features without a server, you'd be looking at Enterprise.
+It counts a whole run once, however many steps it has, so long workflows stay affordable. Look further if you'd also like a simpler builder, more ready-made apps or clearer controls for colleagues who don't code. SSO is another reason, because in n8n it starts on Business, at €667 a month, and that plan is self-hosted.
 
-Because n8n counts a whole run once, long workflows stay affordable. So move on to the alternatives below if you also want a friendlier builder, more ready-made apps or simpler controls for non-technical colleagues.
+## 7 best n8n alternatives in 2027
 
-## The best n8n alternatives without servers, reviewed
+Prices are from each vendor's website in January 2027:
 
-### Zapier: best n8n alternative for the widest choice of apps
+| Tool | Best for | Starting price |
+|---|---|---|
+| VirtuosoBuild | AI agents and workflows that ask for approval | Free trial, then $20/month |
+| Zapier | The widest choice of apps | Free, then $19.99/month billed yearly |
+| Make | Detailed visual workflows | Free, then $12/month |
+| Activepieces | Open source with a hosted version | Free, then $20/month |
+| Power Automate | Companies on Microsoft 365 | Free license, then $15/user/month billed yearly |
+| Gumloop | Work that's mostly AI | 14-day trial, then $37/month |
+| Windmill | Developers who prefer code | Free to self-host, cloud billed by usage |
 
-{{homepage: zapier}}
-
-Zapier says it connects to more than 10,000 apps (December 2026). If you've ever built an n8n HTTP request because no node existed, that will feel like a relief. Setup is a series of simple forms, so people outside IT can build their own workflows.
-
-- **Pricing (January 2027):** Free includes 100 tasks a month. Pro starts at $19.99 a month billed annually for 750 tasks, and Team at $69 for 2,000 tasks and 25 users.
-- **Hosting:** Zapier's cloud only.
-- **Worth knowing:** nearly every successful step uses a task. A ten-step workflow that counts as one run in n8n can use close to ten tasks here, so work out your busiest one first. Approval requests are in beta and only on Enterprise.
-
-### Make: best n8n alternative for detailed visual workflows
-
-Make's canvas will look familiar to n8n users. You can see branches, loops and data moving between steps, and it gives you close control over each one.
-
-- **Pricing (January 2027):** Free has 1,000 credits a month. Core is $12 a month with 10,000 credits, Pro is $21 and Teams is $38. Paying yearly saves 25%. Users are unlimited.
-- **Hosting:** Make's cloud, in the EU or North America.
-- **Worth knowing:** most steps use one credit, so long workflows cost more than short ones. Team roles start on the Teams plan. If Make itself is on your maybe list, see our [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/).
-
-### Activepieces Cloud: best open-source n8n alternative with a hosted option
-
-{{homepage: activepieces}}
-
-Activepieces is open source, with an MIT-licensed core. You can begin on its cloud and move to your own servers later if your needs change, which makes it a comfortable choice for anyone who likes n8n's openness.
-
-- **Pricing (January 2027):** Free has 1,000 credits a month for up to 5 users. Plus is $20 a month with 10,000 credits, and Team is $200 with 50,000 credits and 25 users.
-- **Hosting:** Activepieces' cloud or your own servers, on every plan.
-- **Worth knowing:** a run uses one credit and AI steps add more. Single sign-on starts on Team, and audit logs are on Ultimate.
-
-### VirtuosoBuild: best n8n alternative for managed workflows, agents and MCP with approvals
+### 1. VirtuosoBuild
 
 {{homepage: virtuosobuild}}
 
-VirtuosoBuild is our product, so read this one with that in mind. We run everything for you, and it's aimed at teams that want people without a technical background to build safely. Flows, AI agents, tables and an MCP server share the same app connections.
+- **Best for:** Teams that want AI agents and workflows, with a person approving the important steps
+- **Pricing:** Free trial with no card, then $20 a month for Starter, $100 for Pro and $200 for Business
 
-The part n8n users tend to ask about is control over AI. On a VirtuosoBuild agent, each tool can be set to **Runs**, **Asks first** or **Off**. When it asks first, a card shows what the agent wants to do, and nothing happens until someone approves. Workflows can also pause for approval in Slack, Teams or email.
+VirtuosoBuild is a managed automation platform with workflows, AI agents and an MCP server in one place. There's nothing to install, and your flows, agents and assistants all share the same app connections.
 
-- **Pricing (January 2027):** a free trial with no credit card, then Starter at $20, Pro at $100 and Business at $200 a month, with 1x, 5x and 10x AI usage. You can add your own AI key. Enterprise is custom.
-- **Hosting:** our cloud, or a private instance on Enterprise.
-- **Worth knowing:** you can't self-host it. It has 750+ apps, which is far fewer than Zapier. It's built on the open-source Activepieces codebase, so the two builders feel alike.
+The difference n8n users tend to notice first is how agents are controlled. Every tool an agent can use has its own setting: it runs, asks first or stays off. When it asks first, a card shows the exact email or record it wants to send, and nothing happens until someone approves.
 
-### Microsoft Power Automate: best n8n alternative for Microsoft 365 companies
+The builder is made for people who don't write code. You choose an app, choose an action and fill in a form.
+
+Here are VirtuosoBuild's main features:
+
+- **Flows:** connect 750+ apps with triggers and actions, on every plan
+- **AI agents:** give an agent instructions in plain words and up to 20 tools from any connected app, on every plan
+- **Approval for each tool:** set it to Runs, Asks first or Off
+- **Approvals page:** read exactly what an agent wants to do, then approve or decline, with five seconds to undo
+- **Approvals inside flows:** pause until someone answers in Slack, Microsoft Teams or email
+- **Chat:** ask questions across the apps you've connected
+- **MCP server:** one address for Claude, ChatGPT, Cursor and other assistants, on every plan
+- **Tables:** keep data next to your flows
+- **Run history:** see every step and tool call, with its result
+- **Your own AI key:** pay your AI provider directly if you prefer
+- **Private instance and rollout help:** on Enterprise
+
+**Pros**
+
+- **No server work:** Hosting, updates and backups are taken care of.
+- **Approval built into agents:** You can let an agent read freely and still check every message it sends.
+- **All the main features on Starter:** Flows, agents, Chat and MCP come with the $20 plan, and higher plans add more AI usage.
+- **One set of connections:** Connect Gmail once, and your flows, agents and assistants can use it.
+
+**Cons**
+
+- **No self-hosting:** If your data has to stay on your own servers, n8n or Activepieces is the better choice.
+- **Smaller app library:** It has 750+ apps, compared with more than 10,000 in Zapier.
+- **No lasting free plan:** You get a free trial, and then it's $20 a month.
+- **Less room for code:** Teams that write a lot of custom logic will have more freedom in n8n or Windmill.
+
+Choose VirtuosoBuild if you'd like AI to do more of the work and want to see it before it happens. A small team can start at $20 a month. If you mainly need a rare app, start with Zapier.
+
+{{banner}}
+
+### 2. Zapier
+
+{{homepage: zapier}}
+
+- **Best for:** Connecting many apps, including less common ones
+- **Pricing:** Free for 100 tasks a month, then from $19.99 a month billed yearly for 750 tasks. Team is $69 for 2,000 tasks
+
+Zapier is a cloud automation platform that connects apps through workflows called Zaps. You pick what starts the Zap, add the steps and test each one as you go.
+
+It's among the easiest tools to learn. If you've ever built an HTTP request in n8n because there was no node for an app, there's a good chance Zapier has it ready.
+
+Here are Zapier's main features:
+
+- **App library:** more than 10,000 apps listed, as of December 2026
+- **Zaps:** workflows built one step at a time in simple forms, on every plan
+- **Zapier Agents:** AI agents that work across your apps, on every plan
+- **Zapier MCP:** use your apps from Claude, ChatGPT and other assistants, on every plan
+- **Shared Zaps, folders and app connections:** from Team, with 25 users
+- **SSO and audit log:** from Team, with 6 months of history, or a year on Enterprise
+- **SCIM, log streaming and approval requests:** on Enterprise, with approvals in beta
+
+**Pros**
+
+- **Widest app library here:** Even small, niche tools are often covered.
+- **Quick to learn:** The form-based builder suits people who've never automated anything.
+- **SSO at a modest price:** It comes with Team at $69 a month, far below n8n's Business plan.
+
+**Cons**
+
+- **Every step counts:** A ten-step workflow that's one run in n8n can use close to ten tasks here.
+- **Approvals cost more:** Approval requests are only on Enterprise, and still in beta.
+- **Cloud only:** There's no way to run it yourself later.
+
+Choose Zapier if app coverage matters most and your workflows are short. Work out the tasks for your busiest workflow before you commit, because that's where the cost grows.
+
+### 3. Make
+
+- **Best for:** Complex workflows that are easier to follow as a picture
+- **Pricing:** Free for 1,000 credits a month, then $12 for Core, $21 for Pro and $38 for Teams
+
+Make is a visual automation platform where you build workflows, called scenarios, on a canvas. You can see how data moves from step to step, and each module has detailed settings.
+
+Of all the tools here, its editor will feel the most familiar after n8n. Branches, loops and data mapping all have a place on the canvas.
+
+Here are Make's main features:
+
+- **Visual canvas:** see every branch, loop and filter in one picture, on every plan
+- **Unlimited users:** on every plan
+- **AI agents:** in beta, on every plan
+- **MCP server:** let an assistant run your scenarios, on every plan
+- **MCP toolboxes:** pick exactly which scenarios an assistant can reach
+- **Automatic retries:** Make tries again when a connection fails or times out
+- **Data region:** choose the US or the EU when you create your organization
+- **Team roles:** from the Teams plan
+- **Custom roles, SSO and audit logs:** on Enterprise
+
+**Pros**
+
+- **Familiar for n8n users:** You keep the map-style view of your workflow.
+- **Low starting price:** Core gives you 10,000 credits for $12.
+- **Unlimited users:** You can invite the whole team on any plan.
+
+**Cons**
+
+- **Steps use credits:** Most steps use one each, so long workflows cost more than they do in n8n.
+- **Takes time to learn:** There are a lot of settings for someone new to automation.
+- **Roles start on Teams:** On lower plans, you can't limit what each person does.
+
+Choose Make if you like n8n's visual style and want someone else to run it. For a closer look at it, read [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/).
+
+### 4. Activepieces
+
+{{homepage: activepieces}}
+
+- **Best for:** Open-source software, with a hosted version today and your own server as an option later
+- **Pricing:** Free for 1,000 credits a month, then $20 for Plus and $200 for Team
+
+Activepieces is an open-source automation platform that you can use in its cloud or install yourself. Its core has an MIT license, which puts few limits on how you use it.
+
+It counts one credit for each run, plus extra for AI steps. That makes its pricing closer to n8n's than most of the others.
+
+Here are Activepieces' main features:
+
+- **Flow builder:** a step-by-step builder for people who don't code, on every plan
+- **Agents, chat and MCP server:** on every plan, in the cloud or self-hosted
+- **Self-hosting:** on every plan, with an MIT-licensed core
+- **Your own AI keys:** from Plus
+- **Unlimited projects, SSO and standard roles:** from Team, with 25 users
+- **SCIM, custom roles, audit logs and Git Sync:** on Ultimate
+
+**Pros**
+
+- **You can change your mind:** Start in the cloud and move to your own server later, or the other way around.
+- **Friendly license:** The MIT core has fewer limits than n8n's Sustainable Use License.
+- **Long workflows stay cheap:** A run uses one credit, however many steps it has.
+
+**Cons**
+
+- **A big step in price:** Plus stops at 5 users, and the next plan is $200 a month.
+- **Audit logs are on Ultimate:** That plan is priced by quote.
+- **Fewer apps than Zapier:** Check the exact actions you need before you move.
+
+Choose Activepieces if open source matters to you and your team has up to five people, or is large enough to make good use of the Team plan.
+
+### 5. Power Automate
 
 {{homepage: power-automate}}
 
-If your company already lives in Outlook, Teams and SharePoint, Power Automate is close at hand, and IT may already manage it. It has approvals built in, and it can automate older desktop programs, which most tools here don't do.
+- **Best for:** Companies that already run on Microsoft 365
+- **Pricing:** A free license for standard connectors, then $15 per user a month for Premium, billed yearly
 
-- **Pricing (January 2027):** Premium is $15 per user a month and Process is $150 per bot a month, both billed annually. A free license covers standard connectors.
-- **Hosting:** Microsoft's cloud, plus your own PCs for desktop flows.
-- **Worth knowing:** connectors are split into standard and premium. Check yours before you count on the free license.
+Power Automate is Microsoft's automation service for connecting Microsoft 365 with other apps. People sign in with the work account they already have, and IT manages it next to everything else from Microsoft.
 
-### Gumloop: best n8n alternative for AI-heavy work
+It can also click through old desktop programs the way a person would, which n8n and the other tools here don't focus on.
+
+Here are Power Automate's main features:
+
+- **Cloud flows:** workflows across Microsoft 365 and other apps
+- **Desktop automation:** control older Windows programs that have no other way in
+- **Approvals:** ask a manager to sign off and wait for the answer
+- **Standard connectors:** included with the free license
+- **Premium connectors:** from the Premium plan
+- **Agents:** built in Copilot Studio, which can connect to MCP servers
+- **Capacity for busy flows:** up to 250,000 actions a day with a Process license
+
+**Pros**
+
+- **Close to Microsoft apps:** Outlook, Teams and SharePoint are all a few clicks away.
+- **Approvals included:** Managers can answer without learning a new tool.
+- **Handles old software:** Desktop flows reach programs that have no API.
+
+**Cons**
+
+- **Priced per person:** Twenty Premium users come to $300 a month.
+- **Connectors are split:** Some common apps need a premium license.
+- **Licensing takes reading:** You may need help to work out which plan fits.
+
+Choose Power Automate if your company is settled on Microsoft 365. If you work in Google Workspace, the other tools will feel more natural.
+
+### 6. Gumloop
 
 {{homepage: gumloop}}
 
-Gumloop is built around AI agents for research, enrichment and content tasks. It fits if most of your n8n workflows are really one large AI step with some plumbing around it.
+- **Best for:** Teams whose workflows are mostly AI work, such as research and enrichment
+- **Pricing:** 14-day free trial, then from $37 a month with 20,000 credits
 
-- **Pricing (December 2026):** Pro is $37 a month with 20,000 credits, and Enterprise is custom. We couldn't re-read its price page in January, so please check it.
-- **Hosting:** Gumloop's cloud.
-- **Worth knowing:** for plain data syncs between apps, a classic workflow tool is usually simpler.
+Gumloop is an AI automation platform built around agents. You tell an agent what to do, connect its tools and talk to it from places like Slack.
 
-### Windmill: best n8n alternative for developers who prefer code
+It suits teams whose n8n workflows are really one large AI step with a few small ones around it.
+
+Here are Gumloop's main features:
+
+- **AI agents:** the center of the product, for research, enrichment and content work
+- **Unlimited agents and seats:** on Pro and Enterprise
+- **Model choice:** more than 35 models, with your own API keys on Pro if you like
+- **MCP server:** connect Claude, Cursor and other assistants
+- **Shared credentials:** teams use one sign-in for each app
+- **SAML, SCIM, audit logs and role-based access:** on Enterprise
+
+**Pros**
+
+- **Made for AI work:** Agents come first, so there's less to put together yourself.
+- **No charge per seat:** Everyone can join on Pro.
+- **Plenty of models:** You can choose the one that fits each task.
+
+**Cons**
+
+- **Credits can go quickly:** AI steps use more than simple ones, so try a real workload in the trial.
+- **More than you need for simple syncs:** Moving rows between two apps is easier in Zapier or Make.
+- **Company controls are on Enterprise:** SAML, audit logs and roles need a custom plan.
+
+Choose Gumloop if AI does most of the work in your workflows. For a mix of everyday automation and agents with approvals, compare it with VirtuosoBuild.
+
+### 7. Windmill
 
 {{homepage: windmill}}
 
-Windmill suits teams who found themselves writing code nodes all day. You write scripts, and it turns them into workflows, small apps and scheduled jobs. It's open source, and it has a cloud version as well.
+- **Best for:** Developers who would rather write scripts than connect boxes
+- **Pricing:** Free to self-host. The cloud plan is billed by usage, and Enterprise starts at $120 a month
 
-- **Pricing (January 2027):** self-hosting is free with limits, such as 50 users. Enterprise starts at $120 a month. The cloud Teams plan is billed by usage, so use its calculator for a figure.
-- **Hosting:** Windmill's cloud or your own servers.
-- **Worth knowing:** it expects people who can code. Audit logs and approval steps are listed under Enterprise.
+Windmill is an open-source developer platform that turns scripts into workflows, scheduled jobs and internal apps. If your n8n workflows are mostly code nodes, it may feel like a better home for them.
+
+Windmill runs a cloud version, so you don't have to manage a server.
+
+Here are Windmill's main features:
+
+- **Scripts as building blocks:** write code, then run it as a step, a job or an app
+- **Workflows:** join scripts together and schedule them
+- **Internal apps:** put a simple screen on top of your scripts
+- **Self-hosting:** free and open source, with up to 50 users and 3 workspaces
+- **SSO:** for up to 10 users on the free version, with no cap on Enterprise
+- **Audit logs, custom roles and approval steps:** on Enterprise
+
+**Pros**
+
+- **Code comes first:** Your scripts are the product, so you aren't working around a visual editor.
+- **Open source:** You can read the code and host it yourself if you need to.
+- **Apps included:** You can give colleagues a screen to run a script from.
+
+**Cons**
+
+- **Needs a developer:** It isn't a tool to hand to marketing or finance.
+- **Approval steps are on Enterprise:** So are audit logs and custom roles.
+- **Cloud costs vary:** You'll need to estimate usage to know your bill.
+
+Choose Windmill if engineers will build and look after everything. If other teams need to build too, pick one of the tools above.
 
 ## How the same workflow is counted in each tool
 
@@ -171,11 +346,11 @@ n8n workflows don't import into other products, so you'll be rebuilding. It goes
 
 ## How we picked these n8n alternatives
 
-We chose tools a small or mid-size team could run with no server, that connect common business apps and that offer some form of AI. We read each vendor's own pages on 1 January 2027, except where we say December 2026. We left out Pipedream because its paid plans now focus on developers adding integrations to their own products. VirtuosoBuild is ours. The list isn't ranked.
+These tools can all run without a server, connect common business apps and offer some form of AI. Prices and features come from each vendor's own pages, read on 1 January 2027 unless the sources say December 2026. Pipedream isn't here because its paid plans now focus on developers adding integrations to their own products.
 
 ## Limits of this n8n alternatives comparison
 
-- We compared published information, and we didn't test speed or uptime.
+- It compares published information and doesn't measure speed or uptime.
 - n8n prices are in euros and most others in dollars, before tax.
 - Vendors count "apps" in different ways, so treat those numbers as a guide.
 
@@ -208,6 +383,6 @@ If managed workflows and agents that ask first sound like a good fit, [start a f
 - Make: [pricing](https://www.make.com/en/pricing), read 1 January 2027; [credits](https://help.make.com/credits), read 20 December 2026
 - Activepieces: [pricing](https://www.activepieces.com/pricing), read 1 January 2027; [open source](https://www.activepieces.com/open-source), read 20 December 2026
 - Microsoft: [Power Automate pricing](https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing) and [license types](https://learn.microsoft.com/en-us/power-platform/admin/power-automate-licensing/types), read 1 January 2027
-- Gumloop: [pricing](https://www.gumloop.com/pricing), read 20 December 2026
+- Gumloop: [pricing](https://www.gumloop.com/pricing), read 20 December 2026, and its [n8n alternatives article](https://www.gumloop.com/blog/n8n-alternatives) for plan details, read 1 January 2027
 - Windmill: [pricing](https://www.windmill.dev/pricing), read 1 January 2027
 - VirtuosoBuild: [pricing](/pricing/), [AI agents](/product/agents/), [MCP server](/product/mcp/)

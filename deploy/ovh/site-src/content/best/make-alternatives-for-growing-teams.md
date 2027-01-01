@@ -8,6 +8,7 @@ primary_keyword: "make alternative"
 updated: 2026-12-20
 schema: ItemList + FAQPage
 cta: "Start free trial"
+cover: "Make alternatives"
 publish_date: 2026-12-22
 ---
 

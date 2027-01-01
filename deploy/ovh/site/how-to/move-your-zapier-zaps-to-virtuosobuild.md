@@ -5,8 +5,6 @@ Updated: 2026-12-20
 
 VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebuilding each zap as a VirtuosoBuild flow. List your zaps, match each zap's trigger and actions to the same app's trigger and actions in VirtuosoBuild, rebuild and test the flow, run it side by side with the zap for a few days, then turn the zap off.
 
-*Last updated: December 20, 2026*
-
 A few words you'll see below. A **zap** is an automation in Zapier, and a **flow** is the same idea in VirtuosoBuild. A **trigger** is the event that starts it, such as a new form response. An **action** is a step it then takes, such as adding a row to a sheet. A **webhook** is a web address another system calls to start a flow.
 
 ![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp)

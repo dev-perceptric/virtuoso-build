@@ -8,6 +8,7 @@ primary_keyword: "move your zapier zaps to virtuosobuild"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Move from Zapier"
 ---
 
 # How to move your Zapier zaps to VirtuosoBuild: a 7-step migration guide

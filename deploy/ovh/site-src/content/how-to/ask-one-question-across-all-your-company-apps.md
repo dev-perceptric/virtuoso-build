@@ -8,6 +8,7 @@ primary_keyword: "ask one question across all your company apps"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "One question, every app"
 ---
 
 # How to ask one question across all your company apps and get one answer with AI

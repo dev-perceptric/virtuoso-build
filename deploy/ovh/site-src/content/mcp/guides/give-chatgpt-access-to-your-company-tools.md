@@ -8,6 +8,7 @@ primary_keyword: "how to give chatgpt access to your company tools"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "Connect ChatGPT to your apps"
 publish_date: 2026-12-23
 ---
 

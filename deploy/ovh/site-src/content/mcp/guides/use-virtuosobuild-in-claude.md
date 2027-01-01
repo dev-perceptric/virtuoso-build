@@ -8,6 +8,7 @@ primary_keyword: "use virtuosobuild in claude"
 updated: 2026-12-30
 schema: TechArticle
 cta: "Start free trial"
+cover: "VirtuosoBuild in Claude"
 ---
 
 # How to use VirtuosoBuild in Claude: setup, examples and limits

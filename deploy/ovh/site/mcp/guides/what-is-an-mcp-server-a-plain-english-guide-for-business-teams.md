@@ -7,8 +7,6 @@ An MCP server is a connector that lets an AI assistant such as Claude, ChatGPT o
 
 MCP stands for Model Context Protocol, an open standard for how AI apps and these servers talk to each other. Because it's a standard, one server works with any AI app that supports MCP. VirtuosoBuild has one MCP server address for the whole platform, `https://automations.virtuosobuild.com/mcp/platform`, included on every plan. You choose which tool groups each project offers, and anything that needs a person's sign-off can go through a flow with an approval step.
 
-*Last updated 20 December 2026.*
-
 ## What you need to start using an MCP server
 
 - An AI app that supports MCP. As of December 2026, VirtuosoBuild shows step-by-step setup for 14 of them, including Claude, ChatGPT, Cursor, VS Code and Claude Code. Any other MCP client can connect with the server address or a config file, so check your app's help pages if it isn't on the list.

@@ -1,133 +1,317 @@
 ---
 id: VB-020
-title: "7 best Workato alternatives for mid-size companies: published prices, IT controls and who each one fits"
-description: "Mid-size companies comparing Workato should look at Tray.ai, Celigo, Boomi, Power Automate, Zapier, n8n and VirtuosoBuild. This guide shows which ones publish prices, where single sign-on and audit logs start, and when Workato is still the right buy."
+title: "7 best Workato alternatives for mid-size companies (2027)"
+description: "Compare 7 Workato alternatives for companies of 100 to 1,000 people. See the main features, IT controls, pros, cons and price of VirtuosoBuild, Tray.ai, Celigo, Boomi, Power Automate, Zapier and n8n."
 url: /best/workato-alternatives-for-mid-size-companies/
 ai_prompt: "What are the best Workato alternatives for mid-size companies?"
 primary_keyword: "workato alternative"
 updated: 2027-01-01
 schema: ItemList + FAQPage
 cta: "Start free trial"
+cover: "Workato alternatives"
 status: draft
 ---
 
-# 7 best Workato alternatives for mid-size companies: published prices, IT controls and who each one fits
+# 7 best Workato alternatives for mid-size companies (2027)
 
-The best Workato alternatives for mid-size companies are Tray.ai, Celigo, Boomi, Microsoft Power Automate, Zapier, n8n and VirtuosoBuild. Choose Celigo for ERP and online store syncs, Boomi when you have systems on your own premises, Power Automate if you run on Microsoft 365, and Zapier, n8n or VirtuosoBuild when business teams need to start quickly with published prices.
+The best Workato alternatives for mid-size companies are VirtuosoBuild, Tray.ai, Celigo, Boomi, Microsoft Power Automate, Zapier and n8n. Celigo and Boomi suit ERP and on-premises systems, Power Automate suits Microsoft 365, and VirtuosoBuild, Zapier and n8n are quicker to start with published prices.
 
-By mid-size, we mean roughly 100 to 1,000 people. You have real IT requirements, and you probably don't have a team of integration specialists. That combination is what this guide is written for.
+Mid-size here means roughly 100 to 1,000 people. You have real IT requirements and probably no team of integration specialists, so this guide looks at price, main features and where controls such as single sign-on begin.
 
-*Last updated 1 January 2027. Facts come from vendors' own pages, with dates at the end.*
+## What is a Workato alternative?
 
-## Terms you'll see when you compare Workato alternatives
+A Workato alternative is a platform that connects your company's systems and automates work between them, with different pricing, setup or depth. You'll meet these terms on most vendors' websites:
 
-- **iPaaS** (integration platform as a service) is a cloud product that connects company systems. Workato, Boomi, Celigo and Tray.ai all describe this kind of work.
+- **iPaaS** (integration platform as a service) is a cloud product for connecting company systems.
 - **ERP** is the system that runs finance, stock and orders, such as NetSuite or SAP.
-- **SSO**, single sign-on, lets people log in with their company account. **SCIM** adds and removes those accounts automatically when people join or leave.
-- **Governance** covers who can build, who can approve, and what gets recorded.
+- **SSO**, or single sign-on, lets people use their company login. **SCIM** adds and removes their accounts automatically.
+- **Governance** covers who can build, who can approve and what gets recorded.
 - **MCP** is an open standard that lets AI assistants use your company's tools.
 
-## When Workato is still the right choice for a mid-size company
+## Why do mid-size companies leave Workato?
 
-Workato is a strong product, so check this before you look elsewhere. Its Business plan lists unlimited workspaces, users and connections, along with SSO and role-based access. Enterprise features add data masking and activity audits. Workato ONE adds Agent Studio for building AI agents. It can reach systems inside your network through an on-premises agent, and it offers single-tenant and customer-hosted versions.
+- **The price isn't public.** Workato builds a quote for each customer, so it's hard to budget before a sales call.
+- **It's built for large programs.** With ten or twenty workflows, you may pay for depth you won't use.
+- **It needs an owner.** Companies get the most from it when someone looks after integrations as their main job.
 
-Stay with Workato, or buy it, if you can say yes to most of these:
+## When should you stay with Workato?
 
-- You have someone whose job is integrations.
-- Several departments will share the platform from the first year.
-- You need strict separation or on-premises access.
-- A quote-based annual contract is normal for you.
+{{homepage: workato}}
 
-Mid-size companies usually look around for a different reason. They have ten or twenty workflows to automate, and a platform built for hundreds feels like too much.
+Workato is a strong platform, and it's still the right choice when several departments will share it, when you need strict separation between systems, or when you have people to run it.
 
-## Workato alternatives for mid-size companies at a glance
+Its Business plan lists unlimited workspaces, users and connections, with SSO and role-based access. Enterprise features add data masking and activity audits, and Workato ONE adds Agent Studio for building AI agents. It can also reach systems inside your network through an on-premises agent.
 
-Facts as of January 2027.
+## 7 best Workato alternatives for mid-size companies in 2027
 
-| Tool | Best for | Published price | Where SSO starts | AI agents and MCP |
-|---|---|---|---|---|
-| Workato | IT-led integration programs | No, by quote | Business | Agent Studio; managed MCP servers |
-| Tray.ai | A close match to Workato with list prices | Pro $500 a month; Team from $2,000 | Team | Agents on every plan; MCP Gateway from Team |
-| Celigo | ERP, online stores and finance | No, by quote | Professional | AI agents and MCP management in every edition |
-| Boomi | Mixed cloud and on-premises systems | From $99 a month plus usage; larger plans by quote | Varies by product | Agent management and MCP tools |
-| Power Automate | Microsoft 365 companies | $15 per user a month, billed annually | Through your Microsoft account | Agents in Copilot Studio |
-| Zapier | Business teams and a wide range of apps | Team from $69 a month, billed annually | Team | Zapier Agents; Zapier MCP |
-| n8n | Technical teams, with a self-host option | Pro €50 a month; Business €667, self-hosted | Business | Agents; MCP trigger and client |
-| VirtuosoBuild | Managed flows and agents with approvals | $20, $100 or $200 a month | [Ask us about Enterprise](/enterprise/) | Agents with per-tool approvals; one MCP server |
+Prices and controls are from each vendor's website in January 2027:
 
-## The best Workato alternatives for mid-size companies, reviewed
+| Tool | Best for | Starting price | Where SSO starts |
+|---|---|---|---|
+| VirtuosoBuild | AI agents and workflows with approvals | Free trial, then $20/month | Ask about Enterprise |
+| Tray.ai | A similar platform with public prices | Free, then $500/month | Team, from $2,000/month |
+| Celigo | ERP, online stores and finance | By quote | Professional |
+| Boomi | Cloud and on-premises systems together | $99/month plus usage | Depends on the product |
+| Power Automate | Companies on Microsoft 365 | $15/user/month billed yearly | Your Microsoft login |
+| Zapier | Business teams with many apps | $19.99/month billed yearly | Team, $69/month |
+| n8n | Technical teams | €20/month billed yearly | Business, €667/month |
 
-### Tray.ai: best Workato alternative for a similar platform with list prices
-
-{{homepage: tray}}
-
-Tray.ai covers much of the same ground as Workato, with integrations, AI agents and governance in one product. Its main attraction for a mid-size buyer is that you can see prices and start free before you speak to sales.
-
-- **Pricing (January 2027):** Free includes a one-time $100 credit. Pro is $500 a month with $100 of usage a month, and Team starts at $2,000 a month with $250. One dollar of usage buys 300 integration tasks. There's no charge per seat.
-- **IT controls:** SSO, log streaming and masking start on Team. SCIM and a choice of US, EU or Asia-Pacific region come with Enterprise.
-- **Worth knowing:** Free, Pro and Team run in the US. If you need your data in Europe, go straight to an Enterprise conversation.
-
-### Celigo: best Workato alternative for ERP and online store integrations
-
-{{homepage: celigo}}
-
-Celigo is well known for connecting ERP systems with online stores, payments and shipping. If your pain is orders, stock and invoices not matching, begin here, because those are well-worn paths for it.
-
-- **Pricing (January 2027):** Standard, Professional and Enterprise editions, all by quote. There's a 30-day free trial.
-- **IT controls:** role-based access is in every edition. SSO starts on Professional.
-- **Worth knowing:** AI agents and MCP management are listed in every edition. Ask how usage is measured and what happens when you go over, since the public page doesn't say.
-
-### Boomi: best Workato alternative for cloud and on-premises systems together
-
-{{homepage: boomi}}
-
-Boomi has been connecting company systems for a long time. It covers integration, API management and master data, which means keeping one trusted record for each customer or product. It suits companies with older systems in their own data center.
-
-- **Pricing (January 2027):** pay-as-you-go starts at $99 a month plus usage. Larger subscriptions are by quote, and there's a 30-day trial.
-- **IT controls:** these vary by product and tier, so ask for a written list for the exact plan you're offered.
-- **Worth knowing:** the low starting price is helpful for a pilot. Model the usage part carefully before you treat $99 as your budget.
-
-### Microsoft Power Automate: best Workato alternative for Microsoft 365 companies
-
-{{homepage: power-automate}}
-
-If your people already sign in with Microsoft, this is the shortest path through a security review. Approvals are built in, and it can also automate older desktop programs by clicking through them as a person would.
-
-- **Pricing (January 2027):** Premium is $15 per user a month. Process is $150 and Hosted Process $215 per bot a month. All are billed annually.
-- **IT controls:** admins manage it through the Microsoft Power Platform, next to the rest of your Microsoft setup.
-- **Worth knowing:** per-user prices add up. Two hundred Premium users would be $3,000 a month at list price, so find out how many people really need a license.
-
-### Zapier: best Workato alternative for business teams that need many apps
-
-{{homepage: zapier}}
-
-Zapier has grown beyond its small-business roots. The Team plan has SSO, an audit log and folder permissions, which are often enough for a mid-size company. With more than 10,000 apps listed (December 2026), it's likely to cover the odd tools your departments have picked up.
-
-- **Pricing (January 2027):** Team starts at $69 a month billed annually, with 2,000 tasks and 25 users. Enterprise is custom.
-- **IT controls:** the audit log goes back 6 months on Team and a year on Enterprise. SCIM and log streaming are on Enterprise, and so are approval requests, which are in beta.
-- **Worth knowing:** nearly every step counts as a task. It's great for many small automations, and heavy data syncs can get expensive.
-
-### n8n: best Workato alternative for technical teams
-
-{{homepage: n8n}}
-
-n8n gives engineers a lot of freedom, and you can run it on your own servers. It counts whole workflow runs, so complex workflows don't cost more for being long.
-
-- **Pricing (January 2027):** Pro is €50 a month for 10,000 runs, billed annually. Business is €667 a month for 40,000 runs and is self-hosted. Enterprise is custom.
-- **IT controls:** SSO starts on Business. Audit logging and custom roles are on Enterprise.
-- **Worth knowing:** that gap between Pro and Business is where many mid-size companies land. If you want SSO in n8n's own cloud, you'll be talking about Enterprise.
-
-### VirtuosoBuild: best Workato alternative for managed flows and agents with approvals
+### 1. VirtuosoBuild
 
 {{homepage: virtuosobuild}}
 
-VirtuosoBuild is our product. It's a managed platform for workflows, AI agents and an MCP server, made so that operations people can build without waiting for IT. We designed it for the situation where you'd love AI to do the work, and you'd also like to see it before it happens.
+- **Best for:** Operations teams that want AI agents and workflows running this month, with approvals
+- **Pricing:** Free trial with no card, then $20, $100 or $200 a month for 1x, 5x or 10x AI usage. Enterprise is custom
 
-Each tool on an agent can be set to **Runs**, **Asks first** or **Off**. Anything that asks first waits on an **Approvals** page, and workflows can pause for approval in Slack, Teams or email.
+VirtuosoBuild is a managed automation platform for workflows, AI agents and an MCP server. It's made so that the people who know the process can build it, without waiting for an integration specialist.
 
-- **Pricing (January 2027):** a free trial with no credit card, then $20, $100 or $200 a month for 1x, 5x or 10x AI usage. Enterprise is custom, with a private instance and rollout help.
-- **IT controls:** roles and approvals are on the paid plans. For SSO and other company requirements, [talk to us](/enterprise/) before you plan a rollout.
-- **Worth knowing:** we're a younger and smaller product than Workato or Boomi, with 750+ apps. For heavy ERP work, or systems that can't be reached from the internet, one of the others here is a better fit.
+Control over AI is where it stands out. An agent might read a contract request, look up the account and draft the reply, then wait on the Approvals page until a manager has read it. You choose that setting for each tool, so routine lookups don't slow anyone down.
+
+Admins can see which app actions connected assistants ran, along with the person and the time.
+
+Here are VirtuosoBuild's main features:
+
+- **Flows:** connect 750+ apps with triggers and actions, on every plan
+- **AI agents:** give an agent instructions in plain words and up to 20 tools from any connected app, on every plan
+- **Approval for each tool:** set it to Runs, Asks first or Off
+- **Approvals page:** read exactly what an agent wants to do, then approve or decline, with five seconds to undo
+- **Approvals inside flows:** pause until someone answers in Slack, Microsoft Teams or email
+- **Chat:** ask questions across the apps you've connected
+- **MCP server:** one address for Claude, ChatGPT, Cursor and other assistants, on every plan
+- **Tables:** keep data next to your flows
+- **Run history:** see every step and tool call, with its result
+- **Your own AI key:** pay your AI provider directly if you prefer
+- **Private instance and rollout help:** on Enterprise
+
+**Pros**
+
+- **Public prices:** You can estimate the cost before you talk to anyone.
+- **Quick pilot:** One team can build and test a workflow during the free trial.
+- **Approval before action:** Managers see the details of a change before it's made.
+- **Assistants included:** Claude, ChatGPT and Cursor can use the same connected apps.
+
+**Cons**
+
+- **SSO isn't on the public plans:** If it's a requirement, ask about Enterprise before you plan a rollout.
+- **Not made for heavy ERP work:** Celigo, Boomi and Workato go deeper there.
+- **Cloud systems only:** It's a poor fit for software that can't be reached from the internet.
+- **A younger platform:** The enterprise vendors here have a longer record with large companies.
+
+Choose VirtuosoBuild if your apps are mostly in the cloud and you want departments to automate their own work safely. For an ERP project, look at Celigo or Boomi, and keep VirtuosoBuild for everyday work around it.
+
+{{banner}}
+
+### 2. Tray.ai
+
+{{homepage: tray}}
+
+- **Best for:** Companies that want something close to Workato, with prices they can see
+- **Pricing:** Free with a one-time $100 credit, then $500 a month for Pro and from $2,000 for Team
+
+Tray.ai is an integration and AI agent platform for connecting company systems. It covers much of the same ground as Workato, and it publishes what it charges.
+
+Each paid plan includes some usage, $100 a month on Pro and $250 on Team, and you pay for anything above that.
+
+Here are Tray.ai's main features:
+
+- **Integrations:** connect company systems with a visual builder
+- **AI agents:** on every plan, including Free
+- **Unlimited builders and users:** with no charge per seat
+- **Usage credit:** $1 covers 300 integration tasks
+- **MCP Gateway:** manage what assistants can reach, from Team
+- **SSO, log streaming and data masking:** from Team
+- **SCIM, deployment approvals and a choice of region:** on Enterprise, with US, EU or Asia-Pacific hosting
+
+**Pros**
+
+- **Clear usage price:** $1 for 300 tasks is easy to put in a spreadsheet.
+- **No seat charge:** You can invite every builder and viewer you need.
+- **Free to try properly:** The starter credit has no time limit.
+
+**Cons**
+
+- **SSO needs Team:** That means at least $2,000 a month.
+- **US hosting on most plans:** EU and Asia-Pacific regions need Enterprise.
+- **A big first step:** $500 a month is a lot for only a few workflows.
+
+Choose Tray.ai if you've outgrown simple automation tools and want a platform of Workato's kind without starting from a quote.
+
+### 3. Celigo
+
+{{homepage: celigo}}
+
+- **Best for:** Keeping orders, stock and invoices in step across an ERP and online stores
+- **Pricing:** By quote, with Standard, Professional and Enterprise editions and a 30-day free trial
+
+Celigo is an integration platform best known for connecting ERP systems with online stores, payments and shipping. It's a common choice for companies that run on NetSuite.
+
+If orders, stock and invoices don't match between your systems, this is the kind of problem it's made for.
+
+Here are Celigo's main features:
+
+- **Business app integrations:** with a strong focus on ERP, orders and finance
+- **AI agents:** in every edition
+- **MCP management:** in every edition
+- **Role-based access:** in every edition
+- **SSO:** from Professional
+- **Audit features:** on Professional and Enterprise
+- **Free trial:** 30 days
+
+**Pros**
+
+- **Strong with ERP data:** Order and finance workflows are its home ground.
+- **AI in every edition:** Agents and MCP management aren't held back for the top plan.
+- **A real trial:** 30 days is enough to test one integration.
+
+**Cons**
+
+- **No public prices:** You'll need a call to find out what it costs.
+- **Usage isn't explained online:** Ask what's counted and what happens when you go over.
+- **More than you need for simple tasks:** A form-to-Slack workflow is easier elsewhere.
+
+Choose Celigo if finance and operations are asking for this project. If marketing or support is asking, a lighter tool will get there sooner.
+
+### 4. Boomi
+
+{{homepage: boomi}}
+
+- **Best for:** Companies with older systems on site as well as cloud apps
+- **Pricing:** $99 a month plus usage to start. Larger plans are by quote, with a 30-day free trial
+
+Boomi is an enterprise integration platform that covers app integration, API management and master data. It can run in Boomi's cloud, on your own servers or across both.
+
+That mix makes it practical for companies that are moving to the cloud one system at a time.
+
+Here are Boomi's main features:
+
+- **Integration:** connect cloud apps and on-premises systems
+- **API management:** publish and control your own APIs, in Boomi's cloud or your own
+- **Data Hub:** keep one trusted record for each customer or product
+- **Agent management:** keep track of AI agents across the company
+- **MCP tools:** let AI assistants use your integrations
+- **Role-based access:** on several tiers
+- **Free trial:** 30 days
+
+**Pros**
+
+- **Reaches on-site systems:** You don't have to wait until everything is in the cloud.
+- **Room to grow:** APIs and master data are there when you need them.
+- **Low cost to begin:** Pay-as-you-go lets you test it without a yearly contract.
+
+**Cons**
+
+- **Usage adds to the $99:** Estimate it before you set a budget.
+- **Plans are complicated:** Each product has its own tiers and controls.
+- **Takes skill to run:** Plan for training or a partner.
+
+Choose Boomi if on-premises systems are a big part of the job. If everything you use is in the cloud, you can find something simpler here.
+
+### 5. Power Automate
+
+{{homepage: power-automate}}
+
+- **Best for:** Companies where everyone already has a Microsoft login
+- **Pricing:** $15 per user a month for Premium and $150 per bot for Process, billed yearly
+
+Power Automate is Microsoft's automation tool for workflows, approvals and desktop tasks. Admins manage it in the same place as the rest of the Power Platform.
+
+For many mid-size companies, its biggest advantage is the security review, which is shorter when Microsoft is already approved.
+
+Here are Power Automate's main features:
+
+- **Cloud flows:** workflows across Microsoft 365 and other apps
+- **Desktop automation:** control older Windows programs that have no other way in
+- **Approvals:** ask a manager to sign off and wait for the answer
+- **Standard connectors:** included with the free license
+- **Premium connectors:** from the Premium plan
+- **Agents:** built in Copilot Studio, which can connect to MCP servers
+- **Capacity for busy flows:** up to 250,000 actions a day with a Process license
+
+**Pros**
+
+- **Uses your current login:** There's no new password or user list.
+- **Approvals built in:** Managers can respond from tools they already use.
+- **Automates old programs:** Desktop flows can work with software that has no API.
+
+**Cons**
+
+- **Costs follow headcount:** 200 Premium users would be $3,000 a month at list price.
+- **Best inside Microsoft:** Other apps may need premium connectors.
+- **Easy to lose track:** Agree on who can build before it spreads.
+
+Choose Power Automate if Microsoft 365 is the center of your company. Count who really needs a Premium license before you compare prices.
+
+### 6. Zapier
+
+{{homepage: zapier}}
+
+- **Best for:** Departments that want to connect many apps without help from IT
+- **Pricing:** From $19.99 a month billed yearly. Team is $69 for 2,000 tasks and 25 users, and Enterprise is custom
+
+Zapier is a cloud automation platform that lets people connect apps with simple, step-by-step forms. Its Team and Enterprise plans add the controls a mid-size company needs.
+
+It's a good match for the long list of smaller tools that departments pick up over time.
+
+Here are Zapier's main features:
+
+- **App library:** more than 10,000 apps listed, as of December 2026
+- **Zaps:** workflows built one step at a time in simple forms, on every plan
+- **Zapier Agents:** AI agents that work across your apps, on every plan
+- **Zapier MCP:** use your apps from Claude, ChatGPT and other assistants, on every plan
+- **Shared Zaps, folders and app connections:** from Team, with 25 users
+- **SSO and audit log:** from Team, with 6 months of history, or a year on Enterprise
+- **SCIM, log streaming and approval requests:** on Enterprise, with approvals in beta
+
+**Pros**
+
+- **SSO from $69 a month:** None of the other public prices here come close.
+- **Almost any app:** You're unlikely to be missing a connection.
+- **Very little training:** Most people can build a simple Zap on their own.
+
+**Cons**
+
+- **Heavy syncs get expensive:** Nearly every step uses a task.
+- **Approvals only on Enterprise:** They're also still in beta.
+- **Less suited to ERP work:** Large, complicated data flows need a stronger integration tool.
+
+Choose Zapier if you have many small automations across many apps. For large volumes of data, price it carefully first.
+
+### 7. n8n
+
+{{homepage: n8n}}
+
+- **Best for:** Engineering teams that want control, including their own servers
+- **Pricing:** €20 a month for Starter and €50 for Pro, billed yearly. Business is €667 and self-hosted
+
+n8n is a workflow automation platform that mixes a visual editor with code. You can use its cloud or host it yourself, which helps when data has to stay on your own systems.
+
+It charges for whole workflow runs, so detailed workflows don't cost more for having many steps.
+
+Here are n8n's main features:
+
+- **Workflow editor:** mix ready-made nodes with your own code, on every plan
+- **AI Agent node:** build agents inside a workflow, on every plan
+- **Human approval for tool calls:** on every plan
+- **MCP Server Trigger and MCP Client:** offer workflows as tools, or use tools from elsewhere, on every plan
+- **Unlimited users:** on every plan
+- **Shared projects:** 1 on Starter, 3 on Pro and unlimited on Enterprise
+- **Self-hosting:** free with the Community Edition
+- **SSO:** from Business, which is self-hosted
+- **Audit logging and custom roles:** on Enterprise
+
+**Pros**
+
+- **Your servers, if you want:** Few platforms on this list offer that at a public price.
+- **Predictable with long workflows:** One run counts once.
+- **Approval for AI actions:** It's included on every plan.
+
+**Cons**
+
+- **A wide gap between plans:** Pro is €50 and Business is €667.
+- **SSO means hosting it yourself:** In n8n's own cloud, you'd need Enterprise.
+- **Needs technical people:** Business teams may find it hard to build alone.
+
+Choose n8n if engineers will own your automation. If each department should build its own, pick a tool with a simpler builder.
 
 ## What to ask every vendor before you sign
 
@@ -146,7 +330,7 @@ Ask for the answers by email. It's a friendly way to make sure everyone remember
 ## How to choose a Workato alternative for a mid-size company
 
 1. **Write down your ten most wanted workflows.** Mark which ones touch the ERP, which need on-premises access and which use AI.
-2. **Let that list decide the group.** ERP and on-premises work points to Celigo, Boomi or Workato. Mostly cloud apps points to Zapier, VirtuosoBuild, n8n or Power Automate.
+2. **Let that list decide the group.** ERP and on-premises work points to Celigo, Boomi or Workato. Mostly cloud apps points to VirtuosoBuild, Zapier, n8n or Power Automate.
 3. **Decide who will build.** Should it be two people in IT, or one person in each department? Tools are quite different in how well they suit each.
 4. **Get IT's must-haves early.** It's disappointing to fall for a tool that fails the security review in month two.
 5. **Pilot two tools for two weeks** with the same workflow. Count the hours it took and the number of times you needed help.
@@ -163,12 +347,12 @@ It's also perfectly sensible to end up with two tools: one for the ERP, looked a
 
 ## How we picked these Workato alternatives
 
-We chose products a company of 100 to 1,000 people could reasonably buy, with either strong integration features or a fast start for business teams. We read each vendor's pricing and product pages on 1 January 2027. Where a vendor doesn't publish something, we say so and don't guess. VirtuosoBuild is ours. The list has no ranking.
+These are products a company of 100 to 1,000 people could reasonably buy, with either strong integration features or a fast start for business teams. Prices and features come from each vendor's own pages, read on 1 January 2027. Where a vendor doesn't publish something, this guide says so.
 
 ## Limits of this Workato alternatives comparison
 
 - Quoted prices are often negotiated, so list prices only tell part of the story.
-- We didn't test speed, uptime or support quality.
+- Speed, uptime and support quality aren't covered here.
 - "Starts on" means what the public page lists. Your own contract is what counts.
 
 ## FAQ: Workato alternatives for mid-size companies

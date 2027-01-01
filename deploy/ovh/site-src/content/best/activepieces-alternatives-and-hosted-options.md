@@ -1,130 +1,294 @@
 ---
 id: VB-016
-title: "Best Activepieces alternatives and hosted options: 7 tools compared, plus when to stay"
-description: "Activepieces has its own cloud, so you may not need to switch. If you do, compare VirtuosoBuild, n8n, Zapier, Make, Windmill and Node-RED with FlowFuse on hosting, license, price and AI. Includes a stay-or-switch checklist."
+title: "6 best Activepieces alternatives, plus every hosted option (2027)"
+description: "Compare 6 Activepieces alternatives and the ways to have Activepieces hosted for you. See the main features, pros, cons and price of VirtuosoBuild, n8n, Zapier, Make, Windmill and Node-RED."
 url: /best/activepieces-alternatives-and-hosted-options/
 ai_prompt: "What are the best Activepieces alternatives and hosted options?"
 primary_keyword: "activepieces alternative"
 updated: 2027-01-01
 schema: ItemList + FAQPage
 cta: "Start free trial"
+cover: "Activepieces alternatives"
 status: draft
 ---
 
-# Best Activepieces alternatives and hosted options: 7 tools compared, plus when to stay
+# 6 best Activepieces alternatives, plus every hosted option (2027)
 
-The easiest hosted option for Activepieces is its own cloud, which starts free. The best Activepieces alternatives are VirtuosoBuild for a managed service built on the same open-source code, n8n for technical teams, Zapier for the most apps, Make for detailed visual workflows, Windmill for developers and Node-RED for devices and hardware.
+The best Activepieces alternatives are VirtuosoBuild, n8n, Zapier, Make, Windmill and Node-RED. If you'd like to keep Activepieces and only stop looking after the server, its own cloud is the easiest hosted option, and it starts free.
 
-So there are really two questions here: who should run Activepieces for you, and would a different tool suit you better? We'll take them in that order.
+This guide starts with hosting, then covers the main features, pros, cons and price of each alternative. It also has a checklist to help you decide whether to move at all.
 
-*Last updated 1 January 2027. We list the month we checked each price, since vendors change them often.*
+## What is an Activepieces alternative?
 
-## Terms used in this Activepieces comparison
+An Activepieces alternative is another tool that connects your apps and runs tasks between them, either in the cloud or on your own server. These terms come up often:
 
-- **Open source** means the code is public and its license lets you use it. Licenses differ, and some limit what a business may do.
-- **Self-hosted** software runs on a server you look after. **Hosted** or **managed** software is run by a company for you.
-- **A flow** is an automation: a trigger starts it, and actions do the work. Activepieces calls its app connections **pieces**.
+- **Open source** means the code is public. Licenses differ, and some limit what a business may do with it.
+- **A flow** is one automation. A **trigger** starts it and **actions** do the work.
+- **A piece** is what Activepieces calls an app connection.
 - **An AI agent** chooses its own steps from the tools you give it.
-- **MCP** is the open standard that lets Claude, ChatGPT and similar assistants use outside tools.
+- **MCP** is an open standard that lets Claude, ChatGPT and similar assistants use outside tools.
 
-## What Activepieces does well, and when to stay
-
-It would be odd for us to talk you out of Activepieces, because VirtuosoBuild is built on its open-source code. It's good software. Stay where you are if most of these are true:
-
-- You want the choice between cloud and your own servers.
-- An MIT-licensed core matters to your company.
-- Your flows have many steps. Activepieces counts a run as one credit however long it is, with AI use on top.
-- Your team already knows the builder.
-- The apps you need are there, with the actions you need.
-
-People tend to look around when self-hosting has become a chore, when a must-have app is missing, or when they want someone to help them set things up.
-
-## Activepieces alternatives and hosted options at a glance
-
-Facts from each vendor's pages, January 2027.
-
-| Tool | Hosting | License | Entry price | Best for |
-|---|---|---|---|---|
-| Activepieces Cloud | Its cloud, or yours | MIT-licensed core | Free; Plus $20 a month | Staying with what you know |
-| VirtuosoBuild | Managed; private instance on Enterprise | Commercial service on open-source code | Free trial; Starter $20 a month | Managed agents and MCP with approvals |
-| n8n | Its cloud, or yours | Sustainable Use License | Cloud from €20 a month, billed annually; free to self-host | Technical teams |
-| Zapier | Its cloud | Commercial | Free; Pro from $19.99 a month, billed annually | The most apps |
-| Make | Its cloud | Commercial | Free; Core $12 a month | Complex visual workflows |
-| Windmill | Its cloud, or yours | Open source | Free to self-host; Enterprise from $120 a month | Developers |
-| Node-RED and FlowFuse | Yours, or FlowFuse's cloud | Apache 2.0 for Node-RED | Node-RED is free; FlowFuse by quote | Devices, sensors and factories |
-
-## Hosted options for Activepieces
-
-### Activepieces Cloud: the official hosted version
+## When should you stay with Activepieces?
 
 {{homepage: activepieces}}
 
-This is Activepieces run by the people who make it. New versions arrive there without any work from you, and you can still move to your own server later.
+Activepieces is a good product, and staying is the right answer for many teams. Keep it if most of these are true:
 
-- **Pricing (January 2027):** Free has 1,000 credits a month for up to 5 users. Plus is $20 a month with 10,000 credits, still for up to 5 users. Team is $200 a month with 50,000 credits and 25 users. Extra credits on Plus and Team cost $0.007 each.
-- **AI:** agents, chat and MCP on every plan, and your own AI keys from Plus up.
-- **Worth knowing:** there's a big step from Plus to Team. A group of eight would need Team. Single sign-on comes with Team, and audit logs with Ultimate.
+- You want the choice between the cloud and your own servers.
+- An MIT-licensed core matters to your company.
+- Your flows have many steps. A run uses one credit however long it is, with AI use on top.
+- Your team knows the builder and has the apps it needs.
 
-### VirtuosoBuild: a managed service built on the Activepieces codebase
+These are its main features, so you can check what you'd be giving up:
+
+- **Flow builder:** a step-by-step builder for people who don't code, on every plan
+- **Agents, chat and MCP server:** on every plan, in the cloud or self-hosted
+- **Self-hosting:** on every plan, with an MIT-licensed core
+- **Your own AI keys:** from Plus
+- **Unlimited projects, SSO and standard roles:** from Team, with 25 users
+- **SCIM, custom roles, audit logs and Git Sync:** on Ultimate
+
+People usually look around when self-hosting has become a chore, when an important app is missing, or when the step from Plus at $20 to Team at $200 is too big.
+
+## What are the hosted options for Activepieces?
+
+| Option | What you pay | Who looks after it |
+|---|---|---|
+| Activepieces Cloud | Free for 1,000 credits a month and 5 users. Plus is $20, Team is $200 | Activepieces |
+| A managed platform on the same codebase, such as VirtuosoBuild | Free trial, then $20, $100 or $200 a month | VirtuosoBuild |
+| A rented cloud server | The server only, since the software is free | You |
+
+For the last one, the Activepieces docs recommend Docker Compose with PostgreSQL and Redis. It costs the least money and the most time, because updates, backups and security stay with you.
+
+## 6 best Activepieces alternatives in 2027
+
+Prices are from each vendor's website in January 2027:
+
+| Tool | Best for | Starting price |
+|---|---|---|
+| VirtuosoBuild | A managed builder with approvals for AI agents | Free trial, then $20/month |
+| n8n | Technical teams that want custom logic | Free to self-host, cloud from €20/month billed yearly |
+| Zapier | The widest choice of apps | Free, then $19.99/month billed yearly |
+| Make | Complex visual workflows | Free, then $12/month |
+| Windmill | Developers who prefer code | Free to self-host, Enterprise from $120/month |
+| Node-RED | Devices, sensors and machines | Free |
+
+### 1. VirtuosoBuild
 
 {{homepage: virtuosobuild}}
 
-VirtuosoBuild is our product. We took the open-source Activepieces code, added our own features and run it as a managed service. If you know the Activepieces builder, you'll feel at home within minutes.
+- **Best for:** Teams that like the Activepieces builder and want it managed, with approvals for AI
+- **Pricing:** Free trial with no card, then $20 a month for Starter, $100 for Pro and $200 for Business
 
-What's different is mostly around AI and control. An agent's tools can each be set to **Runs**, **Asks first** or **Off**, and anything that asks first waits on an **Approvals** page until a person says yes. Platform admins can see the app actions that connected assistants ran, with who and when.
+VirtuosoBuild is a managed automation platform built on the open-source Activepieces codebase. If you know the Activepieces builder, you'll recognize the flows, pieces and connections right away.
 
-- **Pricing (January 2027):** a free trial with no credit card, then Starter at $20, Pro at $100 and Business at $200 a month. They come with 1x, 5x and 10x AI usage, and you can add your own AI key.
-- **AI:** chat, agents and one MCP server address on every plan.
-- **Worth knowing:** there's no self-hosted version and no lasting free plan. If either one matters to you, Activepieces itself is the better pick.
+What it adds is mostly about working safely with AI. Each tool on an agent can run, ask first or stay off, and anything that asks first waits on an Approvals page. Platform admins can also see which app actions a connected assistant ran, who it was signed in as, and when.
 
-### A rented server: self-hosting with less effort
+Here are VirtuosoBuild's main features:
 
-You can also put Activepieces on a small cloud server. Its docs recommend Docker Compose with PostgreSQL and Redis, and there are third-party templates too. That's the cheapest route in money, and updates, backups and security stay with you. It's a good fit if someone on your team already runs a few services.
+- **Flows:** connect 750+ apps with triggers and actions, on every plan
+- **AI agents:** give an agent instructions in plain words and up to 20 tools from any connected app, on every plan
+- **Approval for each tool:** set it to Runs, Asks first or Off
+- **Approvals page:** read exactly what an agent wants to do, then approve or decline, with five seconds to undo
+- **Approvals inside flows:** pause until someone answers in Slack, Microsoft Teams or email
+- **Chat:** ask questions across the apps you've connected
+- **MCP server:** one address for Claude, ChatGPT, Cursor and other assistants, on every plan
+- **Tables:** keep data next to your flows
+- **Run history:** see every step and tool call, with its result
+- **Your own AI key:** pay your AI provider directly if you prefer
+- **Private instance and rollout help:** on Enterprise
 
-## The best Activepieces alternatives if you want a different tool
+**Pros**
 
-### n8n: best Activepieces alternative for technical teams
+- **Familiar from day one:** The builder works the way Activepieces users expect.
+- **Approvals for agents:** You decide, tool by tool, what needs a person's yes.
+- **A step between $20 and $200:** Pro is $100 a month, which helps teams that have outgrown a starter plan.
+- **Nothing to maintain:** Hosting and updates are included.
+
+**Cons**
+
+- **No self-hosted version:** Activepieces is the better choice if you need to run it yourself.
+- **No lasting free plan:** The trial is free, and Activepieces keeps a free plan for small use.
+- **Flows may need rebuilding:** The files look alike, but versions differ, so try one before you plan a move.
+
+Choose VirtuosoBuild if you're happy with how Activepieces works and would like someone else to run it, with more control over AI agents. Stay with Activepieces if self-hosting is a must.
+
+{{banner}}
+
+### 2. n8n
 
 {{homepage: n8n}}
 
-n8n gives you more room for custom logic and code inside a workflow, and it's popular with technical people, so examples are easy to find. It includes agents, an MCP trigger and client, and human approval for tool calls on all plans.
+- **Best for:** Technical teams that want to mix ready-made steps with code
+- **Pricing:** Free to self-host. Cloud is €20 a month for Starter and €50 for Pro, billed yearly
 
-- **Pricing (January 2027):** Starter is €20 a month for 2,500 runs and Pro €50 for 10,000, billed annually, with unlimited users. The Community Edition is free to self-host.
-- **Worth knowing:** its Sustainable Use License allows internal business use and limits some commercial uses. If you plan to resell automation, read it closely. Activepieces' MIT core is more relaxed here.
+n8n is a workflow automation tool for technical teams, available in the cloud or on your own server. It gives you more room for custom logic than Activepieces, and you can add code wherever you need it.
 
-### Zapier: best Activepieces alternative for the most apps
+Like Activepieces, it counts whole runs, so a long workflow doesn't cost more than a short one.
+
+Here are n8n's main features:
+
+- **Workflow editor:** mix ready-made nodes with your own code, on every plan
+- **AI Agent node:** build agents inside a workflow, on every plan
+- **Human approval for tool calls:** on every plan
+- **MCP Server Trigger and MCP Client:** offer workflows as tools, or use tools from elsewhere, on every plan
+- **Unlimited users:** on every plan
+- **Shared projects:** 1 on Starter, 3 on Pro and unlimited on Enterprise
+- **Self-hosting:** free with the Community Edition
+- **SSO:** from Business, which is self-hosted
+- **Audit logging and custom roles:** on Enterprise
+
+**Pros**
+
+- **More freedom:** Code, branching and custom requests are part of everyday use.
+- **Unlimited users in the cloud:** Activepieces Plus stops at 5.
+- **Approval on every plan:** A person can confirm an agent's tool call, even on Starter.
+
+**Cons**
+
+- **Stricter license:** The Sustainable Use License limits some commercial uses, while the Activepieces core is MIT.
+- **Harder for beginners:** People who don't code may need help.
+- **SSO is expensive:** It starts on Business, at €667 a month.
+
+Choose n8n if a developer will build most of your workflows. If you plan to resell automation, read its license closely first.
+
+### 3. Zapier
 
 {{homepage: zapier}}
 
-If you're leaving because an app is missing, try Zapier first. It lists more than 10,000 of them (December 2026). It's also very approachable for people who've never built an automation.
+- **Best for:** Teams that are missing an app in Activepieces
+- **Pricing:** Free for 100 tasks a month, then from $19.99 a month billed yearly. Team is $69
 
-- **Pricing (January 2027):** Free has 100 tasks a month. Pro starts at $19.99 a month billed annually, and Team at $69 for 2,000 tasks and 25 users.
-- **Worth knowing:** it counts almost every successful step. Flows that were cheap as one credit per run can become expensive, so check your longest ones.
+Zapier is a cloud automation service with one of the largest app libraries available. You build each Zap by filling in simple forms, and it's hosted for you.
 
-### Make: best Activepieces alternative for complex visual workflows
+If you're leaving Activepieces because an app isn't there, look here first.
 
-Make shows a workflow as a map, with branches, loops and data tools you can adjust closely. It's a good match for people who like to see everything on one canvas.
+Here are Zapier's main features:
 
-- **Pricing (January 2027):** Free has 1,000 credits a month, Core is $12, Pro $21 and Teams $38. Users are unlimited.
-- **Worth knowing:** it's cloud only. Most steps use a credit, and it takes longer to learn than Activepieces. We compare it with others in [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/).
+- **App library:** more than 10,000 apps listed, as of December 2026
+- **Zaps:** workflows built one step at a time in simple forms, on every plan
+- **Zapier Agents:** AI agents that work across your apps, on every plan
+- **Zapier MCP:** use your apps from Claude, ChatGPT and other assistants, on every plan
+- **Shared Zaps, folders and app connections:** from Team, with 25 users
+- **SSO and audit log:** from Team, with 6 months of history, or a year on Enterprise
+- **SCIM, log streaming and approval requests:** on Enterprise, with approvals in beta
 
-### Windmill: best Activepieces alternative for developers
+**Pros**
+
+- **Most likely to have your app:** It lists more than 10,000.
+- **Gentle start:** New users can often build something useful in their first session.
+- **Team features for less:** SSO and 25 users come at $69 a month, compared with $200 for Activepieces Team.
+
+**Cons**
+
+- **Costs rise with steps:** What was one credit per run in Activepieces can be several tasks here.
+- **Closed source:** You can't host it or read the code.
+- **Small free plan:** 100 tasks go quickly.
+
+Choose Zapier for app coverage and simple workflows. Before you move, count the steps in your longest flow and multiply by how often it runs.
+
+### 4. Make
+
+- **Best for:** Workflows with lots of branches, loops and data changes
+- **Pricing:** Free for 1,000 credits a month, then $12 for Core, $21 for Pro and $38 for Teams
+
+Make is a cloud automation platform with a visual canvas. Each workflow looks like a map, and you can open any point on it to see the data passing through.
+
+It offers finer control than Activepieces over how data is split, joined and repeated.
+
+Here are Make's main features:
+
+- **Visual canvas:** see every branch, loop and filter in one picture, on every plan
+- **Unlimited users:** on every plan
+- **AI agents:** in beta, on every plan
+- **MCP server:** let an assistant run your scenarios, on every plan
+- **MCP toolboxes:** pick exactly which scenarios an assistant can reach
+- **Automatic retries:** Make tries again when a connection fails or times out
+- **Data region:** choose the US or the EU when you create your organization
+- **Team roles:** from the Teams plan
+- **Custom roles, SSO and audit logs:** on Enterprise
+
+**Pros**
+
+- **Clear overview:** Complicated workflows are easier to follow on a canvas.
+- **Good value to begin with:** $12 a month covers 10,000 credits.
+- **Unlimited users:** There's no seat limit to plan around.
+
+**Cons**
+
+- **Most steps use a credit:** Long flows cost more than they do in Activepieces.
+- **Cloud only:** There's no self-hosted version.
+- **More to learn:** Expect a few days before it feels comfortable.
+
+Choose Make if your workflows have outgrown a straight line of steps. You can see more options in [Make alternatives for growing teams](/best/make-alternatives-for-growing-teams/).
+
+### 5. Windmill
 
 {{homepage: windmill}}
 
-Windmill is for teams who'd sooner write a script than fill in a form. Your code becomes workflows, internal apps and scheduled jobs, and it's open source.
+- **Best for:** Developers who want scripts, workflows and internal apps together
+- **Pricing:** Free to self-host for up to 50 users. Enterprise starts at $120 a month, and the cloud plan is billed by usage
 
-- **Pricing (January 2027):** free to self-host with unlimited runs and up to 50 users. Enterprise starts at $120 a month, and there's a usage-billed cloud plan.
-- **Worth knowing:** non-developers will struggle. Approval steps and audit logs are listed under Enterprise.
+Windmill is an open-source platform for turning scripts into workflows, jobs and internal apps. It starts from code, where Activepieces starts from ready-made pieces.
 
-### Node-RED with FlowFuse: best Activepieces alternative for devices and hardware
+That makes it a strong match if you've been adding code steps to most of your flows.
+
+Here are Windmill's main features:
+
+- **Scripts as building blocks:** write code, then run it as a step, a job or an app
+- **Workflows:** join scripts together and schedule them
+- **Internal apps:** put a simple screen on top of your scripts
+- **Self-hosting:** free and open source, with up to 50 users and 3 workspaces
+- **SSO:** for up to 10 users on the free version, with no cap on Enterprise
+- **Audit logs, custom roles and approval steps:** on Enterprise
+
+**Pros**
+
+- **Comfortable for engineers:** You write normal scripts and test them on their own.
+- **Generous free version:** Runs are unlimited when you host it.
+- **Internal apps:** Colleagues can use your scripts through a simple screen.
+
+**Cons**
+
+- **Not for everyone:** People who don't code will struggle.
+- **Approvals are on Enterprise:** Activepieces and n8n make that kind of check easier to reach.
+- **Fewer ready-made connections:** You'll write more of the integration yourself.
+
+Choose Windmill if your automation team is made up of developers and you like keeping everything in code.
+
+### 6. Node-RED
 
 {{homepage: flowfuse}}
 
-Node-RED is a free visual tool under the Apache 2.0 license, and it's well loved for connecting sensors, machines and home devices. FlowFuse adds hosting and team features around it.
+- **Best for:** Connecting sensors, machines and home devices
+- **Pricing:** Free. FlowFuse, which adds hosting and team features, is priced by quote
 
-- **Pricing (January 2027):** Node-RED is free. FlowFuse doesn't publish prices, so you'll need to contact them.
-- **Worth knowing:** it's a wonderful tool for a factory floor. For syncing HubSpot with Slack, the others here are much easier.
+Node-RED is a free, open-source visual tool for wiring together devices, APIs and online services. It has an Apache 2.0 license and it's widely used with hardware.
+
+On its own, you run it yourself. FlowFuse is a separate company that offers a managed version, shown above, with features for teams.
+
+Here are Node-RED's main features:
+
+- **Visual wiring:** join nodes in a browser editor
+- **Open license:** Apache 2.0, with room for commercial use
+- **Community nodes:** add connections that other people have shared
+- **Managed hosting:** through FlowFuse Cloud, or on your own servers
+- **Team features:** roles, SSO and an audit log are listed by FlowFuse
+- **AI features:** FlowFuse lists an AI assistant and an MCP Server node
+
+**Pros**
+
+- **Great with hardware:** It suits factories, buildings and labs.
+- **Free to use:** The core tool has no paid plans.
+- **Runs on small machines:** It doesn't need a large server.
+
+**Cons**
+
+- **Not built for office apps:** Syncing a CRM with Slack is much easier in the other tools.
+- **FlowFuse has no public prices:** You'll need to ask for a quote.
+- **More manual setup:** You look after updates and security unless you pay for hosting.
+
+Choose Node-RED if your automation touches physical devices. For everyday business apps, any of the first four will save you time.
 
 ## Should you stay with Activepieces or switch?
 
@@ -145,15 +309,15 @@ Node-RED is a free visual tool under the Apache 2.0 license, and it's well loved
 - **Move tables too.** Export your data and check the column types on the other side.
 - **Overlap for a week.** Run both with a test account, compare the results and then switch off the old flow.
 
-Flow files between Activepieces and VirtuosoBuild look much alike because of the shared code. We don't promise a clean import, though, since versions differ. Try one flow in the free trial before you plan around it.
+Flow files from Activepieces and VirtuosoBuild look much alike because of the shared code. A clean import isn't guaranteed, though, since versions differ. Try one flow in the free trial before you plan around it.
 
 ## How we picked these Activepieces alternatives
 
-We looked for tools that people would realistically consider after Activepieces: other open-source builders, well-known cloud builders and ways to have it hosted. We read each vendor's own pages on 1 January 2027, unless we say otherwise. VirtuosoBuild is our product, and we've said so in its section. The order isn't a ranking.
+The list covers what people realistically consider after Activepieces: other open-source builders, well-known cloud builders and ways to have it hosted. Prices and features come from each vendor's own pages, read on 1 January 2027 unless the sources say otherwise.
 
 ## Limits of this Activepieces comparison
 
-- We compared public information and didn't run speed or reliability tests.
+- It compares public information and doesn't measure speed or reliability.
 - Credits, tasks and runs count different things, so prices can't be compared line by line.
 - License notes here are a summary. For a legal decision, read the license itself or ask a lawyer.
 
@@ -165,7 +329,7 @@ The open-source version is free to run on your own server. The cloud's Free plan
 
 ### What's the difference between Activepieces and VirtuosoBuild?
 
-They share a codebase, and two different companies run them. Activepieces offers cloud and self-hosting. VirtuosoBuild is managed only, and adds its own agents, per-tool approvals and plans.
+They share a codebase and are run by two different companies. Activepieces offers cloud and self-hosting. VirtuosoBuild is managed only, and adds its own agents, per-tool approvals and plans.
 
 ### Which Activepieces alternative is open source?
 

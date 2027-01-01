@@ -4,53 +4,53 @@
     {
       "@type": "ItemList",
       "@id": "https://virtuosobuild.com/best/power-automate-alternatives-for-google-workspace-teams/#list",
-      "name": "7 best Power Automate alternatives for Google Workspace teams, including two you may already have",
+      "name": "7 best Power Automate alternatives for Google Workspace teams (2027)",
       "url": "https://virtuosobuild.com/best/power-automate-alternatives-for-google-workspace-teams/",
-      "description": "Google Workspace teams should first try Google Workspace Studio and Apps Script, which come with many Workspace plans. For work across other apps, compare AppSheet, Zapier, Make, n8n and VirtuosoBuild on price, limits and AI.",
+      "description": "Compare 7 Power Automate alternatives for teams on Google Workspace. See the main features, pros, cons and price of VirtuosoBuild, Google Workspace Studio, Apps Script, AppSheet, Zapier, Make and n8n.",
       "itemListOrder": "https://schema.org/ItemListUnordered",
       "numberOfItems": 7,
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Google Workspace Studio",
-          "description": "Best Power Automate alternative inside Google Workspace"
+          "name": "VirtuosoBuild",
+          "description": "Best for: Teams that want AI to handle Gmail and Sheets work, with a person approving what goes out"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Google Apps Script",
-          "description": "Best Power Automate alternative for custom jobs in Sheets"
+          "name": "Google Workspace Studio",
+          "description": "Best for: AI automations that stay inside Google apps"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "AppSheet",
-          "description": "Best Power Automate alternative for turning a sheet into an app"
+          "name": "Google Apps Script",
+          "description": "Best for: Small custom jobs in Sheets, Docs and Gmail"
         },
         {
           "@type": "ListItem",
           "position": 4,
-          "name": "Zapier",
-          "description": "Best Power Automate alternative for connecting many apps"
+          "name": "AppSheet",
+          "description": "Best for: Turning a spreadsheet into an app for people on the move"
         },
         {
           "@type": "ListItem",
           "position": 5,
-          "name": "Make",
-          "description": "Best Power Automate alternative for detailed workflows on a budget"
+          "name": "Zapier",
+          "description": "Best for: Connecting Google apps with a long list of other tools"
         },
         {
           "@type": "ListItem",
           "position": 6,
-          "name": "n8n",
-          "description": "Best Power Automate alternative for technical Google Workspace teams"
+          "name": "Make",
+          "description": "Best for: Detailed Google Sheets and Drive workflows at a low price"
         },
         {
           "@type": "ListItem",
           "position": 7,
-          "name": "VirtuosoBuild",
-          "description": "Best Power Automate alternative for agents with approvals"
+          "name": "n8n",
+          "description": "Best for: Technical teams that want to combine Google data with code"
         }
       ],
       "dateModified": "2027-01-01"

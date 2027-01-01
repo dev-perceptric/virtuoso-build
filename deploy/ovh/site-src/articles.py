@@ -15,6 +15,8 @@ PUBLISH_ZONE = ZoneInfo('America/New_York')
 PUBLISH_HOUR = 9
 GROUPS = ['Sales', 'Support', 'Payments', 'Operations', 'Marketing']
 FLOW_MARK = '{{flow}}'
+BANNER_MARK = '{{banner}}'
+SIGN_UP = 'https://automations.virtuosobuild.com/sign-up'
 
 HUBS = {
     '/how-to/': {
@@ -101,7 +103,8 @@ def render_markdown(text, known, root):
 
 
 def render_body(a, converter):
-    return converter.convert(a['body']).replace(f'<p>{FLOW_MARK}</p>', expand_flow(a) if a.get('template') else '')
+    body = converter.convert(a['body']).replace(f'<p>{BANNER_MARK}</p>', trial_banner())
+    return body.replace(f'<p>{FLOW_MARK}</p>', expand_flow(a) if a.get('template') else '')
 
 
 def expand_flow(a):
@@ -133,20 +136,77 @@ def related(a, posts):
     return f'<aside class="related" aria-labelledby="related-title"><h2 id="related-title">More guides</h2><ul>{items}</ul></aside>'
 
 
+def read_minutes(body_html):
+    words = len(re.sub(r'<[^>]+>', ' ', body_html).split())
+    return max(1, round(words / 230))
+
+
+def long_date(day):
+    d = datetime.fromisoformat(day)
+    return f'{d.strftime("%B")} {d.day}, {d.year}'
+
+
+def first_sentence(text):
+    return re.match(r'.*?[.?!](?=\s|$)|.*', text, re.S).group(0)
+
+
+def contents(body_html):
+    items = []
+    for level, anchor, inner in re.findall(r'<h([23]) id="([^"]+)"[^>]*>(.*?)</h\1>', body_html):
+        label = re.sub(r'<[^>]+>', '', inner)
+        if level == '2':
+            items.append([anchor, label, []])
+        elif items and re.match(r'\d+\. ', label):
+            items[-1][2].append((anchor, label))
+    def sub(rows):
+        return '<ol>' + ''.join(f'<li><a href="#{a}">{text}</a></li>' for a, text in rows) + '</ol>' if rows else ''
+    rows = ''.join(f'<li><a href="#{a}">{text}</a>{sub(rows)}</li>' for a, text, rows in items)
+    return f'<nav class="toc" aria-label="On this page"><ol>{rows}</ol></nav>'
+
+
+def cover(a):
+    if not a.get('cover'):
+        return ''
+    hub = hub_of(a['url'])
+    return (f'<div class="cover cover-{hub.strip("/")}" aria-hidden="true"><div class="cover-in">'
+            f'<p><b>VirtuosoBuild</b><span>{HUBS[hub]["title"]}</span></p><strong>{html.escape(a["cover"])}</strong></div></div>')
+
+
+def trial_card():
+    return ('<aside class="trial-card" aria-labelledby="trial-title"><h2 id="trial-title">Build your first AI agent</h2>'
+            '<p>Connect your apps, describe the job and approve each step before it happens.</p>'
+            f'<a class="btn btn-brand" href="{SIGN_UP}">Start free trial</a><small>No credit card required.</small></aside>')
+
+
+def trial_banner():
+    return ('<aside class="trial-banner" aria-label="Try VirtuosoBuild"><div><b>Build an AI agent that asks before it acts</b>'
+            '<p>Describe the job, pick its tools and choose which ones need your approval.</p></div>'
+            f'<a class="btn btn-sec" href="{SIGN_UP}">Start free trial</a></aside>')
+
+
 def article_page(a, body_html, posts=()):
     hub = hub_of(a['url'])
     crumbs = (f'<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>'
               f'<a href="{hub}">{HUBS[hub]["title"]}</a></nav>')
-    return f'''<article class="post" aria-labelledby="post-title">
+    return f"""<article class="post" aria-labelledby="post-title">
   <div class="wrap">
-    <div class="post-body">
+    <header class="post-head">
       {crumbs}
       <h1 id="post-title">{html.escape(a["title"])}</h1>
+      <p class="post-sub">{html.escape(first_sentence(a["description"]))}</p>
+      <p class="post-meta">Updated <time datetime="{a["updated"]}">{long_date(a["updated"])}</time><span aria-hidden="true">•</span>{read_minutes(body_html)} min read</p>
+      {cover(a)}
+    </header>
+    <div class="post-grid">
+      <div class="post-left">{contents(body_html)}</div>
+      <div class="post-body">
       {body_html}
       {related(a, posts)}
+      </div>
+      <div class="post-right">{trial_card()}</div>
     </div>
   </div>
-</article>'''
+</article>"""
 
 
 def guide_cards(items):
@@ -207,6 +267,7 @@ def head_extras(path, title, desc, jsonld=None, md_url=None, kind='website', cru
 
 def markdown_twin(a):
     body = a["body"].replace(FLOW_MARK, flow_as_markdown(a)) if a.get('template') else a["body"]
+    body = body.replace(BANNER_MARK + '\n\n', '')
     return f'''# {a["title"]}
 
 URL: {SITE_URL}{a["url"]}
@@ -260,7 +321,8 @@ def read_article(path):
         if len(v) >= 2 and v[0] == v[-1] == '"':
             v = v[1:-1].replace('\\"', '"')
         meta[k.strip()] = v
-    body = expand_homepages(re.sub(r'\A\s*# [^\n]*\n', '', m.group(2)), path)
+    body = re.sub(r'\A\s*# [^\n]*\n', '', m.group(2))
+    body = expand_homepages(re.sub(r'(?m)^\*Last updated:? [^.*]*\.?\*\n\n', '', body), path)
     jsonld_path = path[:-3] + '.jsonld'
     jsonld = None
     if os.path.exists(jsonld_path):
@@ -342,7 +404,8 @@ class Converter:
             if h:
                 level = len(h.group(1))
                 inner = self.inline(h.group(2).strip())
-                out.append(f'<h{level} id="{slug(inner)}">{inner}</h{level}>')
+                numbered = ' class="tool-h"' if level == 3 and re.match(r'\d+\. ', inner) else ''
+                out.append(f'<h{level} id="{slug(inner)}"{numbered}>{inner}</h{level}>')
                 i += 1
                 continue
             img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)', line.strip())

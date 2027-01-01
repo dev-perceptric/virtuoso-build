@@ -8,6 +8,7 @@ primary_keyword: "control which tools an ai assistant can use"
 updated: 2027-01-01
 schema: TechArticle + FAQPage
 cta: "Start free trial"
+cover: "Control AI assistant tools"
 status: draft
 ---
 

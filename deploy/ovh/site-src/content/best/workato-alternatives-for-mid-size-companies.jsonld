@@ -4,53 +4,53 @@
     {
       "@type": "ItemList",
       "@id": "https://virtuosobuild.com/best/workato-alternatives-for-mid-size-companies/#list",
-      "name": "7 best Workato alternatives for mid-size companies: published prices, IT controls and who each one fits",
+      "name": "7 best Workato alternatives for mid-size companies (2027)",
       "url": "https://virtuosobuild.com/best/workato-alternatives-for-mid-size-companies/",
-      "description": "Mid-size companies comparing Workato should look at Tray.ai, Celigo, Boomi, Power Automate, Zapier, n8n and VirtuosoBuild. This guide shows which ones publish prices, where single sign-on and audit logs start, and when Workato is still the right buy.",
+      "description": "Compare 7 Workato alternatives for companies of 100 to 1,000 people. See the main features, IT controls, pros, cons and price of VirtuosoBuild, Tray.ai, Celigo, Boomi, Power Automate, Zapier and n8n.",
       "itemListOrder": "https://schema.org/ItemListUnordered",
       "numberOfItems": 7,
       "itemListElement": [
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Tray.ai",
-          "description": "Best Workato alternative for a similar platform with list prices"
+          "name": "VirtuosoBuild",
+          "description": "Best for: Operations teams that want AI agents and workflows running this month, with approvals"
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Celigo",
-          "description": "Best Workato alternative for ERP and online store integrations"
+          "name": "Tray.ai",
+          "description": "Best for: Companies that want something close to Workato, with prices they can see"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Boomi",
-          "description": "Best Workato alternative for cloud and on-premises systems together"
+          "name": "Celigo",
+          "description": "Best for: Keeping orders, stock and invoices in step across an ERP and online stores"
         },
         {
           "@type": "ListItem",
           "position": 4,
-          "name": "Microsoft Power Automate",
-          "description": "Best Workato alternative for Microsoft 365 companies"
+          "name": "Boomi",
+          "description": "Best for: Companies with older systems on site as well as cloud apps"
         },
         {
           "@type": "ListItem",
           "position": 5,
-          "name": "Zapier",
-          "description": "Best Workato alternative for business teams that need many apps"
+          "name": "Power Automate",
+          "description": "Best for: Companies where everyone already has a Microsoft login"
         },
         {
           "@type": "ListItem",
           "position": 6,
-          "name": "n8n",
-          "description": "Best Workato alternative for technical teams"
+          "name": "Zapier",
+          "description": "Best for: Departments that want to connect many apps without help from IT"
         },
         {
           "@type": "ListItem",
           "position": 7,
-          "name": "VirtuosoBuild",
-          "description": "Best Workato alternative for managed flows and agents with approvals"
+          "name": "n8n",
+          "description": "Best for: Engineering teams that want control, including their own servers"
         }
       ],
       "dateModified": "2027-01-01"

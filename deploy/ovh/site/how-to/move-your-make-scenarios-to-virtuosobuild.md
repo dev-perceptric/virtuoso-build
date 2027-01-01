@@ -5,8 +5,6 @@ Updated: 2026-12-20
 
 VirtuosoBuild can't import a Make blueprint, so you move each Make scenario by rebuilding it as a VirtuosoBuild flow. Export the scenario's blueprint as your checklist, match each module, router, filter and iterator to a VirtuosoBuild step, move any data stores into tables, then rebuild, test and run the flow next to the scenario until you're ready to switch the scenario off.
 
-*Last updated: December 20, 2026*
-
 Most of the work is in the mapping, since Make and VirtuosoBuild split the same job into slightly different pieces. Once you know which step replaces which module, rebuilding a scenario usually goes quickly.
 
 A few words you'll see below. A **scenario** is an automation in Make, and a **flow** is the same idea in VirtuosoBuild. Make builds a scenario out of **modules**. VirtuosoBuild builds a flow out of a **trigger**, the event that starts it (such as a new row in a sheet), and **steps** that run after it (such as posting a Slack message). A **webhook** is a web address another system calls to start a flow.

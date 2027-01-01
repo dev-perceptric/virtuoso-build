@@ -8,6 +8,7 @@ primary_keyword: "ai agent that chases unpaid invoices"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Chase unpaid invoices"
 status: draft
 ---
 

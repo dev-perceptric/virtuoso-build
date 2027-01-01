@@ -8,6 +8,7 @@ primary_keyword: "ai agent that answers zendesk tickets with approval"
 updated: 2027-01-01
 schema: TechArticle + HowTo + FAQPage
 cta: "Start free trial"
+cover: "Answer Zendesk tickets with approval"
 status: draft
 ---
 
