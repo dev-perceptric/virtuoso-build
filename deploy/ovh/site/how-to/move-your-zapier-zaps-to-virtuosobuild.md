@@ -9,7 +9,7 @@ VirtuosoBuild doesn't import Zapier zaps automatically, so you move them by rebu
 
 A few words you'll see below. A **zap** is an automation in Zapier, and a **flow** is the same idea in VirtuosoBuild. A **trigger** is the event that starts it, such as a new form response. An **action** is a step it then takes, such as adding a row to a sheet. A **webhook** is a web address another system calls to start a flow.
 
-![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp "Zapier's homepage, captured 21 December 2026.")
+![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp)
 
 ## What you need before you move your Zapier zaps
 

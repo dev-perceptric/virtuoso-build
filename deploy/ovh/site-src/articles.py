@@ -277,11 +277,8 @@ def expand_homepages(body, source):
         tool = tools.get(slug)
         if not tool or not tool.get('captured'):
             raise SystemExit(f'{source}: no homepage screenshot for "{slug}". Add it to tools.json and run node shoot_homepages.js {slug}')
-        day = datetime.fromisoformat(tool['captured'])
         alt = f'{tool["name"]} homepage' + (f' with the headline "{tool["headline"]}"' if tool.get('headline') else '')
-        owner = tool["name"] + ("'" if tool["name"].endswith('s') else "'s")
-        caption = f'{owner} homepage, captured {day.day} {day.strftime("%B %Y")}.'
-        return f'{indent}![{alt}](/assets/img/tools/{slug}.webp "{caption}")'
+        return f'{indent}![{alt}](/assets/img/tools/{slug}.webp)'
 
     return re.sub(r'(?m)^([ \t]*)\{\{homepage:\s*([a-z0-9-]+)\s*\}\}[ \t]*$', shot, body)
 
@@ -350,7 +347,7 @@ class Converter:
                 continue
             img = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)', line.strip())
             if img:
-                out.append(self.figure(img.group(1), img.group(2), img.group(3)))
+                out.append(self.figure(img.group(1), img.group(2)))
                 i += 1
                 continue
             if line.lstrip().startswith('|'):
@@ -389,7 +386,7 @@ class Converter:
             out.append('<p>' + self.inline(' '.join(block)) + '</p>')
         return '\n'.join(out)
 
-    def figure(self, alt, src, caption=None):
+    def figure(self, alt, src):
         size = ''
         if src.startswith('/'):
             path = os.path.join(self.root, src.lstrip('/'))
@@ -398,9 +395,7 @@ class Converter:
             dims = webp_size(path) if src.endswith('.webp') else None
             if dims:
                 size = f' width="{dims[0]}" height="{dims[1]}"'
-        cap = f'<figcaption>{self.inline(caption)}</figcaption>' if caption else ''
-        return (f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async">'
-                f'{cap}</figure>')
+        return (f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async"></figure>')
 
     def table(self, block):
         rows = [[c.strip() for c in r.strip().strip('|').split('|')] for r in block]
@@ -427,7 +422,7 @@ class Converter:
             elif m and len(m.group(1)) < 2:
                 items.append({'ordered': m.group(2)[0].isdigit(), 'parts': [['p', m.group(3)]]})
             elif img:
-                items[-1]['parts'].append(['fig', img.group(1), img.group(2), img.group(3)])
+                items[-1]['parts'].append(['fig', img.group(1), img.group(2)])
             elif m:
                 last = items[-1]['parts'][-1]
                 if last[0] == 'sub' and not gap:
@@ -456,7 +451,7 @@ class Converter:
                     text = self.inline(part[1])
                     html_parts.append(text if n == 0 else f'<p>{text}</p>')
                 elif part[0] == 'fig':
-                    html_parts.append(self.figure(part[1], part[2], part[3]))
+                    html_parts.append(self.figure(part[1], part[2]))
                 elif part[0] == 'table':
                     html_parts.append(self.table(part[1]))
                 else:
