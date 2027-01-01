@@ -83,7 +83,7 @@ Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex a
 
 **Best for:** teams that want workflows, AI agents, Tables and an MCP server in one managed tool, without running servers.
 
-![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp)
+![VirtuosoBuild homepage with the headline "Build the AI agent you've always wanted"](/assets/img/tools/virtuosobuild.webp)
 
 VirtuosoBuild has one MCP server address for the whole platform, and it's included on every plan. You copy that address from the MCP page into Claude, ChatGPT, Cursor or another MCP client, and the assistant can then work with your apps, flows and tables. Fourteen clients have step-by-step setup, including Claude Code, Codex, Gemini CLI, VS Code and Zed, and any other MCP client can connect with the URL or a config file. You sign in through your browser, so the assistant never sees a password or API key.
 

@@ -84,7 +84,7 @@ Activepieces counts one credit per flow run, however many steps it has, and AI s
 
 **Best for:** growing teams that want flows, AI agents, Tables and an MCP server in one managed tool, with roles and human approvals.
 
-![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp)
+![VirtuosoBuild homepage with the headline "Build the AI agent you've always wanted"](/assets/img/tools/virtuosobuild.webp)
 
 VirtuosoBuild organizes work into projects. Each project has its own **Automations**, **Runs**, **Connections** and **Variables**, so a team's flows and app logins stay together. Roles and shared projects let you decide who builds and who only views. When a person should say yes before a step runs, you add an approval step to the flow, such as Slack **Request Approval in a Channel**, Gmail **Request Approval in Email** or Microsoft Teams **Request Approval in Channel**.
 

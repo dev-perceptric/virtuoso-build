@@ -146,8 +146,10 @@ def long_date(day):
     return f'{d.strftime("%B")} {d.day}, {d.year}'
 
 
-def first_sentence(text):
-    return re.match(r'.*?[.?!](?=\s|$)|.*', text, re.S).group(0)
+def subtitle(text):
+    sentences = re.split(r'(?<=[.?!])\s+', text)
+    two = ' '.join(sentences[:2])
+    return two if len(two) <= 210 else sentences[0]
 
 
 def contents(body_html):
@@ -193,7 +195,7 @@ def article_page(a, body_html, posts=()):
     <header class="post-head">
       {crumbs}
       <h1 id="post-title">{html.escape(a["title"])}</h1>
-      <p class="post-sub">{html.escape(first_sentence(a["description"]))}</p>
+      <p class="post-sub">{html.escape(subtitle(a["description"]))}</p>
       <p class="post-meta">Updated <time datetime="{a["updated"]}">{long_date(a["updated"])}</time><span aria-hidden="true">•</span>{read_minutes(body_html)} min read</p>
       {cover(a)}
     </header>
