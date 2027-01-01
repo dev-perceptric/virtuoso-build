@@ -91,19 +91,21 @@ Say you want an assistant to look up order status. You could open your whole sto
 Each assistant has its own settings on top of the server's. Names change often, so check the help pages when you set this up.
 
 - **Claude:** on Team and Enterprise plans, an Owner can set tools to **Always allow**, **Always ask** or **Blocked** for the whole organization. Individuals can also switch tools off in a conversation ([Anthropic help center](https://support.claude.com/en/articles/11176164), read December 20, 2026).
-- **Claude Code:** permission rules use the pattern `mcp__server__tool`. This example lets one server's lookups run and blocks a delete tool:
-
-  ```json
-  {
-    "permissions": {
-      "allow": ["mcp__virtuosobuild__ap_list_flows"],
-      "deny": ["mcp__virtuosobuild__ap_delete_flow"]
-    }
-  }
-  ```
-
-  A deny rule wins over an allow rule at any level. Companies can also manage which servers people may add at all ([Claude Code docs](https://code.claude.com/docs/en/mcp), read January 1, 2027). The middle part of the pattern is whatever name you gave the server.
 - **ChatGPT:** workspace admins decide which apps are available. Our guide to [giving ChatGPT access to company tools](/mcp/guides/give-chatgpt-access-to-your-company-tools/) has the steps.
+- **Claude Code:** permission rules use the pattern `mcp__server__tool`, where the middle part is whatever name you gave the server.
+
+This Claude Code example lets one server's lookups run and blocks a delete tool:
+
+```json
+{
+  "permissions": {
+    "allow": ["mcp__virtuosobuild__ap_list_flows"],
+    "deny": ["mcp__virtuosobuild__ap_delete_flow"]
+  }
+}
+```
+
+A deny rule wins over an allow rule at any level. Companies can also manage which servers people may add at all ([Claude Code docs](https://code.claude.com/docs/en/mcp), read January 1, 2027).
 
 Treat this layer as an extra check. A colleague who connects a different assistant starts with that assistant's own defaults.
 
