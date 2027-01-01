@@ -7,7 +7,7 @@ ai_prompt: "How do I move my Make scenarios to VirtuosoBuild?"
 primary_keyword: "move your make scenarios to virtuosobuild"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-21
 ---
 
@@ -23,7 +23,7 @@ A few words you'll see below. A **scenario** is an automation in Make, and a **f
 
 ## What you need before you move your Make scenarios
 
-- **A VirtuosoBuild account.** The free plan lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
+- **A VirtuosoBuild account.** The free trial lets you build and run flows with no credit card, as of December 2026. See [pricing](/pricing/).
 - **Access to your Make account,** so you can export blueprints and read each module's settings.
 - **A login for every app your scenarios use.** A blueprint doesn't carry your logins, so you'll sign in to each app once in VirtuosoBuild.
 - **A test channel, sheet or inbox** for the side-by-side run, so the real one doesn't get every message twice.
@@ -170,6 +170,6 @@ Yes. Nothing changes in Make until you switch a scenario off, so you can rebuild
 
 ## Start your Make migration with one scenario
 
-Pick the scenario you rely on most and rebuild it first, since that's where a side-by-side test tells you the most. [Start free](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running next to it today. If you're also moving off Zapier, the [Zapier migration guide](/how-to/move-your-zapier-zaps-to-virtuosobuild/) walks through the same process for zaps, and [Workflows](/product/workflows/) covers what else the flow builder does.
+Pick the scenario you rely on most and rebuild it first, since that's where a side-by-side test tells you the most. [Start free trial](https://automations.virtuosobuild.com/sign-up) and you can have your first flow running next to it today. If you're also moving off Zapier, the [Zapier migration guide](/how-to/move-your-zapier-zaps-to-virtuosobuild/) walks through the same process for zaps, and [Workflows](/product/workflows/) covers what else the flow builder does.
 
 Good luck with the move. More guides like this are in [How-to](/how-to/).

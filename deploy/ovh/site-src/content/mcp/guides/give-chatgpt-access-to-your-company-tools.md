@@ -7,7 +7,7 @@ ai_prompt: "How do I give ChatGPT access to my company tools?"
 primary_keyword: "how to give chatgpt access to your company tools"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-23
 ---
 
@@ -31,7 +31,7 @@ This guide covers both sides, so your team can ask ChatGPT about real company da
 
 - **A ChatGPT plan that allows custom MCP servers.** As of December 2026, OpenAI lists custom MCP server connections for ChatGPT Business and Enterprise/Edu, on ChatGPT web ([OpenAI help center](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt), read 20 December 2026). The same page says you can't connect one from mobile. It doesn't cover personal plans such as Plus or Pro, so if you're on one of those, check OpenAI's help center for your plan first.
 - **The right ChatGPT role.** On Business, only admins and owners can create and publish plugins for custom MCP servers. On Enterprise/Edu, admins and owners can, and admins can give selected members the **Create plugins with MCPs** permission through role-based access control (RBAC).
-- **A VirtuosoBuild account.** The free plan needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
+- **A VirtuosoBuild account.** The free trial needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
 - **A short list of jobs for ChatGPT, split into reads and writes.** It takes a few minutes, and it tells you which tool groups to switch on later.
 
 ## Why giving ChatGPT access to company tools needs a safety plan
@@ -141,6 +141,6 @@ For ChatGPT Business, Enterprise and Edu, OpenAI says it doesn't use information
 
 ## Start small: connect ChatGPT to one VirtuosoBuild project first
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want ChatGPT to see, and add the plugin with only View switched on. Once your team is comfortable with what ChatGPT looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want ChatGPT to see, and add the plugin with only View switched on. Once your team is comfortable with what ChatGPT looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 
 Enjoy the first answers. A small, view-only start usually earns trust fastest, and it's easy to widen from there.

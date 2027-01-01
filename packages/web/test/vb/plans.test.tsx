@@ -111,6 +111,48 @@ describe('Plan page', () => {
     expect(mocks.refresh).toHaveBeenCalled();
   });
 
+  it('shows when the trial ends, and does not sell the trial itself', () => {
+    show({
+      plan: TRIAL,
+      offers: [TRIAL, TEAM],
+      problem: 'trial',
+      graceEndsAt: '2027-01-15T12:00:00.000Z',
+    });
+    expect(screen.getByText(/Free until .*2027/)).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Choose Free trial' }),
+    ).toBeNull();
+    expect(
+      screen
+        .getByRole('button', { name: 'Choose Team' })
+        .hasAttribute('disabled'),
+    ).toBe(false);
+  });
+
+  it('asks for a plan when the trial is over', () => {
+    show({
+      plan: TRIAL,
+      offers: [TRIAL, TEAM],
+      problem: 'trial',
+      isReadOnly: true,
+    });
+    expect(screen.getByText(/has no active plan/)).toBeTruthy();
+  });
+
+  it('says what happens after cancelling when there is no free plan', () => {
+    show({
+      plan: TEAM,
+      offers: [TRIAL, TEAM],
+      source: 'stripe',
+      hasSubscription: true,
+      use: { ...USE, people: 7 },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel plan' }));
+    const text = screen.getByRole('dialog').textContent;
+    expect(text).toContain('until you pick a plan again');
+    expect(text).not.toContain('Remove');
+  });
+
   it('sells nothing while paying is not set up', () => {
     show({ canPay: false });
     expect(screen.getByText(/Paying is not open yet/)).toBeTruthy();
@@ -131,8 +173,16 @@ describe('Plan notice', () => {
       'did not go through',
     ],
     [{ isOn: true, isReadOnly: false, problem: 'people' }, 'team is bigger'],
-    [{ isOn: true, isReadOnly: true, problem: 'payment' }, 'Changes are paused'],
+    [
+      { isOn: true, isReadOnly: true, problem: 'payment' },
+      'Changes are paused',
+    ],
     [{ isOn: true, isReadOnly: true, problem: null }, 'Ask an admin'],
+    [
+      { isOn: true, isReadOnly: false, problem: 'trial' },
+      'free trial runs until',
+    ],
+    [{ isOn: true, isReadOnly: true, problem: 'trial' }, 'no active plan'],
   ])('%o', (status, text) => {
     mocks.useStatus.mockReturnValue({
       data: { graceEndsAt: '2027-01-15T12:00:00.000Z', ...status },
@@ -169,8 +219,19 @@ describe('Plan form', () => {
       aiUsd: 20,
       pages: null,
       isStart: false,
+      trialDays: null,
       isOffered: true,
     });
+  });
+
+  it('gives the start plan a trial of 14 days, or no end when left empty', () => {
+    const start = { ...form, isStart: true };
+    expect(plansUtils.changeOf(start)?.trialDays).toBe(14);
+    expect(
+      plansUtils.changeOf({ ...start, trialDays: '' })?.trialDays,
+    ).toBeNull();
+    expect(plansUtils.changeOf({ ...start, trialDays: '0' })).toBeNull();
+    expect(plansUtils.changeOf({ ...start, trialDays: '366' })).toBeNull();
   });
 
   it('makes the start plan free', () => {
@@ -202,6 +263,10 @@ describe('Company line', () => {
       { planName: 'Team', problem: 'payment' as const, isReadOnly: true },
       'Team, payment failed, changes are paused',
     ],
+    [
+      { planName: 'Free trial', problem: 'trial' as const, isReadOnly: true },
+      'Free trial, ended, changes are paused',
+    ],
   ])('%o', (part, text) => {
     expect(plansUtils.companyText({ ...COMPANY, ...part })).toBe(text);
   });
@@ -225,7 +290,9 @@ const FREE: Plan = {
   aiUsd: 2,
   pages: 200,
   isStart: true,
+  trialDays: null,
 };
+const TRIAL: Plan = { ...FREE, id: 'trial', name: 'Free trial', trialDays: 14 };
 const TEAM: Plan = {
   ...FREE,
   id: 'team',

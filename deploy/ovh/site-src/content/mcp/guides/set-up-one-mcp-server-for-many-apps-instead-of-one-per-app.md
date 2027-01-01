@@ -7,7 +7,7 @@ ai_prompt: "How do I set up one MCP server for many apps instead of one per app?
 primary_keyword: "how to set up one mcp server for many apps instead of one per app"
 updated: 2026-12-20
 schema: TechArticle + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-29
 ---
 
@@ -31,7 +31,7 @@ This guide explains what you gain and give up compared with adding each app make
 ## What you need to set up one MCP server for many apps
 
 - A list of the apps your team wants the assistant to reach, and the AI clients your team uses. It takes a few minutes and tells you how many entries and sign-ins you'd save.
-- A VirtuosoBuild account. The free plan needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
+- A VirtuosoBuild account. The free trial needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
 - A sign-in for each app you want behind the server, so you can add it once as a connection.
 - An AI client that supports remote MCP servers. VirtuosoBuild shows step-by-step setup for 14 clients, including Claude, ChatGPT, Cursor, VS Code and Claude Code, plus **Any MCP client** for the rest.
 - On Claude Team or Enterprise, an Owner to add the connector. Anthropic says only Owners and Primary Owners can add custom connectors on Team plans ([Claude help center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), read 20 December 2026).
@@ -157,10 +157,10 @@ Yes. Many clients let you add several servers. It's best to avoid covering the s
 
 ### Does the multi-app MCP server cost extra in VirtuosoBuild?
 
-No. As of December 2026, the MCP server is included on every plan, including the free plan. Choosing which apps a client can reach is part of the Enterprise plan.
+No. As of December 2026, the MCP server is included on every plan, including the free trial. Choosing which apps a client can reach is part of the Enterprise plan.
 
 ## Try one MCP server for all your apps for free
 
-A good first test is two apps you already use, one AI client and only View switched on. [Start free](https://automations.virtuosobuild.com/sign-up), connect those two apps in a project, add the server address to your assistant and ask it which apps it can reach. When you're ready to plan for a whole team, [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/) cover the controls in more detail.
+A good first test is two apps you already use, one AI client and only View switched on. [Start free trial](https://automations.virtuosobuild.com/sign-up), connect those two apps in a project, add the server address to your assistant and ask it which apps it can reach. When you're ready to plan for a whole team, [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/) cover the controls in more detail.
 
 Enjoy having one address to manage instead of a dozen.

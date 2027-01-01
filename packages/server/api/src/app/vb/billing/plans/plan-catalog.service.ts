@@ -78,8 +78,8 @@ export const vbPlanCatalog = (log: FastifyBaseLogger) => ({
 })
 
 export const planViews = {
-    of({ id, name, about, priceCents, people, aiUsd, pages, isStart }: VbPlan): PlanView {
-        return { id, name, about, priceCents, people, aiUsd, pages, isStart }
+    of({ id, name, about, priceCents, people, aiUsd, pages, isStart, trialDays }: VbPlan): PlanView {
+        return { id, name, about, priceCents, people, aiUsd, pages, isStart, trialDays }
     },
 }
 
@@ -94,7 +94,7 @@ async function save({ id, known, change, log }: SaveParams): Promise<void> {
     if (change.priceCents > 0 && change.priceCents < SMALLEST_PRICE_CENTS) {
         throw billingProblems.of('price_too_small')
     }
-    const plan = { ...change, isOffered: change.isOffered && change.priceCents > 0, id }
+    const plan = { ...change, isOffered: change.isOffered && change.priceCents > 0, trialDays: change.isStart ? change.trialDays : null, id }
     const others = await planRepo().findBy({ id: Not(id), isOffered: true })
     if (plan.isOffered && others.length >= PLAN_RULES.mostOffers) {
         throw billingProblems.of('too_many_plans')
@@ -106,7 +106,7 @@ async function save({ id, known, change, log }: SaveParams): Promise<void> {
     }
     await transaction(async (manager) => {
         if (plan.isStart) {
-            await planRepo(manager).update({ isStart: true, id: Not(id) }, { isStart: false })
+            await planRepo(manager).update({ isStart: true, id: Not(id) }, { isStart: false, trialDays: null })
         }
         await write({ manager, isNew: isNil(known), row: { ...plan, ...stripeIds } })
     })

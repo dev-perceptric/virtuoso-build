@@ -122,10 +122,10 @@ def hero(b):
       <div class="hero-side">
         <p class="lede reveal d2">{b["lede"]}</p>
         <div class="btns reveal d3">
-          <a class="btn btn-brand btn-lg" href="{b.get("cta_href", SIGN_UP)}">{b.get("cta", "Start for free")}</a>
+          <a class="btn btn-brand btn-lg" href="{b.get("cta_href", SIGN_UP)}">{b.get("cta", "Start free trial")}</a>
           <a class="btn btn-sec btn-lg" href="{second[1]}">{second[0]}</a>
         </div>
-        {ticks(b.get("ticks", ["Free plan", "No credit card", "750+ apps"]))}
+        {ticks(b.get("ticks", ["Free trial", "No credit card", "750+ apps"]))}
       </div>
     </div>
   </div>
@@ -203,7 +203,7 @@ def cta(b, n):
         <a class="btn btn-brand btn-lg" href="{SIGN_UP}">Start building</a>
         <a class="btn btn-sec btn-lg" href="/contact/">Talk to sales</a>
       </div>
-      {ticks(["Free to start", "No credit card", "750+ apps"]).replace("reveal d3", "rv")}
+      {ticks(["Free trial", "No credit card", "750+ apps"]).replace("reveal d3", "rv")}
     </div>
     <div class="hl hl-white" data-fig="keyboard" data-play aria-hidden="true"></div>
   </div>
@@ -286,7 +286,7 @@ def main():
     head, body, foot = split_index(src)
     head = absolute_assets(relink(head))
     foot = absolute_assets(relink(foot))
-    home_head = page_head(head, re.search(r'<title>(.*?)</title>', head).group(1),
+    home_head = page_head(head, html.unescape(re.search(r'<title>(.*?)</title>', head).group(1)),
                           html.unescape(re.search(r'<meta name="description" content="([^"]*)">', head).group(1)),
                           articles.head_extras('/', "Build the AI agent you've always wanted", 'Describe the work in plain language. Your agent works across 750+ apps and asks for approval before important actions.'))
     open(index_path, 'w').write(home_head + absolute_assets(body) + foot)

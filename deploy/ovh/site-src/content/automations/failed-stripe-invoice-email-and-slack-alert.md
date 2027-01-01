@@ -7,7 +7,7 @@ updated: 2026-12-30
 schema: TechArticle
 template: auto-stripe-failed-invoice-gmail-slack
 group: Payments
-cta: "Start free"
+cta: "Start free trial"
 ---
 
 # Follow up on failed Stripe payments with Gmail and Slack

@@ -7,13 +7,13 @@ ai_prompt: "What are the best Make alternatives for growing teams?"
 primary_keyword: "make alternative"
 updated: 2026-12-20
 schema: ItemList + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-22
 ---
 
 # 8 best Make alternatives for growing teams, compared: pricing, team features and AI
 
-The strongest Make alternatives for growing teams, as of December 2026, are Zapier, n8n, Activepieces, VirtuosoBuild, Workato, Microsoft Power Automate, Gumloop and Lindy. Choose Zapier for a very large app catalog, n8n or Activepieces if you want to self-host, Workato or Power Automate if IT runs automation for the whole company, and VirtuosoBuild if you want managed workflows, AI agents and an MCP server with roles and approvals on a team plan.
+The strongest Make alternatives for growing teams, as of December 2026, are Zapier, n8n, Activepieces, VirtuosoBuild, Workato, Microsoft Power Automate, Gumloop and Lindy. Choose Zapier for a very large app catalog, n8n or Activepieces if you want to self-host, Workato or Power Automate if IT runs automation for the whole company, and VirtuosoBuild if you want managed workflows, AI agents and an MCP server with roles and approvals.
 
 Make is still a strong tool for many growing teams, so this guide starts with when it makes sense to stay. After that, each alternative gets a short review covering what it does well for teams and how its pricing changes as your usage grows, along with its AI agent and MCP support.
 
@@ -36,7 +36,7 @@ All facts as of December 2026, from each vendor's own pages.
 | Zapier | Teams that need a very large app catalog | Tasks: almost every successful action uses one | Team plan: 25 users, shared Zaps, folders and app connections, SAML SSO | Zapier's cloud | Zapier Agents; Zapier MCP |
 | n8n | Technical teams that want to self-host | Executions: one full workflow run, however many steps | Unlimited users on every cloud plan; shared projects and roles grow by plan | n8n cloud or self-hosted | AI Agent node; MCP Server Trigger and MCP Client; human approval for tool calls |
 | Activepieces | Open-source self-hosting with a no-code builder | Credits: one per run, plus AI use | Team plan: 25 users, unlimited projects, SSO and standard roles | Activepieces cloud or your own servers | Built-in agents; MCP server on every plan |
-| VirtuosoBuild | Managed workflows, agents and MCP with team roles and approvals | Free plan, Team plan (ask for pricing), Enterprise | Team plan: roles, shared projects, human approvals | VirtuosoBuild's managed cloud; private instance on Enterprise | Agents; approval steps in flows; one MCP server address, on every plan |
+| VirtuosoBuild | Managed workflows, agents and MCP with team roles and approvals | Free trial, then $20, $100 or $200 a month; Enterprise is custom | Every paid plan: roles, shared projects, human approvals | VirtuosoBuild's managed cloud; private instance on Enterprise | Agents; approval steps in flows; one MCP server address, on every plan |
 | Workato | Large companies with IT-run integration programs | Platform edition plus usage | Unlimited workspaces and users; SSO and role-based access from the Standard edition | Workato's cloud | Agent Studio in Workato ONE; pre-built MCP servers from Business MCP |
 | Power Automate | Companies standardized on Microsoft 365 | Per-user licenses and per-flow capacity licenses | Built-in approvals; licensing through Microsoft 365 admin | Microsoft's cloud, plus desktop automation | Agents in Copilot Studio, which can connect to MCP servers |
 | Gumloop | AI-heavy agent work in ops and marketing | Monthly credits | Unlimited seats and teams; shared credentials | Gumloop's cloud | Agents are the core; its own MCP server |
@@ -96,13 +96,13 @@ Activepieces counts one credit per flow run, however many steps it has, and AI s
 
 {{homepage: virtuosobuild}}
 
-VirtuosoBuild organizes work into projects. Each project has its own **Automations**, **Runs**, **Connections** and **Variables**, so a team's flows and app logins stay together. The Team plan adds roles and shared projects, so you can decide who builds and who only views. It also adds human approvals. When a person should say yes before a step runs, you add an approval step to the flow, such as Slack **Request Approval in a Channel**, Gmail **Request Approval in Email** or Microsoft Teams **Request Approval in Channel**.
+VirtuosoBuild organizes work into projects. Each project has its own **Automations**, **Runs**, **Connections** and **Variables**, so a team's flows and app logins stay together. Roles and shared projects let you decide who builds and who only views. When a person should say yes before a step runs, you add an approval step to the flow, such as Slack **Request Approval in a Channel**, Gmail **Request Approval in Email** or Microsoft Teams **Request Approval in Channel**.
 
 ![The VirtuosoBuild flow builder with a new Untitled draft that is not published yet](/assets/img/guides/flow-builder-new.webp)
 
 For AI, agents work from instructions you write in plain words, and you pick the apps and actions each agent may use. You bring your own AI keys, so model costs go straight to your provider and don't come out of your plan. There's one MCP server address for the whole platform, included on every plan. On the MCP page's **Tools** tab, viewing is always on, and you switch the **Edit flows**, **Publish and run** and **Delete** tool groups on or off per project. Choosing which apps an assistant can reach is an Enterprise feature.
 
-- **Pricing (as of December 2026):** a Free plan with flows, agents, Chat and 750+ apps, no credit card needed. The Team plan adds roles, shared projects, human approvals and more runs; ask for pricing. Enterprise adds a private instance, rollout help and priority support.
+- **Pricing (as of December 2026):** a free trial with no credit card, then Starter at $20, Pro at $100 or Business at $200 a month, with 1x, 5x and 10x usage. Enterprise is priced to fit and adds a private instance, rollout help and priority support.
 - **Hosting:** VirtuosoBuild's fully managed cloud. Enterprise customers can ask for a private instance.
 - **Good to know:** VirtuosoBuild has 750+ apps, far fewer than Zapier's catalog, though the HTTP step can reach almost any app that has an API. A platform admin adds an AI model before Chat can answer, so plan that step into your first day. You can't self-host it. See [pricing](/pricing/), [workflows](/product/workflows/), [AI agents](/product/agents/) and [Enterprise](/enterprise/).
 
@@ -198,7 +198,7 @@ Most do as of December 2026. Zapier, n8n, Activepieces, VirtuosoBuild and Gumloo
 
 ## Try VirtuosoBuild free as your Make alternative
 
-If a managed tool with workflows, agents and an MCP server, plus roles and approvals for your team, sounds right, [start free on VirtuosoBuild](https://automations.virtuosobuild.com/sign-up). The Free plan needs no credit card, so you can rebuild one Make scenario and see how it feels before you talk to anyone. If you're also weighing AI agent tools, our [Zapier alternatives for AI agents](/best/zapier-alternatives-for-ai-agents/) guide covers that side.
+If a managed tool with workflows, agents and an MCP server, plus roles and approvals for your team, sounds right, [start a free trial of VirtuosoBuild](https://automations.virtuosobuild.com/sign-up). The free trial needs no credit card, so you can rebuild one Make scenario and see how it feels before you talk to anyone. If you're also weighing AI agent tools, our [Zapier alternatives for AI agents](/best/zapier-alternatives-for-ai-agents/) guide covers that side.
 
 Good luck with the move, and we hope your team gets a few hours back this month.
 

@@ -21,6 +21,7 @@ import { VbGithubAndConfluence1900000000010 } from './migration/postgres/vb/1900
 import { VbPaidPlans1900000000011 } from './migration/postgres/vb/1900000000011-VbPaidPlans'
 import { VbChatCards1900000000012 } from './migration/postgres/vb/1900000000012-VbChatCards'
 import { VbSignUpSource1900000000013 } from './migration/postgres/vb/1900000000013-VbSignUpSource'
+import { VbFreeTrial1900000000014 } from './migration/postgres/vb/1900000000014-VbFreeTrial'
 
 const getSslConfig = (): boolean | TlsOptions => {
     const useSsl = system.get(AppSystemProp.POSTGRES_USE_SSL)
@@ -52,6 +53,7 @@ export const getMigrations = (): (new () => Migration)[] => {
         VbPaidPlans1900000000011,
         VbChatCards1900000000012,
         VbSignUpSource1900000000013,
+        VbFreeTrial1900000000014,
     ]
 }
 

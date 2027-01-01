@@ -22,7 +22,7 @@ This guide walks through both sides of the setup and notes which controls need t
 
 - A Claude plan that supports custom connectors. As of December 2026, Anthropic lists Free, Pro, Max, Ultra, Team and Enterprise, with Free limited to one custom connector ([Anthropic help center](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), read 20 December 2026).
 - On Claude Team or Enterprise, an Owner to add the connector for your organization. Members then connect with their own accounts.
-- A VirtuosoBuild account. The free plan needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
+- A VirtuosoBuild account. The free trial needs no credit card, and the [MCP server](/product/mcp/) is included on every plan as of December 2026.
 - A short list of the jobs you want Claude to do, split into "reads" and "writes". It only takes a few minutes, and it tells you which tool groups to switch on later.
 
 ## Why giving Claude access to your business apps needs a safety plan
@@ -131,6 +131,6 @@ No. As of December 2026, the MCP server is included on every VirtuosoBuild plan.
 
 ## Start small: connect Claude to one project first
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect the one or two apps you want Claude to see, and add the connector with only View switched on. Once you're comfortable with what Claude looks up, build your first flow with an approval step. For more on approvals and model keys, see [AI governance](/enterprise/ai-governance/) and [Security](/enterprise/security/).
 
 Have fun setting it up. Starting small usually brings the first win sooner, and it gives everyone time to trust the setup.

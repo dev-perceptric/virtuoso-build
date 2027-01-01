@@ -25,7 +25,7 @@ Every guide below links to a plain Markdown copy of the page. The HTML version i
 - [Enterprise](https://virtuosobuild.com/enterprise/): Roll VirtuosoBuild out to the whole company with projects, roles, encrypted connections and run history.
 - [Security](https://virtuosobuild.com/enterprise/security/): An agent can work in your apps without ever holding a login. App keys are encrypted, runs are recorded, and teams stay separate.
 - [Hosting](https://virtuosobuild.com/enterprise/hosting/): VirtuosoBuild runs in a fully managed cloud, with a private instance for larger teams.
-- [Pricing](https://virtuosobuild.com/pricing/): Start free with flows, agents and Chat. Upgrade for shared projects, more runs and enterprise support.
+- [Pricing](https://virtuosobuild.com/pricing/): Choose Starter at $20, Pro at $100 or Business at $200 a month, based on how much you use. Every plan starts with a free trial.
 - [Talk to sales](https://virtuosobuild.com/contact/): Book a 30-minute demo of VirtuosoBuild with our team.
 - [AI governance](https://virtuosobuild.com/enterprise/ai-governance/): Decide who can build, what AI can reach, and what needs a yes. Every action is recorded.
 

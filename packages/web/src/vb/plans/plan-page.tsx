@@ -273,7 +273,8 @@ function Meter({
 function Offers({ plan, isBusy, onGo }: PlanPartProps) {
   const [choosing, setChoosing] = useState<Plan | null>(null);
   const offers = plan.offers.filter(
-    (offer) => !offer.isStart || !plan.hasSubscription,
+    (offer) =>
+      offer.trialDays === null && (!offer.isStart || !plan.hasSubscription),
   );
   if (offers.length === 0) {
     return null;
@@ -437,7 +438,7 @@ function CancelDialog({
 }: PlanPartProps & { onClose: () => void }) {
   const start = plan.offers.find((offer) => offer.isStart);
   const warnings =
-    start === undefined
+    start === undefined || start.trialDays !== null
       ? []
       : plansUtils.whatDoesNotFit({ plan: start, use: plan.use });
   return (
@@ -452,7 +453,11 @@ function CancelDialog({
               'Everything keeps working until the month you paid for is over. Nothing is deleted.',
             )}{' '}
             {start !== undefined &&
-              t('After that you are on {plan}.', { plan: start.name })}
+              (start.trialDays === null
+                ? t('After that you are on {plan}.', { plan: start.name })
+                : t(
+                    'After that, people can look but not change anything until you pick a plan again.',
+                  ))}
           </DialogDescription>
         </DialogHeader>
         {warnings.length > 0 && (
@@ -499,6 +504,15 @@ function moneyText(plan: CompanyPlan): ReactNode {
         .
       </>
     );
+  }
+  if (plan.problem === 'trial') {
+    return plan.isReadOnly
+      ? t(
+          'Your company has no active plan. Pick one to continue. Nothing is deleted.',
+        )
+      : t('Free until {date}, no card needed.', {
+          date: plansUtils.day(plan.graceEndsAt ?? ''),
+        });
   }
   if (plan.source === 'given') {
     return t('Your company has this plan without paying.');

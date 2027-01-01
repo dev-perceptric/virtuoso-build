@@ -218,6 +218,16 @@ const PLAN_EMAILS: Record<PlanNotice, PlanEmail> = {
         headline: 'Your plan is too small for your team',
         detail: (until) => `Everything keeps working until ${until}. After that, people can look but not change anything. Nothing is deleted. Remove some people or pick a bigger plan.`,
     },
+    trial_ending: {
+        subject: 'Your free trial ends soon',
+        headline: 'Your free trial ends soon',
+        detail: (until) => `Your trial runs until ${until}. Pick a plan before then, so your agents and automations keep running. Nothing is deleted if you need more time to decide.`,
+    },
+    trial_over: {
+        subject: 'Pick a plan to keep going',
+        headline: 'Your company has no active plan',
+        detail: () => 'Chat, agents and automations have stopped, and nobody can change anything for now. Everything you made is still there, and it starts again as soon as you pick a plan.',
+    },
     read_only: {
         subject: 'Your company can only look at things now',
         headline: 'Changes are paused for your company',

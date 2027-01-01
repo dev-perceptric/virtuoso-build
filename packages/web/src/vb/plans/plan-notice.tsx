@@ -23,13 +23,15 @@ export function PlanNotice() {
         'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm',
         data.isReadOnly
           ? 'bg-danger-3 text-danger-11'
+          : data.problem === 'trial'
+          ? 'bg-gray-3 text-gray-12'
           : 'bg-warning-3 text-warning-11',
       )}
     >
       <span>{noticeText(data)}</span>
       {data.problem !== null && pathname !== PLAN_PATH && (
         <Link to={PLAN_PATH} className="font-medium underline">
-          {t('Open the Plan page')}
+          {data.problem === 'trial' ? t('See plans') : t('Open the Plan page')}
         </Link>
       )}
     </div>
@@ -42,6 +44,14 @@ function noticeText({ problem, isReadOnly, graceEndsAt }: PlanStatus): string {
       'Changes are paused for your company, so you can only look. Ask an admin to check the plan.',
     );
   }
+  const date = graceEndsAt === null ? '' : plansUtils.day(graceEndsAt);
+  if (problem === 'trial') {
+    return isReadOnly
+      ? t(
+          'Changes are paused because your company has no active plan. Pick one to continue. Nothing is deleted.',
+        )
+      : t('Your free trial runs until {date}.', { date });
+  }
   if (isReadOnly) {
     return problem === 'payment'
       ? t(
@@ -51,7 +61,6 @@ function noticeText({ problem, isReadOnly, graceEndsAt }: PlanStatus): string {
           'Changes are paused because your team is bigger than your plan. Nothing is deleted.',
         );
   }
-  const date = graceEndsAt === null ? '' : plansUtils.day(graceEndsAt);
   return problem === 'payment'
     ? t(
         'Your payment did not go through. Everything keeps working until {date}.',

@@ -114,7 +114,7 @@ async function assertNobodyPays(setup: VbBillingSetup): Promise<void> {
 
 async function forgetStripe(manager: EntityManager): Promise<void> {
     await planRepo(manager).createQueryBuilder().update().set({ stripeProductId: null, stripePriceId: null }).execute()
-    await companyPlanRepo(manager).createQueryBuilder().update().set({ source: 'start', planId: null, problem: null, graceEndsAt: null, told: null }).where('"source" = \'stripe\'').execute()
+    await companyPlanRepo(manager).createQueryBuilder().update().set({ source: 'start', planId: null, problem: null, graceEndsAt: null, trialEndsAt: null, told: null }).where('"source" = \'stripe\'').execute()
     await companyPlanRepo(manager).createQueryBuilder().update().set({
         customerId: null, checkoutId: null, subscriptionId: null, subscriptionStatus: null, priceCents: null,
         paidUntil: null, cancelAt: null, nextPlanId: null, nextPlanAt: null, checkedAt: null,

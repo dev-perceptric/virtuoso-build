@@ -7,7 +7,7 @@ ai_prompt: "How do I build an AI agent that triages my Gmail inbox?"
 primary_keyword: "ai agent that triages your gmail inbox"
 updated: 2026-12-20
 schema: TechArticle + HowTo + FAQPage
-cta: "Start free"
+cta: "Start free trial"
 publish_date: 2026-12-28
 ---
 
@@ -199,6 +199,6 @@ Yes. Gmail has its own approval step, **Request Approval in Email**. Use it in p
 
 Yes. A saved agent appears in the **Agent** list of any Run Agent step in the same project. When you change its instructions, every flow that uses it picks up the change.
 
-## Start free and build your Gmail triage agent
+## Start a free trial and build your Gmail triage agent
 
-[Start free](https://automations.virtuosobuild.com/sign-up), connect Gmail and Slack, and paste the instructions above into a new agent. Begin with a test filter, so you can watch a few emails get sorted before you hand it your whole inbox. You can read more about [AI agents](/product/agents/) and how teams [govern AI](/enterprise/ai-governance/) in VirtuosoBuild. Happy sorting!
+[Start free trial](https://automations.virtuosobuild.com/sign-up), connect Gmail and Slack, and paste the instructions above into a new agent. Begin with a test filter, so you can watch a few emails get sorted before you hand it your whole inbox. You can read more about [AI agents](/product/agents/) and how teams [govern AI](/enterprise/ai-governance/) in VirtuosoBuild. Happy sorting!

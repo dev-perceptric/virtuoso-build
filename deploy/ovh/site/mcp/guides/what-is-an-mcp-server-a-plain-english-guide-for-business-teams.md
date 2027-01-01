@@ -12,7 +12,7 @@ MCP stands for Model Context Protocol, an open standard for how AI apps and thes
 ## What you need to start using an MCP server
 
 - An AI app that supports MCP. As of December 2026, VirtuosoBuild shows step-by-step setup for 14 of them, including Claude, ChatGPT, Cursor, VS Code and Claude Code. Any other MCP client can connect with the server address or a config file, so check your app's help pages if it isn't on the list.
-- A VirtuosoBuild account. The free plan needs no credit card, and the MCP server is included on every plan.
+- A VirtuosoBuild account. The free trial needs no credit card, and the MCP server is included on every plan.
 - The apps you want the assistant to reach, such as HubSpot, Slack or Google Sheets, connected in your project. VirtuosoBuild connects to 750+ apps as of December 2026.
 - A short list of what the assistant should be allowed to do. It's worth writing this down first, because it makes choosing which tool groups to switch on much quicker.
 
@@ -131,7 +131,7 @@ It can be, if you set limits. In VirtuosoBuild you choose which tool groups each
 
 ### Does the MCP server cost extra in VirtuosoBuild?
 
-No. As of December 2026, the MCP server is included on every plan, including the free plan. You'll still need an account with the AI app you connect it to.
+No. As of December 2026, the MCP server is included on every plan, including the free trial. You'll still need an account with the AI app you connect it to.
 
 ### What's the difference between an MCP server and an AI agent?
 
@@ -139,6 +139,6 @@ The MCP server supplies the tools, and an agent is an AI that uses tools to work
 
 ## Try an MCP server on your own business apps for free
 
-A good way to understand MCP is to see it answer a real question from your own data. [Start free](https://automations.virtuosobuild.com/sign-up), leave only **View** on, add the server address to Claude or ChatGPT and ask it something you'd normally go digging for. You can read more about how it works on the [MCP server page](/product/mcp/).
+A good way to understand MCP is to see it answer a real question from your own data. [Start free trial](https://automations.virtuosobuild.com/sign-up), leave only **View** on, add the server address to Claude or ChatGPT and ask it something you'd normally go digging for. You can read more about how it works on the [MCP server page](/product/mcp/).
 
 Have fun with your first question.

@@ -3,6 +3,7 @@ import { MockLanguageModelV4 } from 'ai/test'
 import { FastifyInstance } from 'fastify'
 import { StatusCodes } from 'http-status-codes'
 import { databaseConnection } from '../../src/app/database/database-connection'
+import { distributedStore } from '../../src/app/database/redis-connections'
 import { billingProvider } from '../../src/app/platform/billing-provider'
 import { vbAiUsageService } from '../../src/app/vb/ai/ai-usage.service'
 import { vbLocalAi } from '../../src/app/vb/ai/local-ai'
@@ -69,6 +70,7 @@ beforeEach(async () => {
         await databaseConnection().query(`DELETE FROM "${table}"`)
     }
     await databaseConnection().query('UPDATE "user" SET "status" = \'INACTIVE\' WHERE "platformRole" <> \'ADMIN\'')
+    await distributedStore.delete(['ada@acme.test', 'maya@oak.test'].flatMap((email) => [0, 1, 2, 3, 4].map((slot) => `vb-email-sent:plan-notice:${email}:${slot}`)))
     smtp.messages.length = 0
     stripe = fakeStripe()
     vi.spyOn(stripeHttp, 'send').mockImplementation((request) => stripe.answer(request))
@@ -267,6 +269,113 @@ describe('Paying', () => {
         const reply = await on.call({ account: acme, method: 'POST', url: `${PLAN}/choose`, body: { planId: secret?.id } })
         expect(reply.statusCode).toBe(StatusCodes.NOT_FOUND)
         expect((await viewOf(acme)).offers.map((offer) => offer.name)).toEqual(['Free', 'Team', 'Business'])
+    })
+})
+
+describe('The free trial', () => {
+    it('gives every company 14 days, and says when they end', async () => {
+        await trialReady()
+        const status = await statusOf(acme)
+        expect(status).toMatchObject({ isOn: true, isReadOnly: false, problem: 'trial' })
+        expect(daysUntil(status.graceEndsAt)).toBe(14)
+        expect((await makeTeam(acme)).statusCode).toBe(StatusCodes.CREATED)
+        expect((await statusOf(acme)).graceEndsAt).toBe(status.graceEndsAt)
+        expect(await viewOf(acme)).toMatchObject({ plan: { name: 'Free trial', trialDays: 14 }, source: 'start', hasSubscription: false })
+        expect((await statusOf(operator)).isOn).toBe(false)
+        expect(smtp.messages).toHaveLength(0)
+    })
+
+    it('starts the trial of a company that never opens the app, too', async () => {
+        await trialReady()
+        await vbPlanSweep(app.log).run()
+        expect(await rowOf(oak)).toMatchObject({ problem: 'trial' })
+        expect(await on.countOf(`"vb_company_plan" WHERE "platformId" = '${operator.platformId}'`)).toBe(0)
+    })
+
+    it('starts the trial when the Plan page is the first thing somebody opens', async () => {
+        await trialReady()
+        expect(await viewOf(acme)).toMatchObject({ problem: 'trial', isReadOnly: false })
+    })
+
+    it('starts one trial when many people open the app at once', async () => {
+        await trialReady()
+        const all = await Promise.all([statusOf(acme), statusOf(acme), statusOf(acme), statusOf(acme)])
+        expect(new Set(all.map(({ graceEndsAt }) => graceEndsAt)).size).toBe(1)
+    })
+
+    it('reminds admins once before the end, then pauses changes, and starts again when they pay', async () => {
+        const { team } = await trialReady()
+        await statusOf(acme)
+        await moveTrialEnd({ account: acme, to: '4 days' })
+        await vbPlanSweep(app.log).run()
+        expect(smtp.messages).toHaveLength(0)
+        await moveTrialEnd({ account: acme, to: '2 days' })
+        await vbPlanSweep(app.log).run()
+        await vbPlanSweep(app.log).run()
+        await vi.waitFor(() => expect(smtp.messages).toHaveLength(1), WAIT)
+        expect(smtp.messages[0].raw).toContain('free trial ends soon')
+        expect((await makeTeam(acme)).statusCode).toBe(StatusCodes.CREATED)
+
+        await moveTrialEnd({ account: acme, to: '-1 minute' })
+        expect(await statusOf(acme)).toMatchObject({ isReadOnly: true, problem: 'trial' })
+        expect((await makeTeam(acme)).statusCode).toBe(StatusCodes.PAYMENT_REQUIRED)
+        expect(await billingProvider.get(app.log).shouldBlockOnCredits({ platformId: acme.platformId, projectId: acme.projectId })).toBe(true)
+        await vbPlanSweep(app.log).run()
+        await vbPlanSweep(app.log).run()
+        await vi.waitFor(() => expect(smtp.messages).toHaveLength(2), WAIT)
+        expect(smtp.messages[1].raw).toContain('Pick a plan to keep going')
+
+        await subscribe({ account: acme, planId: team.id })
+        expect(await statusOf(acme)).toEqual({ isOn: true, isReadOnly: false, problem: null, graceEndsAt: null })
+        expect((await makeTeam(acme)).statusCode).toBe(StatusCodes.CREATED)
+    })
+
+    it('does not give a second trial after a paid plan ends', async () => {
+        const { team } = await trialReady()
+        await statusOf(acme)
+        const subscription = await subscribe({ account: acme, planId: team.id })
+        await moveTrialEnd({ account: acme, to: '-1 day' })
+        expect(await statusOf(acme)).toMatchObject({ problem: null, isReadOnly: false })
+        Object.assign(subscription, { status: 'canceled', cancellation_details: { reason: 'cancellation_requested' } })
+        await tell({ customer: subscription.customer, type: 'customer.subscription.deleted' })
+        expect(await statusOf(acme)).toMatchObject({ problem: 'trial', isReadOnly: true })
+        expect(await choose({ account: acme, planId: team.id })).toContain('checkout.stripe.com')
+    })
+
+    it('cannot be picked as a plan', async () => {
+        const { trial } = await trialReady()
+        const reply = await on.call({ account: acme, method: 'POST', url: `${PLAN}/choose`, body: { planId: trial.id } })
+        expect(reply.statusCode).toBe(StatusCodes.NOT_FOUND)
+    })
+
+    it('ends for everyone when the start plan has no time limit any more', async () => {
+        const { trial } = await trialReady()
+        await statusOf(acme)
+        await moveTrialEnd({ account: acme, to: '-1 day' })
+        await savePlan({ id: trial.id, change: { ...TRIAL, trialDays: null } })
+        expect(await statusOf(acme)).toEqual({ isOn: true, isReadOnly: false, problem: null, graceEndsAt: null })
+    })
+
+    it('leaves companies with a given plan alone', async () => {
+        const { team } = await trialReady()
+        await give({ account: acme, planId: team.id })
+        await vbPlanSweep(app.log).run()
+        expect(await statusOf(acme)).toMatchObject({ problem: null, isReadOnly: false })
+    })
+
+    it('never pauses a company that pays for something we do not know', async () => {
+        const { team } = await trialReady()
+        await statusOf(acme)
+        await moveTrialEnd({ account: acme, to: '-1 day' })
+        const subscription = stripe.pay(await choose({ account: acme, planId: team.id }) ?? '')
+        await databaseConnection().query('UPDATE "vb_plan" SET "stripeProductId" = NULL WHERE "id" = $1', [team.id])
+        await tell({ customer: subscription.customer })
+        expect(await statusOf(acme)).toMatchObject({ problem: null, isReadOnly: false })
+    })
+
+    it('is only for the start plan', async () => {
+        const plans = await addPlan({ ...TEAM, trialDays: 30 })
+        expect(plans[0].trialDays).toBeNull()
     })
 })
 
@@ -539,6 +648,17 @@ async function ready(): Promise<{ free: OwnPlanView, team: Sold, business: Sold 
     return { free: plans[0], team: sold[0], business: sold[1] }
 }
 
+async function trialReady(): Promise<{ trial: OwnPlanView, team: { id: string } }> {
+    await connect()
+    await addPlan(TRIAL)
+    const [trial, team] = await addPlan(TEAM)
+    return { trial, team }
+}
+
+async function moveTrialEnd({ account, to }: { account: Account, to: string }): Promise<void> {
+    await databaseConnection().query('UPDATE "vb_company_plan" SET "trialEndsAt" = now() + $2::interval, "graceEndsAt" = CASE WHEN "problem" = \'trial\' THEN now() + $2::interval ELSE "graceEndsAt" END WHERE "platformId" = $1', [account.platformId, to])
+}
+
 async function connect() {
     const reply = await on.call({ account: operator, method: 'POST', url: `${PLANS}/setup`, body: { secretKey: SECRET_KEY } })
     expect(reply.statusCode, reply.body).toBe(StatusCodes.OK)
@@ -665,8 +785,9 @@ function daysUntil(date: string | null): number {
     return Math.round((Date.parse(date ?? '') - Date.now()) / DAY_MS)
 }
 
-const FREE: PlanChange = { name: 'Free', about: '', priceCents: 0, people: 2, aiUsd: 2, pages: 2, isStart: true, isOffered: false }
-const TEAM: PlanChange = { name: 'Team', about: 'For one team', priceCents: 4900, people: 5, aiUsd: 20, pages: 1000, isStart: false, isOffered: true }
-const BUSINESS: PlanChange = { name: 'Business', about: 'For the whole company', priceCents: 19900, people: null, aiUsd: 100, pages: null, isStart: false, isOffered: true }
+const FREE: PlanChange = { name: 'Free', about: '', priceCents: 0, people: 2, aiUsd: 2, pages: 2, isStart: true, trialDays: null, isOffered: false }
+const TRIAL: PlanChange = { ...FREE, name: 'Free trial', trialDays: 14 }
+const TEAM: PlanChange = { name: 'Team', about: 'For one team', priceCents: 4900, people: 5, aiUsd: 20, pages: 1000, isStart: false, trialDays: null, isOffered: true }
+const BUSINESS: PlanChange = { name: 'Business', about: 'For the whole company', priceCents: 19900, people: null, aiUsd: 100, pages: null, isStart: false, trialDays: null, isOffered: true }
 
 type Sold = { id: string, priceId: string }

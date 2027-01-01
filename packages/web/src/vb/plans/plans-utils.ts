@@ -60,6 +60,14 @@ export const plansUtils = {
   },
   companyText(company: CompanyWithPlan): string {
     const plan = company.planName ?? t('No plan');
+    if (company.problem === 'trial') {
+      return company.isReadOnly
+        ? t('{plan}, ended, changes are paused', { plan })
+        : t('{plan}, until {date}', {
+            plan,
+            date: plansUtils.day(company.graceEndsAt ?? ''),
+          });
+    }
     if (company.problem !== null) {
       const problem =
         company.problem === 'payment'
@@ -94,6 +102,7 @@ export const plansUtils = {
       ai: plan === null ? '' : String(plan.aiUsd),
       pages: plan?.pages?.toString() ?? '',
       isStart: plan?.isStart ?? false,
+      trialDays: plan === null ? '14' : plan.trialDays?.toString() ?? '',
       isOffered: plan?.isOffered ?? true,
     };
   },
@@ -102,13 +111,17 @@ export const plansUtils = {
     const ai = amountOf(form.ai);
     const people = wholeOf(form.people);
     const pages = wholeOf(form.pages);
+    const trialDays = form.isStart ? wholeOf(form.trialDays) : null;
     if (
       form.name.trim().length === 0 ||
       price === undefined ||
       ai === undefined ||
       people === undefined ||
       people === 0 ||
-      pages === undefined
+      pages === undefined ||
+      trialDays === undefined ||
+      trialDays === 0 ||
+      (trialDays !== null && trialDays > 365)
     ) {
       return null;
     }
@@ -120,6 +133,7 @@ export const plansUtils = {
       aiUsd: ai,
       pages,
       isStart: form.isStart,
+      trialDays,
       isOffered: form.isOffered,
     };
   },
@@ -188,5 +202,6 @@ export type PlanForm = {
   ai: string;
   pages: string;
   isStart: boolean;
+  trialDays: string;
   isOffered: boolean;
 };
