@@ -176,7 +176,7 @@ Gumloop has its own MCP server that you can connect in Claude, Cursor and other 
 
 ## How we picked and checked these Zapier alternatives
 
-We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild is our product. Its pricing and hosting facts come from our own product pages, and its feature facts from a check of the live app on 20 December 2026.
+We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild's pricing and hosting facts come from its own pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on hosting, builders and budget, so the quick picks table is the best place to start.
 

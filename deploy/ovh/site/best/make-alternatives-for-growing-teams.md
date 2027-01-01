@@ -48,7 +48,7 @@ The thing to watch is cost as usage grows. Make bills in credits. Most non-AI mo
 
 **Best for:** teams whose workflows touch many apps, including niche ones.
 
-![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp "Zapier's homepage, captured 21 December 2026.")
+![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp)
 
 Zapier says it connects to 10,000+ apps as of December 2026, so it's a good place to look when a workflow needs a niche app. The Team plan is built for people who build together: it includes 25 users, shared Zaps and folders, shared app connections and SAML single sign-on (SSO), which lets people log in with your company account. Enterprise adds unlimited users and advanced admin and app controls. For AI work, Zapier offers Zapier Agents, and Zapier MCP lets assistants like Claude and ChatGPT run actions in your apps.
 
@@ -60,7 +60,7 @@ Zapier says it connects to 10,000+ apps as of December 2026, so it's a good plac
 
 **Best for:** technical teams that want to self-host or pay per workflow run.
 
-![n8n homepage with the headline "Build the agent. Understand its workflow."](/assets/img/tools/n8n.webp "n8n's homepage, captured 21 December 2026.")
+![n8n homepage with the headline "Build the agent. Understand its workflow."](/assets/img/tools/n8n.webp)
 
 n8n charges by execution, which is one complete run of a workflow, however many steps it has. That can be easier to forecast than per-step billing when your workflows are long. Every cloud plan includes unlimited users, and shared projects grow with the plan: 1 on Starter, 3 on Pro and unlimited on Enterprise. Pro adds admin roles and workflow history. Enterprise adds project viewers, custom roles, SSO, audit logging, and separate environments with version control in Git. For agents, n8n has an AI Agent node, an MCP Server Trigger, an MCP Client and human approval for tool calls on every plan.
 
@@ -72,7 +72,7 @@ n8n charges by execution, which is one complete run of a workflow, however many 
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
-![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp "Activepieces' homepage, captured 21 December 2026.")
+![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp)
 
 Activepieces counts one credit per flow run, however many steps it has, and AI steps cost extra on top. Its Team plan is aimed at growing teams, with 25 users, unlimited projects, SSO and standard roles, plus global connections. Ultimate adds SCIM, custom roles, audit logs and Git Sync for releases. Its MCP server is included on every plan, cloud or self-hosted, and it has built-in AI agents.
 
@@ -84,7 +84,7 @@ Activepieces counts one credit per flow run, however many steps it has, and AI s
 
 **Best for:** growing teams that want flows, AI agents, Tables and an MCP server in one managed tool, with roles and human approvals.
 
-![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp "VirtuosoBuild's homepage, captured 21 December 2026.")
+![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp)
 
 VirtuosoBuild organizes work into projects. Each project has its own **Automations**, **Runs**, **Connections** and **Variables**, so a team's flows and app logins stay together. Roles and shared projects let you decide who builds and who only views. When a person should say yes before a step runs, you add an approval step to the flow, such as Slack **Request Approval in a Channel**, Gmail **Request Approval in Email** or Microsoft Teams **Request Approval in Channel**.
 
@@ -100,7 +100,7 @@ For AI, agents work from instructions you write in plain words, and you pick the
 
 **Best for:** larger companies where IT runs integrations for many departments and needs governance.
 
-![Workato homepage with the headline "The Platform to Govern & Scale Enterprise AI"](/assets/img/tools/workato.webp "Workato's homepage, captured 21 December 2026.")
+![Workato homepage with the headline "The Platform to Govern & Scale Enterprise AI"](/assets/img/tools/workato.webp)
 
 Every Workato edition includes unlimited workspaces and users. The Standard edition already has development, test and production environments, SAML SSO and role-based access control, which matters once several teams change the same automations. Business MCP adds pre-built MCP servers and an AI and MCP gateway. Workato ONE adds Agent Studio for building agents. Workato lists 1,200+ pre-built connectors.
 
@@ -112,7 +112,7 @@ Every Workato edition includes unlimited workspaces and users. The Standard edit
 
 **Best for:** companies that already run on Microsoft 365 and Dynamics 365.
 
-![Microsoft Power Automate homepage with the headline "Power Automate"](/assets/img/tools/power-automate.webp "Microsoft Power Automate's homepage, captured 21 December 2026.")
+![Microsoft Power Automate homepage with the headline "Power Automate"](/assets/img/tools/power-automate.webp)
 
 Power Automate has approvals built in, so a flow can ask a manager to sign off on an expense or a document and wait for the answer. Agents are built in Copilot Studio, which can connect to MCP servers and use their tools once generative orchestration is turned on. Power Automate also handles desktop automation for older apps.
 
@@ -124,7 +124,7 @@ Power Automate has approvals built in, so a flow can ask a manager to sign off o
 
 **Best for:** ops and marketing teams whose automations are mostly AI work, such as research and enrichment.
 
-![Gumloop homepage with the headline "Build, share, optimize & control agents"](/assets/img/tools/gumloop.webp "Gumloop's homepage, captured 21 December 2026.")
+![Gumloop homepage with the headline "Build, share, optimize & control agents"](/assets/img/tools/gumloop.webp)
 
 Gumloop puts agents at the center, and its older flow builder is now listed as Workflows (Legacy). Its pricing page lists unlimited seats and teams with shared credentials, and its admin and security list includes role-based access control, SCIM and SAML support and audit logs, so check which plan includes the ones you need. Gumloop has its own MCP server that Claude, Cursor and other clients can connect to.
 
@@ -136,7 +136,7 @@ Gumloop puts agents at the center, and its older flow builder is now listed as W
 
 **Best for:** teams that want an AI assistant to handle inbox, meetings and admin work, more than a workflow builder.
 
-![Lindy homepage with the headline "Hire Lindy, get it done."](/assets/img/tools/lindy.webp "Lindy's homepage, captured 21 December 2026.")
+![Lindy homepage with the headline "Hire Lindy, get it done."](/assets/img/tools/lindy.webp)
 
 Lindy is built as an AI teammate that works in Slack threads and your inbox. Its pricing page says anything with outside impact, such as sending an email or updating a ticket, waits for approval. Lindy can connect to hosted MCP servers and turns their tools into actions you can switch off.
 
@@ -154,7 +154,7 @@ Lindy is built as an AI teammate that works in Slack threads and your inbox. Its
 
 ## How we picked and checked these Make alternatives
 
-We included tools that, as of December 2026, a growing team would realistically compare with Make, with team features, usage-based plans and AI or MCP support. We read each vendor's own pricing pages and docs on 20 December 2026. Make's pricing page didn't load for us, so Make facts come from its help center. We left out Pipedream this time because its pricing now targets developers adding integrations to their own products. VirtuosoBuild is our product. Its pricing and hosting facts come from our own pages, and its feature facts from a check of the live app on 20 December 2026.
+We included tools that, as of December 2026, a growing team would realistically compare with Make, with team features, usage-based plans and AI or MCP support. We read each vendor's own pricing pages and docs on 20 December 2026. Make's pricing page didn't load for us, so Make facts come from its help center. We left out Pipedream this time because its pricing now targets developers adding integrations to their own products. VirtuosoBuild's pricing and hosting facts come from its own pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on your team, hosting and budget.
 

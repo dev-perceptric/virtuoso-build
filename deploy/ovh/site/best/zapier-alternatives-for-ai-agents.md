@@ -37,7 +37,7 @@ All facts as of December 2026. "Pricing model" describes how each vendor charges
 
 Zapier's app catalog is very large. Its own pages cite 10,000+ apps and 90,000+ triggers and actions as of December 2026. If your agent needs a niche app, it's worth checking Zapier first, since it may be the only tool with a ready-made connector.
 
-![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp "Zapier's homepage, captured 21 December 2026.")
+![Zapier homepage with the headline "Build automations with your AI agent. Run them on Zapier."](/assets/img/tools/zapier.webp)
 
 It also covers both sides of agent work. Zapier Agents lets you set up an agent without code, and Zapier MCP lets Claude, ChatGPT, Cursor and other assistants run actions in your connected apps. You choose which apps and actions the assistant can use.
 
@@ -59,7 +59,7 @@ Make launched Make AI Agents in April 2025 and its MCP server in May 2025. The M
 
 **Best for:** technical teams that want to self-host and control every step of an agent.
 
-![n8n homepage with the headline "Build the agent. Understand its workflow."](/assets/img/tools/n8n.webp "n8n's homepage, captured 21 December 2026.")
+![n8n homepage with the headline "Build the agent. Understand its workflow."](/assets/img/tools/n8n.webp)
 
 n8n has an AI Agent node for building agents inside a workflow. The MCP Server Trigger node exposes n8n workflows as tools for outside assistants, and the MCP Client Tool node lets an n8n agent use tools from other MCP servers. You can limit which tools an agent sees.
 
@@ -71,7 +71,7 @@ n8n has an AI Agent node for building agents inside a workflow. The MCP Server T
 
 **Best for:** teams that want an open-source tool they can self-host, with a builder non-developers can use.
 
-![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp "Activepieces' homepage, captured 21 December 2026.")
+![Activepieces homepage with the headline "AI Agents with enterprise control"](/assets/img/tools/activepieces.webp)
 
 Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex and other MCP clients, and that it's free on every plan, cloud or self-hosted. Its integrations, called pieces, become tools an assistant can use, and it has built-in AI agents.
 
@@ -83,7 +83,7 @@ Activepieces says one MCP server exposes the platform to Claude, Cursor, Codex a
 
 **Best for:** teams that want workflows, AI agents, Tables and an MCP server in one managed tool, without running servers.
 
-![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp "VirtuosoBuild's homepage, captured 21 December 2026.")
+![VirtuosoBuild homepage with the headline "Put AI to work across your whole business"](/assets/img/tools/virtuosobuild.webp)
 
 VirtuosoBuild has one MCP server address for the whole platform, and it's included on every plan. You copy that address from the MCP page into Claude, ChatGPT, Cursor or another MCP client, and the assistant can then work with your apps, flows and tables. Fourteen clients have step-by-step setup, including Claude Code, Codex, Gemini CLI, VS Code and Zed, and any other MCP client can connect with the URL or a config file. You sign in through your browser, so the assistant never sees a password or API key.
 
@@ -101,7 +101,7 @@ VirtuosoBuild agents work from instructions you write in plain words. When you c
 
 **Best for:** large companies where IT runs integrations across many departments and needs governance.
 
-![Workato homepage with the headline "The Platform to Govern & Scale Enterprise AI"](/assets/img/tools/workato.webp "Workato's homepage, captured 21 December 2026.")
+![Workato homepage with the headline "The Platform to Govern & Scale Enterprise AI"](/assets/img/tools/workato.webp)
 
 Workato's top edition, Workato ONE, includes Agent Studio for building agents. Its Business MCP edition and above list pre-built MCP servers and an AI/MCP gateway. Pre-packaged agents, which Workato calls Genies, are an add-on.
 
@@ -113,7 +113,7 @@ Workato's top edition, Workato ONE, includes Agent Studio for building agents. I
 
 **Best for:** companies that already run on Microsoft 365, Dynamics 365 and Azure.
 
-![Microsoft Power Automate homepage with the headline "Power Automate"](/assets/img/tools/power-automate.webp "Microsoft Power Automate's homepage, captured 21 December 2026.")
+![Microsoft Power Automate homepage with the headline "Power Automate"](/assets/img/tools/power-automate.webp)
 
 Agents in the Microsoft world are built in Copilot Studio. Microsoft announced that MCP is generally available in Copilot Studio, so a Copilot Studio agent can connect to MCP servers through Microsoft's connector setup. Power Automate handles the workflows, including desktop automation for older apps.
 
@@ -125,7 +125,7 @@ Agents in the Microsoft world are built in Copilot Studio. Microsoft announced t
 
 **Best for:** developers who want to give their own app or agent access to thousands of APIs.
 
-![Pipedream homepage with the headline "The integration layer for AI agents"](/assets/img/tools/pipedream.webp "Pipedream's homepage, captured 21 December 2026.")
+![Pipedream homepage with the headline "The integration layer for AI agents"](/assets/img/tools/pipedream.webp)
 
 Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,000+ apps and APIs and 10,000+ pre-built tools, according to its docs. It's aimed at developers who write code.
 
@@ -137,7 +137,7 @@ Pipedream's MCP server, part of Pipedream Connect, gives an agent access to 3,00
 
 **Best for:** people who want a ready-made AI assistant for email, meetings and admin work.
 
-![Lindy homepage with the headline "Hire Lindy, get it done."](/assets/img/tools/lindy.webp "Lindy's homepage, captured 21 December 2026.")
+![Lindy homepage with the headline "Hire Lindy, get it done."](/assets/img/tools/lindy.webp)
 
 Agents are Lindy's core product. Its docs say you can add a hosted MCP server by URL and Lindy turns that server's tools into actions. You can set guardrails so Lindy asks for approval before it uses a server's tools. Lindy doesn't directly support MCP servers that only run on your own computer.
 
@@ -149,7 +149,7 @@ Agents are Lindy's core product. Its docs say you can add a hosted MCP server by
 
 **Best for:** ops and marketing teams running AI-heavy flows, such as research, scraping and enrichment.
 
-![Gumloop homepage with the headline "Build, share, optimize & control agents"](/assets/img/tools/gumloop.webp "Gumloop's homepage, captured 21 December 2026.")
+![Gumloop homepage with the headline "Build, share, optimize & control agents"](/assets/img/tools/gumloop.webp)
 
 Gumloop has its own MCP server that you can connect in Claude, Cursor and other clients. On Enterprise, you can deploy your own MCP servers from GitHub (hosted MCPs) or connect third-party servers through Gumloop's proxy.
 
@@ -167,7 +167,7 @@ Gumloop has its own MCP server that you can connect in Claude, Cursor and other 
 
 ## How we picked and checked these Zapier alternatives
 
-We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild is our product. Its pricing and hosting facts come from our own product pages, and its feature facts from a check of the live app on 20 December 2026.
+We included tools that, as of December 2026, can run AI agents, connect to MCP or both, and that a buyer would realistically compare with Zapier. We checked each vendor's own pricing pages, docs and announcements as indexed by search on 20 December 2026, and used third-party reviews only where we say so. We left out Relay.app because we couldn't confirm its current status and pricing on the date we checked. VirtuosoBuild's pricing and hosting facts come from its own pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on hosting, builders and budget, so the quick picks table is the best place to start.
 

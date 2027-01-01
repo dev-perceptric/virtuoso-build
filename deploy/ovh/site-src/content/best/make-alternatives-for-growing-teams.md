@@ -164,7 +164,7 @@ Lindy is built as an AI teammate that works in Slack threads and your inbox. Its
 
 ## How we picked and checked these Make alternatives
 
-We included tools that, as of December 2026, a growing team would realistically compare with Make, with team features, usage-based plans and AI or MCP support. We read each vendor's own pricing pages and docs on 20 December 2026. Make's pricing page didn't load for us, so Make facts come from its help center. We left out Pipedream this time because its pricing now targets developers adding integrations to their own products. VirtuosoBuild is our product. Its pricing and hosting facts come from our own pages, and its feature facts from a check of the live app on 20 December 2026.
+We included tools that, as of December 2026, a growing team would realistically compare with Make, with team features, usage-based plans and AI or MCP support. We read each vendor's own pricing pages and docs on 20 December 2026. Make's pricing page didn't load for us, so Make facts come from its help center. We left out Pipedream this time because its pricing now targets developers adding integrations to their own products. VirtuosoBuild's pricing and hosting facts come from its own pages, and its feature facts from a check of the live app on 20 December 2026.
 
 This list isn't ranked. The right pick depends on your team, hosting and budget.
 
