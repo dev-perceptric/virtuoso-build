@@ -1,0 +1,66 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/require-human-approval-before-an-ai-agent-writes-data/#article",
+      "headline": "How to require human approval before an AI agent writes data: three setups that hold the action",
+      "description": "The approval has to sit between the agent's decision and the write. You can set the agent's tool to ask first, put an approval step in the workflow, or use your assistant's own confirmation. Here is when to use each, with steps.",
+      "url": "https://virtuosobuild.com/mcp/guides/require-human-approval-before-an-ai-agent-writes-data/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/require-human-approval-before-an-ai-agent-writes-data/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/agent-new.webp"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/require-human-approval-before-an-ai-agent-writes-data/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can an AI agent approve its own request?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. In VirtuosoBuild, a person signs in and answers the card, or uses the buttons sent to Slack, Teams or email. Keep approval messages out of any channel or inbox that an agent can act in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can two people have to approve?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In a flow, yes. Add a second approval step after the first one and send it to someone else. The write goes after both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does approval leave a record?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The agent's run history shows the tool call and whether it was approved or declined, and a flow's run shows its approval step. Both are kept for a limited time, so save anything you need for the long term."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do reads ever need approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sometimes. Looking up salaries or health details can do harm without changing anything. You can set a read tool to Asks first too, or leave it out."
+          }
+        }
+      ]
+    }
+  ]
+}

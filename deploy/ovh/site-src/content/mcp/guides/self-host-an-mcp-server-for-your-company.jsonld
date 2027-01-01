@@ -1,0 +1,65 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/self-host-an-mcp-server-for-your-company/#article",
+      "headline": "How to self-host an MCP server for your company: three routes, a security checklist and the real workload",
+      "description": "You can self-host an MCP server by writing a small one with an official SDK, using an automation tool such as n8n or Activepieces, or running ready-made servers in containers. Here is how to choose, deploy it safely and plan the upkeep.",
+      "url": "https://virtuosobuild.com/mcp/guides/self-host-an-mcp-server-for-your-company/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/self-host-an-mcp-server-for-your-company/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/self-host-an-mcp-server-for-your-company/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much does it cost to self-host an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The software can be free, and a small server costs little to rent. People's time is the larger part. Use the table above to estimate it, and compare that with a hosted plan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I run an MCP server on an internal network only?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, for assistants that run inside your network, such as desktop tools and coding agents. Cloud assistants need a way in, through the internet or a tunnel their maker supports."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need Kubernetes for an MCP server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually not. One container behind a reverse proxy is enough for many companies. Kubernetes makes sense if you already run it, or if an outage of a few minutes would hurt."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I stop employees from adding other MCP servers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Use the admin settings in your assistants. Claude Code, for example, supports managed lists of allowed and denied servers (Claude Code docs, read January 1, 2027). Offering a good approved server helps too, since people look elsewhere when they're missing something."
+          }
+        }
+      ]
+    }
+  ]
+}

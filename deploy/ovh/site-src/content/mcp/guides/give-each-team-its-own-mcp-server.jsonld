@@ -1,0 +1,66 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/give-each-team-its-own-mcp-server/#article",
+      "headline": "How to give each team its own MCP server: separate tools, sign-ins and logs without separate servers",
+      "description": "Most companies can give each team its own set of MCP tools by using one server with a separate space per team. This guide compares that with running a server per team, and shows how to plan and set up either one.",
+      "url": "https://virtuosobuild.com/mcp/guides/give-each-team-its-own-mcp-server/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/give-each-team-its-own-mcp-server/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/mcp-tools-built-in.webp"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/give-each-team-its-own-mcp-server/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does each team need a different MCP address?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not with VirtuosoBuild. The address is shared, and the sign-in decides what each person can reach. With separate servers, each one has its own address."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if two teams need the same tool?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Publish it in both projects, or give it to a small shared project that both teams belong to. Two copies are easier to change separately, and one copy is easier to keep correct."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many MCP servers can one assistant use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most assistants accept several. Plans differ, and Claude's free plan allows one custom connector (Anthropic help center, read January 1, 2027). More servers also means more tools to choose from, so add only what a person uses."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which team should go first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pick one with a friendly owner, a clear job and low-risk data. Support teams reading help articles are often a great first group."
+          }
+        }
+      ]
+    }
+  ]
+}

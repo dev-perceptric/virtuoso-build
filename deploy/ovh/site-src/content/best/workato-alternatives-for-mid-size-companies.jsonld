@@ -1,0 +1,97 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/workato-alternatives-for-mid-size-companies/#list",
+      "name": "7 best Workato alternatives for mid-size companies: published prices, IT controls and who each one fits",
+      "url": "https://virtuosobuild.com/best/workato-alternatives-for-mid-size-companies/",
+      "description": "Mid-size companies comparing Workato should look at Tray.ai, Celigo, Boomi, Power Automate, Zapier, n8n and VirtuosoBuild. This guide shows which ones publish prices, where single sign-on and audit logs start, and when Workato is still the right buy.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 7,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Tray.ai",
+          "description": "Best Workato alternative for a similar platform with list prices"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Celigo",
+          "description": "Best Workato alternative for ERP and online store integrations"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Boomi",
+          "description": "Best Workato alternative for cloud and on-premises systems together"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Microsoft Power Automate",
+          "description": "Best Workato alternative for Microsoft 365 companies"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Zapier",
+          "description": "Best Workato alternative for business teams that need many apps"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "n8n",
+          "description": "Best Workato alternative for technical teams"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "VirtuosoBuild",
+          "description": "Best Workato alternative for managed flows and agents with approvals"
+        }
+      ],
+      "dateModified": "2027-01-01"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/workato-alternatives-for-mid-size-companies/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much does Workato cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Workato doesn't publish prices, and its page says the team builds a quote. Usage is measured in credits. To prepare, bring your list of workflows and how often each one runs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Workato alternatives publish their prices?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tray.ai, Power Automate, Zapier, n8n and VirtuosoBuild do, as of January 2027. Boomi publishes a starting price for pay-as-you-go. Celigo works by quote."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the cheapest Workato alternative?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on your usage and your security needs. Zapier, n8n and VirtuosoBuild have the lowest starting prices. Add SSO or audit logs to the list, and the order can change."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a mid-size company use a Workato alternative without an IT team?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, for cloud apps and everyday workflows, with someone who looks after access and passwords. For ERP integrations, plan on having a specialist or a partner."
+          }
+        }
+      ]
+    }
+  ]
+}

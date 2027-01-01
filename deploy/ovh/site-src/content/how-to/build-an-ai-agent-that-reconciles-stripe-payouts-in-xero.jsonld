@@ -1,0 +1,113 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-reconciles-stripe-payouts-in-xero/#article",
+      "headline": "How to build an AI agent that reconciles Stripe payouts in Xero: fees, refunds and a daily check",
+      "description": "An agent can break each Stripe payout into sales, refunds and fees, check that the numbers add up, and prepare the matching Xero bank transaction for your approval. You still confirm the match on Xero's bank reconciliation screen.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-reconciles-stripe-payouts-in-xero/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-reconciles-stripe-payouts-in-xero/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-reconciles-stripe-payouts-in-xero/#howto",
+      "name": "How to build an AI agent that reconciles Stripe payouts in Xero: fees, refunds and a daily check",
+      "description": "An agent can break each Stripe payout into sales, refunds and fees, check that the numbers add up, and prepare the matching Xero bank transaction for your approval. You still confirm the match on Xero's bank reconciliation screen.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Create an agent under Agents > New agent called \"Stripe payouts\", and paste in the instructions with your account codes."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Add the five tools and choose the connection on each. Pick Asks first on Create Bank Transaction by clicking it. A write tool that you leave unset will run without asking when a flow starts the agent."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "On Create Bank Transaction, use Set a value for the bank account and for Contact ID (your Stripe contact), so the agent can only ever write to that one account under that one contact."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "text": "Add a report output field (Text) and a needs_person field (Yes or no). Set Max steps to 20 and save."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "text": "Create a flow with Schedule's Every Day trigger, at a time after your bank feed usually updates."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "text": "Add Run Agent with a short task, such as \"Reconcile recent Stripe payouts.\""
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "text": "Add a Router so that when needs_person is true, the report goes to your bookkeeper by email or Slack."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "text": "Try it on one old payout you've already reconciled by hand. Decline the entry, and compare the numbers on the card with yours. When three in a row agree, publish the flow."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-reconciles-stripe-payouts-in-xero/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is there a Stripe trigger for new payouts?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VirtuosoBuild's Stripe triggers cover payments, invoices, refunds, disputes and subscriptions, with no payout trigger as of January 2027. A daily schedule does the job well, since payouts arrive on a schedule anyway."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I let it run without approval?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can switch Create Bank Transaction to Runs. We'd keep approvals on for at least one full month-end, so you've seen refunds, a dispute and a quiet week go through correctly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Xero have its own Stripe connection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Xero and Stripe do offer ways to connect, and there are specialist apps for this too. If one of them already splits fees and refunds for you, it's probably the easier path. An agent is useful when you want the checks and the explanations in plain words."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if an entry was approved by mistake?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Remove or void it in Xero as you would any bank transaction you typed in yourself. Since it was never marked as reconciled, nothing else depends on it yet."
+          }
+        }
+      ]
+    }
+  ]
+}

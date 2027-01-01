@@ -1,0 +1,123 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-onboards-new-hires/#article",
+      "headline": "How to build an AI agent that onboards new hires: a BambooHR and Slack welcome that runs itself",
+      "description": "Watch a BambooHR report for new people with the Report Field Changed trigger, wait until their start date, then let an agent invite them to the right Slack channels and send a personal welcome. Invites and messages can wait for approval.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-onboards-new-hires/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-onboards-new-hires/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-onboards-new-hires/#howto",
+      "name": "How to build an AI agent that onboards new hires: a BambooHR and Slack welcome that runs itself",
+      "description": "Watch a BambooHR report for new people with the Report Field Changed trigger, wait until their start date, then let an agent invite them to the right Slack channels and send a personal welcome. Invites and messages can wait for approval.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Under Agents > New agent, create \"New hire welcome\". Paste in the instructions with your own channel guide."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Add the four Slack tools, pick your Slack connection, and set the approvals from the table."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "Add the output fields slack_ready (Yes or no), channels (Text) and message_sent (Yes or no). Set Max steps to 12, then save."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "text": "Build a flow with BambooHR's Report Field Changed trigger. Enter the report ID and choose the hire date as the field."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "text": "Add a Router with one branch that continues only when oldValue is empty."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "text": "In that branch, use Slack's Send Message To A Channel to tell IT who is joining and when. They'll need the time to set up a laptop and accounts."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "text": "Add Delay's Delay Until and point it at the hire date, so the welcome lands on the first day."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "text": "Add Run Agent, choose \"New hire welcome\", and insert the person's details into Task with a label before each one."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 9,
+          "text": "Add another Router. If slack_ready is false, message the manager so they can fix the account and say hello themselves."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 10,
+          "text": "Test with a made-up employee and a colleague's Slack account, then publish."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-onboards-new-hires/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can the agent also book first-week meetings?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Google Calendar has Find Free Time Slots and Create Event actions you can add as tools. Set Create Event to Asks first, because it places something in other people's calendars."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need BambooHR for this?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Any trigger that tells you about a new hire will work. If you keep a start-date spreadsheet, Google Sheets' New Row Added is a good stand-in."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to send employee details through an AI agent?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Send as little as you can. This setup uses work details only, and the report leaves out pay and personal information. Check your company's privacy rules and your AI provider's terms before you go live, especially if you hire in several countries."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it answer the new hire's questions too?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "This agent runs once and stops. For questions, a separate chat with your handbook as its source is a better fit, and the welcome message can point to it."
+          }
+        }
+      ]
+    }
+  ]
+}

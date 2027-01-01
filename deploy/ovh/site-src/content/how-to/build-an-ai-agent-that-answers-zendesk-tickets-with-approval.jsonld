@@ -1,0 +1,119 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-answers-zendesk-tickets-with-approval/#article",
+      "headline": "How to build an AI agent that answers Zendesk tickets with approval: instructions, tools and the approval card",
+      "description": "Create an agent in VirtuosoBuild that reads each new Zendesk ticket, looks up the answer in Notion and writes a reply. Set Add Ticket Comment to Asks first, and the reply waits on the Approvals page until a person clicks Approve.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-answers-zendesk-tickets-with-approval/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-answers-zendesk-tickets-with-approval/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/agent-new.webp"
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-answers-zendesk-tickets-with-approval/#howto",
+      "name": "How to build an AI agent that answers Zendesk tickets with approval: instructions, tools and the approval card",
+      "description": "Create an agent in VirtuosoBuild that reads each new Zendesk ticket, looks up the answer in Notion and writes a reply. Set Add Ticket Comment to Asks first, and the reply waits on the Approvals page until a person clicks Approve.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Click Agents in the sidebar, then New agent. Name it something your team will recognize, such as \"Ticket answers\"."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Paste in the instructions above and leave Model on Fast to begin with."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "Under Tools, add the four actions from the table. Pick your Zendesk or Notion connection on each one."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "text": "Set What it may do to Asks first on Add Ticket Comment."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "text": "Add the three output fields, set Max steps to about 10 and click Save agent."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "text": "Open Automations, choose Build a Flow, then Start from scratch. Pick Zendesk's New Ticket as the trigger."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "text": "Add the Run Agent step and choose your agent. In Task, insert the ticket's ID, subject and description with a label in front of each, so the agent knows which is which."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "text": "Add a Router after it. When result is needs_person, use Zendesk's Add Tag to Ticket to add a tag such as \"needs-person\". Your team can then find those tickets in a Zendesk view."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 9,
+          "text": "Test with a ticket you wrote yourself, then publish the flow."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-answers-zendesk-tickets-with-approval/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can the agent reply without approval once I trust it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Change What it may do on Add Ticket Comment to Runs. It's worth waiting until you've approved a few weeks of replies without changes. You could also keep a second agent that only handles your easiest topic and let that one run first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the agent write an internal note in place of a public reply?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Set Public to false on Add Ticket Comment, and the text is saved as an internal note. Many teams start here because agents can read the draft inside Zendesk, edit it and send it themselves."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens if nobody approves the reply?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The approval expires after 24 hours, and nothing is sent. The ticket stays open in Zendesk, so your normal process still catches it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does my help content have to live in Notion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Notion is the example here. Any connected app with a search action can take its place, as long as the agent gets one tool to find a page and one to read it."
+          }
+        }
+      ]
+    }
+  ]
+}

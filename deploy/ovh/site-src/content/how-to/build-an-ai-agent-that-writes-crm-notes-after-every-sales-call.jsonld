@@ -1,0 +1,113 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-writes-crm-notes-after-every-sales-call/#article",
+      "headline": "How to build an AI agent that writes CRM notes after every sales call, with Fireflies and Salesforce",
+      "description": "Start a flow on Fireflies' Meeting Summarized trigger, hand the meeting to an agent, and let it find the right Salesforce opportunity and write a structured note. Next steps become tasks, and changes to the deal wait for approval.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-writes-crm-notes-after-every-sales-call/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-writes-crm-notes-after-every-sales-call/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-writes-crm-notes-after-every-sales-call/#howto",
+      "name": "How to build an AI agent that writes CRM notes after every sales call, with Fireflies and Salesforce",
+      "description": "Start a flow on Fireflies' Meeting Summarized trigger, hand the meeting to an agent, and let it find the right Salesforce opportunity and write a structured note. Next steps become tasks, and changes to the deal wait for approval.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Open Agents > New agent and call it \"Call notes\". Paste in the instructions with your company's domain filled in."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Add the seven tools. On each one, choose the connection and click the What it may do choice from the table. Clicking matters for the write tools, because an untouched one runs without asking when a flow starts the agent."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "Add the output fields status, opportunity_id and summary, all Text. Set Max steps to 15, since a call with several guests needs a few lookups."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "text": "Save, then create a flow in Automations with Fireflies' Meeting Summarized as the trigger."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "text": "If Fireflies also records internal meetings, add a Router that only continues when the participants include someone outside your company. That way, team meetings never reach your CRM."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "text": "Add Run Agent, choose \"Call notes\", and insert the meeting ID, title and participants into Task."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "text": "Add a second Router. When status is needs_person, send the call's owner a Slack message with Slack's Send Message To A User, including what the agent found."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "text": "Test with one finished call, read the note in Salesforce next to the recording, then publish."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-writes-crm-notes-after-every-sales-call/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I use HubSpot in place of Salesforce?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. HubSpot has Find Contact, Create Note and Create Task actions that cover the same jobs. You'd swap the Salesforce tools and adjust the \"find the deal\" part of the instructions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should the agent save the full transcript in the CRM?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We'd save the note and keep the transcript in Fireflies. A short note gets read, and keeping the recording in one place makes it simpler to control who can open it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will it create a new opportunity if it can't find one?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. This agent doesn't have a tool for that, so it marks the call as needs_person. It keeps your pipeline free of accidental deals."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do reps correct a note?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They edit it in Salesforce as usual. If the same mistake happens twice, add a line about it to the instructions, and every later call benefits."
+          }
+        }
+      ]
+    }
+  ]
+}

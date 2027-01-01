@@ -1,0 +1,97 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/n8n-alternatives-if-you-do-not-want-to-self-manage-servers/#list",
+      "name": "7 best n8n alternatives if you don't want to self-manage servers, compared on price, AI and control",
+      "url": "https://virtuosobuild.com/best/n8n-alternatives-if-you-do-not-want-to-self-manage-servers/",
+      "description": "If you like n8n but not running servers, look at n8n Cloud first, then Zapier, Make, Activepieces Cloud, VirtuosoBuild, Power Automate, Gumloop and Windmill. All of them can run without a server of your own. Here is who each one suits.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 7,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Zapier",
+          "description": "Best n8n alternative for the widest choice of apps"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Make",
+          "description": "Best n8n alternative for detailed visual workflows"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Activepieces Cloud",
+          "description": "Best open-source n8n alternative with a hosted option"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "VirtuosoBuild",
+          "description": "Best n8n alternative for managed workflows, agents and MCP with approvals"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Microsoft Power Automate",
+          "description": "Best n8n alternative for Microsoft 365 companies"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Gumloop",
+          "description": "Best n8n alternative for AI-heavy work"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Windmill",
+          "description": "Best n8n alternative for developers who prefer code"
+        }
+      ],
+      "dateModified": "2027-01-01"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/n8n-alternatives-if-you-do-not-want-to-self-manage-servers/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is there a free n8n alternative that I don't have to host?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Zapier, Make and Activepieces all have free cloud plans as of January 2027. They're good for testing and light use, with monthly limits."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is n8n Cloud the same as self-hosted n8n?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It's the same core product, run by n8n. Plans and limits differ, and you can't change the server itself, so check any community nodes you depend on."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which n8n alternative is easiest for non-technical teams?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zapier is often the quickest to learn because of its step-by-step forms. VirtuosoBuild and Activepieces are also made for people who don't code. Let a colleague build one workflow in each trial, and you'll soon know."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use these tools with Claude or ChatGPT?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zapier, Make, Activepieces, VirtuosoBuild and Gumloop each have an MCP server, which is how those assistants connect. n8n can offer workflows through its MCP Server Trigger."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,42 @@
     "captured": "2026-12-21",
     "headline": "AI Agents with enterprise control"
   },
+  "apps-script": {
+    "name": "Google Apps Script",
+    "url": "https://developers.google.com/apps-script",
+    "captured": "2027-01-01",
+    "headline": ""
+  },
+  "appsheet": {
+    "name": "Google AppSheet",
+    "url": "https://about.appsheet.com/home/",
+    "captured": "2027-01-01",
+    "headline": ""
+  },
+  "boomi": {
+    "name": "Boomi",
+    "url": "https://boomi.com/",
+    "captured": "2027-01-01",
+    "headline": "Integration, Powered by AI. AI, Powered by Integration."
+  },
+  "celigo": {
+    "name": "Celigo",
+    "url": "https://www.celigo.com/",
+    "captured": "2027-01-01",
+    "headline": "Make your systems work together and your AI work for you"
+  },
+  "flowfuse": {
+    "name": "FlowFuse",
+    "url": "https://flowfuse.com/",
+    "captured": "2027-01-01",
+    "headline": "Solve the operational problems your existing systems can’t."
+  },
+  "google-workspace-studio": {
+    "name": "Google Workspace Studio",
+    "url": "https://workspace.google.com/studio/",
+    "captured": "2027-01-01",
+    "headline": "AI-powered automation, made simple"
+  },
   "gumloop": {
     "name": "Gumloop",
     "url": "https://www.gumloop.com/",
@@ -39,11 +75,23 @@
     "captured": "2026-12-21",
     "headline": "Power Automate"
   },
+  "tray": {
+    "name": "Tray.ai",
+    "url": "https://tray.ai/",
+    "captured": "2027-01-01",
+    "headline": "From prompt to production, secure and governed."
+  },
   "virtuosobuild": {
     "name": "VirtuosoBuild",
     "url": "https://virtuosobuild.com/",
     "captured": "2026-12-21",
     "headline": "Put AI to work across your whole business"
+  },
+  "windmill": {
+    "name": "Windmill",
+    "url": "https://www.windmill.dev/",
+    "captured": "2027-01-01",
+    "headline": "Code-first platform for workflows, apps and AI agents"
   },
   "workato": {
     "name": "Workato",

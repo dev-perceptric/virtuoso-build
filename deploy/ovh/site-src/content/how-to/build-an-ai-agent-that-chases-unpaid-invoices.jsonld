@@ -1,0 +1,113 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-chases-unpaid-invoices/#article",
+      "headline": "How to build an AI agent that chases unpaid invoices: polite reminders from QuickBooks and Gmail",
+      "description": "Run an agent every week that reads the QuickBooks aging report, checks for recent payments and writes a reminder that fits how late each invoice is. Gmail's Send Email asks first, so a person approves every message.",
+      "url": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-chases-unpaid-invoices/",
+      "mainEntityOfPage": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-chases-unpaid-invoices/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-chases-unpaid-invoices/#howto",
+      "name": "How to build an AI agent that chases unpaid invoices: polite reminders from QuickBooks and Gmail",
+      "description": "Run an agent every week that reads the QuickBooks aging report, checks for recent payments and writes a reminder that fits how late each invoice is. Gmail's Send Email asks first, so a person approves every message.",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "position": 1,
+          "text": "Choose Agents > New agent, name it \"Invoice reminders\" and paste in your instructions."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 2,
+          "text": "Add the six tools with their connections, and set Send Email to Asks first."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 3,
+          "text": "On Get Aging Report, use Set a value for the report type and for Minimum Days Past Due, so the agent always starts from the same list."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 4,
+          "text": "Add a report output field of type Text. Set Max steps to 25, the highest allowed, since each customer takes several lookups."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 5,
+          "text": "Build a flow that starts with Schedule's Every Week trigger. Tuesday morning is a sensible choice, as Monday's payments have usually been recorded by then."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 6,
+          "text": "Add Run Agent and pick \"Invoice reminders\". The Task can be one sentence, such as \"Chase this week's overdue invoices.\""
+        },
+        {
+          "@type": "HowToStep",
+          "position": 7,
+          "text": "Add Slack's Send Message To A Channel or another Gmail step to deliver the report to whoever looks after cash flow."
+        },
+        {
+          "@type": "HowToStep",
+          "position": 8,
+          "text": "For a safe first test, temporarily set the To field on Send Email to your own address with Set a value. Approve a few, read them as a customer would, then hand To back to the agent and publish."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/how-to/build-an-ai-agent-that-chases-unpaid-invoices/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can the agent work with Xero?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Xero has Search Invoices and Get Aged Receivables for Contact among its actions in VirtuosoBuild. Swap those in for the QuickBooks tools and keep the rest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it attach the invoice PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The QuickBooks actions in this guide don't include a PDF download, so the email gives the invoice number and amount. If you store invoice PDFs somewhere else, you could add a tool that fetches the file."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Could it read replies and answer them?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A separate flow could, starting with Gmail's New Email trigger. We'd have a person answer at first. Replies to payment reminders often contain a dispute or a request, and those deserve a human."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I stop it chasing one customer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Add their name to the skip list in the instructions and save. The change applies from the next run."
+          }
+        }
+      ]
+    }
+  ]
+}

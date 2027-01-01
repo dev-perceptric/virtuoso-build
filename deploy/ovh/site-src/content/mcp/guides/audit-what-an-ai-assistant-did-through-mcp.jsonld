@@ -1,0 +1,65 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/audit-what-an-ai-assistant-did-through-mcp/#article",
+      "headline": "How to audit what an AI assistant did through MCP: where each record lives and how to read it",
+      "description": "To audit an AI assistant, match three records: the assistant's chat, the MCP server's activity log and the history in the app it changed. This guide shows what each one proves, a 15-minute weekly review, and what to do when something looks wrong.",
+      "url": "https://virtuosobuild.com/mcp/guides/audit-what-an-ai-assistant-did-through-mcp/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/audit-what-an-ai-assistant-did-through-mcp/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/audit-what-an-ai-assistant-did-through-mcp/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I just ask the assistant what it did?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can, and it's a helpful hint. Don't treat it as proof, though. Assistants can leave steps out or describe them wrongly, so check the answer against the log."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I see what people typed in ChatGPT or Claude?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An MCP server receives the tool call and not the conversation. Business plans of some assistants offer admin exports or compliance tools, so check your plan. Tell your team what you can see, because that's fair and often legally required."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the log show when someone approved an action?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Approvals given inside a VirtuosoBuild flow or agent appear in that run's history. A confirmation clicked inside ChatGPT or Claude stays with that assistant."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long should we keep MCP logs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on your industry and where you work. Many teams start from the rule they already use for other system logs, then shorten it for records that hold personal data."
+          }
+        }
+      ]
+    }
+  ]
+}

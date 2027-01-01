@@ -1,0 +1,97 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/activepieces-alternatives-and-hosted-options/#list",
+      "name": "Best Activepieces alternatives and hosted options: 7 tools compared, plus when to stay",
+      "url": "https://virtuosobuild.com/best/activepieces-alternatives-and-hosted-options/",
+      "description": "Activepieces has its own cloud, so you may not need to switch. If you do, compare VirtuosoBuild, n8n, Zapier, Make, Windmill and Node-RED with FlowFuse on hosting, license, price and AI. Includes a stay-or-switch checklist.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 7,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Activepieces Cloud",
+          "description": "The official hosted version"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "VirtuosoBuild",
+          "description": "A managed service built on the Activepieces codebase"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "n8n",
+          "description": "Best Activepieces alternative for technical teams"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Zapier",
+          "description": "Best Activepieces alternative for the most apps"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Make",
+          "description": "Best Activepieces alternative for complex visual workflows"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "Windmill",
+          "description": "Best Activepieces alternative for developers"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "Node-RED with FlowFuse",
+          "description": "Best Activepieces alternative for devices and hardware"
+        }
+      ],
+      "dateModified": "2027-01-01"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/activepieces-alternatives-and-hosted-options/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Activepieces really free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The open-source version is free to run on your own server. The cloud's Free plan has 1,000 credits a month for up to 5 users as of January 2027."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What's the difference between Activepieces and VirtuosoBuild?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They share a codebase, and two different companies run them. Activepieces offers cloud and self-hosting. VirtuosoBuild is managed only, and adds its own agents, per-tool approvals and plans."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Activepieces alternative is open source?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Windmill and Node-RED are open source. n8n's code is public under its Sustainable Use License, which comes with some limits on commercial use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I connect Activepieces to Claude or ChatGPT?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Activepieces says its MCP server is included on every plan and in self-hosted setups. VirtuosoBuild, Zapier and Make have MCP servers as well."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://virtuosobuild.com/mcp/guides/control-which-tools-an-ai-assistant-can-use/#article",
+      "headline": "How to control which tools an AI assistant can use: four layers, from sign-in to approval",
+      "description": "You control an AI assistant's tools in four places: who signs in, which tools the MCP server offers, what the assistant may call, and what needs a person's yes. Here is how each layer works and a starting setup you can copy.",
+      "url": "https://virtuosobuild.com/mcp/guides/control-which-tools-an-ai-assistant-can-use/",
+      "mainEntityOfPage": "https://virtuosobuild.com/mcp/guides/control-which-tools-an-ai-assistant-can-use/",
+      "dateModified": "2027-01-01",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://virtuosobuild.com/#organization",
+        "name": "VirtuosoBuild",
+        "url": "https://virtuosobuild.com/"
+      },
+      "image": "https://virtuosobuild.com/assets/img/guides/mcp-tools-built-in.webp"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/mcp/guides/control-which-tools-an-ai-assistant-can-use/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a read-only assistant always safe?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It's safer, and it can still show someone information they shouldn't see. Limit what it can read, too, by using the right account and connecting only what's needed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I trust a tool that's labelled read-only?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Trust it when you trust the server. The MCP specification tells clients to treat those labels as untrusted unless the server itself is trusted. For a server you didn't choose, test it with harmless data first."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many tools should an AI assistant have?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There isn't a magic number. Give it the tools your job list names and stop there. If it keeps picking the wrong one, a shorter list or clearer descriptions will usually help."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I take a tool away quickly?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Switch off the group in the Tools tab, or open the Connections tab on the MCP page and revoke the assistant's access. Revoking takes effect right away."
+          }
+        }
+      ]
+    }
+  ]
+}

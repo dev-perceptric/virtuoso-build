@@ -1,0 +1,97 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ItemList",
+      "@id": "https://virtuosobuild.com/best/power-automate-alternatives-for-google-workspace-teams/#list",
+      "name": "7 best Power Automate alternatives for Google Workspace teams, including two you may already have",
+      "url": "https://virtuosobuild.com/best/power-automate-alternatives-for-google-workspace-teams/",
+      "description": "Google Workspace teams should first try Google Workspace Studio and Apps Script, which come with many Workspace plans. For work across other apps, compare AppSheet, Zapier, Make, n8n and VirtuosoBuild on price, limits and AI.",
+      "itemListOrder": "https://schema.org/ItemListUnordered",
+      "numberOfItems": 7,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Google Workspace Studio",
+          "description": "Best Power Automate alternative inside Google Workspace"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Google Apps Script",
+          "description": "Best Power Automate alternative for custom jobs in Sheets"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AppSheet",
+          "description": "Best Power Automate alternative for turning a sheet into an app"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Zapier",
+          "description": "Best Power Automate alternative for connecting many apps"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Make",
+          "description": "Best Power Automate alternative for detailed workflows on a budget"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "n8n",
+          "description": "Best Power Automate alternative for technical Google Workspace teams"
+        },
+        {
+          "@type": "ListItem",
+          "position": 7,
+          "name": "VirtuosoBuild",
+          "description": "Best Power Automate alternative for agents with approvals"
+        }
+      ],
+      "dateModified": "2027-01-01"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://virtuosobuild.com/best/power-automate-alternatives-for-google-workspace-teams/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Power Automate work with Google Workspace?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, it has connectors for Google apps. It makes the most sense if your company also uses Microsoft 365, since approvals, storage and admin are built around it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Google's version of Power Automate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Google Workspace Studio is the closest match for automations, and AppSheet is closer to Power Apps. Apps Script covers custom jobs for people who can write some code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a free Power Automate alternative for Google Sheets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Apps Script is included with your Google account, within its daily limits. Zapier and Make also have free plans that work for light use."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which one is best for approvals?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "VirtuosoBuild lets an agent or a workflow wait for a person's yes, including by Gmail. n8n lists human approval for AI tool calls on all plans. Zapier's approval requests are in beta on Enterprise, as of January 2027."
+          }
+        }
+      ]
+    }
+  ]
+}
