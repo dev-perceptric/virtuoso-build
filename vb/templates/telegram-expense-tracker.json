@@ -1,0 +1,187 @@
+{
+  "name": "Telegram expense tracker",
+  "summary": "Send \"lunch 12\" and have it logged.",
+  "description": "Send \"lunch 12\" and have it logged. Your sheet needs these columns, in this order: Date, Item, Amount.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Telegram expense tracker",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Update",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-telegram-bot",
+          "pieceVersion": "0.9.7",
+          "triggerName": "new_telegram_message",
+          "input": {
+            "auth": "{{connections['telegram-bot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['message']['text']}}",
+              "fields": [
+                {
+                  "name": "Item",
+                  "description": "What the money was spent on"
+                },
+                {
+                  "name": "Amount",
+                  "description": "Amount, numbers only"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If there is an amount",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Has an amount",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "NUMBER_IS_GREATER_THAN",
+                        "firstValue": "{{step_1['fields']['Amount']}}",
+                        "secondValue": "0"
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Add a row in Google Sheets",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-google-sheets",
+                  "pieceVersion": "0.21.9",
+                  "actionName": "insert_row",
+                  "input": {
+                    "auth": "{{connections['google-sheets']}}",
+                    "includeTeamDrives": false,
+                    "first_row_headers": true,
+                    "as_string": true,
+                    "values": {
+                      "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                      "B": "{{step_1['fields']['Item']}}",
+                      "C": "{{step_1['fields']['Amount']}}"
+                    }
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Reply on Telegram",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-telegram-bot",
+                    "pieceVersion": "0.9.7",
+                    "actionName": "send_text_message",
+                    "input": {
+                      "auth": "{{connections['telegram-bot']}}",
+                      "chat_id": "{{trigger['message']['chat']['id']}}",
+                      "message": "Saved: {{step_1['fields']['Item']}}, {{step_1['fields']['Amount']}}",
+                      "format": "None"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "name": "step_5",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Ask for the amount",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-telegram-bot",
+                  "pieceVersion": "0.9.7",
+                  "actionName": "send_text_message",
+                  "input": {
+                    "auth": "{{connections['telegram-bot']}}",
+                    "chat_id": "{{trigger['message']['chat']['id']}}",
+                    "message": "I could not find an amount. Try something like \"lunch 12\".",
+                    "format": "None"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

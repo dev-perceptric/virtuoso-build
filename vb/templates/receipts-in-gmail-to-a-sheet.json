@@ -1,0 +1,137 @@
+{
+  "name": "Receipts in Gmail to a sheet",
+  "summary": "Read receipts from your inbox and log date, seller and total.",
+  "description": "Read receipts from your inbox and log date, seller and total. Your sheet needs these columns, in this order: Date, Seller, Total, Currency, File. Set the sender or label in the first step, so it only reads receipts. It reads PDFs with text in them, not photos.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Receipts in Gmail to a sheet",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Attachment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_attachment",
+          "input": {
+            "auth": "{{connections['gmail']}}",
+            "filenameExtension": "pdf"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read the PDF",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-pdf",
+            "pieceVersion": "0.8.6",
+            "actionName": "extractText",
+            "input": {
+              "file": "{{trigger['attachment']['data']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Pull out the details",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-vb-ai",
+              "pieceVersion": "0.1.0",
+              "actionName": "extract_fields",
+              "input": {
+                "text": "{{step_1}}",
+                "fields": [
+                  {
+                    "name": "Date",
+                    "description": "Date on the receipt, as YYYY-MM-DD"
+                  },
+                  {
+                    "name": "Seller",
+                    "description": "Name of the seller"
+                  },
+                  {
+                    "name": "Total",
+                    "description": "Total amount, numbers only"
+                  },
+                  {
+                    "name": "Currency",
+                    "description": "Currency code, such as USD"
+                  }
+                ],
+                "tier": "fast"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{step_2['fields']['Date']}}",
+                    "B": "{{step_2['fields']['Seller']}}",
+                    "C": "{{step_2['fields']['Total']}}",
+                    "D": "{{step_2['fields']['Currency']}}",
+                    "E": "{{trigger['attachment']['fileName']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

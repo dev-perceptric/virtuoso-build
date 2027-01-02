@@ -1,0 +1,170 @@
+{
+  "name": "Stripe payment to QuickBooks",
+  "summary": "Record each payment, so bookkeeping stays current.",
+  "description": "Record each payment, so bookkeeping stays current. Customers need the same name in Stripe and QuickBooks.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Stripe payment to QuickBooks",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Payment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_payment",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-stripe",
+            "pieceVersion": "0.10.4",
+            "actionName": "retrieve_customer",
+            "input": {
+              "auth": "{{connections['stripe']}}",
+              "id": "{{trigger['customer']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Find the QuickBooks customer",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-quickbooks",
+              "pieceVersion": "0.3.7",
+              "actionName": "find_customer",
+              "input": {
+                "auth": "{{connections['quickbooks']}}",
+                "search_term": "{{step_1['name']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If the customer is in QuickBooks",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Found",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "BOOLEAN_IS_TRUE",
+                          "firstValue": "{{step_2['found']}}"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Record the payment",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-quickbooks",
+                    "pieceVersion": "0.3.7",
+                    "actionName": "record_payment",
+                    "input": {
+                      "auth": "{{connections['quickbooks']}}",
+                      "customerRef": "{{step_2['result']['Id']}}",
+                      "totalAmount": "{{trigger.amount / 100}}",
+                      "txnDate": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                      "paymentRefNum": "{{trigger.id.slice(-20)}}",
+                      "privateNote": "Stripe payment {{trigger['id']}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "step_5",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Post in Slack",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-slack",
+                    "pieceVersion": "0.24.4",
+                    "actionName": "send_channel_message",
+                    "input": {
+                      "auth": "{{connections['slack']}}",
+                      "text": "There is no QuickBooks customer called {{step_1['name']}}. Please record the Stripe payment of {{(trigger.amount / 100).toFixed(2)}} {{trigger.currency.toUpperCase()}} by hand.",
+                      "sendAsBot": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

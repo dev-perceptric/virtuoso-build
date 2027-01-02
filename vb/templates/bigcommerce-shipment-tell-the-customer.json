@@ -1,0 +1,91 @@
+{
+  "name": "BigCommerce shipment: tell the customer",
+  "summary": "Send a warm shipping note with the details.",
+  "description": "Send a warm shipping note with the details.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "BigCommerce shipment: tell the customer",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Shipment Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-bigcommerce",
+          "pieceVersion": "0.2.7",
+          "triggerName": "shipmentCreated",
+          "input": {
+            "auth": "{{connections['bigcommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the order",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-bigcommerce",
+            "pieceVersion": "0.2.7",
+            "actionName": "getOrder",
+            "input": {
+              "auth": "{{connections['bigcommerce']}}",
+              "orderId": "{{trigger['data']['orderId']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Tell the customer",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['billing_address']['email']}}"
+                ],
+                "subject": "Your order is on its way",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['billing_address']['first_name']}},\n\nGood news: your order {{trigger['data']['orderId']}} has shipped.\n\nThank you for shopping with us!",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "name": "WhatsApp inquiry to your CRM",
+  "summary": "Pull the name and need from a WhatsApp message and create a lead.",
+  "description": "Pull the name and need from a WhatsApp message and create a lead.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "WhatsApp inquiry to your CRM",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Incoming Message",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-whatsapp",
+          "pieceVersion": "1.1.4",
+          "triggerName": "new_incoming_message",
+          "input": {
+            "auth": "{{connections['whatsapp']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['text']}}",
+              "fields": [
+                {
+                  "name": "Need",
+                  "description": "What the person wants, in a few words"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address, if given"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the person in Pipedrive",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-pipedrive",
+              "pieceVersion": "0.10.8",
+              "actionName": "create-person",
+              "input": {
+                "auth": "{{connections['pipedrive']}}",
+                "name": "{{trigger['contact_name']}}",
+                "phone": [
+                  "{{trigger['from']}}"
+                ]
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the lead in Pipedrive",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pipedrive",
+                "pieceVersion": "0.10.8",
+                "actionName": "create-lead",
+                "input": {
+                  "auth": "{{connections['pipedrive']}}",
+                  "title": "WhatsApp: {{step_1['fields']['Need']}}",
+                  "personId": "{{step_2['data']['id']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

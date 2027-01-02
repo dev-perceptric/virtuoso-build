@@ -1,0 +1,114 @@
+{
+  "name": "Class sign-up confirmation on WhatsApp",
+  "summary": "Confirm a class spot where your students already chat.",
+  "description": "Confirm a class spot where your students already chat. Your sheet needs these columns, in this order: Date, Name, Phone, Class. WhatsApp only lets you start a chat with an approved template. Create one in Meta first, then pick it here and fill in the name and class. Ask for phone numbers with the country code.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Class sign-up confirmation on WhatsApp",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Phone",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Class",
+                "type": "text",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Confirm on WhatsApp",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-whatsapp",
+            "pieceVersion": "1.1.4",
+            "actionName": "send-template-message",
+            "input": {
+              "auth": "{{connections['whatsapp']}}",
+              "to": "{{trigger['phone']}}",
+              "message_template_fields": {}
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                  "B": "{{trigger['name']}}",
+                  "C": "{{trigger['phone']}}",
+                  "D": "{{trigger['class']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

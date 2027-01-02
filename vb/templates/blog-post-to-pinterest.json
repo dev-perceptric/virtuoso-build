@@ -1,0 +1,64 @@
+{
+  "name": "Blog post to Pinterest",
+  "summary": "Create a pin for each new article.",
+  "description": "Create a pin for each new article. Replace https://example.com/feed with the address of the feed. Pinterest needs a picture, so your feed has to include one with each post.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Content"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Blog post to Pinterest",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Item in Feed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-rss",
+          "pieceVersion": "0.8.3",
+          "triggerName": "new-item",
+          "input": {
+            "rss_feed_url": "https://example.com/feed"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the pin",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-pinterest",
+            "pieceVersion": "0.3.1",
+            "actionName": "createPin",
+            "input": {
+              "auth": "{{connections['pinterest']}}",
+              "title": "{{trigger.title.slice(0, 100)}}",
+              "description": "{{String(trigger.description).replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').slice(0, 450)}}",
+              "media_source_type": "image_url",
+              "media_url": "{{trigger.enclosures?.[0]?.url || trigger.image?.url || ''}}",
+              "link": "{{trigger['link']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

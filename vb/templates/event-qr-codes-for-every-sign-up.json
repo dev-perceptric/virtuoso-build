@@ -1,0 +1,131 @@
+{
+  "name": "Event QR codes for every sign-up",
+  "summary": "Create a QR code for each guest and email it to them.",
+  "description": "Create a QR code for each guest and email it to them. Your form needs to ask for a name and an email. Each QR code holds the ID of that form answer.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Event QR codes for every sign-up",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Response",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-forms",
+          "pieceVersion": "0.9.5",
+          "triggerName": "new_response",
+          "input": {
+            "auth": "{{connections['google-forms']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['answers']}}",
+              "fields": [
+                {
+                  "name": "Name",
+                  "description": "Name of the guest"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the guest"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create the QR code",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-qrcode",
+              "pieceVersion": "0.1.4",
+              "actionName": "text_to_qrcode",
+              "input": {
+                "text": "{{trigger['responseId']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Email the QR code",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "{{step_1['fields']['Email']}}"
+                  ],
+                  "subject": "Your ticket",
+                  "body_type": "plain_text",
+                  "body": "Hi {{step_1['fields']['Name']}},\n\nYou are on the guest list. Your QR code is attached, so please have it ready at the door.\n\nSee you there!",
+                  "draft": false,
+                  "attachments": [
+                    {
+                      "file": "{{step_2}}",
+                      "name": "ticket.png"
+                    }
+                  ]
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

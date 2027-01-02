@@ -1,0 +1,165 @@
+{
+  "name": "Pipedrive deal won: create the invoice",
+  "summary": "Draft a Xero invoice as soon as a deal is won.",
+  "description": "Draft a Xero invoice as soon as a deal is won. The invoice uses account code 200, which is Sales in most Xero accounts.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Pipedrive deal won: create the invoice",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Deal",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pipedrive",
+          "pieceVersion": "0.10.8",
+          "triggerName": "updated_deal",
+          "input": {
+            "auth": "{{connections['pipedrive']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the deal was just won",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Won",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['status']}}",
+                      "secondValue": "won",
+                      "caseSensitive": false
+                    },
+                    {
+                      "operator": "BOOLEAN_IS_TRUE",
+                      "firstValue": "{{Date.now() - new Date(trigger.won_time).getTime() < 3600000}}"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get the contact",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pipedrive",
+                "pieceVersion": "0.10.8",
+                "actionName": "custom_api_call",
+                "input": {
+                  "auth": "{{connections['pipedrive']}}",
+                  "url": {
+                    "url": "/persons/{{trigger['person_id']}}"
+                  },
+                  "method": "GET",
+                  "headers": {},
+                  "queryParams": {},
+                  "failsafe": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Find or create the Xero contact",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-xero",
+                  "pieceVersion": "0.9.1",
+                  "actionName": "xero_find_or_create_contact",
+                  "input": {
+                    "auth": "{{connections['xero']}}",
+                    "name": "{{step_2['body']['data']['name']}}",
+                    "email": "{{step_2['body']['data']['emails'][0]['value']}}"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Draft the invoice in Xero",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-xero",
+                    "pieceVersion": "0.9.1",
+                    "actionName": "xero_create_invoice",
+                    "input": {
+                      "auth": "{{connections['xero']}}",
+                      "name": "{{step_2['body']['data']['name']}}",
+                      "line_item": {
+                        "Description": "{{trigger['title']}}",
+                        "Quantity": "1",
+                        "UnitAmount": "{{trigger['value']}}",
+                        "AccountCode": "200"
+                      },
+                      "date": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                      "due_date": "{{new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)}}",
+                      "status": "DRAFT",
+                      "reference": "Deal {{trigger['id']}}",
+                      "contact_id": "{{step_3['Contacts'][0]['ContactID']}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

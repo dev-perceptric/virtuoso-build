@@ -1,0 +1,124 @@
+{
+  "name": "Outlook inquiry to Pipedrive",
+  "summary": "Turn emails in one folder into leads.",
+  "description": "Turn emails in one folder into leads.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Outlook inquiry to Pipedrive",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Email in Folder",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-outlook",
+          "pieceVersion": "0.8.1",
+          "triggerName": "newEmailInFolder",
+          "input": {
+            "auth": "{{connections['microsoft-outlook']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "From: {{trigger['from']['emailAddress']['name']}}\nSubject: {{trigger['subject']}}\n\n{{trigger['bodyPreview']}}",
+              "fields": [
+                {
+                  "name": "Need",
+                  "description": "What they want, in a few words"
+                },
+                {
+                  "name": "Phone",
+                  "description": "Phone number, if given"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the person in Pipedrive",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-pipedrive",
+              "pieceVersion": "0.10.8",
+              "actionName": "create-person",
+              "input": {
+                "auth": "{{connections['pipedrive']}}",
+                "name": "{{trigger['from']['emailAddress']['name']}}",
+                "email": [
+                  "{{trigger['from']['emailAddress']['address']}}"
+                ]
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the lead in Pipedrive",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pipedrive",
+                "pieceVersion": "0.10.8",
+                "actionName": "create-lead",
+                "input": {
+                  "auth": "{{connections['pipedrive']}}",
+                  "title": "Email: {{step_1['fields']['Need']}}",
+                  "personId": "{{step_2['data']['id']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

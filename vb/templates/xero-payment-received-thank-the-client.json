@@ -1,0 +1,97 @@
+{
+  "name": "Xero payment received: thank the client",
+  "summary": "Send a short thank-you when an invoice is paid.",
+  "description": "Send a short thank-you when an invoice is paid.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Xero payment received: thank the client",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Payment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-xero",
+          "pieceVersion": "0.9.1",
+          "triggerName": "xero_new_payment",
+          "input": {
+            "auth": "{{connections['xero']}}",
+            "payment_types": [
+              "ACCRECPAYMENT"
+            ],
+            "statuses": [
+              "AUTHORISED"
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the client",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-xero",
+            "pieceVersion": "0.9.1",
+            "actionName": "xero_get_contact",
+            "input": {
+              "auth": "{{connections['xero']}}",
+              "contact_id": "{{trigger['Invoice']['Contact']['ContactID']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Thank the client",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['EmailAddress']}}"
+                ],
+                "subject": "Thank you, we got your payment",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['Name']}},\n\nYour payment of {{trigger['Amount']}} for invoice {{trigger['Invoice']['InvoiceNumber']}} has arrived. Thank you!",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

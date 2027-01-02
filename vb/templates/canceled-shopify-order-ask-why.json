@@ -1,0 +1,100 @@
+{
+  "name": "Canceled Shopify order: ask why",
+  "summary": "Send a short question, and keep a list of canceled orders.",
+  "description": "Send a short question, and keep a list of canceled orders. Your sheet needs these columns, in this order: Date, Order, Email, Total, Reason.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Canceled Shopify order: ask why",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Cancelled Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_cancelled_order",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Ask why",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-gmail",
+            "pieceVersion": "0.19.11",
+            "actionName": "send_email",
+            "input": {
+              "auth": "{{connections['gmail']}}",
+              "receiver": [
+                "{{trigger['email']}}"
+              ],
+              "subject": "Your order {{trigger['name']}} is canceled",
+              "body_type": "plain_text",
+              "body": "Hi {{trigger['customer']['first_name']}},\n\nYour order {{trigger['name']}} is canceled.\n\nWould you tell us why? One line is plenty, and it helps us do better.\n\nThank you!",
+              "draft": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{trigger['cancelled_at']}}",
+                  "B": "{{trigger['name']}}",
+                  "C": "{{trigger['email']}}",
+                  "D": "{{trigger['total_price']}}",
+                  "E": "{{trigger['cancel_reason']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "name": "Sort support emails by topic",
+  "summary": "Label each email as billing, bug, question or other.",
+  "description": "Label each email as billing, bug, question or other. Pick one of your Gmail labels in each label step. Emails that fit none of them stay as they are.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Sort support emails by topic",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Email",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "gmail_new_email_received",
+          "input": {
+            "auth": "{{connections['gmail']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Sort by topic",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "From: {{trigger['message']['from']['text']}}\nSubject: {{trigger['message']['subject']}}\n\n{{trigger['message']['text']}}",
+              "categories": [
+                {
+                  "name": "Billing"
+                },
+                {
+                  "name": "Bug"
+                },
+                {
+                  "name": "Question"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If it is about billing",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Billing",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_EXACTLY_MATCHES",
+                        "firstValue": "{{step_1['category']}}",
+                        "secondValue": "Billing",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Add the billing label",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "gmail_add_label_to_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "message_id": "{{trigger['message']['id']}}"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ],
+            "nextAction": {
+              "name": "step_4",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If it is a bug",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Bug",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "TEXT_EXACTLY_MATCHES",
+                          "firstValue": "{{step_1['category']}}",
+                          "secondValue": "Bug",
+                          "caseSensitive": false
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_5",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Add the bug label",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "gmail_add_label_to_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "message_id": "{{trigger['message']['id']}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ],
+              "nextAction": {
+                "name": "step_6",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If it is a question",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Question",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "TEXT_EXACTLY_MATCHES",
+                            "firstValue": "{{step_1['category']}}",
+                            "secondValue": "Question",
+                            "caseSensitive": false
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_7",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Add the question label",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-gmail",
+                      "pieceVersion": "0.19.11",
+                      "actionName": "gmail_add_label_to_email",
+                      "input": {
+                        "auth": "{{connections['gmail']}}",
+                        "message_id": "{{trigger['message']['id']}}"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

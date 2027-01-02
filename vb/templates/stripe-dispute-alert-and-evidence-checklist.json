@@ -1,0 +1,88 @@
+{
+  "name": "Stripe dispute: alert and evidence checklist",
+  "summary": "Hear about disputes right away, with a list of what to gather.",
+  "description": "Hear about disputes right away, with a list of what to gather.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Stripe dispute: alert and evidence checklist",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Dispute",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_dispute",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "A customer disputed a payment of *{{(trigger.amount / 100).toFixed(2)}} {{trigger.currency.toUpperCase()}}*.\nReason: {{trigger['reason']}}\nAnswer by: {{new Date(trigger.evidence_details.due_by * 1000).toISOString().slice(0, 10)}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create a Trello card",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-trello",
+              "pieceVersion": "0.10.0",
+              "actionName": "create_card",
+              "input": {
+                "auth": "{{connections['trello']}}",
+                "name": "Dispute: {{(trigger.amount / 100).toFixed(2)}} {{trigger.currency.toUpperCase()}}",
+                "description": "Reason: {{trigger['reason']}}\nPayment: {{trigger['payment_intent']}}\n\nGather:\n- The receipt or invoice\n- Proof of delivery or use\n- Emails with the customer\n- Your refund policy",
+                "position": "top"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "Close: new lead gets a first task",
+  "summary": "Make sure every new lead has someone calling within a day.",
+  "description": "Make sure every new lead has someone calling within a day.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Close: new lead gets a first task",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Lead Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-close",
+          "pieceVersion": "0.3.7",
+          "triggerName": "new_lead_created",
+          "input": {
+            "auth": "{{connections['close']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create an Asana task",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-asana",
+            "pieceVersion": "0.8.6",
+            "actionName": "create_task",
+            "input": {
+              "auth": "{{connections['asana']}}",
+              "name": "Call {{trigger['display_name']}}",
+              "notes": "New lead in Close. Please call them today or tomorrow.\nEmail: {{trigger['contacts'][0]['emails'][0]['email']}}",
+              "due_on": "{{new Date(Date.now() + 1 * 86400000).toISOString().slice(0, 10)}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "New lead in Close: *{{trigger['display_name']}}*. There is a task to call them by tomorrow.",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

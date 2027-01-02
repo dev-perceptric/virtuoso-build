@@ -1,0 +1,90 @@
+{
+  "name": "Copy new Drive files to Dropbox",
+  "summary": "Keep a second copy of important files.",
+  "description": "Keep a second copy of important files.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Copy new Drive files to Dropbox",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New File",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-drive",
+          "pieceVersion": "0.14.8",
+          "triggerName": "new_file",
+          "input": {
+            "auth": "{{connections['google-drive']}}",
+            "include_team_drives": false,
+            "include_file_content": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Download the file",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "read-file",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "fileId": "{{trigger['id']}}",
+              "fileName": "{{trigger['name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save it in Dropbox",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-dropbox",
+              "pieceVersion": "0.10.7",
+              "actionName": "upload_dropbox_file",
+              "input": {
+                "auth": "{{connections['dropbox']}}",
+                "path": "/Drive backup/{{trigger['name']}}",
+                "file": "{{step_1}}",
+                "autorename": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

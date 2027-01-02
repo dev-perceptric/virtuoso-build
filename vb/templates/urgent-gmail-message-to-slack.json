@@ -1,0 +1,130 @@
+{
+  "name": "Urgent Gmail message to Slack",
+  "summary": "Spot angry or urgent emails and alert the team.",
+  "description": "Spot angry or urgent emails and alert the team.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Urgent Gmail message to Slack",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Email",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "gmail_new_email_received",
+          "input": {
+            "auth": "{{connections['gmail']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Check the tone",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "From: {{trigger['message']['from']['text']}}\nSubject: {{trigger['message']['subject']}}\n\n{{trigger['message']['text']}}",
+              "categories": [
+                {
+                  "name": "Urgent"
+                },
+                {
+                  "name": "Angry"
+                },
+                {
+                  "name": "Normal"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If it needs attention",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Urgent or angry",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_DOES_NOT_EXACTLY_MATCH",
+                        "firstValue": "{{step_1['category']}}",
+                        "secondValue": "Normal",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "{{step_1['category']}} email from {{trigger['message']['from']['text']}}: *{{trigger['message']['subject']}}*",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

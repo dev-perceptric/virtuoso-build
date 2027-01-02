@@ -1,0 +1,157 @@
+{
+  "name": "Jira issue done: tell the customer",
+  "summary": "Let support reply once the fix is out.",
+  "description": "Let support reply once the fix is out. Write the Jira key, such as ABC-123, in the Zendesk ticket so it can be found.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Jira issue done: tell the customer",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Issue Status",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-jira-cloud",
+          "pieceVersion": "0.7.4",
+          "triggerName": "updated_issue_status",
+          "input": {
+            "auth": "{{connections['jira-cloud']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the issue is done",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Done",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['fields']['status']['name']}}",
+                      "secondValue": "Done",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Find tickets that name the issue",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-zendesk",
+                "pieceVersion": "0.6.2",
+                "actionName": "find-tickets",
+                "input": {
+                  "auth": "{{connections['zendesk']}}",
+                  "search_type": "content",
+                  "content": "{{trigger['key']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "LOOP_ON_ITEMS",
+                "valid": true,
+                "displayName": "For each ticket",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "items": "{{step_2['data']['results']}}"
+                },
+                "firstLoopAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Add a private note",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-zendesk",
+                    "pieceVersion": "0.6.2",
+                    "actionName": "add-comment-to-ticket",
+                    "input": {
+                      "auth": "{{connections['zendesk']}}",
+                      "ticket_id": "{{step_3['item']['id']}}",
+                      "comment_body": "{{trigger['key']}} is done: {{trigger['fields']['summary']}}. You can let the customer know.",
+                      "public": false
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Post in Slack",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-slack",
+                    "pieceVersion": "0.24.4",
+                    "actionName": "send_channel_message",
+                    "input": {
+                      "auth": "{{connections['slack']}}",
+                      "text": "*{{trigger['key']}}* is done: {{trigger['fields']['summary']}}. Support can let customers know.",
+                      "sendAsBot": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

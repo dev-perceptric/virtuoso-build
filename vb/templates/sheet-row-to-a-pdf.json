@@ -1,0 +1,159 @@
+{
+  "name": "Sheet row to a PDF",
+  "summary": "Create a PDF from each new row and email it.",
+  "description": "Create a PDF from each new row and email it. Your sheet needs these columns, in this order: Name, Email, Details. In your Google Doc template, put [[Name]] and [[Details]] where the text should go.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Sheet row to a PDF",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "googlesheets_new_row_added",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Fill the template",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-docs",
+            "pieceVersion": "0.7.8",
+            "actionName": "create_document_based_on_template",
+            "input": {
+              "auth": "{{connections['google-docs']}}",
+              "create_copy": true,
+              "new_document_name": "{{trigger['values']['A']}}",
+              "placeholder_format": "square_brackets",
+              "values": {
+                "Name": "{{trigger['values']['A']}}",
+                "Details": "{{trigger['values']['C']}}"
+              },
+              "fail_on_missing": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save it as a PDF",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-drive",
+              "pieceVersion": "0.14.8",
+              "actionName": "save_file_as_pdf",
+              "input": {
+                "auth": "{{connections['google-drive']}}",
+                "documentId": "{{step_1['documentId']}}",
+                "folderId": "root",
+                "name": "{{trigger['values']['A']}}.pdf",
+                "include_team_drives": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get the PDF",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-drive",
+                "pieceVersion": "0.14.8",
+                "actionName": "read-file",
+                "input": {
+                  "auth": "{{connections['google-drive']}}",
+                  "fileId": "{{step_2['id']}}",
+                  "fileName": "{{trigger['values']['A']}}.pdf"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Email the PDF",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "send_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "receiver": [
+                      "{{trigger['values']['B']}}"
+                    ],
+                    "subject": "Your document",
+                    "body_type": "plain_text",
+                    "body": "Hi {{trigger['values']['A']}},\n\nYour document is attached. Reply to this email if anything needs to change.",
+                    "draft": false,
+                    "attachments": [
+                      {
+                        "file": "{{step_3}}",
+                        "name": "{{trigger['values']['A']}}.pdf"
+                      }
+                    ]
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

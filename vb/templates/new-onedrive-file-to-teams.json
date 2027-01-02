@@ -1,0 +1,61 @@
+{
+  "name": "New OneDrive file to Teams",
+  "summary": "Post new files in the right Teams channel.",
+  "description": "Post new files in the right Teams channel.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New OneDrive file to Teams",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New File",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-onedrive",
+          "pieceVersion": "0.7.1",
+          "triggerName": "new_file",
+          "input": {
+            "auth": "{{connections['microsoft-onedrive']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Microsoft Teams",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-microsoft-teams",
+            "pieceVersion": "0.10.7",
+            "actionName": "microsoft_teams_send_channel_message",
+            "input": {
+              "auth": "{{connections['microsoft-teams']}}",
+              "contentType": "text",
+              "content": "New file in OneDrive: {{trigger['name']}}\nAdded by {{trigger['createdBy']['user']['displayName']}}\n{{trigger['webUrl']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "name": "Facebook leads backed up to Google Sheets",
+  "summary": "Keep a copy of every Facebook lead in a sheet your whole team can open.",
+  "description": "Keep a copy of every Facebook lead in a sheet your whole team can open. Your sheet needs these columns, in this order: Date, Name, Email, Phone, Campaign, Ad. Your Facebook form needs to ask for full name, email and phone number.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Facebook leads backed up to Google Sheets",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Lead",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-facebook-leads",
+          "pieceVersion": "0.5.7",
+          "triggerName": "new_lead",
+          "input": {
+            "auth": "{{connections['facebook-leads']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger['created_time']}}",
+                "B": "{{trigger['data']['full_name']}}",
+                "C": "{{trigger['data']['email']}}",
+                "D": "{{trigger['data']['phone_number']}}",
+                "E": "{{trigger['campaign_name']}}",
+                "F": "{{trigger['ad_name']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "name": "Finished Linear issues log",
+  "summary": "Keep a list of what shipped, ready for your next release note.",
+  "description": "Keep a list of what shipped, ready for your next release note. Your sheet needs these columns, in this order: Date, Issue, Title, Done by, Link.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Finished Linear issues log",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Issue",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-linear",
+          "pieceVersion": "0.9.7",
+          "triggerName": "updated_issue",
+          "input": {
+            "auth": "{{connections['linear']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the issue is done",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Done",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['data']['state']['type']}}",
+                      "secondValue": "completed",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                    "B": "{{trigger['data']['identifier']}}",
+                    "C": "{{trigger['data']['title']}}",
+                    "D": "{{trigger.data.assignee?.name || trigger.actor.name}}",
+                    "E": "{{trigger['data']['url']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "Combine monthly PDFs",
+  "summary": "Merge a month of PDFs into one file for your records.",
+  "description": "Merge a month of PDFs into one file for your records. Replace YOUR_FOLDER_ID with the long code from the link of your folder. Save the combined file in another folder, so it is not added again next month.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Combine monthly PDFs",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Month",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_month",
+          "input": {
+            "day_of_the_month": 1,
+            "hour_of_the_day": 9,
+            "timezone": "UTC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the PDFs in the folder",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "list-files",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "folderId": "YOUR_FOLDER_ID",
+              "downloadFiles": true,
+              "include_team_drives": false,
+              "includeTrashed": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Combine them",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-pdf",
+              "pieceVersion": "0.8.6",
+              "actionName": "mergePdfs",
+              "input": {
+                "pdfFiles": "{{step_1.files.filter(x => x.mimeType === 'application/pdf' && x.downloadedFile).map(x => ({ file: x.downloadedFile }))}}",
+                "outputFileName": "combined"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Save the file in Drive",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-drive",
+                "pieceVersion": "0.14.8",
+                "actionName": "upload_gdrive_file",
+                "input": {
+                  "auth": "{{connections['google-drive']}}",
+                  "fileName": "Combined {{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}.pdf",
+                  "file": "{{step_2}}",
+                  "include_team_drives": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

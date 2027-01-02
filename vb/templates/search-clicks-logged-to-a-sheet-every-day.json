@@ -1,0 +1,101 @@
+{
+  "name": "Search clicks logged to a sheet every day",
+  "summary": "Keep your own search history in a sheet, so you can look back further.",
+  "description": "Keep your own search history in a sheet, so you can look back further. Your sheet needs these columns, in this order: Date, Clicks, Impressions, Average position. Google needs about three days to finish its numbers, so each row is for the day three days earlier.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Search clicks logged to a sheet every day",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Day",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_day",
+          "input": {
+            "hour_of_the_day": 8,
+            "timezone": "UTC",
+            "run_on_weekends": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get one day's numbers",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-search-console",
+            "pieceVersion": "0.5.2",
+            "actionName": "search_analytics",
+            "input": {
+              "auth": "{{connections['google-search-console']}}",
+              "startDate": "{{new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10)}}",
+              "endDate": "{{new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10)}}",
+              "dimensions": [
+                "date"
+              ],
+              "searchType": "web",
+              "rowLimit": 1
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{step_1['rows'][0]['date']}}",
+                  "B": "{{step_1['rows'][0]['clicks']}}",
+                  "C": "{{step_1['rows'][0]['impressions']}}",
+                  "D": "{{step_1['rows'][0]['position']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

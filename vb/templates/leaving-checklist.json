@@ -1,0 +1,139 @@
+{
+  "name": "Leaving checklist",
+  "summary": "Create tasks for handover, devices and accounts.",
+  "description": "Create tasks for handover, devices and accounts.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Leaving checklist",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Email",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Last day",
+                "type": "text",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Trello card",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-trello",
+            "pieceVersion": "0.10.0",
+            "actionName": "create_card",
+            "input": {
+              "auth": "{{connections['trello']}}",
+              "name": "Leaving: {{trigger['name']}}, last day {{trigger['lastDay']}}",
+              "description": "- Plan the handover\n- Collect laptop, phone and keys\n- Close accounts on the last day\n- Sort out the last pay and days off\n- Plan a goodbye",
+              "position": "top"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "*{{trigger['name']}}* is leaving us on {{trigger['lastDay']}}. The checklist is in Trello.",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Email the person",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "{{trigger['email']}}"
+                  ],
+                  "subject": "Your last weeks with us",
+                  "body_type": "plain_text",
+                  "body": "Hi {{trigger['name']}},\n\nThank you for everything you have done here. Your last day is {{trigger['lastDay']}}.\n\nWe will plan the handover together, and we will tell you how to return your devices.",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

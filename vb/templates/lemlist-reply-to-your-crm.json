@@ -1,0 +1,152 @@
+{
+  "name": "Lemlist reply to your CRM",
+  "summary": "Log replies in Pipedrive, so the whole team sees them.",
+  "description": "Log replies in Pipedrive, so the whole team sees them. Search by email in the Find the person step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Lemlist reply to your CRM",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Activity",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-lemlist",
+          "pieceVersion": "0.2.6",
+          "triggerName": "newActivity",
+          "input": {
+            "auth": "{{connections['lemlist']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If it is a reply",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Reply",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['type']}}",
+                      "secondValue": "emailsReplied",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Find the person in Pipedrive",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pipedrive",
+                "pieceVersion": "0.10.8",
+                "actionName": "find-person",
+                "input": {
+                  "auth": "{{connections['pipedrive']}}",
+                  "searchFieldValue": {
+                    "field_value": "{{trigger['leadEmail']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If they are in Pipedrive",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Found",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_2['found']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_4",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Add a note",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-pipedrive",
+                      "pieceVersion": "0.10.8",
+                      "actionName": "create-note",
+                      "input": {
+                        "auth": "{{connections['pipedrive']}}",
+                        "content": "Replied to the {{trigger['campaignName']}} campaign on {{trigger['createdAt']}}.",
+                        "personId": "{{step_2['data'][0]['id']}}"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

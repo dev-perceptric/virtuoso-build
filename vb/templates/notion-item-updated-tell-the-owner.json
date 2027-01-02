@@ -1,0 +1,93 @@
+{
+  "name": "Notion item updated: tell the owner",
+  "summary": "Send a message when an item changes status.",
+  "description": "Send a message when an item changes status. The check looks for a Status field set to Ready. Change it to match your own database.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Notion item updated: tell the owner",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Database Item",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-notion",
+          "pieceVersion": "0.8.9",
+          "triggerName": "updated_database_item",
+          "input": {
+            "auth": "{{connections['notion']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the status is Ready",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Ready",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['property_values']['Status']}}",
+                      "secondValue": "Ready",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Send a direct message in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_direct_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "*{{trigger['title']}}* is now {{trigger['property_values']['Status']}}.\n{{trigger['url']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

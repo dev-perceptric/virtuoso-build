@@ -1,0 +1,123 @@
+{
+  "name": "Lead list in Sheets to Lemlist",
+  "summary": "Add rows in a sheet and start an outreach campaign for each person.",
+  "description": "Add rows in a sheet and start an outreach campaign for each person. Your sheet needs these columns, in this order: Email, First name, Last name, Company.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Lead list in Sheets to Lemlist",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "googlesheets_new_row_added",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Check the email address",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hunter",
+            "pieceVersion": "0.2.5",
+            "actionName": "verify-email",
+            "input": {
+              "auth": "{{connections['hunter']}}",
+              "email": "{{trigger['values']['A']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If the address is good",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Valid",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_EXACTLY_MATCHES",
+                        "firstValue": "{{step_1['status']}}",
+                        "secondValue": "valid",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Add them to the campaign",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-lemlist",
+                  "pieceVersion": "0.2.6",
+                  "actionName": "addLeadToACampaign",
+                  "input": {
+                    "auth": "{{connections['lemlist']}}",
+                    "email": "{{trigger['values']['A']}}",
+                    "firstName": "{{trigger['values']['B']}}",
+                    "lastName": "{{trigger['values']['C']}}",
+                    "companyName": "{{trigger['values']['D']}}",
+                    "deduplicate": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

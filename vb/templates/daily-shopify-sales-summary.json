@@ -1,0 +1,117 @@
+{
+  "name": "Daily Shopify sales summary",
+  "summary": "Add up yesterday's orders from your order log each morning.",
+  "description": "Add up yesterday's orders from your order log each morning. This reads the order log from the \"New Shopify order to Slack and Sheets\" template. Pick its Date column in the first step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Daily Shopify sales summary",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Day",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_day",
+          "input": {
+            "hour_of_the_day": 8,
+            "timezone": "UTC",
+            "run_on_weekends": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Find yesterday's orders",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "{{new Date(Date.now() - 1 * 86400000).toISOString().slice(0, 10)}}",
+              "matchCase": false,
+              "numberOfRows": 1000,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add them up",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-data-summarizer",
+              "pieceVersion": "0.1.1",
+              "actionName": "calculateSum",
+              "input": {
+                "values": "{{step_1.map(r => Number(String(r.values.Total).replace(/[^0-9.-]/g, '')) || 0)}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "Yesterday: *{{step_1.length}}* orders, *{{step_2['sum']}}* in total.",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

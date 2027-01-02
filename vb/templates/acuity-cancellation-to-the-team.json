@@ -1,0 +1,61 @@
+{
+  "name": "Acuity cancellation to the team",
+  "summary": "Tell staff about a free slot, so you can fill it.",
+  "description": "Tell staff about a free slot, so you can fill it.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Acuity cancellation to the team",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Appointment Canceled",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-acuity-scheduling",
+          "pieceVersion": "0.3.2",
+          "triggerName": "appointment_canceled",
+          "input": {
+            "auth": "{{connections['acuity-scheduling']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "A slot is free: *{{trigger['date']}} at {{trigger['time']}}*. {{trigger['firstName']}} {{trigger['lastName']}} canceled.",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

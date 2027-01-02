@@ -1,0 +1,109 @@
+{
+  "name": "Survey answers sorted by theme",
+  "summary": "Group open answers by theme, so you can see what people care about.",
+  "description": "Group open answers by theme, so you can see what people care about. Your sheet needs these columns, in this order: Date, Theme, Answers. Change the list of themes to suit your survey.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Survey answers sorted by theme",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Response",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-surveymonkey",
+          "pieceVersion": "0.3.5",
+          "triggerName": "new_response",
+          "input": {
+            "auth": "{{connections['surveymonkey']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pick the theme",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{JSON.stringify(trigger.pages)}}",
+              "categories": [
+                {
+                  "name": "Price"
+                },
+                {
+                  "name": "Product"
+                },
+                {
+                  "name": "Service"
+                },
+                {
+                  "name": "Delivery"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{trigger['date_created']}}",
+                  "B": "{{step_1['category']}}",
+                  "C": "{{JSON.stringify(trigger.pages)}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "name": "New Square payment to Google Sheets",
+  "summary": "Keep in-person sales next to your online ones.",
+  "description": "Keep in-person sales next to your online ones. Your sheet needs these columns, in this order: Date, Amount, Currency, Paid with, Receipt.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Square payment to Google Sheets",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Payment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-square",
+          "pieceVersion": "1.0.8",
+          "triggerName": "new_payment",
+          "input": {
+            "auth": "{{connections['square']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger['data']['object']['payment']['created_at']}}",
+                "B": "{{(trigger.data.object.payment.amount_money.amount / 100).toFixed(2)}}",
+                "C": "{{trigger['data']['object']['payment']['amount_money']['currency']}}",
+                "D": "{{trigger['data']['object']['payment']['source_type']}}",
+                "E": "{{trigger['data']['object']['payment']['receipt_number']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

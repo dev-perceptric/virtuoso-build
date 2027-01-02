@@ -1,0 +1,96 @@
+{
+  "name": "New Shopify order to Slack and Sheets",
+  "summary": "Share each order and keep a running log.",
+  "description": "Share each order and keep a running log. Your sheet needs these columns, in this order: Date, Order, Email, Items, Total, Currency.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Shopify order to Slack and Sheets",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Paid Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_paid_order",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "New order *{{trigger['name']}}*: {{trigger['total_price']}} {{trigger['currency']}}\n{{trigger.line_items.map(i => i.quantity + ' x ' + i.title).join(', ')}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{trigger['created_at']}}",
+                  "B": "{{trigger['name']}}",
+                  "C": "{{trigger['email']}}",
+                  "D": "{{trigger.line_items.map(i => i.quantity + ' x ' + i.title).join(', ')}}",
+                  "E": "{{trigger['total_price']}}",
+                  "F": "{{trigger['currency']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

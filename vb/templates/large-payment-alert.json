@@ -1,0 +1,92 @@
+{
+  "name": "Large payment alert",
+  "summary": "Get a message only when a payment is above your chosen amount.",
+  "description": "Get a message only when a payment is above your chosen amount. Stripe counts in cents, so 100000 means 1,000.00. Change it to your own limit.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Large payment alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Payment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_payment",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the payment is large",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Large",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "NUMBER_IS_GREATER_THAN",
+                      "firstValue": "{{trigger['amount']}}",
+                      "secondValue": "100000"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Send a direct message in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_direct_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "A large payment came in: *{{(trigger.amount / 100).toFixed(2)}} {{trigger.currency.toUpperCase()}}*\n{{trigger['description']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

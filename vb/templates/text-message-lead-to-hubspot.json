@@ -1,0 +1,167 @@
+{
+  "name": "Text message lead to HubSpot",
+  "summary": "Turn incoming texts into HubSpot contacts, and show the team what each person needs.",
+  "description": "Turn incoming texts into HubSpot contacts, and show the team what each person needs. HubSpot needs an email address, so texts without one only go to Slack.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Text message lead to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Incoming SMS",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-twilio",
+          "pieceVersion": "0.7.7",
+          "triggerName": "new_incoming_sms",
+          "input": {
+            "auth": "{{connections['twilio']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['body']}}",
+              "fields": [
+                {
+                  "name": "First name",
+                  "description": "First name, if given"
+                },
+                {
+                  "name": "Last name",
+                  "description": "Last name, if given"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address, if given"
+                },
+                {
+                  "name": "Need",
+                  "description": "What the person wants, in one sentence"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If they gave an email",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Has an email",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_CONTAINS",
+                        "firstValue": "{{step_1['fields']['Email']}}",
+                        "secondValue": "@",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Save the contact in HubSpot",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-hubspot",
+                  "pieceVersion": "0.16.1",
+                  "actionName": "create-or-update-contact",
+                  "input": {
+                    "auth": "{{connections['hubspot']}}",
+                    "email": "{{step_1['fields']['Email']}}",
+                    "objectProperties": {
+                      "firstname": "{{step_1['fields']['First name']}}",
+                      "lastname": "{{step_1['fields']['Last name']}}",
+                      "phone": "{{trigger['from']}}"
+                    }
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ],
+            "nextAction": {
+              "name": "step_4",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "New text from {{trigger['from']}}: {{trigger['body']}}\nWhat they need: {{step_1['fields']['Need']}}",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

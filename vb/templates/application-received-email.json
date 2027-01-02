@@ -1,0 +1,134 @@
+{
+  "name": "Application received email",
+  "summary": "Thank every applicant right away.",
+  "description": "Thank every applicant right away. Your form needs to ask for a name, an email and the role. Your table needs the fields Name, Email and Role.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Application received email",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-jotform",
+          "pieceVersion": "0.6.3",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['jotform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['pretty']}}",
+              "fields": [
+                {
+                  "name": "Name",
+                  "description": "Name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                },
+                {
+                  "name": "Role",
+                  "description": "Job they want"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Thank the applicant",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['fields']['Email']}}"
+                ],
+                "subject": "We got your application",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['fields']['Name']}},\n\nThank you for applying for the {{step_1['fields']['Role']}} role. We read every application, and you will hear from us either way.\n\nAll the best!",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Save the applicant in Airtable",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-airtable",
+                "pieceVersion": "0.11.2",
+                "actionName": "airtable_create_record",
+                "input": {
+                  "auth": "{{connections['airtable']}}",
+                  "fields": {
+                    "Name": "{{step_1['fields']['Name']}}",
+                    "Email": "{{step_1['fields']['Email']}}",
+                    "Role": "{{step_1['fields']['Role']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

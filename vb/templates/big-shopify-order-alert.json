@@ -1,0 +1,93 @@
+{
+  "name": "Big Shopify order alert",
+  "summary": "Hear about large orders, so you can pack them with care.",
+  "description": "Hear about large orders, so you can pack them with care. Change 200 to your own limit.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Big Shopify order alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Paid Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_paid_order",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the order is big",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Big",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "NUMBER_IS_GREATER_THAN",
+                      "firstValue": "{{trigger['total_price']}}",
+                      "secondValue": "200"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "Big order *{{trigger['name']}}*: {{trigger['total_price']}} {{trigger['currency']}}. Please pack it with care.\n{{trigger.line_items.map(i => i.quantity + ' x ' + i.title).join(', ')}}",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

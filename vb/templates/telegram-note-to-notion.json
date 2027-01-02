@@ -1,0 +1,102 @@
+{
+  "name": "Telegram note to Notion",
+  "summary": "Message your bot an idea and find it in Notion later.",
+  "description": "Message your bot an idea and find it in Notion later.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Telegram note to Notion",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Update",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-telegram-bot",
+          "pieceVersion": "0.9.7",
+          "triggerName": "new_telegram_message",
+          "input": {
+            "auth": "{{connections['telegram-bot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pick the kind of note",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{trigger['message']['text']}}",
+              "categories": [
+                {
+                  "name": "Idea"
+                },
+                {
+                  "name": "Task"
+                },
+                {
+                  "name": "Quote"
+                },
+                {
+                  "name": "Link"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save it in Notion",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-notion",
+              "pieceVersion": "0.8.9",
+              "actionName": "create_database_item",
+              "input": {
+                "auth": "{{connections['notion']}}",
+                "content": "{{step_1['category']}}: {{trigger['message']['text']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

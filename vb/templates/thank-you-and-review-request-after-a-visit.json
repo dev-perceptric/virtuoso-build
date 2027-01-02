@@ -1,0 +1,125 @@
+{
+  "name": "Thank-you and review request after a visit",
+  "summary": "Follow up when an appointment ends.",
+  "description": "Follow up when an appointment ends. Use a calendar that only holds client appointments, with the client invited. Replace https://example.com/your-review-link with your review page.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Thank-you and review request after a visit",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Event Ends",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-calendar",
+          "pieceVersion": "0.15.2",
+          "triggerName": "event_ends",
+          "input": {
+            "auth": "{{connections['google-calendar']}}",
+            "specific_event": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If a client was invited",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Has a guest",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_CONTAINS",
+                      "firstValue": "{{trigger['attendees'][0]['email']}}",
+                      "secondValue": "@",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Wait 2 hours",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-delay",
+                "pieceVersion": "0.4.7",
+                "actionName": "delayFor",
+                "input": {
+                  "delayFor": 2,
+                  "unit": "hours"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Say thank you",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "send_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "receiver": [
+                      "{{(trigger.attendees.find(a => !a.self && !a.organizer) || trigger.attendees[0]).email}}"
+                    ],
+                    "subject": "Thank you for today",
+                    "body_type": "plain_text",
+                    "body": "Hi,\n\nThank you for coming in today. It was good to see you.\n\nIf you are happy with how it went, a short review means a lot to us:\nhttps://example.com/your-review-link\n\nIf something was not right, reply to this email and we will fix it.",
+                    "draft": false
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "name": "BigCommerce abandoned cart email",
+  "summary": "Get a reminder ready to send to shoppers who left something behind.",
+  "description": "Get a reminder ready to send to shoppers who left something behind. Emails are saved as Gmail drafts, so you read them before they go out.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "BigCommerce abandoned cart email",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Abandoned Cart",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-bigcommerce",
+          "pieceVersion": "0.2.7",
+          "triggerName": "abandonedCart",
+          "input": {
+            "auth": "{{connections['bigcommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the cart",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-bigcommerce",
+            "pieceVersion": "0.2.7",
+            "actionName": "custom_api_call",
+            "input": {
+              "auth": "{{connections['bigcommerce']}}",
+              "url": {
+                "url": "/v3/carts/{{trigger['data']['id']}}"
+              },
+              "method": "GET",
+              "headers": {},
+              "queryParams": {},
+              "failsafe": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If we have their email",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Has an email",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_CONTAINS",
+                        "firstValue": "{{step_1['body']['data']['email']}}",
+                        "secondValue": "@",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait 3 hours",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-delay",
+                  "pieceVersion": "0.4.7",
+                  "actionName": "delayFor",
+                  "input": {
+                    "delayFor": 3,
+                    "unit": "hours"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Save the email as a draft",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "{{step_1['body']['data']['email']}}"
+                      ],
+                      "subject": "Did you forget something?",
+                      "body_type": "plain_text",
+                      "body": "Hi,\n\nYou left a few things in your cart: {{step_1.body.data.line_items.physical_items.map(i => i.name).join(', ')}}.\n\nThey are still there if you want them. Have a question first? Reply to this email.",
+                      "draft": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

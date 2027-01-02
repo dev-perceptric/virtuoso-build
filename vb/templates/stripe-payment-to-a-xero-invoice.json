@@ -1,0 +1,122 @@
+{
+  "name": "Stripe payment to a Xero invoice",
+  "summary": "Create the matching Xero invoice for each payment.",
+  "description": "Create the matching Xero invoice for each payment. The invoice is a draft with account code 200, which is Sales in most Xero accounts.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Stripe payment to a Xero invoice",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Payment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_payment",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-stripe",
+            "pieceVersion": "0.10.4",
+            "actionName": "retrieve_customer",
+            "input": {
+              "auth": "{{connections['stripe']}}",
+              "id": "{{trigger['customer']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Find or create the Xero contact",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-xero",
+              "pieceVersion": "0.9.1",
+              "actionName": "xero_find_or_create_contact",
+              "input": {
+                "auth": "{{connections['xero']}}",
+                "name": "{{step_1['name']}}",
+                "email": "{{step_1['email']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Draft the invoice in Xero",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-xero",
+                "pieceVersion": "0.9.1",
+                "actionName": "xero_create_invoice",
+                "input": {
+                  "auth": "{{connections['xero']}}",
+                  "name": "{{step_1['name']}}",
+                  "line_item": {
+                    "Description": "{{trigger.description || \"Stripe payment\"}}",
+                    "Quantity": "1",
+                    "UnitAmount": "{{trigger.amount / 100}}",
+                    "AccountCode": "200"
+                  },
+                  "date": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                  "due_date": "{{new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)}}",
+                  "status": "DRAFT",
+                  "reference": "{{trigger['id']}}",
+                  "contact_id": "{{step_2['Contacts'][0]['ContactID']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "name": "Resume emails to a sheet",
+  "summary": "Pull name, role and contact details from resumes.",
+  "description": "Pull name, role and contact details from resumes. Your sheet needs these columns, in this order: Date, Name, Email, Phone, Latest role, File. Set the label in the first step, so it only reads resumes. It reads PDFs with text in them, not scans or photos.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Resume emails to a sheet",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Attachment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_attachment",
+          "input": {
+            "auth": "{{connections['gmail']}}",
+            "filenameExtension": "pdf"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read the PDF",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-pdf",
+            "pieceVersion": "0.8.6",
+            "actionName": "extractText",
+            "input": {
+              "file": "{{trigger['attachment']['data']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Pull out the details",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-vb-ai",
+              "pieceVersion": "0.1.0",
+              "actionName": "extract_fields",
+              "input": {
+                "text": "{{step_1}}",
+                "fields": [
+                  {
+                    "name": "Name",
+                    "description": "Name of the person"
+                  },
+                  {
+                    "name": "Email",
+                    "description": "Email address"
+                  },
+                  {
+                    "name": "Phone",
+                    "description": "Phone number"
+                  },
+                  {
+                    "name": "Role",
+                    "description": "Latest job title"
+                  }
+                ],
+                "tier": "fast"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                    "B": "{{step_2['fields']['Name']}}",
+                    "C": "{{step_2['fields']['Email']}}",
+                    "D": "{{step_2['fields']['Phone']}}",
+                    "E": "{{step_2['fields']['Role']}}",
+                    "F": "{{trigger['attachment']['fileName']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

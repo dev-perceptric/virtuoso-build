@@ -1,0 +1,159 @@
+{
+  "name": "First three months: check-in invites",
+  "summary": "Book three check-ins as soon as a new hire starts.",
+  "description": "Book three check-ins as soon as a new hire starts. Your Notion database needs the fields Name, Email and Start date. The check-ins fall 28, 56 and 91 days after the start date, so they land on the same weekday, at 10:00 UTC.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "First three months: check-in invites",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Database Item",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-notion",
+          "pieceVersion": "0.8.9",
+          "triggerName": "new_database_item",
+          "input": {
+            "auth": "{{connections['notion']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Book the 28-day check-in",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-calendar",
+            "pieceVersion": "0.15.2",
+            "actionName": "create_google_calendar_event",
+            "input": {
+              "auth": "{{connections['google-calendar']}}",
+              "title": "28-day check-in: {{trigger['title']}}",
+              "start_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 28 * 86400000 + 10 * 3600000).toISOString()}}",
+              "end_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 28 * 86400000 + 10.5 * 3600000).toISOString()}}",
+              "attendees": [
+                "{{trigger['property_values']['Email']}}"
+              ],
+              "send_notifications": "all"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Book the 56-day check-in",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-calendar",
+              "pieceVersion": "0.15.2",
+              "actionName": "create_google_calendar_event",
+              "input": {
+                "auth": "{{connections['google-calendar']}}",
+                "title": "56-day check-in: {{trigger['title']}}",
+                "start_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 56 * 86400000 + 10 * 3600000).toISOString()}}",
+                "end_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 56 * 86400000 + 10.5 * 3600000).toISOString()}}",
+                "attendees": [
+                  "{{trigger['property_values']['Email']}}"
+                ],
+                "send_notifications": "all"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Book the 91-day check-in",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-calendar",
+                "pieceVersion": "0.15.2",
+                "actionName": "create_google_calendar_event",
+                "input": {
+                  "auth": "{{connections['google-calendar']}}",
+                  "title": "91-day check-in: {{trigger['title']}}",
+                  "start_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 91 * 86400000 + 10 * 3600000).toISOString()}}",
+                  "end_date_time": "{{new Date(Date.parse(trigger.property_values['Start date']) + 91 * 86400000 + 10.5 * 3600000).toISOString()}}",
+                  "attendees": [
+                    "{{trigger['property_values']['Email']}}"
+                  ],
+                  "send_notifications": "all"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Tell the new hire",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "send_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "receiver": [
+                      "{{trigger['property_values']['Email']}}"
+                    ],
+                    "subject": "Your first check-ins",
+                    "body_type": "plain_text",
+                    "body": "Hi {{trigger['title']}},\n\nWe booked three short check-ins for your first three months. They are in your calendar. Move them if the time does not suit you.",
+                    "draft": false
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "name": "Telegram question to your team",
+  "summary": "Pass questions from your bot to Slack.",
+  "description": "Pass questions from your bot to Slack.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Telegram question to your team",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Update",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-telegram-bot",
+          "pieceVersion": "0.9.7",
+          "triggerName": "new_telegram_message",
+          "input": {
+            "auth": "{{connections['telegram-bot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "Question on Telegram from {{trigger['message']['from']['first_name']}}:\n{{trigger['message']['text']}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Let them know",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-telegram-bot",
+              "pieceVersion": "0.9.7",
+              "actionName": "send_text_message",
+              "input": {
+                "auth": "{{connections['telegram-bot']}}",
+                "chat_id": "{{trigger['message']['chat']['id']}}",
+                "message": "Thanks! We passed your question to the team and will get back to you.",
+                "format": "None"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "name": "Signed offer: start onboarding",
+  "summary": "Kick off onboarding when the offer is signed.",
+  "description": "Kick off onboarding when the offer is signed. Replace YOUR_ACCOUNT_ID with your DocuSign account ID. It runs for every completed document, so use it on an account that only sends offers.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Signed offer: start onboarding",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Document Fully Signed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-docusign",
+          "pieceVersion": "0.3.10",
+          "triggerName": "envelopeCompleted",
+          "input": {
+            "auth": "{{connections['docusign']}}",
+            "accountId": "YOUR_ACCOUNT_ID"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the document details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-docusign",
+            "pieceVersion": "0.3.10",
+            "actionName": "getEnvelope",
+            "input": {
+              "auth": "{{connections['docusign']}}",
+              "accountId": "{{trigger['data']['accountId']}}",
+              "envelopeId": "{{trigger['data']['envelopeId']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Find who signed",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-docusign",
+              "pieceVersion": "0.3.10",
+              "actionName": "findEnvelopeRecipients",
+              "input": {
+                "auth": "{{connections['docusign']}}",
+                "accountId": "{{trigger['data']['accountId']}}",
+                "envelopeId": "{{trigger['data']['envelopeId']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create an Asana task",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-asana",
+                "pieceVersion": "0.8.6",
+                "actionName": "create_task",
+                "input": {
+                  "auth": "{{connections['asana']}}",
+                  "name": "Start onboarding: {{step_2['signers'][0]['name']}}",
+                  "notes": "{{step_1['emailSubject']}} is signed.\n\n- Prepare a laptop and accounts\n- Plan the first week\n- Tell the team"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "*{{step_2['signers'][0]['name']}}* signed the offer. Onboarding starts now!",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Welcome the new hire",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "{{step_2['signers'][0]['email']}}"
+                      ],
+                      "subject": "Welcome to the team",
+                      "body_type": "plain_text",
+                      "body": "Hi {{step_2['signers'][0]['name']}},\n\nWe have your signed offer. We are so happy you are joining us!\n\nWe will be in touch soon with the details for your first day.",
+                      "draft": false
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

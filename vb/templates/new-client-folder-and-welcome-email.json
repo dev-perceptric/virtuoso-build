@@ -1,0 +1,121 @@
+{
+  "name": "New client folder and welcome email",
+  "summary": "Set up folders and say hello when a client signs.",
+  "description": "Set up folders and say hello when a client signs. This uses the first person on the document, so add the client as the first recipient.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New client folder and welcome email",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Document Completed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pandadoc",
+          "pieceVersion": "0.3.6",
+          "triggerName": "documentCompleted",
+          "input": {
+            "auth": "{{connections['pandadoc']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the client folder",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "create_new_gdrive_folder",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "folderName": "{{trigger['recipients'][0]['first_name']}} {{trigger['recipients'][0]['last_name']}}",
+              "include_team_drives": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Share the folder",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-drive",
+              "pieceVersion": "0.14.8",
+              "actionName": "update_permissions",
+              "input": {
+                "auth": "{{connections['google-drive']}}",
+                "fileId": "{{step_1['id']}}",
+                "user_email": "{{trigger['recipients'][0]['email']}}",
+                "permission_name": "writer",
+                "send_invitation_email": true,
+                "include_team_drives": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Send the welcome email",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "{{trigger['recipients'][0]['email']}}"
+                  ],
+                  "subject": "Welcome!",
+                  "body_type": "plain_text",
+                  "body": "Hi {{trigger['recipients'][0]['first_name']}},\n\nThank you for signing. We are looking forward to working with you.\n\nThis is our shared folder. You can add files there at any time:\nhttps://drive.google.com/drive/folders/{{step_1['id']}}\n\nWe will be in touch soon about the next step.",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "name": "IT help desk from Microsoft Teams",
+  "summary": "Turn requests in a Teams channel into Freshservice tickets.",
+  "description": "Turn requests in a Teams channel into Freshservice tickets. Pick the person in your IT team who should be listed as the requester.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "IT help desk from Microsoft Teams",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Channel Message",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-teams",
+          "pieceVersion": "0.10.7",
+          "triggerName": "new-channel-message",
+          "input": {
+            "auth": "{{connections['microsoft-teams']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pick the kind of problem",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{trigger.body.content.replace(/<[^>]*>/g, ' ').trim()}}",
+              "categories": [
+                {
+                  "name": "Hardware"
+                },
+                {
+                  "name": "Software"
+                },
+                {
+                  "name": "Access"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create the ticket",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-freshservice",
+              "pieceVersion": "0.3.3",
+              "actionName": "create_ticket",
+              "input": {
+                "auth": "{{connections['freshservice']}}",
+                "subject": "{{step_1['category']}} request from {{trigger['from']['user']['displayName']}}",
+                "description": "{{trigger.body.content.replace(/<[^>]*>/g, ' ').trim()}}",
+                "status": 2,
+                "priority": 1,
+                "source": 2
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

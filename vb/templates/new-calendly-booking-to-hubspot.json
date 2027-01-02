@@ -1,0 +1,90 @@
+{
+  "name": "New Calendly booking to HubSpot",
+  "summary": "Create or update the contact each time someone books a call.",
+  "description": "Create or update the contact each time someone books a call.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Calendly booking to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Event Scheduled",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-calendly",
+          "pieceVersion": "0.7.7",
+          "triggerName": "invitee_created",
+          "input": {
+            "auth": "{{connections['calendly']}}",
+            "scope": "user"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the contact in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "create-or-update-contact",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "email": "{{trigger['payload']['email']}}",
+              "objectProperties": {
+                "firstname": "{{trigger['payload']['name']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "{{trigger['payload']['name']}} ({{trigger['payload']['email']}}) booked a call.",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

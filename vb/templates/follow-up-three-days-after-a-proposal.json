@@ -1,0 +1,152 @@
+{
+  "name": "Follow-up three days after a proposal",
+  "summary": "Send a gentle nudge a few days after a proposal goes out.",
+  "description": "Send a gentle nudge a few days after a proposal goes out. Emails are saved as Gmail drafts, so you read them before they go out.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Follow-up three days after a proposal",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Document State Changed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pandadoc",
+          "pieceVersion": "0.3.6",
+          "triggerName": "documentStateChanged",
+          "input": {
+            "auth": "{{connections['pandadoc']}}",
+            "filter_status": [
+              "document.sent"
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Wait 3 days",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-delay",
+            "pieceVersion": "0.4.7",
+            "actionName": "delayFor",
+            "input": {
+              "delayFor": 3,
+              "unit": "days"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Check the proposal again",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-pandadoc",
+              "pieceVersion": "0.3.6",
+              "actionName": "getDocumentDetails",
+              "input": {
+                "auth": "{{connections['pandadoc']}}",
+                "document_id": "{{trigger['id']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If it is still not signed",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Not signed",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "TEXT_DOES_NOT_CONTAIN",
+                          "firstValue": "{{step_2['status']}}",
+                          "secondValue": "completed",
+                          "caseSensitive": false
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Save the email as a draft",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "{{trigger['recipients'][0]['email']}}"
+                      ],
+                      "subject": "Any questions about the proposal?",
+                      "body_type": "plain_text",
+                      "body": "Hi {{trigger['recipients'][0]['first_name']}},\n\nI sent over \"{{trigger['name']}}\" a few days ago. Do you have any questions, or is there something you would like to change?\n\nHappy to talk it through.",
+                      "draft": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "name": "Job photos to the right folder",
+  "summary": "Save photos from a form to Drive, with a folder for each job visit.",
+  "description": "Save photos from a form to Drive, with a folder for each job visit. Each form answer makes a new folder with the job name and the date.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Job photos to the right folder",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Job name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Photo",
+                "type": "file",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a folder for the job",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "create_new_gdrive_folder",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "folderName": "{{trigger['jobName']}} {{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+              "include_team_drives": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the photo in the folder",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-drive",
+              "pieceVersion": "0.14.8",
+              "actionName": "upload_gdrive_file",
+              "input": {
+                "auth": "{{connections['google-drive']}}",
+                "fileName": "{{trigger['jobName']}}.jpg",
+                "file": "{{trigger['photo']}}",
+                "include_team_drives": false,
+                "parentFolder": "{{step_1['id']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

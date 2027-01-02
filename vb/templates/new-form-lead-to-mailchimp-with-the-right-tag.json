@@ -1,0 +1,127 @@
+{
+  "name": "New form lead to Mailchimp with the right tag",
+  "summary": "Add each form lead to your audience and tag them by what they asked about.",
+  "description": "Add each form lead to your audience and tag them by what they asked about. The form questions here are called Your Name and Your Email, so match them to your own. New contacts get an email first to confirm they want to join.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New form lead to Mailchimp with the right tag",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-tally",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new-submission",
+          "input": {
+            "auth": "{{connections['tally']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Work out what they asked about",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{trigger['fields']}}",
+              "categories": [
+                {
+                  "name": "Pricing"
+                },
+                {
+                  "name": "Product question"
+                },
+                {
+                  "name": "Partnership"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add them to your Mailchimp audience",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-mailchimp",
+              "pieceVersion": "0.7.1",
+              "actionName": "add_member_to_list",
+              "input": {
+                "auth": "{{connections['mailchimp']}}",
+                "email_address": "{{trigger['fields']['Your Email']}}",
+                "status_if_new": "pending",
+                "first_name": "{{trigger['fields']['Your Name']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Tag them by topic",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-mailchimp",
+                "pieceVersion": "0.7.1",
+                "actionName": "add_subscriber_to_tag",
+                "input": {
+                  "auth": "{{connections['mailchimp']}}",
+                  "email": "{{trigger['fields']['Your Email']}}",
+                  "tag_name": "{{step_1['category']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

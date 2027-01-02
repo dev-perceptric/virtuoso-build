@@ -1,0 +1,88 @@
+{
+  "name": "Facebook lead to ActiveCampaign",
+  "summary": "Add new leads to ActiveCampaign and start the right follow-up.",
+  "description": "Add new leads to ActiveCampaign and start the right follow-up. Your Facebook form needs to ask for full name, email and phone number.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Facebook lead to ActiveCampaign",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Lead",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-facebook-leads",
+          "pieceVersion": "0.5.7",
+          "triggerName": "new_lead",
+          "input": {
+            "auth": "{{connections['facebook-leads']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add them to ActiveCampaign",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-activecampaign",
+            "pieceVersion": "0.3.2",
+            "actionName": "activecampaign_create_contact",
+            "input": {
+              "auth": "{{connections['activecampaign']}}",
+              "email": "{{trigger['data']['email']}}",
+              "firstName": "{{trigger['data']['full_name']}}",
+              "phone": "{{trigger['data']['phone_number']}}",
+              "contactCustomFields": {}
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Start the follow-up",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-activecampaign",
+              "pieceVersion": "0.3.2",
+              "actionName": "activecampaign_add_contact_to_automation_human",
+              "input": {
+                "auth": "{{connections['activecampaign']}}",
+                "contactId": "{{step_1['contact']['id']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

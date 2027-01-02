@@ -1,0 +1,60 @@
+{
+  "name": "Jira issue assigned: direct message",
+  "summary": "Tell people when something lands on their plate.",
+  "description": "Tell people when something lands on their plate. Pick the person in both steps, and make a copy for each teammate.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Jira issue assigned: direct message",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Issue Assigned",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-jira-cloud",
+          "pieceVersion": "0.7.4",
+          "triggerName": "issue_assigned",
+          "input": {
+            "auth": "{{connections['jira-cloud']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Send a direct message in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_direct_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "You have a new issue: *{{trigger['issue']['fields']['summary']}}* ({{trigger['issue']['key']}})."
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

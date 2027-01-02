@@ -1,0 +1,97 @@
+{
+  "name": "Shopify order to Xero",
+  "summary": "Create the invoice for each paid order.",
+  "description": "Create the invoice for each paid order. The invoice is a draft with the full order total on one line, and account code 200. Check the tax before you approve it.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Shopify order to Xero",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Paid Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_paid_order",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Find or create the Xero contact",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-xero",
+            "pieceVersion": "0.9.1",
+            "actionName": "xero_find_or_create_contact",
+            "input": {
+              "auth": "{{connections['xero']}}",
+              "name": "{{trigger.customer ? trigger.customer.first_name + \" \" + trigger.customer.last_name : trigger.email}}",
+              "email": "{{trigger['email']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Draft the invoice in Xero",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-xero",
+              "pieceVersion": "0.9.1",
+              "actionName": "xero_create_invoice",
+              "input": {
+                "auth": "{{connections['xero']}}",
+                "name": "{{step_1['Contacts'][0]['Name']}}",
+                "line_item": {
+                  "Description": "Shopify order {{trigger['name']}}: {{trigger.line_items.map(i => i.quantity + ' x ' + i.title).join(', ')}}",
+                  "Quantity": "1",
+                  "UnitAmount": "{{trigger['total_price']}}",
+                  "AccountCode": "200"
+                },
+                "date": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                "due_date": "{{new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)}}",
+                "status": "DRAFT",
+                "reference": "{{trigger['name']}}",
+                "contact_id": "{{step_1['Contacts'][0]['ContactID']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

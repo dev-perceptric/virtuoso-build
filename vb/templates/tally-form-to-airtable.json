@@ -1,0 +1,63 @@
+{
+  "name": "Tally form to Airtable",
+  "summary": "Send form answers straight to your base.",
+  "description": "Send form answers straight to your base. Your table needs the fields Name and Email. Add more once you pick your table.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Tally form to Airtable",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-tally",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new-submission",
+          "input": {
+            "auth": "{{connections['tally']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a record in Airtable",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-airtable",
+            "pieceVersion": "0.11.2",
+            "actionName": "airtable_create_record",
+            "input": {
+              "auth": "{{connections['airtable']}}",
+              "fields": {
+                "Name": "{{trigger['fields']['Your Name']}}",
+                "Email": "{{trigger['fields']['Your Email']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

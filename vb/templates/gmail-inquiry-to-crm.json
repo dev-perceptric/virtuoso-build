@@ -1,0 +1,146 @@
+{
+  "name": "Gmail inquiry to CRM",
+  "summary": "Label an email as a lead and have the contact created for you.",
+  "description": "Label an email as a lead and have the contact created for you. Your sheet needs these columns, in this order: Date, Name, Email, Company, Need. Pick the Gmail label you use for leads.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Gmail inquiry to CRM",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Labeled Email",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_labeled_email",
+          "input": {
+            "auth": "{{connections['gmail']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "From: {{trigger['message']['from']['text']}}\nSubject: {{trigger['message']['subject']}}\n\n{{trigger['message']['text']}}",
+              "fields": [
+                {
+                  "name": "First name",
+                  "description": "First name of the person"
+                },
+                {
+                  "name": "Last name",
+                  "description": "Last name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                },
+                {
+                  "name": "Company",
+                  "description": "Company name, if given"
+                },
+                {
+                  "name": "Need",
+                  "description": "What they want, in one sentence"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the contact in HubSpot",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-hubspot",
+              "pieceVersion": "0.16.1",
+              "actionName": "create-or-update-contact",
+              "input": {
+                "auth": "{{connections['hubspot']}}",
+                "email": "{{trigger['message']['from']['value'][0]['address']}}",
+                "objectProperties": {
+                  "firstname": "{{step_1['fields']['First name']}}",
+                  "lastname": "{{step_1['fields']['Last name']}}",
+                  "company": "{{step_1['fields']['Company']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{trigger['message']['date']}}",
+                    "B": "{{trigger['message']['from']['value'][0]['name']}}",
+                    "C": "{{trigger['message']['from']['value'][0]['address']}}",
+                    "D": "{{step_1['fields']['Company']}}",
+                    "E": "{{step_1['fields']['Need']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

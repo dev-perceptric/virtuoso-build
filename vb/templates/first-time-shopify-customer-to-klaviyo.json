@@ -1,0 +1,89 @@
+{
+  "name": "First-time Shopify customer to Klaviyo",
+  "summary": "Start your welcome emails for new buyers.",
+  "description": "Start your welcome emails for new buyers.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "First-time Shopify customer to Klaviyo",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Customer",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_customer",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the Klaviyo profile",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-klaviyo",
+            "pieceVersion": "0.3.4",
+            "actionName": "create_or_update_profile",
+            "input": {
+              "auth": "{{connections['klaviyo']}}",
+              "email": "{{trigger['email']}}",
+              "first_name": "{{trigger['first_name']}}",
+              "last_name": "{{trigger['last_name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add them to your list",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-klaviyo",
+              "pieceVersion": "0.3.4",
+              "actionName": "addProfileToList",
+              "input": {
+                "auth": "{{connections['klaviyo']}}",
+                "profile_id": [
+                  "{{step_1['data']['id']}}"
+                ]
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

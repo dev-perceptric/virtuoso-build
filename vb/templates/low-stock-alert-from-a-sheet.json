@@ -1,0 +1,93 @@
+{
+  "name": "Low stock alert from a sheet",
+  "summary": "Get a message when a count drops below your limit.",
+  "description": "Get a message when a count drops below your limit. Your sheet needs these columns, in this order: Item, In stock, Reorder at.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Low stock alert from a sheet",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New or Updated Row",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "google-sheets-new-or-updated-row",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If stock is low",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Low",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "BOOLEAN_IS_TRUE",
+                      "firstValue": "{{Number(trigger['values']['B']) <= Number(trigger['values']['C'])}}"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "Low stock: *{{trigger['values']['A']}}* has {{trigger['values']['B']}} left. Time to reorder.",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

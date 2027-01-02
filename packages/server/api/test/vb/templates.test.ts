@@ -26,8 +26,8 @@ beforeAll(async () => {
 const templates = vbOfficialTemplates.files()
 
 describe('VirtuosoBuild official templates', () => {
-    it('ships 15 templates', () => {
-        expect(templates).toHaveLength(15)
+    it('ships 253 templates', () => {
+        expect(templates).toHaveLength(253)
     })
 
     it.each(templates.map((template) => [template.slug, template]))('%s imports with no validation errors', async (_slug, template) => {

@@ -1,0 +1,94 @@
+{
+  "name": "Zendesk bug to Linear",
+  "summary": "Send bugs to engineering with the ticket link attached.",
+  "description": "Send bugs to engineering with the ticket link attached. Pick your bug tag in the first step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Zendesk bug to Linear",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Tag Added to Ticket",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zendesk",
+          "pieceVersion": "0.6.2",
+          "triggerName": "tag_added_to_ticket",
+          "input": {
+            "auth": "{{connections['zendesk']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the ticket is tagged as a bug",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Bug",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_CONTAINS",
+                      "firstValue": "{{trigger.tags.join(',')}}",
+                      "secondValue": "bug",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create a Linear issue",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-linear",
+                "pieceVersion": "0.9.7",
+                "actionName": "linear_create_issue",
+                "input": {
+                  "auth": "{{connections['linear']}}",
+                  "title": "{{trigger['subject']}}",
+                  "description": "{{trigger['description']}}\n\nTicket: {{trigger.url.replace('/api/v2/tickets/', '/agent/tickets/').replace('.json', '')}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

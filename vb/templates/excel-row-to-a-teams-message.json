@@ -1,0 +1,63 @@
+{
+  "name": "Excel row to a Teams message",
+  "summary": "Share new rows with the team as they appear.",
+  "description": "Share new rows with the team as they appear.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Excel row to a Teams message",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-excel-365",
+          "pieceVersion": "0.16.3",
+          "triggerName": "new_row",
+          "input": {
+            "auth": "{{connections['microsoft-excel-365']}}",
+            "storageSource": "onedrive",
+            "max_rows_to_poll": 10
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Microsoft Teams",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-microsoft-teams",
+            "pieceVersion": "0.10.7",
+            "actionName": "microsoft_teams_send_channel_message",
+            "input": {
+              "auth": "{{connections['microsoft-teams']}}",
+              "contentType": "text",
+              "content": "New row in Excel:\n{{Object.values(trigger.values).join(', ')}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

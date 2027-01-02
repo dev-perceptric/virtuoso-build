@@ -1,0 +1,61 @@
+{
+  "name": "Intercom chat to a Slack channel",
+  "summary": "Let the whole team see new chats.",
+  "description": "Let the whole team see new chats.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Intercom chat to a Slack channel",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Conversation",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-intercom",
+          "pieceVersion": "0.10.1",
+          "triggerName": "newConversationFromUser",
+          "input": {
+            "auth": "{{connections['intercom']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_channel_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "New chat from {{trigger['source']['author']['name']}}:\n{{trigger['source']['body']}}",
+              "sendAsBot": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "name": "Solved ticket: ask for a review",
+  "summary": "Ask happy customers for a Google review a day later.",
+  "description": "Ask happy customers for a Google review a day later. Replace https://example.com/your-review-link with your Google review link. A ticket that changes again after it is solved can send a second email, so close tickets soon.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Solved ticket: ask for a review",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Ticket",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zendesk",
+          "pieceVersion": "0.6.2",
+          "triggerName": "updated_ticket",
+          "input": {
+            "auth": "{{connections['zendesk']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the ticket is solved",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Solved",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['status']}}",
+                      "secondValue": "solved",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get the customer",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-zendesk",
+                "pieceVersion": "0.6.2",
+                "actionName": "custom_api_call",
+                "input": {
+                  "auth": "{{connections['zendesk']}}",
+                  "url": {
+                    "url": "/users/{{trigger['requester_id']}}.json"
+                  },
+                  "method": "GET",
+                  "headers": {},
+                  "queryParams": {},
+                  "failsafe": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait a day",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-delay",
+                  "pieceVersion": "0.4.7",
+                  "actionName": "delayFor",
+                  "input": {
+                    "delayFor": 1,
+                    "unit": "days"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Ask for a review",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "{{step_2['body']['user']['email']}}"
+                      ],
+                      "subject": "How did we do?",
+                      "body_type": "plain_text",
+                      "body": "Hi {{step_2['body']['user']['name']}},\n\nWe are glad we could help. If you have a minute, a short Google review helps other people find us:\nhttps://example.com/your-review-link\n\nThank you!",
+                      "draft": false
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

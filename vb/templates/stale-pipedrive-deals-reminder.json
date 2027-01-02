@@ -1,0 +1,60 @@
+{
+  "name": "Stale Pipedrive deals reminder",
+  "summary": "Get a message when a deal matches your \"no recent activity\" filter.",
+  "description": "Get a message when a deal matches your \"no recent activity\" filter. In Pipedrive, save a filter for deals with no recent activity, then pick it here.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Stale Pipedrive deals reminder",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Deal Matching Filter",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pipedrive",
+          "pieceVersion": "0.10.8",
+          "triggerName": "deal-matching-filter",
+          "input": {
+            "auth": "{{connections['pipedrive']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Send a direct message in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_direct_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "Nothing has happened on *{{trigger['title']}}* ({{trigger['value']}} {{trigger['currency']}}) for a while. Time for a quick follow-up?"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

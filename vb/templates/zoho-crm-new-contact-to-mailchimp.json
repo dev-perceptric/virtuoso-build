@@ -1,0 +1,63 @@
+{
+  "name": "Zoho CRM new contact to Mailchimp",
+  "summary": "Keep your newsletter list in step with your CRM.",
+  "description": "Keep your newsletter list in step with your CRM. New contacts get an email first to confirm they want to join.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Zoho CRM new contact to Mailchimp",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Contact",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zoho-crm",
+          "pieceVersion": "0.5.1",
+          "triggerName": "new_contact",
+          "input": {
+            "auth": "{{connections['zoho-crm']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add them to your Mailchimp audience",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-mailchimp",
+            "pieceVersion": "0.7.1",
+            "actionName": "add_member_to_list",
+            "input": {
+              "auth": "{{connections['mailchimp']}}",
+              "email_address": "{{trigger['Email']}}",
+              "status_if_new": "pending",
+              "first_name": "{{trigger['First_Name']}}",
+              "last_name": "{{trigger['Last_Name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

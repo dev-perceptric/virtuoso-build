@@ -1,0 +1,94 @@
+{
+  "name": "WooCommerce order text update",
+  "summary": "Text the customer when their order status changes.",
+  "description": "Text the customer when their order status changes. Phone numbers need the country code, such as +1.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "WooCommerce order text update",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Order Updated",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-woocommerce",
+          "pieceVersion": "0.5.5",
+          "triggerName": "$woocommerce_trigger_order_updated",
+          "input": {
+            "auth": "{{connections['woocommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the order is completed",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Completed",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['status']}}",
+                      "secondValue": "completed",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Text the customer",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-twilio",
+                "pieceVersion": "0.7.7",
+                "actionName": "send_sms",
+                "input": {
+                  "auth": "{{connections['twilio']}}",
+                  "to": "{{trigger['billing']['phone']}}",
+                  "body": "Hi {{trigger['billing']['first_name']}}, your order {{trigger['number']}} is on its way. Thank you for shopping with us!"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

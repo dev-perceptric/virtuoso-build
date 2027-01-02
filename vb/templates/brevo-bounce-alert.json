@@ -1,0 +1,95 @@
+{
+  "name": "Brevo bounce alert",
+  "summary": "Know when an address bounces, before it hurts your sender reputation.",
+  "description": "Know when an address bounces, before it hurts your sender reputation. Your sheet needs these columns, in this order: Date, Email, Subject, Kind, Reason.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Brevo bounce alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Transactional Email Bounced",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-sendinblue",
+          "pieceVersion": "0.6.5",
+          "triggerName": "email_bounced",
+          "input": {
+            "auth": "{{connections['sendinblue']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger['date']}}",
+                "B": "{{trigger['email']}}",
+                "C": "{{trigger['subject']}}",
+                "D": "{{trigger['event']}}",
+                "E": "{{trigger['reason']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "An email to {{trigger['email']}} bounced ({{trigger['event']}}).\nSubject: {{trigger['subject']}}\nReason: {{trigger['reason']}}",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

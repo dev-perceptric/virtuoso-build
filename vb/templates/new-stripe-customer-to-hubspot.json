@@ -1,0 +1,64 @@
+{
+  "name": "New Stripe customer to HubSpot",
+  "summary": "Keep paying customers marked in your CRM.",
+  "description": "Keep paying customers marked in your CRM.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Stripe customer to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Customer",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_customer",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the contact in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "create-or-update-contact",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "email": "{{trigger['email']}}",
+              "objectProperties": {
+                "firstname": "{{trigger['name']}}",
+                "lifecyclestage": "customer"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "name": "Canceled call: offer a new time",
+  "summary": "Send a friendly note with your booking link when someone cancels.",
+  "description": "Send a friendly note with your booking link when someone cancels. Your sheet needs these columns, in this order: Date, Name, Email, Reason. Replace https://calendly.com/your-name with your own booking link.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Canceled call: offer a new time",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Event Canceled",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-calendly",
+          "pieceVersion": "0.7.7",
+          "triggerName": "invitee_canceled",
+          "input": {
+            "auth": "{{connections['calendly']}}",
+            "scope": "user"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Offer a new time",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-gmail",
+            "pieceVersion": "0.19.11",
+            "actionName": "send_email",
+            "input": {
+              "auth": "{{connections['gmail']}}",
+              "receiver": [
+                "{{trigger['payload']['email']}}"
+              ],
+              "subject": "Want to pick another time?",
+              "body_type": "plain_text",
+              "body": "Hi {{trigger['payload']['name']}},\n\nNo problem about the canceled call. When you are ready, you can pick a new time here:\nhttps://calendly.com/your-name\n\nTalk soon!",
+              "draft": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{trigger['created_at']}}",
+                  "B": "{{trigger['payload']['name']}}",
+                  "C": "{{trigger['payload']['email']}}",
+                  "D": "{{trigger['payload']['cancellation']['reason']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

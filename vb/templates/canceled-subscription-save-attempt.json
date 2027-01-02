@@ -1,0 +1,124 @@
+{
+  "name": "Canceled subscription: save attempt",
+  "summary": "Send a kind note asking what went wrong, and log the reason.",
+  "description": "Send a kind note asking what went wrong, and log the reason. Your sheet needs these columns, in this order: Date, Email, Reason, Comment. Emails are saved as Gmail drafts, so you read them before they go out.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Canceled subscription: save attempt",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Canceled Subscription",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "canceled_subscription",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-stripe",
+            "pieceVersion": "0.10.4",
+            "actionName": "retrieve_customer",
+            "input": {
+              "auth": "{{connections['stripe']}}",
+              "id": "{{trigger['customer']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the email as a draft",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['email']}}"
+                ],
+                "subject": "Sorry to see you go",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['name']}},\n\nYour subscription is canceled, and you will not be charged again.\n\nWould you tell us what went wrong? If it is something we can fix, we would love to try.\n\nThank you for being a customer.",
+                "draft": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                    "B": "{{step_1['email']}}",
+                    "C": "{{trigger['cancellation_details']['feedback']}}",
+                    "D": "{{trigger['cancellation_details']['comment']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

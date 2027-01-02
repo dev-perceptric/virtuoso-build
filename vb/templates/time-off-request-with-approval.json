@@ -1,0 +1,273 @@
+{
+  "name": "Time-off request with approval",
+  "summary": "Get a yes or no, then add it to the team calendar.",
+  "description": "Get a yes or no, then add it to the team calendar. Your form needs to ask for a name, an email, the first day off and the day back. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Time-off request with approval",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Response",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-forms",
+          "pieceVersion": "0.9.5",
+          "triggerName": "new_response",
+          "input": {
+            "auth": "{{connections['google-forms']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['answers']}}",
+              "fields": [
+                {
+                  "name": "Name",
+                  "description": "Name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                },
+                {
+                  "name": "First day",
+                  "description": "First day off, as YYYY-MM-DD"
+                },
+                {
+                  "name": "Back on",
+                  "description": "First day back at work, as YYYY-MM-DD. If only the last day off is given, use the day after it."
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create approval links",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-approval",
+              "pieceVersion": "0.2.6",
+              "actionName": "create_approval_links",
+              "input": {},
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Ask for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "you@example.com"
+                  ],
+                  "subject": "Time off for {{step_1['fields']['Name']}}",
+                  "body_type": "plain_text",
+                  "body": "{{step_1['fields']['Name']}} asks for time off.\nFirst day off: {{step_1['fields']['First day']}}\nBack at work: {{step_1['fields']['Back on']}}\n\nOpen this page to approve or reject:\n{{step_2['approvalLink']}}",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait for approval",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-approval",
+                  "pieceVersion": "0.2.6",
+                  "actionName": "wait_for_approval",
+                  "input": {},
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "ROUTER",
+                  "valid": true,
+                  "displayName": "If approved",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "executionType": "EXECUTE_FIRST_MATCH",
+                    "branches": [
+                      {
+                        "branchName": "Approved",
+                        "branchType": "CONDITION",
+                        "conditions": [
+                          [
+                            {
+                              "operator": "BOOLEAN_IS_TRUE",
+                              "firstValue": "{{step_4['approved']}}"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "branchName": "Otherwise",
+                        "branchType": "FALLBACK"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "name": "step_6",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Add it to the team calendar",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-google-calendar",
+                        "pieceVersion": "0.15.2",
+                        "actionName": "create_google_calendar_event",
+                        "input": {
+                          "auth": "{{connections['google-calendar']}}",
+                          "title": "{{step_1['fields']['Name']}} is off",
+                          "start_date_time": "{{step_1['fields']['First day']}}T00:00:00",
+                          "end_date_time": "{{step_1['fields']['Back on']}}T00:00:00",
+                          "send_notifications": "none"
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "nextAction": {
+                        "name": "step_7",
+                        "type": "PIECE",
+                        "valid": false,
+                        "displayName": "Tell them it is approved",
+                        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                        "settings": {
+                          "pieceName": "@activepieces/piece-gmail",
+                          "pieceVersion": "0.19.11",
+                          "actionName": "send_email",
+                          "input": {
+                            "auth": "{{connections['gmail']}}",
+                            "receiver": [
+                              "{{step_1['fields']['Email']}}"
+                            ],
+                            "subject": "Your time off is approved",
+                            "body_type": "plain_text",
+                            "body": "Hi {{step_1['fields']['Name']}},\n\nYour time off from {{step_1['fields']['First day']}} is approved. Enjoy it!",
+                            "draft": false
+                          },
+                          "propertySettings": {},
+                          "errorHandlingOptions": {
+                            "continueOnFailure": {
+                              "value": false
+                            },
+                            "retryOnFailure": {
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "name": "step_8",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Tell them it was not approved",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-gmail",
+                        "pieceVersion": "0.19.11",
+                        "actionName": "send_email",
+                        "input": {
+                          "auth": "{{connections['gmail']}}",
+                          "receiver": [
+                            "{{step_1['fields']['Email']}}"
+                          ],
+                          "subject": "About your time off",
+                          "body_type": "plain_text",
+                          "body": "Hi {{step_1['fields']['Name']}},\n\nYour time off from {{step_1['fields']['First day']}} was not approved. Please talk to your manager to find other dates.",
+                          "draft": false
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

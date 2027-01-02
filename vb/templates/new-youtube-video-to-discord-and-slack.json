@@ -1,0 +1,87 @@
+{
+  "name": "New YouTube video to Discord and Slack",
+  "summary": "Tell your community when a video goes live.",
+  "description": "Tell your community when a video goes live. Replace @yourchannel with the handle of your channel. Replace the Discord link with your own webhook link.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Content"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New YouTube video to Discord and Slack",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Video In Channel",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-youtube",
+          "pieceVersion": "0.9.10",
+          "triggerName": "new-video",
+          "input": {
+            "channel_identifier": "@yourchannel"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Post in Discord",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-discord",
+            "pieceVersion": "0.9.5",
+            "actionName": "send_message_webhook",
+            "input": {
+              "webhook_url": "https://discord.com/api/webhooks/YOUR_WEBHOOK",
+              "content": "New video: **{{trigger['title']}}**\n{{trigger['link']}}",
+              "tts": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "New video: *{{trigger['title']}}*\n{{trigger['link']}}",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

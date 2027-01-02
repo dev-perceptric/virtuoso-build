@@ -1,0 +1,131 @@
+{
+  "name": "Typeform answers to Klaviyo profiles",
+  "summary": "Turn quiz answers into profiles you can send better emails to.",
+  "description": "Turn quiz answers into profiles you can send better emails to. Your quiz needs to ask for an email address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Typeform answers to Klaviyo profiles",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-typeform",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['typeform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['answers']}}",
+              "fields": [
+                {
+                  "name": "First name",
+                  "description": "First name of the person"
+                },
+                {
+                  "name": "Last name",
+                  "description": "Last name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the Klaviyo profile",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-klaviyo",
+              "pieceVersion": "0.3.4",
+              "actionName": "create_or_update_profile",
+              "input": {
+                "auth": "{{connections['klaviyo']}}",
+                "email": "{{step_1['fields']['Email']}}",
+                "first_name": "{{step_1['fields']['First name']}}",
+                "last_name": "{{step_1['fields']['Last name']}}",
+                "custom_properties": {
+                  "quiz_answers": "{{JSON.stringify(trigger.answers)}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add them to your list",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-klaviyo",
+                "pieceVersion": "0.3.4",
+                "actionName": "addProfileToList",
+                "input": {
+                  "auth": "{{connections['klaviyo']}}",
+                  "profile_id": [
+                    "{{step_2['data']['id']}}"
+                  ]
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -298,6 +298,15 @@ Built and tested, both off until the steps in the runbook are followed.
 - **Better Auth** (`AP_VB_BETTER_AUTH`, `packages/server/api/src/app/vb/auth/better-auth`): password, two-step login, Google and password reset. The app still uses its own token after sign-in.
 - Password reset emails need the SMTP work on `claude/email-sender`.
 
+## Template library (2027-01-02)
+
+238 new official templates in `vb/templates/`, one per use case, next to the 15 that were there. New categories: E-commerce, HR, Product, Content, Local services and Personal.
+
+- Each template fills in the messages, AI instructions, checks and field references. People still connect their accounts and pick things like a channel, a sheet or a board.
+- AI text that goes to a customer is saved as a Gmail draft or waits for approval first.
+- Checked: the template test on all 253 (piece, version, step, inputs and connections), and every computed value evaluated against the sample data of each app.
+- Not checked: no template has run with real accounts yet.
+
 ## Not done yet
 
 - A hard approval step for risky Chat actions, and permission-aware answers.

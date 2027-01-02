@@ -1,0 +1,123 @@
+{
+  "name": "Crisp chat to HubSpot",
+  "summary": "Save people who chat with you as contacts.",
+  "description": "Save people who chat with you as contacts. Replace YOUR_WEBSITE_ID with your Crisp website ID in both steps.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Crisp chat to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Conversation Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-crisp",
+          "pieceVersion": "0.2.8",
+          "triggerName": "new_conversation",
+          "input": {
+            "auth": "{{connections['crisp']}}",
+            "websiteId": "YOUR_WEBSITE_ID"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If we know their email",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Has an email",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_CONTAINS",
+                      "firstValue": "{{trigger['meta']['email']}}",
+                      "secondValue": "@",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get their profile",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-crisp",
+                "pieceVersion": "0.2.8",
+                "actionName": "find_user_profile",
+                "input": {
+                  "auth": "{{connections['crisp']}}",
+                  "websiteId": "YOUR_WEBSITE_ID",
+                  "email": "{{trigger['meta']['email']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Save the contact in HubSpot",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-hubspot",
+                  "pieceVersion": "0.16.1",
+                  "actionName": "create-or-update-contact",
+                  "input": {
+                    "auth": "{{connections['hubspot']}}",
+                    "email": "{{trigger['meta']['email']}}",
+                    "objectProperties": {
+                      "firstname": "{{step_2.data?.data?.person?.nickname || trigger.meta.nickname}}"
+                    }
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

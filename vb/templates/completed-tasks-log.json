@@ -1,0 +1,66 @@
+{
+  "name": "Completed tasks log",
+  "summary": "Keep a list of what you finished, which helps at review time.",
+  "description": "Keep a list of what you finished, which helps at review time. Your sheet needs these columns, in this order: Date, Task. The \"Weekly review note\" template can read this list.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Completed tasks log",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Task Completed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-todoist",
+          "pieceVersion": "0.6.17",
+          "triggerName": "task_completed",
+          "input": {
+            "auth": "{{connections['todoist']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger['completed_at']}}",
+                "B": "{{trigger['content']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

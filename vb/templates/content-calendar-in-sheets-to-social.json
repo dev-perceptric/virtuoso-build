@@ -1,0 +1,194 @@
+{
+  "name": "Content calendar in Sheets to social",
+  "summary": "Post from a sheet on the day you planned.",
+  "description": "Post from a sheet on the day you planned. Your sheet needs the columns Date, Channel, Text and Link, with dates written like 2026-01-31. Pick the Date column in the first step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Content"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Content calendar in Sheets to social",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Day",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_day",
+          "input": {
+            "hour_of_the_day": 9,
+            "timezone": "UTC",
+            "run_on_weekends": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Find today's posts",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+              "matchCase": false,
+              "numberOfRows": 20,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each post",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If it is for Facebook",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Facebook",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "TEXT_CONTAINS",
+                          "firstValue": "{{step_2['item']['values']['Channel']}}",
+                          "secondValue": "Facebook",
+                          "caseSensitive": false
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Post on Facebook",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-facebook-pages",
+                    "pieceVersion": "0.4.8",
+                    "actionName": "create_post",
+                    "input": {
+                      "auth": "{{connections['facebook-pages']}}",
+                      "message": "{{step_2['item']['values']['Text']}}",
+                      "link": "{{step_2['item']['values']['Link']}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ],
+              "nextAction": {
+                "name": "step_5",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If it is for LinkedIn",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "LinkedIn",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "TEXT_CONTAINS",
+                            "firstValue": "{{step_2['item']['values']['Channel']}}",
+                            "secondValue": "LinkedIn",
+                            "caseSensitive": false
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_6",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Post on LinkedIn",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-linkedin",
+                      "pieceVersion": "0.6.8",
+                      "actionName": "create_company_update",
+                      "input": {
+                        "auth": "{{connections['linkedin']}}",
+                        "text": "{{step_2['item']['values']['Text']}}\n\n{{step_2['item']['values']['Link']}}"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

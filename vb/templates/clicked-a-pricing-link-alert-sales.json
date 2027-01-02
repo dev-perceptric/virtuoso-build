@@ -1,0 +1,94 @@
+{
+  "name": "Clicked a pricing link: alert sales",
+  "summary": "Tell sales when a subscriber clicks a link that shows buying interest.",
+  "description": "Tell sales when a subscriber clicks a link that shows buying interest. The check looks for the word \"pricing\" in the link. Change it to match your own page.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Clicked a pricing link: alert sales",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Link Clicked",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-mailchimp",
+          "pieceVersion": "0.7.1",
+          "triggerName": "link_clicked",
+          "input": {
+            "auth": "{{connections['mailchimp']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If they clicked the pricing page",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Pricing link",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_CONTAINS",
+                      "firstValue": "{{trigger['data']['url']}}",
+                      "secondValue": "pricing",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Tell sales in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "{{trigger['data']['email']}} clicked a pricing link in your newsletter: {{trigger['data']['url']}}",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

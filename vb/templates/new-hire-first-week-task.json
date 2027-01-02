@@ -1,0 +1,120 @@
+{
+  "name": "New hire first-week task",
+  "summary": "Create the first-week task when you add a new hire.",
+  "description": "Create the first-week task when you add a new hire. Your sheet needs these columns, in this order: Name, Email, Role, Start date. Write dates like 2026-01-31.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New hire first-week task",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "googlesheets_new_row_added",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create an Asana task",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-asana",
+            "pieceVersion": "0.8.6",
+            "actionName": "create_task",
+            "input": {
+              "auth": "{{connections['asana']}}",
+              "name": "First week: {{trigger['values']['A']}}",
+              "notes": "Role: {{trigger['values']['C']}}\nStarts: {{trigger['values']['D']}}\n\n- Set up accounts and laptop\n- Book a welcome lunch\n- Plan the first week\n- Pick a buddy",
+              "due_on": "{{trigger['values']['D']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Welcome the new hire",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{trigger['values']['B']}}"
+                ],
+                "subject": "Welcome to the team",
+                "body_type": "plain_text",
+                "body": "Hi {{trigger['values']['A']}},\n\nWe are so happy you are joining us. Your first day is {{trigger['values']['D']}}.\n\nWe will send you the details before then. If you have a question, reply to this email.\n\nSee you soon!",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "*{{trigger['values']['A']}}* joins us as {{trigger['values']['C']}} on {{trigger['values']['D']}}. Say hello!",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

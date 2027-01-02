@@ -1,0 +1,128 @@
+{
+  "name": "Appointment reminder by text",
+  "summary": "Text clients the day before, so fewer people forget.",
+  "description": "Text clients the day before, so fewer people forget. Put the client's phone number in the description of each calendar event, with the country code.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Appointment reminder by text",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Event Start (Time Before)",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-calendar",
+          "pieceVersion": "0.15.2",
+          "triggerName": "event_starts_in",
+          "input": {
+            "auth": "{{connections['google-calendar']}}",
+            "time_value": 24,
+            "time_unit": "hours",
+            "specific_event": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['description']}}",
+              "fields": [
+                {
+                  "name": "Phone",
+                  "description": "Phone number, in the form +15555550100"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If there is a phone number",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Has a phone",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_START_WITH",
+                        "firstValue": "{{step_1['fields']['Phone']}}",
+                        "secondValue": "+",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Text the client",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-twilio",
+                  "pieceVersion": "0.7.7",
+                  "actionName": "send_sms",
+                  "input": {
+                    "auth": "{{connections['twilio']}}",
+                    "to": "{{step_1['fields']['Phone']}}",
+                    "body": "Hi! A reminder of your appointment tomorrow: {{trigger['summary']}}, {{new Date(trigger.start.dateTime).toLocaleTimeString(\"en-US\", { hour: \"numeric\", minute: \"2-digit\", timeZone: trigger.start.timeZone || \"UTC\" })}}. Reply to this text if you need another time."
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

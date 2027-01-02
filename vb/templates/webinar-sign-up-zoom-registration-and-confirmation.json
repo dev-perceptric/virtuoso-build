@@ -1,0 +1,133 @@
+{
+  "name": "Webinar sign-up: Zoom registration and confirmation",
+  "summary": "Register each person for your Zoom meeting and email them a confirmation right away.",
+  "description": "Register each person for your Zoom meeting and email them a confirmation right away. Your form needs to ask for a name and an email. Replace YOUR_MEETING_ID with the ID of your Zoom meeting, and turn on registration for it.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Webinar sign-up: Zoom registration and confirmation",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-typeform",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['typeform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['answers']}}",
+              "fields": [
+                {
+                  "name": "First name",
+                  "description": "First name of the person"
+                },
+                {
+                  "name": "Last name",
+                  "description": "Last name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Register them in Zoom",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-zoom",
+              "pieceVersion": "0.10.1",
+              "actionName": "zoom_create_meeting_registrant",
+              "input": {
+                "auth": "{{connections['zoom']}}",
+                "meeting_id": "YOUR_MEETING_ID",
+                "first_name": "{{step_1['fields']['First name']}}",
+                "last_name": "{{step_1['fields']['Last name']}}",
+                "email": "{{step_1['fields']['Email']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Email the details",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "{{step_1['fields']['Email']}}"
+                  ],
+                  "subject": "You are signed up",
+                  "body_type": "plain_text",
+                  "body": "Hi {{step_1['fields']['First name']}},\n\nYou are on the list for our webinar. Zoom will email you your own join link, so keep an eye out for it.\n\nSee you there!",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "name": "Lemon Squeezy failed payment follow-up",
+  "summary": "Email customers a friendly heads-up when a payment fails.",
+  "description": "Email customers a friendly heads-up when a payment fails.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Lemon Squeezy failed payment follow-up",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Subscription Payment Failed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-lemon-squeezy",
+          "pieceVersion": "0.3.6",
+          "triggerName": "subscription_payment_failed",
+          "input": {
+            "auth": "{{connections['lemon-squeezy']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-lemon-squeezy",
+            "pieceVersion": "0.3.6",
+            "actionName": "custom_api_call",
+            "input": {
+              "auth": "{{connections['lemon-squeezy']}}",
+              "url": {
+                "url": "/customers/{{trigger['data']['attributes']['customer_id']}}"
+              },
+              "method": "GET",
+              "headers": {},
+              "queryParams": {},
+              "failsafe": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Email the customer",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['body']['data']['attributes']['email']}}"
+                ],
+                "subject": "Your payment did not go through",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['body']['data']['attributes']['name']}},\n\nYour last payment of {{trigger['data']['attributes']['total_formatted']}} did not go through. This often happens when a card has expired.\n\nPlease check your card details when you have a minute. If you need help, reply to this email.",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "A payment of {{trigger['data']['attributes']['total_formatted']}} failed for {{step_1['body']['data']['attributes']['email']}}. We sent them a friendly note.",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

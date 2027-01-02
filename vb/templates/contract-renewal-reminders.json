@@ -1,0 +1,140 @@
+{
+  "name": "Contract renewal reminders",
+  "summary": "Get a heads-up 30 days before a contract renews.",
+  "description": "Get a heads-up 30 days before a contract renews. Your sheet needs the columns Contract and Renews on, with dates written like 2026-01-31. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Contract renewal reminders",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Day",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_day",
+          "input": {
+            "hour_of_the_day": 8,
+            "timezone": "UTC",
+            "run_on_weekends": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read your contracts",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "",
+              "matchCase": false,
+              "numberOfRows": 200,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each contract",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If it renews in 30 days",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "30 days left",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "NUMBER_IS_EQUAL_TO",
+                          "firstValue": "{{Math.round((Date.parse(step_2.item.values['Renews on']) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000)}}",
+                          "secondValue": "30"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Email yourself",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "you@example.com"
+                      ],
+                      "subject": "{{step_2['item']['values']['Contract']}} renews in 30 days",
+                      "body_type": "plain_text",
+                      "body": "{{step_2['item']['values']['Contract']}} renews on {{step_2['item']['values']['Renews on']}}.\n\nThis is a good time to check the price, or to cancel if you no longer need it.",
+                      "draft": false
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

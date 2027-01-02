@@ -1,0 +1,86 @@
+{
+  "name": "Signed proposal: move the deal and celebrate",
+  "summary": "Mark the deal won and tell the team when a proposal is signed.",
+  "description": "Mark the deal won and tell the team when a proposal is signed. This reads the deal ID that the \"HubSpot deal reaches proposal\" template saves on each document. Pick your won stage in the HubSpot step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Signed proposal: move the deal and celebrate",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Document Completed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pandadoc",
+          "pieceVersion": "0.3.6",
+          "triggerName": "documentCompleted",
+          "input": {
+            "auth": "{{connections['pandadoc']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Move the deal in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "update-deal",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "dealId": "{{trigger['metadata']['hubspot_deal_id']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "*{{trigger['name']}}* is signed ({{trigger['grand_total_amount']}} {{trigger['grand_total_currency']}}). Great work!",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

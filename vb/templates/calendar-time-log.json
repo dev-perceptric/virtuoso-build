@@ -1,0 +1,68 @@
+{
+  "name": "Calendar time log",
+  "summary": "Log how long your meetings take.",
+  "description": "Log how long your meetings take. Your sheet needs these columns, in this order: Date, Meeting, Minutes.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Calendar time log",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Event Ends",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-calendar",
+          "pieceVersion": "0.15.2",
+          "triggerName": "event_ends",
+          "input": {
+            "auth": "{{connections['google-calendar']}}",
+            "specific_event": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger.start.dateTime.slice(0, 10)}}",
+                "B": "{{trigger['summary']}}",
+                "C": "{{Math.round((new Date(trigger.end.dateTime) - new Date(trigger.start.dateTime)) / 60000)}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

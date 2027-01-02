@@ -1,0 +1,71 @@
+{
+  "name": "New WooCommerce order to Google Sheets",
+  "summary": "Log every order with items and total.",
+  "description": "Log every order with items and total. Your sheet needs these columns, in this order: Date, Order, Name, Email, Items, Total, Currency.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New WooCommerce order to Google Sheets",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Order Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-woocommerce",
+          "pieceVersion": "0.5.5",
+          "triggerName": "$woocommerce_trigger_order_created",
+          "input": {
+            "auth": "{{connections['woocommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{trigger['date_created']}}",
+                "B": "{{trigger['number']}}",
+                "C": "{{trigger['billing']['first_name']}} {{trigger['billing']['last_name']}}",
+                "D": "{{trigger['billing']['email']}}",
+                "E": "{{trigger.line_items.map(i => i.quantity + ' x ' + i.name).join(', ')}}",
+                "F": "{{trigger['total']}}",
+                "G": "{{trigger['currency']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

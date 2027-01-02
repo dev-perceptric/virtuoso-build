@@ -1,0 +1,191 @@
+{
+  "name": "Birthday and work anniversary messages",
+  "summary": "Never miss a teammate's big day.",
+  "description": "Never miss a teammate's big day. Your sheet needs the columns Name, Birthday and Start date, with dates written like 1990-01-31. Only add people who are happy to be celebrated.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Birthday and work anniversary messages",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Day",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_day",
+          "input": {
+            "hour_of_the_day": 8,
+            "timezone": "UTC",
+            "run_on_weekends": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read your team list",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "",
+              "matchCase": false,
+              "numberOfRows": 200,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each person",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If it is their birthday",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Birthday",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "BOOLEAN_IS_TRUE",
+                          "firstValue": "{{String(step_2.item.values['Birthday']).slice(5, 10) === new Date().toISOString().slice(5, 10)}}"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Post in Slack",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-slack",
+                    "pieceVersion": "0.24.4",
+                    "actionName": "send_channel_message",
+                    "input": {
+                      "auth": "{{connections['slack']}}",
+                      "text": "Happy birthday, *{{step_2['item']['values']['Name']}}*! Have a lovely day.",
+                      "sendAsBot": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ],
+              "nextAction": {
+                "name": "step_5",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If it is their work anniversary",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Anniversary",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{String(step_2.item.values['Start date']).slice(5, 10) === new Date().toISOString().slice(5, 10)}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_6",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Post in Slack",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-slack",
+                      "pieceVersion": "0.24.4",
+                      "actionName": "send_channel_message",
+                      "input": {
+                        "auth": "{{connections['slack']}}",
+                        "text": "*{{step_2['item']['values']['Name']}}* joined us on this day. Thank you for everything you do!",
+                        "sendAsBot": true
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

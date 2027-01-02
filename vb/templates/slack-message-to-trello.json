@@ -1,0 +1,62 @@
+{
+  "name": "Slack message to Trello",
+  "summary": "Save a Slack message and have it become a card.",
+  "description": "Save a Slack message and have it become a card.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Slack message to Trello",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Saved Message",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-slack",
+          "pieceVersion": "0.24.4",
+          "triggerName": "new-saved-message",
+          "input": {
+            "auth": "{{connections['slack']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Trello card",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-trello",
+            "pieceVersion": "0.10.0",
+            "actionName": "create_card",
+            "input": {
+              "auth": "{{connections['trello']}}",
+              "name": "{{trigger.message.text.slice(0, 80)}}",
+              "description": "{{trigger['message']['text']}}\n\n{{trigger['message']['permalink']}}",
+              "position": "top"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "name": "Document approval before sharing",
+  "summary": "Get a yes from the right person before a file goes out.",
+  "description": "Get a yes from the right person before a file goes out. Change client@example.com to the person who should get the file. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Document approval before sharing",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New File",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-drive",
+          "pieceVersion": "0.14.8",
+          "triggerName": "new_file",
+          "input": {
+            "auth": "{{connections['google-drive']}}",
+            "include_team_drives": false,
+            "include_file_content": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create approval links",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-approval",
+            "pieceVersion": "0.2.6",
+            "actionName": "create_approval_links",
+            "input": {},
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Ask for approval",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "OK to share {{trigger['name']}}?",
+                "body_type": "plain_text",
+                "body": "A new file is waiting: {{trigger['name']}}\n{{trigger['webViewLink']}}\n\nOpen this page to approve or reject:\n{{step_1['approvalLink']}}",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Wait for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-approval",
+                "pieceVersion": "0.2.6",
+                "actionName": "wait_for_approval",
+                "input": {},
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If approved",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Approved",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_3['approved']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Share the file",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-google-drive",
+                      "pieceVersion": "0.14.8",
+                      "actionName": "update_permissions",
+                      "input": {
+                        "auth": "{{connections['google-drive']}}",
+                        "fileId": "{{trigger['id']}}",
+                        "user_email": "client@example.com",
+                        "permission_name": "reader",
+                        "send_invitation_email": true,
+                        "include_team_drives": false
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_6",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Tell them about it",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-gmail",
+                        "pieceVersion": "0.19.11",
+                        "actionName": "send_email",
+                        "input": {
+                          "auth": "{{connections['gmail']}}",
+                          "receiver": [
+                            "client@example.com"
+                          ],
+                          "subject": "{{trigger['name']}}",
+                          "body_type": "plain_text",
+                          "body": "Hi,\n\nI have shared \"{{trigger['name']}}\" with you:\n{{trigger['webViewLink']}}\n\nLet me know what you think.",
+                          "draft": false
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

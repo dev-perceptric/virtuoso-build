@@ -1,0 +1,198 @@
+{
+  "name": "Score new leads and route hot ones",
+  "summary": "Sort leads into hot, warm and cold, then alert sales about hot ones.",
+  "description": "Sort leads into hot, warm and cold, then alert sales about hot ones. Your sheet needs these columns, in this order: Date, Name, Email, Company, Need, Budget, Score.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Score new leads and route hot ones",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Email",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Company",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "What do you need",
+                "type": "text_area",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Budget",
+                "type": "text",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Score the lead",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "Need: {{trigger['whatDoYouNeed']}}\nBudget: {{trigger['budget']}}\nCompany: {{trigger['company']}}\n\nHot means a clear need and a budget. Warm means one of the two. Cold means neither.",
+              "categories": [
+                {
+                  "name": "Hot"
+                },
+                {
+                  "name": "Warm"
+                },
+                {
+                  "name": "Cold"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If the lead is hot",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Hot",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_EXACTLY_MATCHES",
+                        "firstValue": "{{step_1['category']}}",
+                        "secondValue": "Hot",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "Hot lead: *{{trigger['name']}}* from {{trigger['company']}} ({{trigger['email']}})\nNeeds: {{trigger['whatDoYouNeed']}}\nBudget: {{trigger['budget']}}",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              },
+              null
+            ],
+            "nextAction": {
+              "name": "step_4",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add a row in Google Sheets",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-sheets",
+                "pieceVersion": "0.21.9",
+                "actionName": "insert_row",
+                "input": {
+                  "auth": "{{connections['google-sheets']}}",
+                  "includeTeamDrives": false,
+                  "first_row_headers": true,
+                  "as_string": true,
+                  "values": {
+                    "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                    "B": "{{trigger['name']}}",
+                    "C": "{{trigger['email']}}",
+                    "D": "{{trigger['company']}}",
+                    "E": "{{trigger['whatDoYouNeed']}}",
+                    "F": "{{trigger['budget']}}",
+                    "G": "{{step_1['category']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "WooCommerce order to a packing board",
+  "summary": "Give your packing team a card for each order.",
+  "description": "Give your packing team a card for each order.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "WooCommerce order to a packing board",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Order Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-woocommerce",
+          "pieceVersion": "0.5.5",
+          "triggerName": "$woocommerce_trigger_order_created",
+          "input": {
+            "auth": "{{connections['woocommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Trello card",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-trello",
+            "pieceVersion": "0.10.0",
+            "actionName": "create_card",
+            "input": {
+              "auth": "{{connections['trello']}}",
+              "name": "Order {{trigger['number']}}: {{trigger['shipping']['first_name']}} {{trigger['shipping']['last_name']}}",
+              "description": "Pack: {{trigger.line_items.map(i => i.quantity + ' x ' + i.name).join(', ')}}\n\nShip to:\n{{trigger['shipping']['first_name']}} {{trigger['shipping']['last_name']}}\n{{trigger['shipping']['address_1']}}\n{{trigger['shipping']['postcode']}} {{trigger['shipping']['city']}}\n{{trigger['shipping']['country']}}",
+              "position": "top"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

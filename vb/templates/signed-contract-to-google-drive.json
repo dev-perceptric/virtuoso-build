@@ -1,0 +1,87 @@
+{
+  "name": "Signed contract to Google Drive",
+  "summary": "Save each signed contract to the right folder.",
+  "description": "Save each signed contract to the right folder.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Signed contract to Google Drive",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Document Completed",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pandadoc",
+          "pieceVersion": "0.3.6",
+          "triggerName": "documentCompleted",
+          "input": {
+            "auth": "{{connections['pandadoc']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Download the signed contract",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-pandadoc",
+            "pieceVersion": "0.3.6",
+            "actionName": "downloadDocument",
+            "input": {
+              "auth": "{{connections['pandadoc']}}",
+              "document_id": "{{trigger['id']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the file in Drive",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-drive",
+              "pieceVersion": "0.14.8",
+              "actionName": "upload_gdrive_file",
+              "input": {
+                "auth": "{{connections['google-drive']}}",
+                "fileName": "{{trigger['name']}}.pdf",
+                "file": "{{step_1['file']}}",
+                "include_team_drives": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

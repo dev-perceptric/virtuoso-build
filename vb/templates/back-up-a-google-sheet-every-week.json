@@ -1,0 +1,66 @@
+{
+  "name": "Back up a Google Sheet every week",
+  "summary": "Save a dated copy, so mistakes are easy to undo.",
+  "description": "Save a dated copy, so mistakes are easy to undo. Replace YOUR_SHEET_ID and YOUR_FOLDER_ID with the long codes from the links of your sheet and your backup folder.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Back up a Google Sheet every week",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Week",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_week",
+          "input": {
+            "day_of_the_week": 0,
+            "hour_of_the_day": 2,
+            "timezone": "UTC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Copy the sheet",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "duplicate_file",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "fileId": "YOUR_SHEET_ID",
+              "name": "Backup {{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+              "folderId": "YOUR_FOLDER_ID",
+              "mimeType": "application/vnd.google-apps.spreadsheet",
+              "include_team_drives": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

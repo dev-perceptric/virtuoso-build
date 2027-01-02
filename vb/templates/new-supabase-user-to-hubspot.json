@@ -1,0 +1,64 @@
+{
+  "name": "New Supabase user to HubSpot",
+  "summary": "Send sign-ups to your CRM.",
+  "description": "Send sign-ups to your CRM. Your table needs the columns name and email.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Supabase user to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-supabase",
+          "pieceVersion": "0.4.6",
+          "triggerName": "new_row",
+          "input": {
+            "auth": "{{connections['supabase']}}",
+            "schema": "public"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the contact in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "create-or-update-contact",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "email": "{{trigger['record']['email']}}",
+              "objectProperties": {
+                "firstname": "{{trigger['record']['name']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

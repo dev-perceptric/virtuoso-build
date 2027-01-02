@@ -1,0 +1,237 @@
+{
+  "name": "Vendor onboarding",
+  "summary": "Collect vendor details, approve them and create the contact.",
+  "description": "Collect vendor details, approve them and create the contact. Your form needs to ask for the company name, an email and what they supply. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Vendor onboarding",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-jotform",
+          "pieceVersion": "0.6.3",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['jotform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['pretty']}}",
+              "fields": [
+                {
+                  "name": "Company",
+                  "description": "Name of the company"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address"
+                },
+                {
+                  "name": "Service",
+                  "description": "What they supply"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create approval links",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-approval",
+              "pieceVersion": "0.2.6",
+              "actionName": "create_approval_links",
+              "input": {},
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Ask for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "you@example.com"
+                  ],
+                  "subject": "New vendor: {{step_1['fields']['Company']}}",
+                  "body_type": "plain_text",
+                  "body": "Company: {{step_1['fields']['Company']}}\nEmail: {{step_1['fields']['Email']}}\nSupplies: {{step_1['fields']['Service']}}\n\nOpen this page to approve or reject:\n{{step_2['approvalLink']}}",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait for approval",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-approval",
+                  "pieceVersion": "0.2.6",
+                  "actionName": "wait_for_approval",
+                  "input": {},
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "ROUTER",
+                  "valid": true,
+                  "displayName": "If approved",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "executionType": "EXECUTE_FIRST_MATCH",
+                    "branches": [
+                      {
+                        "branchName": "Approved",
+                        "branchType": "CONDITION",
+                        "conditions": [
+                          [
+                            {
+                              "operator": "BOOLEAN_IS_TRUE",
+                              "firstValue": "{{step_4['approved']}}"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "branchName": "Otherwise",
+                        "branchType": "FALLBACK"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "name": "step_6",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Create the Xero contact",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-xero",
+                        "pieceVersion": "0.9.1",
+                        "actionName": "xero_create_contact",
+                        "input": {
+                          "auth": "{{connections['xero']}}",
+                          "name": "{{step_1['fields']['Company']}}",
+                          "email": "{{step_1['fields']['Email']}}"
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      },
+                      "nextAction": {
+                        "name": "step_7",
+                        "type": "PIECE",
+                        "valid": false,
+                        "displayName": "Welcome the vendor",
+                        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                        "settings": {
+                          "pieceName": "@activepieces/piece-gmail",
+                          "pieceVersion": "0.19.11",
+                          "actionName": "send_email",
+                          "input": {
+                            "auth": "{{connections['gmail']}}",
+                            "receiver": [
+                              "{{step_1['fields']['Email']}}"
+                            ],
+                            "subject": "You are set up as a supplier",
+                            "body_type": "plain_text",
+                            "body": "Hi,\n\n{{step_1['fields']['Company']}} is now set up with us. Please send your invoices to this address.\n\nWe look forward to working with you.",
+                            "draft": false
+                          },
+                          "propertySettings": {},
+                          "errorHandlingOptions": {
+                            "continueOnFailure": {
+                              "value": false
+                            },
+                            "retryOnFailure": {
+                              "value": false
+                            }
+                          }
+                        }
+                      }
+                    },
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

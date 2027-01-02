@@ -1,0 +1,98 @@
+{
+  "name": "Overdue Xero invoices: weekly list",
+  "summary": "See who owes you money every Monday morning.",
+  "description": "See who owes you money every Monday morning. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Overdue Xero invoices: weekly list",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Week",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_week",
+          "input": {
+            "day_of_the_week": 1,
+            "hour_of_the_day": 9,
+            "timezone": "UTC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Find unpaid invoices",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-xero",
+            "pieceVersion": "0.9.1",
+            "actionName": "xero_search_invoices",
+            "input": {
+              "auth": "{{connections['xero']}}",
+              "type": "ACCREC",
+              "statuses": [
+                "AUTHORISED"
+              ],
+              "summary_only": false,
+              "page_size": 100
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Email the list",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "Overdue invoices this week",
+                "body_type": "plain_text",
+                "body": "{{step_1.items.filter(i => i.AmountDue > 0 && i.DueDateString && new Date(i.DueDateString) < new Date()).map(i => i.Contact.Name + ': ' + i.AmountDue + ' ' + i.CurrencyCode + ', invoice ' + i.InvoiceNumber + ', due ' + i.DueDateString.slice(0, 10)).join('\\n') || 'Nothing is overdue. Nice!'}}",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

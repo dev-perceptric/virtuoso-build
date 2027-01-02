@@ -1,0 +1,60 @@
+{
+  "name": "GitHub review request reminder",
+  "summary": "Message the reviewer, so pull requests keep moving.",
+  "description": "Message the reviewer, so pull requests keep moving. Pick the reviewer in the Slack step. For more people, make a copy for each one.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "GitHub review request reminder",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Review Request",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-github",
+          "pieceVersion": "0.12.6",
+          "triggerName": "new_review_request",
+          "input": {
+            "auth": "{{connections['github']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Send a direct message in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_direct_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "Your review is needed: *{{trigger['pull_request']['title']}}* by {{trigger['pull_request']['user']['login']}}.\n{{trigger['pull_request']['html_url']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

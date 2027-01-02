@@ -1,0 +1,91 @@
+{
+  "name": "Company domains in Airtable: add company details",
+  "summary": "Drop company domains in Airtable and get company details back.",
+  "description": "Drop company domains in Airtable and get company details back. Your table needs the fields Domain, Company, Industry, Employees and About.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Company domains in Airtable: add company details",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Record",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-airtable",
+          "pieceVersion": "0.11.2",
+          "triggerName": "new_record",
+          "input": {
+            "auth": "{{connections['airtable']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Look up the company",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-apollo",
+            "pieceVersion": "0.3.2",
+            "actionName": "enrichCompany",
+            "input": {
+              "auth": "{{connections['apollo']}}",
+              "domain": "{{trigger['fields']['Domain']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the details in Airtable",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-airtable",
+              "pieceVersion": "0.11.2",
+              "actionName": "airtable_update_record",
+              "input": {
+                "auth": "{{connections['airtable']}}",
+                "recordId": "{{trigger['id']}}",
+                "fields": {
+                  "Company": "{{step_1['name']}}",
+                  "Industry": "{{step_1['industry']}}",
+                  "Employees": "{{step_1['estimated_num_employees']}}",
+                  "About": "{{step_1['short_description']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

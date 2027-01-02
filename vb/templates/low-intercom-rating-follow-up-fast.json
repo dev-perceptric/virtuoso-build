@@ -1,0 +1,145 @@
+{
+  "name": "Low Intercom rating: follow up fast",
+  "summary": "Alert a manager when a customer leaves a low rating.",
+  "description": "Alert a manager when a customer leaves a low rating.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Low Intercom rating: follow up fast",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Conversation Rated",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-intercom",
+          "pieceVersion": "0.10.1",
+          "triggerName": "conversationRated",
+          "input": {
+            "auth": "{{connections['intercom']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the rating is low",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "1 or 2",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "NUMBER_IS_LESS_THAN",
+                      "firstValue": "{{trigger['conversation_rating']['rating']}}",
+                      "secondValue": "3"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get the conversation",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-intercom",
+                "pieceVersion": "0.10.1",
+                "actionName": "get-conversation",
+                "input": {
+                  "auth": "{{connections['intercom']}}",
+                  "conversationId": "{{trigger['id']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "Low rating ({{trigger['conversation_rating']['rating']}} of 5) from {{step_2['source']['author']['name']}}.\nThey said: {{trigger['conversation_rating']['remark']}}",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Create an Asana task",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-asana",
+                    "pieceVersion": "0.8.6",
+                    "actionName": "create_task",
+                    "input": {
+                      "auth": "{{connections['asana']}}",
+                      "name": "Follow up with {{step_2['source']['author']['name']}}",
+                      "notes": "Rating: {{trigger['conversation_rating']['rating']}} of 5\nComment: {{trigger['conversation_rating']['remark']}}\nFirst message: {{step_2['source']['body']}}",
+                      "due_on": "{{new Date(Date.now() + 1 * 86400000).toISOString().slice(0, 10)}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

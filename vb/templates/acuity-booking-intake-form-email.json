@@ -1,0 +1,100 @@
+{
+  "name": "Acuity booking: intake form email",
+  "summary": "Send your intake form as soon as someone books.",
+  "description": "Send your intake form as soon as someone books. Your sheet needs these columns, in this order: Date, Time, Name, Email, Phone. Replace https://example.com/your-form with the link to your form.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Acuity booking: intake form email",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Appointment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-acuity-scheduling",
+          "pieceVersion": "0.3.2",
+          "triggerName": "new_appointment",
+          "input": {
+            "auth": "{{connections['acuity-scheduling']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Send the form",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-gmail",
+            "pieceVersion": "0.19.11",
+            "actionName": "send_email",
+            "input": {
+              "auth": "{{connections['gmail']}}",
+              "receiver": [
+                "{{trigger['email']}}"
+              ],
+              "subject": "Before your appointment",
+              "body_type": "plain_text",
+              "body": "Hi {{trigger['firstName']}},\n\nYou are booked for {{trigger['date']}} at {{trigger['time']}}.\n\nPlease fill in this short form before you come, so we can get started right away:\nhttps://example.com/your-form\n\nSee you soon!",
+              "draft": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{trigger['date']}}",
+                  "B": "{{trigger['time']}}",
+                  "C": "{{trigger['firstName']}} {{trigger['lastName']}}",
+                  "D": "{{trigger['email']}}",
+                  "E": "{{trigger['phone']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

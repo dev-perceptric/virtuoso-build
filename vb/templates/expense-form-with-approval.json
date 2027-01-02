@@ -1,0 +1,279 @@
+{
+  "name": "Expense form with approval",
+  "summary": "Collect expenses, get a yes or no, and log the answer.",
+  "description": "Collect expenses, get a yes or no, and log the answer. Your sheet needs these columns, in this order: Date, Name, Amount, Reason, Approved. Your form needs to ask for a name and an email. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Expense form with approval",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Response",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-forms",
+          "pieceVersion": "0.9.5",
+          "triggerName": "new_response",
+          "input": {
+            "auth": "{{connections['google-forms']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['answers']}}",
+              "fields": [
+                {
+                  "name": "Name",
+                  "description": "Name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                },
+                {
+                  "name": "Amount",
+                  "description": "Amount, with the currency if given"
+                },
+                {
+                  "name": "Reason",
+                  "description": "What the expense is for"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create approval links",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-approval",
+              "pieceVersion": "0.2.6",
+              "actionName": "create_approval_links",
+              "input": {},
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Ask for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "you@example.com"
+                  ],
+                  "subject": "Expense from {{step_1['fields']['Name']}}",
+                  "body_type": "plain_text",
+                  "body": "{{step_1['fields']['Name']}} asks for {{step_1['fields']['Amount']}} back.\nFor: {{step_1['fields']['Reason']}}\n\nOpen this page to approve or reject:\n{{step_2['approvalLink']}}",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait for approval",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-approval",
+                  "pieceVersion": "0.2.6",
+                  "actionName": "wait_for_approval",
+                  "input": {},
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "ROUTER",
+                  "valid": true,
+                  "displayName": "If approved",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "executionType": "EXECUTE_FIRST_MATCH",
+                    "branches": [
+                      {
+                        "branchName": "Approved",
+                        "branchType": "CONDITION",
+                        "conditions": [
+                          [
+                            {
+                              "operator": "BOOLEAN_IS_TRUE",
+                              "firstValue": "{{step_4['approved']}}"
+                            }
+                          ]
+                        ]
+                      },
+                      {
+                        "branchName": "Otherwise",
+                        "branchType": "FALLBACK"
+                      }
+                    ]
+                  },
+                  "children": [
+                    {
+                      "name": "step_6",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Tell them it is approved",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-gmail",
+                        "pieceVersion": "0.19.11",
+                        "actionName": "send_email",
+                        "input": {
+                          "auth": "{{connections['gmail']}}",
+                          "receiver": [
+                            "{{step_1['fields']['Email']}}"
+                          ],
+                          "subject": "Your expense is approved",
+                          "body_type": "plain_text",
+                          "body": "Hi {{step_1['fields']['Name']}},\n\nYour expense of {{step_1['fields']['Amount']}} is approved. You will get it with the next payment run.",
+                          "draft": false
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "name": "step_7",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Tell them it was not approved",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-gmail",
+                        "pieceVersion": "0.19.11",
+                        "actionName": "send_email",
+                        "input": {
+                          "auth": "{{connections['gmail']}}",
+                          "receiver": [
+                            "{{step_1['fields']['Email']}}"
+                          ],
+                          "subject": "About your expense",
+                          "body_type": "plain_text",
+                          "body": "Hi {{step_1['fields']['Name']}},\n\nYour expense of {{step_1['fields']['Amount']}} was not approved. Please ask your manager if you have questions.",
+                          "draft": false
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "nextAction": {
+                    "name": "step_8",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Add a row in Google Sheets",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-google-sheets",
+                      "pieceVersion": "0.21.9",
+                      "actionName": "insert_row",
+                      "input": {
+                        "auth": "{{connections['google-sheets']}}",
+                        "includeTeamDrives": false,
+                        "first_row_headers": true,
+                        "as_string": true,
+                        "values": {
+                          "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                          "B": "{{step_1['fields']['Name']}}",
+                          "C": "{{step_1['fields']['Amount']}}",
+                          "D": "{{step_1['fields']['Reason']}}",
+                          "E": "{{step_4['approved']}}"
+                        }
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

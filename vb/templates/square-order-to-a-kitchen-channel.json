@@ -1,0 +1,87 @@
+{
+  "name": "Square order to a kitchen channel",
+  "summary": "Send new orders to Telegram, so the team sees them at once.",
+  "description": "Send new orders to Telegram, so the team sees them at once. Replace YOUR_CHAT_ID with the ID of your team chat in Telegram.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Square order to a kitchen channel",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-square",
+          "pieceVersion": "1.0.8",
+          "triggerName": "new_order",
+          "input": {
+            "auth": "{{connections['square']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the order",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-square",
+            "pieceVersion": "1.0.8",
+            "actionName": "get_order",
+            "input": {
+              "auth": "{{connections['square']}}",
+              "order_id": "{{trigger['data']['object']['order_created']['order_id']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Send it on Telegram",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-telegram-bot",
+              "pieceVersion": "0.9.7",
+              "actionName": "send_text_message",
+              "input": {
+                "auth": "{{connections['telegram-bot']}}",
+                "chat_id": "YOUR_CHAT_ID",
+                "message": "New order:\n{{step_1.line_items.map(i => i.quantity + ' x ' + i.name + (i.note ? ' (' + i.note + ')' : '')).join('\\n')}}",
+                "format": "None"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

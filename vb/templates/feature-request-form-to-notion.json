@@ -1,0 +1,122 @@
+{
+  "name": "Feature request form to Notion",
+  "summary": "Save ideas and group similar ones.",
+  "description": "Save ideas and group similar ones. Change the groups to fit your product, and match them to a Notion field.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Feature request form to Notion",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Email",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Your idea",
+                "type": "text_area",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pick a group",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{trigger['yourIdea']}}",
+              "categories": [
+                {
+                  "name": "Reports"
+                },
+                {
+                  "name": "Integrations"
+                },
+                {
+                  "name": "Design"
+                },
+                {
+                  "name": "Speed"
+                },
+                {
+                  "name": "Other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a Notion item",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-notion",
+              "pieceVersion": "0.8.9",
+              "actionName": "create_database_item",
+              "input": {
+                "auth": "{{connections['notion']}}",
+                "content": "Group: {{step_1['category']}}\n\n{{trigger['yourIdea']}}\n\nFrom: {{trigger['name']}} ({{trigger['email']}})"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

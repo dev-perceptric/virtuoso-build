@@ -1,0 +1,90 @@
+{
+  "name": "Facebook lead to HubSpot and a text",
+  "summary": "Create the contact and text the lead within a minute.",
+  "description": "Create the contact and text the lead within a minute. Your Facebook form needs to ask for full name, email and phone number. Only text people who agreed to it on the form.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Facebook lead to HubSpot and a text",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Lead",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-facebook-leads",
+          "pieceVersion": "0.5.7",
+          "triggerName": "new_lead",
+          "input": {
+            "auth": "{{connections['facebook-leads']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the contact in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "create-or-update-contact",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "email": "{{trigger['data']['email']}}",
+              "objectProperties": {
+                "firstname": "{{trigger['data']['full_name']}}",
+                "phone": "{{trigger['data']['phone_number']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Text the lead",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-twilio",
+              "pieceVersion": "0.7.7",
+              "actionName": "send_sms",
+              "input": {
+                "auth": "{{connections['twilio']}}",
+                "to": "{{trigger['data']['phone_number']}}",
+                "body": "Hi {{trigger['data']['full_name']}}, thanks for your interest! We will call you shortly. If you would rather text, reply here."
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

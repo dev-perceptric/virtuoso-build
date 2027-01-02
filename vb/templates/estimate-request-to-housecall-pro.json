@@ -1,0 +1,164 @@
+{
+  "name": "Estimate request to Housecall Pro",
+  "summary": "Create the lead from your website form.",
+  "description": "Create the lead from your website form. Your form needs to ask for a name, an email, a phone number and the job.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Estimate request to Housecall Pro",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Submission",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-jotform",
+          "pieceVersion": "0.6.3",
+          "triggerName": "new_submission",
+          "input": {
+            "auth": "{{connections['jotform']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "{{trigger['pretty']}}",
+              "fields": [
+                {
+                  "name": "First name",
+                  "description": "First name of the person"
+                },
+                {
+                  "name": "Last name",
+                  "description": "Last name of the person"
+                },
+                {
+                  "name": "Email",
+                  "description": "Email address of the person"
+                },
+                {
+                  "name": "Phone",
+                  "description": "Phone number"
+                },
+                {
+                  "name": "Job",
+                  "description": "What they need done"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create the customer",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-housecall-pro",
+              "pieceVersion": "0.2.7",
+              "actionName": "create_customer",
+              "input": {
+                "auth": "{{connections['housecall-pro']}}",
+                "first_name": "{{step_1['fields']['First name']}}",
+                "last_name": "{{step_1['fields']['Last name']}}",
+                "email": "{{step_1['fields']['Email']}}",
+                "mobile_number": "{{step_1['fields']['Phone']}}",
+                "notifications_enabled": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the lead",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-housecall-pro",
+                "pieceVersion": "0.2.7",
+                "actionName": "create_lead",
+                "input": {
+                  "auth": "{{connections['housecall-pro']}}",
+                  "customer_id": "{{step_2['id']}}",
+                  "notes": "{{step_1['fields']['Job']}}",
+                  "lead_source": "Website form"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "New estimate request from *{{step_1['fields']['First name']}} {{step_1['fields']['Last name']}}* ({{step_1['fields']['Phone']}}):\n{{step_1['fields']['Job']}}",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

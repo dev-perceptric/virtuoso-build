@@ -1,0 +1,62 @@
+{
+  "name": "Outlook attachments to SharePoint",
+  "summary": "File attachments where the whole team can find them.",
+  "description": "File attachments where the whole team can find them.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Outlook attachments to SharePoint",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Attachment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-outlook",
+          "pieceVersion": "0.8.1",
+          "triggerName": "newAttachment",
+          "input": {
+            "auth": "{{connections['microsoft-outlook']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save it in SharePoint",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-microsoft-sharepoint",
+            "pieceVersion": "0.7.1",
+            "actionName": "microsoft_sharepoint_upload_file",
+            "input": {
+              "auth": "{{connections['microsoft-sharepoint']}}",
+              "file": "{{trigger['file']}}",
+              "parentFolder": "/",
+              "fileName": "{{trigger['name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

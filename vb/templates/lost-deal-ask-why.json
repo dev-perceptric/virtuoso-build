@@ -1,0 +1,159 @@
+{
+  "name": "Lost deal: ask why",
+  "summary": "Get a short, kind note ready to send when a deal is lost.",
+  "description": "Get a short, kind note ready to send when a deal is lost. Emails are saved as Gmail drafts, so you read them before they go out.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Lost deal: ask why",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Deal",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pipedrive",
+          "pieceVersion": "0.10.8",
+          "triggerName": "updated_deal",
+          "input": {
+            "auth": "{{connections['pipedrive']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the deal was just lost",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Lost",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['status']}}",
+                      "secondValue": "lost",
+                      "caseSensitive": false
+                    },
+                    {
+                      "operator": "BOOLEAN_IS_TRUE",
+                      "firstValue": "{{Date.now() - new Date(trigger.lost_time).getTime() < 3600000}}"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Get the contact",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pipedrive",
+                "pieceVersion": "0.10.8",
+                "actionName": "custom_api_call",
+                "input": {
+                  "auth": "{{connections['pipedrive']}}",
+                  "url": {
+                    "url": "/persons/{{trigger['person_id']}}"
+                  },
+                  "method": "GET",
+                  "headers": {},
+                  "queryParams": {},
+                  "failsafe": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Wait 2 days",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-delay",
+                  "pieceVersion": "0.4.7",
+                  "actionName": "delayFor",
+                  "input": {
+                    "delayFor": 2,
+                    "unit": "days"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Save the email as a draft",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "{{step_2['body']['data']['emails'][0]['value']}}"
+                      ],
+                      "subject": "One quick question",
+                      "body_type": "plain_text",
+                      "body": "Hi {{step_2['body']['data']['first_name']}},\n\nThanks for considering us. We are sorry it did not work out this time.\n\nWould you tell us the main reason? One line is plenty, and it really helps.\n\nAll the best!",
+                      "draft": true
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

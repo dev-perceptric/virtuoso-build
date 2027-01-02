@@ -1,0 +1,67 @@
+{
+  "name": "Newsletter bounce cleanup list",
+  "summary": "Collect bounced addresses in a sheet, so you can clean your list.",
+  "description": "Collect bounced addresses in a sheet, so you can clean your list. Your sheet needs these columns, in this order: Date, Email, Name.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Newsletter bounce cleanup list",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Subscriber Bounced",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-convertkit",
+          "pieceVersion": "0.5.2",
+          "triggerName": "webhook_subscriber_bounced",
+          "input": {
+            "auth": "{{connections['convertkit']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                "B": "{{trigger['email_address']}}",
+                "C": "{{trigger['first_name']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

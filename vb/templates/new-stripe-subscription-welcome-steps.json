@@ -1,0 +1,118 @@
+{
+  "name": "New Stripe subscription: welcome steps",
+  "summary": "Send a welcome email and open an onboarding task.",
+  "description": "Send a welcome email and open an onboarding task.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Stripe subscription: welcome steps",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Subscription",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-stripe",
+          "pieceVersion": "0.10.4",
+          "triggerName": "new_subscription",
+          "input": {
+            "auth": "{{connections['stripe']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-stripe",
+            "pieceVersion": "0.10.4",
+            "actionName": "retrieve_customer",
+            "input": {
+              "auth": "{{connections['stripe']}}",
+              "id": "{{trigger['customer']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Send the welcome email",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{step_1['email']}}"
+                ],
+                "subject": "Welcome!",
+                "body_type": "plain_text",
+                "body": "Hi {{step_1['name']}},\n\nThank you for signing up. Your account is ready.\n\nA good first step is to reply to this email and tell us what you want to get done. We read every reply.",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create an Asana task",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-asana",
+                "pieceVersion": "0.8.6",
+                "actionName": "create_task",
+                "input": {
+                  "auth": "{{connections['asana']}}",
+                  "name": "Welcome {{step_1['name']}}",
+                  "notes": "New subscriber: {{step_1['email']}}\n\n- Check that their account is set up\n- Say hello in a few days",
+                  "due_on": "{{new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

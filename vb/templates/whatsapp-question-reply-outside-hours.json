@@ -1,0 +1,95 @@
+{
+  "name": "WhatsApp question: reply outside hours",
+  "summary": "Let people know when you'll be back.",
+  "description": "Let people know when you'll be back. The check uses 9:00 to 17:00 in UTC. Change the two hours to match your time zone.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "WhatsApp question: reply outside hours",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Incoming Message",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-whatsapp",
+          "pieceVersion": "1.1.4",
+          "triggerName": "new_incoming_message",
+          "input": {
+            "auth": "{{connections['whatsapp']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If we are closed",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Closed",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{new Date().getUTCHours() >= 9 && new Date().getUTCHours() < 17 ? \"open\" : \"closed\"}}",
+                      "secondValue": "closed",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Reply on WhatsApp",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-whatsapp",
+                "pieceVersion": "1.1.4",
+                "actionName": "sendMessage",
+                "input": {
+                  "auth": "{{connections['whatsapp']}}",
+                  "phone_number_id": "{{trigger['phone_number_id']}}",
+                  "to": "{{trigger['from']}}",
+                  "text": "Hi {{trigger['contact_name']}}, thanks for your message! We are closed right now and will answer when we open at 9."
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "Smartsheet row to Jira",
+  "summary": "Turn project plan rows into issues.",
+  "description": "Turn project plan rows into issues. The first column of your Smartsheet becomes the issue title.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Smartsheet row to Jira",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-smartsheet",
+          "pieceVersion": "0.1.12",
+          "triggerName": "new_row_added",
+          "input": {
+            "auth": "{{connections['smartsheet']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Jira issue",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-jira-cloud",
+            "pieceVersion": "0.7.4",
+            "actionName": "create_issue",
+            "input": {
+              "auth": "{{connections['jira-cloud']}}",
+              "issueFields": {
+                "summary": "{{trigger.rowData.cells[0].displayValue}}",
+                "description": "{{trigger.rowData.cells.map(c => c.displayValue || c.value).filter(Boolean).join('\\n')}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

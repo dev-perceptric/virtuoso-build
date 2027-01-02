@@ -1,0 +1,64 @@
+{
+  "name": "Google Sheets row to Webflow item",
+  "summary": "Add a row and get a new CMS item.",
+  "description": "Add a row and get a new CMS item. Your sheet needs these columns, in this order: Title, Summary, Body. After you pick your collection, match Summary and Body to your own fields. Items are saved as drafts.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Content"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Google Sheets row to Webflow item",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "googlesheets_new_row_added",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the Webflow item",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-webflow",
+            "pieceVersion": "0.5.1",
+            "actionName": "create_collection_item",
+            "input": {
+              "auth": "{{connections['webflow']}}",
+              "is_draft": true,
+              "collection_fields": {
+                "name": "{{trigger['values']['A']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

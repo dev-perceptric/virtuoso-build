@@ -1,0 +1,246 @@
+{
+  "name": "Offer letter for signature",
+  "summary": "Fill in the offer letter, check it, and send it to sign.",
+  "description": "Fill in the offer letter, check it, and send it to sign. Your table needs the fields Name, First name, Last name, Email, Role, Salary and Status. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Offer letter for signature",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New or Updated Record",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-airtable",
+          "pieceVersion": "0.11.2",
+          "triggerName": "updated_record",
+          "input": {
+            "auth": "{{connections['airtable']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the status is Offer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Offer",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['fields']['Status']}}",
+                      "secondValue": "Offer",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the offer letter",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pandadoc",
+                "pieceVersion": "0.3.6",
+                "actionName": "createDocumentFromTemplate",
+                "input": {
+                  "auth": "{{connections['pandadoc']}}",
+                  "name": "Offer: {{trigger['fields']['Name']}}",
+                  "recipients": [
+                    {
+                      "email": "{{trigger['fields']['Email']}}",
+                      "first_name": "{{trigger['fields']['First name']}}",
+                      "last_name": "{{trigger['fields']['Last name']}}",
+                      "role": "signer"
+                    }
+                  ],
+                  "tokens": [
+                    {
+                      "name": "Role",
+                      "value": "{{trigger['fields']['Role']}}"
+                    },
+                    {
+                      "name": "Salary",
+                      "value": "{{trigger['fields']['Salary']}}"
+                    }
+                  ],
+                  "wait_until_ready": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Create approval links",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-approval",
+                  "pieceVersion": "0.2.6",
+                  "actionName": "create_approval_links",
+                  "input": {},
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Ask for approval",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-gmail",
+                    "pieceVersion": "0.19.11",
+                    "actionName": "send_email",
+                    "input": {
+                      "auth": "{{connections['gmail']}}",
+                      "receiver": [
+                        "you@example.com"
+                      ],
+                      "subject": "Send the offer to {{trigger['fields']['Name']}}?",
+                      "body_type": "plain_text",
+                      "body": "Role: {{trigger['fields']['Role']}}\nSalary: {{trigger['fields']['Salary']}}\n\nCheck the letter in PandaDoc first.\n\nOpen this page to approve or reject:\n{{step_3['approvalLink']}}",
+                      "draft": false
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Wait for approval",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-approval",
+                      "pieceVersion": "0.2.6",
+                      "actionName": "wait_for_approval",
+                      "input": {},
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_6",
+                      "type": "ROUTER",
+                      "valid": true,
+                      "displayName": "If approved",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "executionType": "EXECUTE_FIRST_MATCH",
+                        "branches": [
+                          {
+                            "branchName": "Approved",
+                            "branchType": "CONDITION",
+                            "conditions": [
+                              [
+                                {
+                                  "operator": "BOOLEAN_IS_TRUE",
+                                  "firstValue": "{{step_5['approved']}}"
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "branchName": "Otherwise",
+                            "branchType": "FALLBACK"
+                          }
+                        ]
+                      },
+                      "children": [
+                        {
+                          "name": "step_7",
+                          "type": "PIECE",
+                          "valid": false,
+                          "displayName": "Send it for signature",
+                          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                          "settings": {
+                            "pieceName": "@activepieces/piece-pandadoc",
+                            "pieceVersion": "0.3.6",
+                            "actionName": "send_document",
+                            "input": {
+                              "auth": "{{connections['pandadoc']}}",
+                              "document_id": "{{step_2['id']}}",
+                              "subject": "Your offer",
+                              "message": "We would love to have you on the team. Please read the offer and sign it when you are ready.",
+                              "silent": false
+                            },
+                            "propertySettings": {},
+                            "errorHandlingOptions": {
+                              "continueOnFailure": {
+                                "value": false
+                              },
+                              "retryOnFailure": {
+                                "value": false
+                              }
+                            }
+                          }
+                        },
+                        null
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

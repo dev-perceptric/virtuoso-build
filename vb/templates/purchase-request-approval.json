@@ -1,0 +1,252 @@
+{
+  "name": "Purchase request approval",
+  "summary": "Route purchase requests to the right person, then log the decision.",
+  "description": "Route purchase requests to the right person, then log the decision. Your sheet needs these columns, in this order: Date, Name, Item, Price, Approved. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Purchase request approval",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Email",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "What do you want to buy",
+                "type": "text_area",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Price",
+                "type": "text",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create approval links",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-approval",
+            "pieceVersion": "0.2.6",
+            "actionName": "create_approval_links",
+            "input": {},
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Ask for approval",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "Purchase request from {{trigger['name']}}",
+                "body_type": "plain_text",
+                "body": "{{trigger['name']}} wants to buy: {{trigger['whatDoYouWantToBuy']}}\nPrice: {{trigger['price']}}\n\nOpen this page to approve or reject:\n{{step_1['approvalLink']}}",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Wait for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-approval",
+                "pieceVersion": "0.2.6",
+                "actionName": "wait_for_approval",
+                "input": {},
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If approved",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Approved",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_3['approved']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Post in Slack",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-slack",
+                      "pieceVersion": "0.24.4",
+                      "actionName": "send_channel_message",
+                      "input": {
+                        "auth": "{{connections['slack']}}",
+                        "text": "Approved: {{trigger['name']}} can buy {{trigger['whatDoYouWantToBuy']}} for {{trigger['price']}}.",
+                        "sendAsBot": true
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "step_6",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Post in Slack",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-slack",
+                      "pieceVersion": "0.24.4",
+                      "actionName": "send_channel_message",
+                      "input": {
+                        "auth": "{{connections['slack']}}",
+                        "text": "Not approved: {{trigger['whatDoYouWantToBuy']}}, asked for by {{trigger['name']}}.",
+                        "sendAsBot": true
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                ],
+                "nextAction": {
+                  "name": "step_7",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Add a row in Google Sheets",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-google-sheets",
+                    "pieceVersion": "0.21.9",
+                    "actionName": "insert_row",
+                    "input": {
+                      "auth": "{{connections['google-sheets']}}",
+                      "includeTeamDrives": false,
+                      "first_row_headers": true,
+                      "as_string": true,
+                      "values": {
+                        "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                        "B": "{{trigger['name']}}",
+                        "C": "{{trigger['whatDoYouWantToBuy']}}",
+                        "D": "{{trigger['price']}}",
+                        "E": "{{step_3['approved']}}"
+                      }
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

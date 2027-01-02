@@ -1,0 +1,92 @@
+{
+  "name": "Slack reaction to an Asana task",
+  "summary": "React with an emoji to turn a message into a task.",
+  "description": "React with an emoji to turn a message into a task. It listens for the white_check_mark emoji. Invite the bot to the channels you want to use.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Slack reaction to an Asana task",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Reaction",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-slack",
+          "pieceVersion": "0.24.4",
+          "triggerName": "new_reaction_added",
+          "input": {
+            "auth": "{{connections['slack']}}",
+            "emojis": [
+              "white_check_mark"
+            ],
+            "onlyBotChannels": true
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the message",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "get-message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "channel": "{{trigger['item']['channel']}}",
+              "ts": "{{trigger['item']['ts']}}",
+              "onlyBotChannels": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Create an Asana task",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-asana",
+              "pieceVersion": "0.8.6",
+              "actionName": "create_task",
+              "input": {
+                "auth": "{{connections['asana']}}",
+                "name": "{{step_1.messages[0].text.slice(0, 80)}}",
+                "notes": "{{step_1['messages'][0]['text']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

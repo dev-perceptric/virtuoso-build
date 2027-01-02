@@ -1,0 +1,67 @@
+{
+  "name": "New Postgres row to Google Sheets",
+  "summary": "Share database rows with people who don't use SQL.",
+  "description": "Share database rows with people who don't use SQL. Your sheet needs these columns, in this order: Date, Row. To give each database column its own sheet column, match them in the last step once you pick your sheet.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Product"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Postgres row to Google Sheets",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-postgres",
+          "pieceVersion": "0.7.5",
+          "triggerName": "new-row",
+          "input": {
+            "auth": "{{connections['postgres']}}",
+            "order_direction": "DESC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a row in Google Sheets",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "insert_row",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "first_row_headers": true,
+              "as_string": true,
+              "values": {
+                "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                "B": "{{Object.values(trigger).join(\", \")}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

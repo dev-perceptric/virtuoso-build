@@ -1,0 +1,92 @@
+{
+  "name": "Quote images from a sheet",
+  "summary": "Make branded images from a list of quotes.",
+  "description": "Make branded images from a list of quotes. Your sheet needs these columns, in this order: Quote, Author. In your Bannerbear template, name the two text layers quote and author.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Content"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Quote images from a sheet",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Row Added",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-sheets",
+          "pieceVersion": "0.21.9",
+          "triggerName": "googlesheets_new_row_added",
+          "input": {
+            "auth": "{{connections['google-sheets']}}",
+            "includeTeamDrives": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Make the image",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-bannerbear",
+            "pieceVersion": "0.6.7",
+            "actionName": "bannerbear_create_image",
+            "input": {
+              "auth": "{{connections['bannerbear']}}",
+              "modifications": {
+                "quote": "{{trigger['values']['A']}}",
+                "author": "{{trigger['values']['B']}}"
+              },
+              "wait_for_completion": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the image in Drive",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-drive",
+              "pieceVersion": "0.14.8",
+              "actionName": "upload_gdrive_file",
+              "input": {
+                "auth": "{{connections['google-drive']}}",
+                "fileName": "Quote {{trigger['row']}}.png",
+                "file": "{{step_1['image_url_png']}}",
+                "include_team_drives": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

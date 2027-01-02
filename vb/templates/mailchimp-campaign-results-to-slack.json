@@ -1,0 +1,111 @@
+{
+  "name": "Mailchimp campaign results to Slack",
+  "summary": "Share opens and clicks a day after each campaign goes out.",
+  "description": "Share opens and clicks a day after each campaign goes out.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Mailchimp campaign results to Slack",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Campaign",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-mailchimp",
+          "pieceVersion": "0.7.1",
+          "triggerName": "new_campaign",
+          "input": {
+            "auth": "{{connections['mailchimp']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Wait a day",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-delay",
+            "pieceVersion": "0.4.7",
+            "actionName": "delayFor",
+            "input": {
+              "delayFor": 1,
+              "unit": "days"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Get the results",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-mailchimp",
+              "pieceVersion": "0.7.1",
+              "actionName": "get_campaign_report",
+              "input": {
+                "auth": "{{connections['mailchimp']}}",
+                "campaign_id": "{{trigger['data']['campaign_id']}}"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Post in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "send_channel_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "*{{trigger['data']['campaign_subject']}}* went out a day ago.\nSent: {{step_2['summary']['emails_sent']}}\nOpened by: {{step_2['summary']['unique_opens']}}\nClicked by: {{step_2['summary']['unique_clicks']}}",
+                  "sendAsBot": true
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

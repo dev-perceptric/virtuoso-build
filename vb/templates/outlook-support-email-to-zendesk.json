@@ -1,0 +1,64 @@
+{
+  "name": "Outlook support email to Zendesk",
+  "summary": "Turn emails in your support folder into tickets.",
+  "description": "Turn emails in your support folder into tickets. The ticket holds the start of the email and a link to the rest.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Outlook support email to Zendesk",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Email in Folder",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-outlook",
+          "pieceVersion": "0.8.1",
+          "triggerName": "newEmailInFolder",
+          "input": {
+            "auth": "{{connections['microsoft-outlook']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the Zendesk ticket",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-zendesk",
+            "pieceVersion": "0.6.2",
+            "actionName": "create-ticket",
+            "input": {
+              "auth": "{{connections['zendesk']}}",
+              "subject": "{{trigger['subject']}}",
+              "comment_body": "{{trigger['bodyPreview']}}\n\n{{trigger['webLink']}}",
+              "comment_public": true,
+              "requester_email": "{{trigger['from']['emailAddress']['address']}}",
+              "requester_name": "{{trigger['from']['emailAddress']['name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

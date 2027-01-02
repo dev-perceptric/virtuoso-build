@@ -1,0 +1,63 @@
+{
+  "name": "Outlook email to Microsoft To Do",
+  "summary": "Move an email to a folder and get a task.",
+  "description": "Move an email to a folder and get a task.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Outlook email to Microsoft To Do",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Email in Folder",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-microsoft-outlook",
+          "pieceVersion": "0.8.1",
+          "triggerName": "newEmailInFolder",
+          "input": {
+            "auth": "{{connections['microsoft-outlook']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the task",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-microsoft-todo",
+            "pieceVersion": "0.6.1",
+            "actionName": "create_task",
+            "input": {
+              "auth": "{{connections['microsoft-todo']}}",
+              "title": "{{trigger['subject']}}",
+              "body_content": "From {{trigger['from']['emailAddress']['name']}}\n{{trigger['webLink']}}",
+              "importance": "normal",
+              "status": "notStarted"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

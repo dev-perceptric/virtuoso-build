@@ -1,0 +1,61 @@
+{
+  "name": "Labeled email to Todoist",
+  "summary": "Turn an email label into a to-do.",
+  "description": "Turn an email label into a to-do. Pick the Gmail label you want to use for to-dos.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Personal"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Labeled email to Todoist",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Labeled Email",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_labeled_email",
+          "input": {
+            "auth": "{{connections['gmail']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create the Todoist task",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-todoist",
+            "pieceVersion": "0.6.17",
+            "actionName": "create_task",
+            "input": {
+              "auth": "{{connections['todoist']}}",
+              "content": "{{trigger['message']['subject']}}",
+              "description": "From {{trigger['message']['from']['text']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

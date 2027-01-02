@@ -1,0 +1,137 @@
+{
+  "name": "Recurring client invoice each month",
+  "summary": "Create and send the same invoice on a set day.",
+  "description": "Create and send the same invoice on a set day. Your sheet needs the columns Client, Email, Description and Amount. The invoices go straight to your clients, so test with one row that has your own email first.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Recurring client invoice each month",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Month",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_month",
+          "input": {
+            "day_of_the_month": 1,
+            "hour_of_the_day": 9,
+            "timezone": "UTC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read your client list",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "",
+              "matchCase": false,
+              "numberOfRows": 200,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each client",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the invoice in Xero",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-xero",
+                "pieceVersion": "0.9.1",
+                "actionName": "xero_create_invoice",
+                "input": {
+                  "auth": "{{connections['xero']}}",
+                  "name": "{{step_2['item']['values']['Client']}}",
+                  "line_item": {
+                    "Description": "{{step_2['item']['values']['Description']}}",
+                    "Quantity": "1",
+                    "UnitAmount": "{{step_2['item']['values']['Amount']}}",
+                    "AccountCode": "200"
+                  },
+                  "date": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                  "due_date": "{{new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)}}",
+                  "status": "AUTHORISED",
+                  "email": "{{step_2['item']['values']['Email']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Email the invoice",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-xero",
+                  "pieceVersion": "0.9.1",
+                  "actionName": "xero_send_invoice_email",
+                  "input": {
+                    "auth": "{{connections['xero']}}",
+                    "invoice_id": "{{step_3['Invoices'][0]['InvoiceID']}}"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

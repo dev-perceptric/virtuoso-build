@@ -1,0 +1,63 @@
+{
+  "name": "New beehiiv subscriber to HubSpot",
+  "summary": "Keep newsletter readers and your CRM in step.",
+  "description": "Keep newsletter readers and your CRM in step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New beehiiv subscriber to HubSpot",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Subscription Confirmation",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-beehiiv",
+          "pieceVersion": "0.6.2",
+          "triggerName": "beehiiv_new_subscription_confirmed",
+          "input": {
+            "auth": "{{connections['beehiiv']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the contact in HubSpot",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-hubspot",
+            "pieceVersion": "0.16.1",
+            "actionName": "create-or-update-contact",
+            "input": {
+              "auth": "{{connections['hubspot']}}",
+              "email": "{{trigger['email']}}",
+              "objectProperties": {
+                "lifecyclestage": "subscriber"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

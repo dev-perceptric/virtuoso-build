@@ -1,0 +1,62 @@
+{
+  "name": "Freshsales new deal to a project board",
+  "summary": "Give delivery an early look at what's coming.",
+  "description": "Give delivery an early look at what's coming.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Freshsales new deal to a project board",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Deal",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-freshsales",
+          "pieceVersion": "0.6.6",
+          "triggerName": "new_deal",
+          "input": {
+            "auth": "{{connections['freshsales']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Trello card",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-trello",
+            "pieceVersion": "0.10.0",
+            "actionName": "create_card",
+            "input": {
+              "auth": "{{connections['trello']}}",
+              "name": "{{trigger['name']}}",
+              "description": "Value: {{trigger['amount']}}\nExpected to close: {{trigger['expected_close']}}\nChance: {{trigger['probability']}}%",
+              "position": "top"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

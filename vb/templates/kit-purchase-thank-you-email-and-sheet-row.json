@@ -1,0 +1,98 @@
+{
+  "name": "Kit purchase: thank-you email and sheet row",
+  "summary": "Thank each buyer and log the sale in one go.",
+  "description": "Thank each buyer and log the sale in one go. Your sheet needs these columns, in this order: Date, Name, Email.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Marketing"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Kit purchase: thank-you email and sheet row",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Purchase",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-convertkit",
+          "pieceVersion": "0.5.2",
+          "triggerName": "webhook_purchase_created",
+          "input": {
+            "auth": "{{connections['convertkit']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Thank the buyer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-gmail",
+            "pieceVersion": "0.19.11",
+            "actionName": "send_email",
+            "input": {
+              "auth": "{{connections['gmail']}}",
+              "receiver": [
+                "{{trigger['email_address']}}"
+              ],
+              "subject": "Thank you for your order",
+              "body_type": "plain_text",
+              "body": "Hi {{trigger['first_name']}},\n\nThank you for buying from us. Your order is confirmed.\n\nIf anything is missing or unclear, reply to this email and we will sort it out.",
+              "draft": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Add a row in Google Sheets",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-google-sheets",
+              "pieceVersion": "0.21.9",
+              "actionName": "insert_row",
+              "input": {
+                "auth": "{{connections['google-sheets']}}",
+                "includeTeamDrives": false,
+                "first_row_headers": true,
+                "as_string": true,
+                "values": {
+                  "A": "{{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}",
+                  "B": "{{trigger['first_name']}}",
+                  "C": "{{trigger['email_address']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

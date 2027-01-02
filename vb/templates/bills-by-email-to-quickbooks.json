@@ -1,0 +1,251 @@
+{
+  "name": "Bills by email to QuickBooks",
+  "summary": "Read each bill, check it with you, then create it.",
+  "description": "Read each bill, check it with you, then create it. It reads PDFs with text in them, not scans or photos. Pick the vendor in the QuickBooks step, and replace YOUR_ACCOUNT_ID with your expense account ID. It works best with one flow per regular supplier. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Bills by email to QuickBooks",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Attachment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_attachment",
+          "input": {
+            "auth": "{{connections['gmail']}}",
+            "filenameExtension": "pdf"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read the PDF",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-pdf",
+            "pieceVersion": "0.8.6",
+            "actionName": "extractText",
+            "input": {
+              "file": "{{trigger['attachment']['data']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Pull out the details",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-vb-ai",
+              "pieceVersion": "0.1.0",
+              "actionName": "extract_fields",
+              "input": {
+                "text": "{{step_1}}",
+                "fields": [
+                  {
+                    "name": "Supplier",
+                    "description": "Name of the company that sent the bill"
+                  },
+                  {
+                    "name": "Total",
+                    "description": "Total amount, numbers only"
+                  },
+                  {
+                    "name": "Currency",
+                    "description": "Currency code, such as USD"
+                  },
+                  {
+                    "name": "Due date",
+                    "description": "Date the bill is due, as YYYY-MM-DD"
+                  },
+                  {
+                    "name": "Number",
+                    "description": "Bill or invoice number"
+                  },
+                  {
+                    "name": "Description",
+                    "description": "What the bill is for, in a few words"
+                  }
+                ],
+                "tier": "fast"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create approval links",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-approval",
+                "pieceVersion": "0.2.6",
+                "actionName": "create_approval_links",
+                "input": {},
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Ask for approval",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "send_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "receiver": [
+                      "you@example.com"
+                    ],
+                    "subject": "New bill from {{step_2['fields']['Supplier']}}",
+                    "body_type": "plain_text",
+                    "body": "Supplier: {{step_2['fields']['Supplier']}}\nTotal: {{step_2['fields']['Total']}} {{step_2['fields']['Currency']}}\nDue: {{step_2['fields']['Due date']}}\nNumber: {{step_2['fields']['Number']}}\nFor: {{step_2['fields']['Description']}}\n\nOpen this page to approve or reject:\n{{step_3['approvalLink']}}",
+                    "draft": false
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_5",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Wait for approval",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-approval",
+                    "pieceVersion": "0.2.6",
+                    "actionName": "wait_for_approval",
+                    "input": {},
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_6",
+                    "type": "ROUTER",
+                    "valid": true,
+                    "displayName": "If approved",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "executionType": "EXECUTE_FIRST_MATCH",
+                      "branches": [
+                        {
+                          "branchName": "Approved",
+                          "branchType": "CONDITION",
+                          "conditions": [
+                            [
+                              {
+                                "operator": "BOOLEAN_IS_TRUE",
+                                "firstValue": "{{step_5['approved']}}"
+                              }
+                            ]
+                          ]
+                        },
+                        {
+                          "branchName": "Otherwise",
+                          "branchType": "FALLBACK"
+                        }
+                      ]
+                    },
+                    "children": [
+                      {
+                        "name": "step_7",
+                        "type": "PIECE",
+                        "valid": false,
+                        "displayName": "Create the bill in QuickBooks",
+                        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                        "settings": {
+                          "pieceName": "@activepieces/piece-quickbooks",
+                          "pieceVersion": "0.3.7",
+                          "actionName": "create_bill",
+                          "input": {
+                            "auth": "{{connections['quickbooks']}}",
+                            "lineItems": [
+                              {
+                                "amount": "{{step_2['fields']['Total']}}",
+                                "description": "{{step_2['fields']['Description']}}",
+                                "detailType": "AccountBasedExpenseLineDetail",
+                                "expenseAccountId": "YOUR_ACCOUNT_ID"
+                              }
+                            ],
+                            "dueDate": "{{step_2['fields']['Due date']}}",
+                            "docNumber": "{{step_2['fields']['Number']}}"
+                          },
+                          "propertySettings": {},
+                          "errorHandlingOptions": {
+                            "continueOnFailure": {
+                              "value": false
+                            },
+                            "retryOnFailure": {
+                              "value": false
+                            }
+                          }
+                        }
+                      },
+                      null
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

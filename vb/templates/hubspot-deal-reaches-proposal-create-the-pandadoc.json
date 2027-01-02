@@ -1,0 +1,130 @@
+{
+  "name": "HubSpot deal reaches proposal: create the PandaDoc",
+  "summary": "Fill in your proposal template when a deal hits the proposal stage.",
+  "description": "Fill in your proposal template when a deal hits the proposal stage. Put the ID of your own proposal stage in the check. The document starts with you as the recipient, so add the client in PandaDoc before you send it. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "HubSpot deal reaches proposal: create the PandaDoc",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Deal Stage",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-hubspot",
+          "pieceVersion": "0.16.1",
+          "triggerName": "deal-stage-updated",
+          "input": {
+            "auth": "{{connections['hubspot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the deal is at the proposal stage",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Proposal stage",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['properties']['dealstage']}}",
+                      "secondValue": "presentationscheduled",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create the proposal",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-pandadoc",
+                "pieceVersion": "0.3.6",
+                "actionName": "createDocumentFromTemplate",
+                "input": {
+                  "auth": "{{connections['pandadoc']}}",
+                  "name": "Proposal: {{trigger['properties']['dealname']}}",
+                  "recipients": [
+                    {
+                      "email": "you@example.com",
+                      "first_name": "Your",
+                      "last_name": "Name",
+                      "role": "signer"
+                    }
+                  ],
+                  "metadata": {
+                    "hubspot_deal_id": "{{trigger['id']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "The proposal for *{{trigger['properties']['dealname']}}* is ready to check in PandaDoc.",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

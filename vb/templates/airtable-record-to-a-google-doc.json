@@ -1,0 +1,95 @@
+{
+  "name": "Airtable record to a Google Doc",
+  "summary": "Fill a document template from a record.",
+  "description": "Fill a document template from a record. In your Google Doc template, put [[Name]] and [[Details]] where the text should go. Your table needs the fields Name, Details and Document.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Airtable record to a Google Doc",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Record",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-airtable",
+          "pieceVersion": "0.11.2",
+          "triggerName": "new_record",
+          "input": {
+            "auth": "{{connections['airtable']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Fill the template",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-docs",
+            "pieceVersion": "0.7.8",
+            "actionName": "create_document_based_on_template",
+            "input": {
+              "auth": "{{connections['google-docs']}}",
+              "create_copy": true,
+              "new_document_name": "{{trigger['fields']['Name']}}",
+              "placeholder_format": "square_brackets",
+              "values": {
+                "Name": "{{trigger['fields']['Name']}}",
+                "Details": "{{trigger['fields']['Details']}}"
+              },
+              "fail_on_missing": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the link in Airtable",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-airtable",
+              "pieceVersion": "0.11.2",
+              "actionName": "airtable_update_record",
+              "input": {
+                "auth": "{{connections['airtable']}}",
+                "recordId": "{{trigger['id']}}",
+                "fields": {
+                  "Document": "{{step_1['documentUrl']}}"
+                }
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

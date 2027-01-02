@@ -1,0 +1,154 @@
+{
+  "name": "VIP customer ticket alert",
+  "summary": "Tell the account manager when a key customer needs help.",
+  "description": "Tell the account manager when a key customer needs help. This treats contacts at the Evangelist lifecycle stage as key customers. Change the check to match how you mark yours.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "VIP customer ticket alert",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Ticket",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zendesk",
+          "pieceVersion": "0.6.2",
+          "triggerName": "new_ticket",
+          "input": {
+            "auth": "{{connections['zendesk']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the customer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-zendesk",
+            "pieceVersion": "0.6.2",
+            "actionName": "custom_api_call",
+            "input": {
+              "auth": "{{connections['zendesk']}}",
+              "url": {
+                "url": "/users/{{trigger['requester_id']}}.json"
+              },
+              "method": "GET",
+              "headers": {},
+              "queryParams": {},
+              "failsafe": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Find them in HubSpot",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-hubspot",
+              "pieceVersion": "0.16.1",
+              "actionName": "find-contact",
+              "input": {
+                "auth": "{{connections['hubspot']}}",
+                "firstSearchPropertyName": "email",
+                "firstSearchPropertyValue": "{{step_1['body']['user']['email']}}",
+                "additionalPropertiesToRetrieve": [
+                  "hs_lead_status",
+                  "lifecyclestage"
+                ]
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If they are a key customer",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Key customer",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "TEXT_EXACTLY_MATCHES",
+                          "firstValue": "{{step_2['results'][0]['properties']['lifecyclestage']}}",
+                          "secondValue": "evangelist",
+                          "caseSensitive": false
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Tell the account manager",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-slack",
+                    "pieceVersion": "0.24.4",
+                    "actionName": "send_direct_message",
+                    "input": {
+                      "auth": "{{connections['slack']}}",
+                      "text": "{{step_1['body']['user']['name']}} needs help: *{{trigger['subject']}}*\n{{trigger.url.replace('/api/v2/tickets/', '/agent/tickets/').replace('.json', '')}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                null
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

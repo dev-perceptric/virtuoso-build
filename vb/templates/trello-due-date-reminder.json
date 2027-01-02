@@ -1,0 +1,62 @@
+{
+  "name": "Trello due date reminder",
+  "summary": "Message the owner before a card is due.",
+  "description": "Message the owner before a card is due. Pick who gets the message in the Slack step.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Trello due date reminder",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Card Deadline",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-trello",
+          "pieceVersion": "0.10.0",
+          "triggerName": "deadline",
+          "input": {
+            "auth": "{{connections['trello']}}",
+            "time_before_due": 24,
+            "time_unit": "hours"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Send a direct message in Slack",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-slack",
+            "pieceVersion": "0.24.4",
+            "actionName": "send_direct_message",
+            "input": {
+              "auth": "{{connections['slack']}}",
+              "text": "*{{trigger['name']}}* is due at {{trigger['due']}}.\n{{trigger['shortUrl']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

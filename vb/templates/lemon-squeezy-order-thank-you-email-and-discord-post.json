@@ -1,0 +1,92 @@
+{
+  "name": "Lemon Squeezy order: thank-you email and Discord post",
+  "summary": "Thank each buyer by email and share the sale with your team.",
+  "description": "Thank each buyer by email and share the sale with your team. Replace the Discord link with your own webhook link.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Lemon Squeezy order: thank-you email and Discord post",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Order Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-lemon-squeezy",
+          "pieceVersion": "0.3.6",
+          "triggerName": "order_created",
+          "input": {
+            "auth": "{{connections['lemon-squeezy']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Thank the buyer",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-gmail",
+            "pieceVersion": "0.19.11",
+            "actionName": "send_email",
+            "input": {
+              "auth": "{{connections['gmail']}}",
+              "receiver": [
+                "{{trigger['data']['attributes']['user_email']}}"
+              ],
+              "subject": "Thank you for your order",
+              "body_type": "plain_text",
+              "body": "Hi {{trigger['data']['attributes']['user_name']}},\n\nThank you for buying from us. Your order number is {{trigger['data']['attributes']['order_number']}}.\n\nIf you need anything, reply to this email.",
+              "draft": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Discord",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-discord",
+              "pieceVersion": "0.9.5",
+              "actionName": "send_message_webhook",
+              "input": {
+                "webhook_url": "https://discord.com/api/webhooks/YOUR_WEBHOOK",
+                "content": "New sale: {{trigger['data']['attributes']['total_formatted']}}",
+                "tts": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

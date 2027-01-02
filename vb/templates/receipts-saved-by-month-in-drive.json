@@ -1,0 +1,62 @@
+{
+  "name": "Receipts saved by month in Drive",
+  "summary": "Save every emailed receipt to one Drive folder, with the month at the start of its name.",
+  "description": "Save every emailed receipt to one Drive folder, with the month at the start of its name. Set the sender or label in the first step, so it only saves receipts.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Payments"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Receipts saved by month in Drive",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Attachment",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-gmail",
+          "pieceVersion": "0.19.11",
+          "triggerName": "new_attachment",
+          "input": {
+            "auth": "{{connections['gmail']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Save the receipt in Drive",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-drive",
+            "pieceVersion": "0.14.8",
+            "actionName": "upload_gdrive_file",
+            "input": {
+              "auth": "{{connections['google-drive']}}",
+              "fileName": "{{new Date().toISOString().slice(0, 7)}} {{trigger['attachment']['fileName']}}",
+              "file": "{{trigger['attachment']['data']}}",
+              "include_team_drives": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

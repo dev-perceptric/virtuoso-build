@@ -1,0 +1,152 @@
+{
+  "name": "New Salesforce lead: add company details",
+  "summary": "Look up the company and add what you find to the lead.",
+  "description": "Look up the company and add what you find to the lead.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Salesforce lead: add company details",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Lead",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-salesforce",
+          "pieceVersion": "0.11.1",
+          "triggerName": "new_lead",
+          "input": {
+            "auth": "{{connections['salesforce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the full lead",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-salesforce",
+            "pieceVersion": "0.11.1",
+            "actionName": "custom_api_call",
+            "input": {
+              "auth": "{{connections['salesforce']}}",
+              "url": {
+                "url": "/services/data/v56.0/sobjects/Lead/{{trigger['Id']}}"
+              },
+              "method": "GET",
+              "headers": {},
+              "queryParams": {},
+              "failsafe": false
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "ROUTER",
+            "valid": true,
+            "displayName": "If the lead has an email",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "executionType": "EXECUTE_FIRST_MATCH",
+              "branches": [
+                {
+                  "branchName": "Has an email",
+                  "branchType": "CONDITION",
+                  "conditions": [
+                    [
+                      {
+                        "operator": "TEXT_CONTAINS",
+                        "firstValue": "{{step_1['body']['Email']}}",
+                        "secondValue": "@",
+                        "caseSensitive": false
+                      }
+                    ]
+                  ]
+                },
+                {
+                  "branchName": "Otherwise",
+                  "branchType": "FALLBACK"
+                }
+              ]
+            },
+            "children": [
+              {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Look up the company",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-hunter",
+                  "pieceVersion": "0.2.5",
+                  "actionName": "enrich_company",
+                  "input": {
+                    "auth": "{{connections['hunter']}}",
+                    "domain": "{{step_1.body.Email.split('@')[1]}}"
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                },
+                "nextAction": {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Add a note to the lead",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-salesforce",
+                    "pieceVersion": "0.11.1",
+                    "actionName": "create_note",
+                    "input": {
+                      "auth": "{{connections['salesforce']}}",
+                      "object": "Lead",
+                      "parent_id": "{{trigger['Id']}}",
+                      "Title": "Company details",
+                      "Body": "{{step_3['company']['name']}}: {{step_3['company']['description']}}\nIndustry: {{step_3['company']['category']['industry']}}\nPeople: {{step_3['company']['metrics']['employees']}}\nLocation: {{step_3['company']['location']}}"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              },
+              null
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

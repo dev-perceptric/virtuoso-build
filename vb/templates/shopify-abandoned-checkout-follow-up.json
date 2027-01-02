@@ -1,0 +1,91 @@
+{
+  "name": "Shopify abandoned checkout: follow up",
+  "summary": "Get a friendly reminder ready to send a few hours later.",
+  "description": "Get a friendly reminder ready to send a few hours later. It saves a draft, so you can check that they have not ordered in the meantime.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Shopify abandoned checkout: follow up",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Abandoned Checkout",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_abandoned_checkout",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Wait 3 hours",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-delay",
+            "pieceVersion": "0.4.7",
+            "actionName": "delayFor",
+            "input": {
+              "delayFor": 3,
+              "unit": "hours"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Save the email as a draft",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "{{trigger['email']}}"
+                ],
+                "subject": "Did you forget something?",
+                "body_type": "plain_text",
+                "body": "Hi {{trigger['customer']['first_name']}},\n\nYou left a few things in your cart: {{trigger.line_items.map(i => i.quantity + ' x ' + i.title).join(', ')}}.\n\nThey are still there if you want them:\n{{trigger['abandoned_checkout_url']}}\n\nHave a question first? Reply to this email.",
+                "draft": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

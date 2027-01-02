@@ -1,0 +1,121 @@
+{
+  "name": "Enrich new HubSpot contacts",
+  "summary": "Add company size and industry to each new contact.",
+  "description": "Add company size and industry to each new contact.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Enrich new HubSpot contacts",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Contact",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-hubspot",
+          "pieceVersion": "0.16.1",
+          "triggerName": "new-contact",
+          "input": {
+            "auth": "{{connections['hubspot']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the contact has a company website",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Has a domain",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "EXISTS",
+                      "firstValue": "{{trigger['properties']['hs_email_domain']}}"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Look up the company",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-apollo",
+                "pieceVersion": "0.3.2",
+                "actionName": "enrichCompany",
+                "input": {
+                  "auth": "{{connections['apollo']}}",
+                  "domain": "{{trigger['properties']['hs_email_domain']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Update the contact in HubSpot",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-hubspot",
+                  "pieceVersion": "0.16.1",
+                  "actionName": "update-contact",
+                  "input": {
+                    "auth": "{{connections['hubspot']}}",
+                    "contactId": "{{trigger['id']}}",
+                    "objectProperties": {
+                      "company": "{{step_2['name']}}",
+                      "industry": "{{step_2['industry']}}",
+                      "numemployees": "{{step_2['estimated_num_employees']}}"
+                    }
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

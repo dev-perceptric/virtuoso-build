@@ -1,0 +1,87 @@
+{
+  "name": "DocuSign contract declined: alert the owner",
+  "summary": "Find out right away, so you can call while it's fresh.",
+  "description": "Find out right away, so you can call while it's fresh. Replace YOUR_ACCOUNT_ID with your DocuSign account ID.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "DocuSign contract declined: alert the owner",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Person Refused to Sign",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-docusign",
+          "pieceVersion": "0.3.10",
+          "triggerName": "recipientDeclined",
+          "input": {
+            "auth": "{{connections['docusign']}}",
+            "accountId": "YOUR_ACCOUNT_ID"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Get the document details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-docusign",
+            "pieceVersion": "0.3.10",
+            "actionName": "getEnvelope",
+            "input": {
+              "auth": "{{connections['docusign']}}",
+              "accountId": "{{trigger['data']['accountId']}}",
+              "envelopeId": "{{trigger['data']['envelopeId']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Send a direct message in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_direct_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "Someone declined to sign \"{{step_1['emailSubject']}}\". It may be a good moment to call them."
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

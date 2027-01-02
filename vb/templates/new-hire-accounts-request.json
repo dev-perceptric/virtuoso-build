@@ -1,0 +1,115 @@
+{
+  "name": "New hire accounts request",
+  "summary": "Ask IT for accounts with one form.",
+  "description": "Ask IT for accounts with one form.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New hire accounts request",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Role",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Start date",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Accounts needed",
+                "type": "text_area",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create a Jira issue",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-jira-cloud",
+            "pieceVersion": "0.7.4",
+            "actionName": "create_issue",
+            "input": {
+              "auth": "{{connections['jira-cloud']}}",
+              "issueFields": {
+                "summary": "Accounts for {{trigger['name']}}, starting {{trigger['startDate']}}",
+                "description": "Name: {{trigger['name']}}\nRole: {{trigger['role']}}\nStart date: {{trigger['startDate']}}\n\nAccounts needed:\n{{trigger['accountsNeeded']}}"
+              }
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Post in Slack",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-slack",
+              "pieceVersion": "0.24.4",
+              "actionName": "send_channel_message",
+              "input": {
+                "auth": "{{connections['slack']}}",
+                "text": "New accounts request for *{{trigger['name']}}*, starting {{trigger['startDate']}}.",
+                "sendAsBot": true
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

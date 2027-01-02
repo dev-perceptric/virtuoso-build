@@ -1,0 +1,179 @@
+{
+  "name": "Order risk check by hand",
+  "summary": "Pause large first orders until someone has looked.",
+  "description": "Pause large first orders until someone has looked. Change 300 to your own limit. This adds a tag and does not stop shipping by itself, so ask your packing team to look for the tag.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Order risk check by hand",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Order",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-shopify",
+          "pieceVersion": "0.11.7",
+          "triggerName": "new_order",
+          "input": {
+            "auth": "{{connections['shopify']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If it is a large first order",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Large first order",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "NUMBER_IS_GREATER_THAN",
+                      "firstValue": "{{trigger['total_price']}}",
+                      "secondValue": "300"
+                    },
+                    {
+                      "operator": "NUMBER_IS_LESS_THAN",
+                      "firstValue": "{{trigger.customer?.orders_count ?? 0}}",
+                      "secondValue": "2"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Ask for approval in Slack",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-slack",
+                "pieceVersion": "0.24.4",
+                "actionName": "request_approval_message",
+                "input": {
+                  "auth": "{{connections['slack']}}",
+                  "text": "Order *{{trigger['name']}}* is large and looks like a first order: {{trigger['total_price']}} {{trigger['currency']}}, {{trigger['email']}}. Is it OK to ship?"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If approved",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Approved",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_2['approved']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_4",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Tag the order as checked",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-shopify",
+                      "pieceVersion": "0.11.7",
+                      "actionName": "update_order",
+                      "input": {
+                        "auth": "{{connections['shopify']}}",
+                        "id": "{{trigger['id']}}",
+                        "tags": "checked"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Tag the order as on hold",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-shopify",
+                      "pieceVersion": "0.11.7",
+                      "actionName": "update_order",
+                      "input": {
+                        "auth": "{{connections['shopify']}}",
+                        "id": "{{trigger['id']}}",
+                        "tags": "hold"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

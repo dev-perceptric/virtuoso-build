@@ -1,0 +1,224 @@
+{
+  "name": "Refund request with approval",
+  "summary": "Collect refund requests, approve them, then send the refund.",
+  "description": "Collect refund requests, approve them, then send the refund. The payment ID starts with pi_. Put it on your receipts, or look it up in Stripe. Approving sends the full refund. Change you@example.com to your own address.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Refund request with approval",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Email",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Payment ID",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Reason",
+                "type": "text_area",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Create approval links",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-approval",
+            "pieceVersion": "0.2.6",
+            "actionName": "create_approval_links",
+            "input": {},
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Ask for approval",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-gmail",
+              "pieceVersion": "0.19.11",
+              "actionName": "send_email",
+              "input": {
+                "auth": "{{connections['gmail']}}",
+                "receiver": [
+                  "you@example.com"
+                ],
+                "subject": "Refund request from {{trigger['name']}}",
+                "body_type": "plain_text",
+                "body": "{{trigger['name']}} ({{trigger['email']}}) asks for a refund.\nPayment: {{trigger['paymentId']}}\nReason: {{trigger['reason']}}\n\nCheck the payment in Stripe before you approve.\n\nOpen this page to approve or reject:\n{{step_1['approvalLink']}}",
+                "draft": false
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Wait for approval",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-approval",
+                "pieceVersion": "0.2.6",
+                "actionName": "wait_for_approval",
+                "input": {},
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "ROUTER",
+                "valid": true,
+                "displayName": "If approved",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "executionType": "EXECUTE_FIRST_MATCH",
+                  "branches": [
+                    {
+                      "branchName": "Approved",
+                      "branchType": "CONDITION",
+                      "conditions": [
+                        [
+                          {
+                            "operator": "BOOLEAN_IS_TRUE",
+                            "firstValue": "{{step_3['approved']}}"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "branchName": "Otherwise",
+                      "branchType": "FALLBACK"
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Refund the payment",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-stripe",
+                      "pieceVersion": "0.10.4",
+                      "actionName": "create_refund",
+                      "input": {
+                        "auth": "{{connections['stripe']}}",
+                        "payment_intent": "{{trigger['paymentId']}}",
+                        "reason": "requested_by_customer"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    },
+                    "nextAction": {
+                      "name": "step_6",
+                      "type": "PIECE",
+                      "valid": false,
+                      "displayName": "Tell the customer",
+                      "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                      "settings": {
+                        "pieceName": "@activepieces/piece-gmail",
+                        "pieceVersion": "0.19.11",
+                        "actionName": "send_email",
+                        "input": {
+                          "auth": "{{connections['gmail']}}",
+                          "receiver": [
+                            "{{trigger['email']}}"
+                          ],
+                          "subject": "Your refund is on its way",
+                          "body_type": "plain_text",
+                          "body": "Hi {{trigger['name']}},\n\nWe sent your refund. It usually takes 5 to 10 days to show up in your account.\n\nThanks for your patience.",
+                          "draft": false
+                        },
+                        "propertySettings": {},
+                        "errorHandlingOptions": {
+                          "continueOnFailure": {
+                            "value": false
+                          },
+                          "retryOnFailure": {
+                            "value": false
+                          }
+                        }
+                      }
+                    }
+                  },
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

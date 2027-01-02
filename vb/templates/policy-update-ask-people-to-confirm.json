@@ -1,0 +1,108 @@
+{
+  "name": "Policy update: ask people to confirm",
+  "summary": "Email a new policy and ask everyone to confirm they read it.",
+  "description": "Email a new policy and ask everyone to confirm they read it. Pick a Drive folder that only holds policies, and share it with the team. Your sheet needs the columns Name and Email.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "HR"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Policy update: ask people to confirm",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New File",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-drive",
+          "pieceVersion": "0.14.8",
+          "triggerName": "new_file",
+          "input": {
+            "auth": "{{connections['google-drive']}}",
+            "include_team_drives": false,
+            "include_file_content": false
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read your team list",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "",
+              "matchCase": false,
+              "numberOfRows": 200,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each person",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Email the policy",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-gmail",
+                "pieceVersion": "0.19.11",
+                "actionName": "send_email",
+                "input": {
+                  "auth": "{{connections['gmail']}}",
+                  "receiver": [
+                    "{{step_2['item']['values']['Email']}}"
+                  ],
+                  "subject": "Please read: {{trigger['name']}}",
+                  "body_type": "plain_text",
+                  "body": "Hi {{step_2['item']['values']['Name']}},\n\nWe have a new policy, {{trigger['name']}}. You can read it here:\n{{trigger['webViewLink']}}\n\nOnce you have read it, please reply \"Read\" to this email.\n\nThank you!",
+                  "draft": false
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

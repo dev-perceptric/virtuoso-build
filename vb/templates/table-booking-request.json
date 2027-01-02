@@ -1,0 +1,229 @@
+{
+  "name": "Table booking request",
+  "summary": "Collect requests, approve them and confirm by text.",
+  "description": "Collect requests, approve them and confirm by text. Replace YOUR_CHAT_ID with the ID of your team chat in Telegram. Ask for phone numbers with the country code.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Table booking request",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Web Form",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-forms",
+          "pieceVersion": "0.6.5",
+          "triggerName": "form_submission",
+          "input": {
+            "waitForResponse": false,
+            "inputs": [
+              {
+                "displayName": "Name",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Phone",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Date and time",
+                "type": "text",
+                "required": true,
+                "description": ""
+              },
+              {
+                "displayName": "Number of guests",
+                "type": "text",
+                "required": true,
+                "description": ""
+              }
+            ]
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pull out the details",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "extract_fields",
+            "input": {
+              "text": "Today is {{new Date(Date.now() + 0 * 86400000).toISOString().slice(0, 10)}}.\nThe guest asks for: {{trigger['dateAndTime']}}",
+              "fields": [
+                {
+                  "name": "Start",
+                  "description": "Start of the booking, as YYYY-MM-DDTHH:mm:ss"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Ask in Telegram",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-telegram-bot",
+              "pieceVersion": "0.9.7",
+              "actionName": "request_approval_message",
+              "input": {
+                "auth": "{{connections['telegram-bot']}}",
+                "chat_id": "YOUR_CHAT_ID",
+                "message": "Table for {{trigger['numberOfGuests']}}, {{trigger['dateAndTime']}}\nName: {{trigger['name']}}\nPhone: {{trigger['phone']}}",
+                "parse_mode": "None"
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            },
+            "nextAction": {
+              "name": "step_3",
+              "type": "ROUTER",
+              "valid": true,
+              "displayName": "If approved",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "executionType": "EXECUTE_FIRST_MATCH",
+                "branches": [
+                  {
+                    "branchName": "Approved",
+                    "branchType": "CONDITION",
+                    "conditions": [
+                      [
+                        {
+                          "operator": "BOOLEAN_IS_TRUE",
+                          "firstValue": "{{step_2['approved']}}"
+                        }
+                      ]
+                    ]
+                  },
+                  {
+                    "branchName": "Otherwise",
+                    "branchType": "FALLBACK"
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "name": "step_4",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Add the booking",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-google-calendar",
+                    "pieceVersion": "0.15.2",
+                    "actionName": "create_google_calendar_event",
+                    "input": {
+                      "auth": "{{connections['google-calendar']}}",
+                      "title": "{{trigger['name']}}, {{trigger['numberOfGuests']}} guests",
+                      "start_date_time": "{{step_1['fields']['Start']}}",
+                      "description": "Phone: {{trigger['phone']}}",
+                      "send_notifications": "none"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  },
+                  "nextAction": {
+                    "name": "step_5",
+                    "type": "PIECE",
+                    "valid": false,
+                    "displayName": "Confirm by text",
+                    "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                    "settings": {
+                      "pieceName": "@activepieces/piece-twilio",
+                      "pieceVersion": "0.7.7",
+                      "actionName": "send_sms",
+                      "input": {
+                        "auth": "{{connections['twilio']}}",
+                        "to": "{{trigger['phone']}}",
+                        "body": "Hi {{trigger['name']}}, your table for {{trigger['numberOfGuests']}} is booked: {{trigger['dateAndTime']}}. See you then!"
+                      },
+                      "propertySettings": {},
+                      "errorHandlingOptions": {
+                        "continueOnFailure": {
+                          "value": false
+                        },
+                        "retryOnFailure": {
+                          "value": false
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "step_6",
+                  "type": "PIECE",
+                  "valid": false,
+                  "displayName": "Say sorry by text",
+                  "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                  "settings": {
+                    "pieceName": "@activepieces/piece-twilio",
+                    "pieceVersion": "0.7.7",
+                    "actionName": "send_sms",
+                    "input": {
+                      "auth": "{{connections['twilio']}}",
+                      "to": "{{trigger['phone']}}",
+                      "body": "Hi {{trigger['name']}}, sorry, we have no table free for {{trigger['dateAndTime']}}. Would another time work?"
+                    },
+                    "propertySettings": {},
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

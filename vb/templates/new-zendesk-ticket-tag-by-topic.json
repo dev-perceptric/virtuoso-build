@@ -1,0 +1,105 @@
+{
+  "name": "New Zendesk ticket: tag by topic",
+  "summary": "Tag new tickets, so they land in the right view.",
+  "description": "Tag new tickets, so they land in the right view.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Support"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New Zendesk ticket: tag by topic",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Ticket",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-zendesk",
+          "pieceVersion": "0.6.2",
+          "triggerName": "new_ticket",
+          "input": {
+            "auth": "{{connections['zendesk']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Pick a topic",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-vb-ai",
+            "pieceVersion": "0.1.0",
+            "actionName": "classify",
+            "input": {
+              "text": "{{trigger['subject']}}\n\n{{trigger['description']}}",
+              "categories": [
+                {
+                  "name": "billing"
+                },
+                {
+                  "name": "bug"
+                },
+                {
+                  "name": "how_to"
+                },
+                {
+                  "name": "feedback"
+                },
+                {
+                  "name": "other"
+                }
+              ],
+              "tier": "fast"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "PIECE",
+            "valid": false,
+            "displayName": "Tag the ticket",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "pieceName": "@activepieces/piece-zendesk",
+              "pieceVersion": "0.6.2",
+              "actionName": "add-tag-to-ticket",
+              "input": {
+                "auth": "{{connections['zendesk']}}",
+                "ticket_id": "{{trigger['id']}}",
+                "tags": [
+                  "{{step_1['category']}}"
+                ]
+              },
+              "propertySettings": {},
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

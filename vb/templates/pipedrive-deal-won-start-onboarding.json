@@ -1,0 +1,125 @@
+{
+  "name": "Pipedrive deal won: start onboarding",
+  "summary": "Open an onboarding board card and tell the team when a deal is won.",
+  "description": "Open an onboarding board card and tell the team when a deal is won.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Sales"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Pipedrive deal won: start onboarding",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Updated Deal",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-pipedrive",
+          "pieceVersion": "0.10.8",
+          "triggerName": "updated_deal",
+          "input": {
+            "auth": "{{connections['pipedrive']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If the deal was just won",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Won",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_EXACTLY_MATCHES",
+                      "firstValue": "{{trigger['status']}}",
+                      "secondValue": "won",
+                      "caseSensitive": false
+                    },
+                    {
+                      "operator": "BOOLEAN_IS_TRUE",
+                      "firstValue": "{{Date.now() - new Date(trigger.won_time).getTime() < 3600000}}"
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Create a Trello card",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-trello",
+                "pieceVersion": "0.10.0",
+                "actionName": "create_card",
+                "input": {
+                  "auth": "{{connections['trello']}}",
+                  "name": "Onboard: {{trigger['title']}}",
+                  "description": "Deal: {{trigger['title']}}\nValue: {{trigger['value']}} {{trigger['currency']}}\n\nTo do:\n- Send the welcome email\n- Book the kickoff call\n- Set up the account",
+                  "position": "top"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_3",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Post in Slack",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-slack",
+                  "pieceVersion": "0.24.4",
+                  "actionName": "send_channel_message",
+                  "input": {
+                    "auth": "{{connections['slack']}}",
+                    "text": "We won *{{trigger['title']}}* ({{trigger['value']}} {{trigger['currency']}})! An onboarding card is ready in Trello.",
+                    "sendAsBot": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

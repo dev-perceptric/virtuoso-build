@@ -1,0 +1,63 @@
+{
+  "name": "New WooCommerce customer to Mailchimp",
+  "summary": "Grow your list with people who already buy.",
+  "description": "Grow your list with people who already buy. New contacts get an email first to confirm they want to join.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "New WooCommerce customer to Mailchimp",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Customer Created",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-woocommerce",
+          "pieceVersion": "0.5.5",
+          "triggerName": "$woocommerce_trigger_customer_created",
+          "input": {
+            "auth": "{{connections['woocommerce']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add them to your Mailchimp audience",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-mailchimp",
+            "pieceVersion": "0.7.1",
+            "actionName": "add_member_to_list",
+            "input": {
+              "auth": "{{connections['mailchimp']}}",
+              "email_address": "{{trigger['email']}}",
+              "status_if_new": "pending",
+              "first_name": "{{trigger['first_name']}}",
+              "last_name": "{{trigger['last_name']}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "name": "Form to Notion database",
+  "summary": "Save every form answer as a Notion item.",
+  "description": "Save every form answer as a Notion item. After you pick your database, match each answer to a Notion field.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Operations"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Form to Notion database",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Response",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-google-forms",
+          "pieceVersion": "0.9.5",
+          "triggerName": "new_response",
+          "input": {
+            "auth": "{{connections['google-forms']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Add a Notion item",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-notion",
+            "pieceVersion": "0.8.9",
+            "actionName": "create_database_item",
+            "input": {
+              "auth": "{{connections['notion']}}",
+              "content": "Form answer from {{trigger['createTime']}}\n\n{{JSON.stringify(trigger.answers, null, 2)}}"
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

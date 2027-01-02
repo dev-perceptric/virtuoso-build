@@ -1,0 +1,96 @@
+{
+  "name": "Square customer to Mailchimp",
+  "summary": "Invite in-person customers to your newsletter list.",
+  "description": "Invite in-person customers to your newsletter list. New contacts get an email first to confirm they want to join.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "E-commerce"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Square customer to Mailchimp",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "New Customer",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-square",
+          "pieceVersion": "1.0.8",
+          "triggerName": "new_customer",
+          "input": {
+            "auth": "{{connections['square']}}"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "ROUTER",
+          "valid": true,
+          "displayName": "If they gave an email",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "executionType": "EXECUTE_FIRST_MATCH",
+            "branches": [
+              {
+                "branchName": "Has an email",
+                "branchType": "CONDITION",
+                "conditions": [
+                  [
+                    {
+                      "operator": "TEXT_CONTAINS",
+                      "firstValue": "{{trigger['data']['object']['customer']['email_address']}}",
+                      "secondValue": "@",
+                      "caseSensitive": false
+                    }
+                  ]
+                ]
+              },
+              {
+                "branchName": "Otherwise",
+                "branchType": "FALLBACK"
+              }
+            ]
+          },
+          "children": [
+            {
+              "name": "step_2",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Add them to your Mailchimp audience",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-mailchimp",
+                "pieceVersion": "0.7.1",
+                "actionName": "add_member_to_list",
+                "input": {
+                  "auth": "{{connections['mailchimp']}}",
+                  "email_address": "{{trigger['data']['object']['customer']['email_address']}}",
+                  "status_if_new": "pending",
+                  "first_name": "{{trigger['data']['object']['customer']['given_name']}}",
+                  "last_name": "{{trigger['data']['object']['customer']['family_name']}}"
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              }
+            },
+            null
+          ]
+        }
+      }
+    }
+  ]
+}

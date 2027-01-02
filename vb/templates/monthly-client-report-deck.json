@@ -1,0 +1,139 @@
+{
+  "name": "Monthly client report deck",
+  "summary": "Fill a slide template with each client's numbers.",
+  "description": "Fill a slide template with each client's numbers. Your sheet needs the columns Client, Email, Visits and Leads. In your slides, put [[Client]], [[Visits]] and [[Leads]] where the values go. Replace YOUR_TEMPLATE_ID with the long code from the link of your slides, and share each deck before you send the draft.",
+  "tags": [],
+  "metadata": null,
+  "author": "VirtuosoBuild",
+  "categories": [
+    "Local services"
+  ],
+  "type": "OFFICIAL",
+  "flows": [
+    {
+      "displayName": "Monthly client report deck",
+      "schemaVersion": "29",
+      "valid": false,
+      "trigger": {
+        "name": "trigger",
+        "type": "PIECE_TRIGGER",
+        "valid": false,
+        "displayName": "Every Month",
+        "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+        "settings": {
+          "pieceName": "@activepieces/piece-schedule",
+          "pieceVersion": "0.1.28",
+          "triggerName": "every_month",
+          "input": {
+            "day_of_the_month": 1,
+            "hour_of_the_day": 9,
+            "timezone": "UTC"
+          },
+          "propertySettings": {}
+        },
+        "nextAction": {
+          "name": "step_1",
+          "type": "PIECE",
+          "valid": false,
+          "displayName": "Read your clients' numbers",
+          "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+          "settings": {
+            "pieceName": "@activepieces/piece-google-sheets",
+            "pieceVersion": "0.21.9",
+            "actionName": "find_rows",
+            "input": {
+              "auth": "{{connections['google-sheets']}}",
+              "includeTeamDrives": false,
+              "searchValue": "",
+              "matchCase": false,
+              "numberOfRows": 200,
+              "headerRow": 1,
+              "useHeaderNames": true
+            },
+            "propertySettings": {},
+            "errorHandlingOptions": {
+              "continueOnFailure": {
+                "value": false
+              },
+              "retryOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "nextAction": {
+            "name": "step_2",
+            "type": "LOOP_ON_ITEMS",
+            "valid": true,
+            "displayName": "For each client",
+            "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+            "settings": {
+              "items": "{{step_1}}"
+            },
+            "firstLoopAction": {
+              "name": "step_3",
+              "type": "PIECE",
+              "valid": false,
+              "displayName": "Fill the slides",
+              "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+              "settings": {
+                "pieceName": "@activepieces/piece-google-slides",
+                "pieceVersion": "0.4.9",
+                "actionName": "generate_from_template",
+                "input": {
+                  "auth": "{{connections['google-slides']}}",
+                  "template_presentation_id": "YOUR_TEMPLATE_ID",
+                  "placeholder_format": "[[]]",
+                  "table_data": {
+                    "Client": "{{step_2['item']['values']['Client']}}",
+                    "Visits": "{{step_2['item']['values']['Visits']}}",
+                    "Leads": "{{step_2['item']['values']['Leads']}}"
+                  }
+                },
+                "propertySettings": {},
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                }
+              },
+              "nextAction": {
+                "name": "step_4",
+                "type": "PIECE",
+                "valid": false,
+                "displayName": "Save the email as a draft",
+                "lastUpdatedDate": "2027-01-02T00:00:00.000Z",
+                "settings": {
+                  "pieceName": "@activepieces/piece-gmail",
+                  "pieceVersion": "0.19.11",
+                  "actionName": "send_email",
+                  "input": {
+                    "auth": "{{connections['gmail']}}",
+                    "receiver": [
+                      "{{step_2['item']['values']['Email']}}"
+                    ],
+                    "subject": "Your monthly report",
+                    "body_type": "plain_text",
+                    "body": "Hi,\n\nYour report for last month is ready:\n{{step_3['presentationUrl']}}\n\nHappy to talk it through.",
+                    "draft": true
+                  },
+                  "propertySettings": {},
+                  "errorHandlingOptions": {
+                    "continueOnFailure": {
+                      "value": false
+                    },
+                    "retryOnFailure": {
+                      "value": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
